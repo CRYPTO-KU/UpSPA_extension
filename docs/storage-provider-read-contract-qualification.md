@@ -29,8 +29,10 @@ the record reader takes an already encoded SUID.
 Handler responses use `application/json`. Errors have the shape
 `{"error":{"code":"…","message":"…"}}`. Field validation errors add
 `"details":{"field":"uid_b64"}` (or `blinded_b64` or `suid_b64`) inside `error`.
-Branch on the status and code, with message text used for diagnostics. A missing GET path
-segment can be rejected by the router before the handler, outside this JSON contract.
+Branch on the HTTP status and an allowlisted error category. Map unrecognized codes to a
+generic category. Use only the status and category in diagnostics and discard the provider's
+free-form `error.message`. A missing GET path segment can be rejected by the router before
+the handler, outside this JSON contract.
 [Setup GET](../services/storage-provider-go/internal/api/setup_get.go) ·
 [TOPRF handler](../services/storage-provider-go/internal/api/toprf.go) ·
 [Record handlers](../services/storage-provider-go/internal/api/records.go) ·
@@ -60,8 +62,11 @@ segment can be rejected by the router before the handler, outside this JSON cont
   XChaCha20-Poly1305 protocol and associated data. Check the setup key against authenticated
   enrollment or the verifying key derived from the authenticated setup. Count at most one
   accepted response per configured provider and apply the shared workflow's matching-evidence
-  rules. The current API exposes no authenticated epoch or read snapshot. A valid tag or matching
-  echo alone cannot establish freshness or a common lineage across providers.
+  rules. The existing `cj` associated data binds the ciphertext to the user ID and blob type.
+  A valid tag and a matching SUID echo still leave the ciphertext's association with the
+  requested record unverified. Record binding remains an open mobile integration requirement.
+  The current API exposes no authenticated epoch or read snapshot, so freshness and common
+  lineage across providers require separate evidence.
 
 The TypeScript HTTP client applies a fetch timeout and parses successful JSON with type assertions.
 `getSetup` returns the parsed object but its declared type omits `uid_b64`. `getRecord` returns
