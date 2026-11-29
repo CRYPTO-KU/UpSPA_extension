@@ -27,12 +27,16 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.core.content.IntentCompat
+import com.upspa.mobile.BuildConfig
 import com.upspa.mobile.R
 import com.upspa.mobile.autofill.AuthRequestBinding
 import com.upspa.mobile.autofill.FieldClassifier
 import com.upspa.mobile.autofill.authFields
 import com.upspa.mobile.autofill.autofillAuthRequests
+import com.upspa.mobile.autofill.verifyStudyForm
 import com.upspa.mobile.engine.TemplateCredentialEngine
+import com.upspa.mobile.study.StudyAutofillUnlock
+import java.nio.charset.CharacterCodingException
 
 class CredentialAuthActivity : ComponentActivity() {
     private var requestToken: String? = null
@@ -63,21 +67,34 @@ class CredentialAuthActivity : ComponentActivity() {
         setContent {
             MaterialTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    Column(
-                        modifier = Modifier.fillMaxSize().padding(24.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                    ) {
-                        Text("UpSPA template unlock", style = MaterialTheme.typography.headlineMedium)
-                        Text("Requesting package: ${binding.target.packageName}")
-                        Text(
-                            "No password is collected in this bootstrap. Continuing returns a " +
-                                "synthetic value only to prove the Autofill lifecycle.",
+                    val destination = binding.studyDestination
+                    if (destination != null) {
+                        StudyAutofillUnlock(
+                            origin = destination.origin,
+                            purpose = destination.purpose,
+                            mayProceed = { canDeliver(token, binding) },
+                            onFill = { username, value -> deliverStudyDataset(token, binding, username, value) },
+                            onCancel = ::cancelAndFinish,
                         )
-                        Button(onClick = { deliverTemplateDataset(token, binding) }) {
-                            Text("Continue with template credential")
-                        }
-                        Button(onClick = ::cancelAndFinish) {
-                            Text("Cancel")
+                    } else {
+                        Column(
+                            modifier = Modifier.fillMaxSize().padding(24.dp),
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                        ) {
+                            Text("UpSPA template unlock", style = MaterialTheme.typography.headlineMedium)
+                            Text("Requesting package: ${binding.target.packageName}")
+                            Text(
+                                "No password is collected in this bootstrap. Continuing returns a " +
+                                    "synthetic value only to prove the Autofill lifecycle.",
+                            )
+                            Button(onClick = {
+                                deliverDataset(token, binding, R.string.template_entry, TemplateCredentialEngine::valueFor)
+                            }) {
+                                Text("Continue with template credential")
+                            }
+                            Button(onClick = ::cancelAndFinish) {
+                                Text("Cancel")
+                            }
                         }
                     }
                 }
@@ -96,16 +113,58 @@ class CredentialAuthActivity : ComponentActivity() {
                 AssistStructure::class.java,
             ) ?: return null
             if (structure.activityComponent != target) return null
-            val fields = FieldClassifier.classify(structure).fillable.authFields()
-            AuthRequestBinding(target, fields)
+            val verified = if (BuildConfig.STUDY_BUILD) {
+                verifyStudyForm(this, structure) ?: return null
+            } else {
+                null
+            }
+            val result = verified?.classified ?: FieldClassifier.classify(structure)
+            AuthRequestBinding(target, result.fillable.authFields(), verified?.destination)
         } catch (_: RuntimeException) {
             null
         }
     }
 
-    private fun deliverTemplateDataset(token: String, binding: AuthRequestBinding) {
-        if (isFinishing) return
-        if (!hasWindowFocus() || readFrameworkBinding() != binding || requestToken != token) {
+    private fun canDeliver(token: String, binding: AuthRequestBinding): Boolean =
+        !isFinishing && hasWindowFocus() && readFrameworkBinding() == binding &&
+            requestToken == token && autofillAuthRequests.isPending(token, binding)
+
+    private fun deliverStudyDataset(
+        token: String,
+        binding: AuthRequestBinding,
+        username: String,
+        value: ByteArray?,
+    ) {
+        try {
+            if (username.isEmpty() || value == null || value.isEmpty()) {
+                cancelAndFinish()
+                return
+            }
+            // AutofillValue requires a CharSequence. Convert strictly and only at the OS boundary.
+            val text = value.decodeToString(throwOnInvalidSequence = true)
+            deliverDataset(token, binding, R.string.study_locked_entry) { role ->
+                when (role) {
+                    FieldClassifier.Role.USERNAME, FieldClassifier.Role.EMAIL -> username
+                    FieldClassifier.Role.PASSWORD_CURRENT, FieldClassifier.Role.PASSWORD_NEW -> text
+                    else -> error("Unqualified study field")
+                }
+            }
+        } catch (_: RuntimeException) {
+            cancelAndFinish()
+        } catch (_: CharacterCodingException) {
+            cancelAndFinish()
+        } finally {
+            value?.fill(0)
+        }
+    }
+
+    private fun deliverDataset(
+        token: String,
+        binding: AuthRequestBinding,
+        title: Int,
+        valueFor: (FieldClassifier.Role) -> String,
+    ) {
+        if (!canDeliver(token, binding)) {
             cancelAndFinish()
             return
         }
@@ -116,7 +175,7 @@ class CredentialAuthActivity : ComponentActivity() {
         }
 
         val presentation = RemoteViews(packageName, android.R.layout.simple_list_item_1).apply {
-            setTextViewText(android.R.id.text1, getString(R.string.template_entry))
+            setTextViewText(android.R.id.text1, getString(title))
         }
 
         @Suppress("DEPRECATION")
@@ -125,13 +184,21 @@ class CredentialAuthActivity : ComponentActivity() {
             @Suppress("DEPRECATION")
             dataset.setValue(
                 field.id,
-                AutofillValue.forText(TemplateCredentialEngine.valueFor(field.role)),
+                AutofillValue.forText(valueFor(field.role)),
                 presentation,
             )
         }
 
-        val response = FillResponse.Builder().addDataset(dataset.build()).build()
-        setResult(RESULT_OK, Intent().putExtra(AutofillManager.EXTRA_AUTHENTICATION_RESULT, response))
+        val filled = dataset.build()
+        val result = Intent()
+        if (binding.studyDestination != null) {
+            result.putExtra(AutofillManager.EXTRA_AUTHENTICATION_RESULT, filled)
+            result.putExtra(AutofillManager.EXTRA_AUTHENTICATION_RESULT_EPHEMERAL_DATASET, true)
+        } else {
+            val response = FillResponse.Builder().addDataset(filled).build()
+            result.putExtra(AutofillManager.EXTRA_AUTHENTICATION_RESULT, response)
+        }
+        setResult(RESULT_OK, result)
         finish()
     }
 

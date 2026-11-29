@@ -38,6 +38,8 @@ class AutofillAuthRequestsTest {
             binding.copy(target = "fixture.OtherActivity"),
             binding.copy(fields = listOf(8 to "password")),
             binding.copy(fields = listOf(7 to "username")),
+            binding.copy(origin = "https://other-fixture.upspa.invalid"),
+            binding.copy(purpose = StudyFillPurpose.SIGN_UP),
         )
 
         for (changed in mismatches) {
@@ -80,5 +82,7 @@ class AutofillAuthRequestsTest {
     private data class Binding(
         val target: String,
         val fields: List<Pair<Int, String>>,
+        val origin: String = STUDY_FIXTURE_ORIGIN,
+        val purpose: StudyFillPurpose = StudyFillPurpose.SIGN_IN,
     )
 }

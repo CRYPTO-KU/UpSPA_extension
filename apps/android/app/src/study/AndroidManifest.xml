@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <queries>
+        <package android:name="com.upspa.mobile.fixtures" />
+    </queries>
+    <application
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:label="UpSPA Study"
+        tools:replace="android:label">
+        <service android:name=".autofill.UpspaAutofillService"
+            android:exported="true"
+            android:label="UpSPA Study"
+            android:permission="android.permission.BIND_AUTOFILL_SERVICE"
+            tools:replace="android:label" />
+        <service android:name=".credentials.UpspaCredentialProviderService" tools:node="remove" />
+    </application>
+</manifest>

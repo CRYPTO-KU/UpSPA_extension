@@ -10,6 +10,7 @@ internal data class AuthField(val id: AutofillId, val role: FieldClassifier.Role
 internal data class AuthRequestBinding(
     val target: ComponentName,
     val fields: List<AuthField>,
+    val studyDestination: StudyDestination? = null,
 )
 
 internal fun List<FieldClassifier.Field>.authFields(): List<AuthField> =

@@ -2,6 +2,8 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
 
+val studyJniLibs = layout.buildDirectory.dir("generated/studyJniLibs")
+
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.android)
@@ -13,6 +15,12 @@ android {
 
     defaultConfig {
         minSdk = 26
+    }
+
+    buildTypes {
+        create("study") {
+            initWith(getByName("debug"))
+        }
     }
 
     compileOptions {
@@ -28,7 +36,10 @@ android {
         // Generated bindings land here; see scripts/generate_mobile_bindings.sh.
         getByName("main").java.srcDirs("src/main/java", "src/main/generated")
         // Built .so artifacts land here; see docs/mobile-ffi-contract.md.
-        getByName("main").jniLibs.srcDirs("src/main/jniLibs")
+        getByName("main").jniLibs.setSrcDirs(emptyList<String>())
+        getByName("debug").jniLibs.srcDir("src/main/jniLibs")
+        getByName("release").jniLibs.srcDir("src/main/jniLibs")
+        getByName("study").jniLibs.setSrcDirs(listOf(studyJniLibs))
     }
 }
 
@@ -82,26 +93,27 @@ tasks.withType<Test>().configureEach {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Android native packaging (x86_64, API 26). Opt-in: -PupspaAndroidNative=true
+// Android native packaging (API 26). Required for study; opt-in otherwise.
 // Requires cargo-ndk and NDK r27c via ANDROID_NDK_HOME or <sdk>/ndk/<version>.
 // ---------------------------------------------------------------------------------------------
 val upspaNdkVersion = "27.2.12479018"
-val androidAbi = "x86_64"
-val jniLibsDir: File = projectDir.resolve("src/main/jniLibs")
+val androidAbis = listOf("x86_64", "arm64-v8a")
 val ndkHome: String = System.getenv("ANDROID_NDK_HOME")
     ?: android.sdkDirectory.resolve("ndk/$upspaNdkVersion").absolutePath
 
-val cargoBuildAndroid = tasks.register<Exec>("cargoBuildAndroid") {
-    description = "Builds libupspa_mobile_ffi.so for Android $androidAbi (API 26) into src/main/jniLibs."
+fun registerNativeBuild(name: String, jniLibsDir: File) = tasks.register<Exec>(name) {
+    description = "Builds libupspa_mobile_ffi.so for Android $androidAbis (API 26)."
     group = "build"
     workingDir = repoRoot
     environment("ANDROID_NDK_HOME", ndkHome)
-    commandLine("cargo", "ndk", "-t", androidAbi, "-P", "26", "-o", jniLibsDir.absolutePath,
-        "build", "--locked", "--release", "-p", "upspa-mobile-ffi")
+    commandLine(
+        listOf("cargo", "ndk") + androidAbis.flatMap { listOf("-t", it) } +
+            listOf("-P", "26", "-o", jniLibsDir.absolutePath, "build", "--locked", "--release", "-p", "upspa-mobile-ffi")
+    )
     // Cargo decides freshness: its fingerprints cover sources, every manifest and profile,
     // Cargo.lock and the toolchain. A partial Gradle input list here once hid a profile change.
     outputs.upToDateWhen { false }
-    outputs.file(jniLibsDir.resolve("$androidAbi/libupspa_mobile_ffi.so"))
+    outputs.files(androidAbis.map { jniLibsDir.resolve("$it/libupspa_mobile_ffi.so") })
     doFirst {
         val props = File(ndkHome, "source.properties")
         if (!props.isFile) throw GradleException("NDK not found at $ndkHome (set ANDROID_NDK_HOME)")
@@ -110,28 +122,35 @@ val cargoBuildAndroid = tasks.register<Exec>("cargoBuildAndroid") {
     }
 }
 
-if (providers.gradleProperty("upspaAndroidNative").orNull == "true") {
-    tasks.matching { it.name.startsWith("merge") && it.name.endsWith("JniLibFolders") }
-        .configureEach { dependsOn(cargoBuildAndroid) }
+val cargoBuildAndroid = registerNativeBuild("cargoBuildAndroid", projectDir.resolve("src/main/jniLibs"))
+val cargoBuildStudy = registerNativeBuild("cargoBuildStudy", studyJniLibs.get().asFile)
+val nativeInEveryBuild = providers.gradleProperty("upspaAndroidNative").orNull == "true"
+tasks.matching { it.name.startsWith("merge") && it.name.endsWith("JniLibFolders") }.configureEach {
+    if (name == "mergeStudyJniLibFolders") {
+        dependsOn(cargoBuildStudy)
+    } else if (nativeInEveryBuild) {
+        dependsOn(cargoBuildAndroid)
+    }
 }
 
 // AARs carry native libraries under jni/<abi>/, APKs under lib/<abi>/. Returns null when the
 // library sits at the location required for the archive type, otherwise the reason.
-fun nativeLibProblem(artifact: File, abi: String): String? {
+fun nativeLibProblem(artifact: File, abis: List<String>): String? {
     val dir = when (artifact.extension.lowercase()) {
         "aar" -> "jni"
         "apk" -> "lib"
         else -> return "unsupported artifact type (expected .aar or .apk): ${artifact.name}"
     }
-    val required = "$dir/$abi/libupspa_mobile_ffi.so"
+    val required = abis.map { "$dir/$it/libupspa_mobile_ffi.so" }
     val libs = ZipFile(artifact).use { z: ZipFile ->
         z.entries().asSequence().map { it.name }.filter { it.endsWith(".so") }.toList()
     }
-    return if (required in libs) null else "MISSING $required in ${artifact.name}; native entries: $libs"
+    val missing = required - libs.toSet()
+    return if (missing.isEmpty()) null else "MISSING $missing in ${artifact.name}; native entries: $libs"
 }
 
 tasks.register("verifyAndroidNative") {
-    description = "Fails unless an AAR has jni/$androidAbi/libupspa_mobile_ffi.so or an APK has lib/$androidAbi/libupspa_mobile_ffi.so. -PupspaArtifact=<path>"
+    description = "Checks Android AAR/APK packaging for $androidAbis. -PupspaArtifact=<path>"
     group = "verification"
     val artifactPath = providers.gradleProperty("upspaArtifact")
         .orElse(layout.buildDirectory.file("outputs/aar/ffi-debug.aar").map { it.asFile.absolutePath })
@@ -139,9 +158,9 @@ tasks.register("verifyAndroidNative") {
         val given = File(artifactPath.get())
         val artifact = if (given.isAbsolute) given else rootDir.resolve(given.path)
         if (!artifact.isFile) throw GradleException("artifact not found: $artifact")
-        val problem = nativeLibProblem(artifact, androidAbi)
+        val problem = nativeLibProblem(artifact, androidAbis)
         if (problem != null) throw GradleException(problem)
-        logger.lifecycle("OK: ${artifact.name} carries libupspa_mobile_ffi.so for $androidAbi at the location required for its type")
+        logger.lifecycle("OK: ${artifact.name} carries libupspa_mobile_ffi.so for $androidAbis")
     }
 }
 
@@ -153,15 +172,17 @@ tasks.register("verifyAndroidNativeSelfTest") {
         val dir = fixtureDir.get().asFile
         dir.deleteRecursively()
         dir.mkdirs()
-        val so = "$androidAbi/libupspa_mobile_ffi.so"
+        val libraries = androidAbis.map { "$it/libupspa_mobile_ffi.so" }
         // fixture name, native entries, expected to be accepted
         val cases = listOf(
-            Triple("valid.aar", listOf("jni/$so"), true),
+            Triple("valid.aar", libraries.map { "jni/$it" }, true),
             Triple("missing.aar", emptyList<String>(), false),
-            Triple("wrong-location.aar", listOf("lib/$so"), false),
-            Triple("valid.apk", listOf("lib/$so"), true),
+            Triple("missing-arm64.aar", listOf("jni/${libraries.first()}"), false),
+            Triple("wrong-location.aar", libraries.map { "lib/$it" }, false),
+            Triple("valid.apk", libraries.map { "lib/$it" }, true),
             Triple("missing.apk", emptyList<String>(), false),
-            Triple("wrong-location.apk", listOf("jni/$so"), false),
+            Triple("missing-x86.apk", listOf("lib/${libraries.last()}"), false),
+            Triple("wrong-location.apk", libraries.map { "jni/$it" }, false),
         )
         val failures = mutableListOf<String>()
         for ((name, entries, shouldPass) in cases) {
@@ -175,7 +196,7 @@ tasks.register("verifyAndroidNativeSelfTest") {
                     z.closeEntry()
                 }
             }
-            val accepted = nativeLibProblem(fixture, androidAbi) == null
+            val accepted = nativeLibProblem(fixture, androidAbis) == null
             logger.lifecycle("control $name: ${if (accepted) "accepted" else "rejected"}, expected ${if (shouldPass) "accepted" else "rejected"}")
             if (accepted != shouldPass) failures += name
         }

@@ -1,5 +1,10 @@
 # UpSPA Android Walking Skeleton
 
+The separate `study` build uses the single-device Rust provider. See the
+[Android study facilitator guide](../../docs/android-study-facilitator.md) for build, reset,
+fixture, and phone qualification instructions. The description below applies to the
+synthetic bootstrap.
+
 This is the first production-repository template, not the earlier research lab.
 
 It currently proves only the Android platform boundary:
@@ -86,20 +91,14 @@ while it is open, wait two minutes, and terminate the UpSPA process. Each case s
 the fixture unfilled until a fresh Autofill request. The JVM tests also verify exact deadline
 rejection, consumption, caller and field mismatches, and a restarted request registry.
 
-## Next implementation step
-
-The canonical compatibility corpus and Rust encoder are now on `mobile-dev`. Replace
-`TemplateCredentialEngine` with the reviewed UniFFI command/effect boundary in later integration
-work. Do not import the different User Study encoder.
-
-## Android native packaging (x86_64, emulator)
+## Android native packaging (ARM64 and x86_64)
 
 Pinned: NDK r27c (27.2.12479018), cargo-ndk 4.x, minSdk 26, JDK 17, Rust from `rust-toolchain.toml`.
 Set `ANDROID_NDK_HOME` to the NDK root (or install it under `<sdk>/ndk/27.2.12479018`).
 
-    ./gradlew -PupspaAndroidNative=true :ffi:assembleDebug :app:assembleDebug   # builds the .so into ffi/src/main/jniLibs/x86_64 (git-ignored)
-    ./gradlew :ffi:verifyAndroidNative                                          # AAR must carry jni/x86_64/libupspa_mobile_ffi.so
-    ./gradlew :ffi:verifyAndroidNative "-PupspaArtifact=app/build/outputs/apk/debug/app-debug.apk"   # APK must carry lib/x86_64/libupspa_mobile_ffi.so
+    ./gradlew -PupspaAndroidNative=true :ffi:assembleDebug :app:assembleDebug
+    ./gradlew :ffi:verifyAndroidNative                                          # both ABIs in the AAR
+    ./gradlew :ffi:verifyAndroidNative "-PupspaArtifact=app/build/outputs/apk/debug/app-debug.apk"   # both ABIs in the APK
     ./gradlew :ffi:verifyAndroidNativeSelfTest                                  # controls: valid, missing and wrong-location fixtures for AAR and APK
 
 `cargoBuildAndroid` always invokes Cargo, which decides freshness itself. Regression (adds a

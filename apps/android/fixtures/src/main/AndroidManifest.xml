@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- The fixtures have no permissions: they never reach the network or storage. -->
+    <!-- The fixtures have no network permission. Study forms store only local verifiers. -->
 
     <application
         android:allowBackup="false"
@@ -33,6 +33,14 @@
         <activity android:name=".PoisonFieldsActivity" android:exported="true" />
         <activity android:name=".AutofillDisabledActivity" android:exported="true" />
         <activity android:name=".UnknownFieldsActivity" android:exported="true" />
+
+        <!-- The signed native study forms declare their exact offline HTTPS identity. -->
+        <activity android:name=".StudySignInActivity" android:exported="false" android:excludeFromRecents="true">
+            <meta-data android:name="com.upspa.mobile.fixtures.STUDY_ORIGIN" android:value="https://study-fixture.upspa.invalid" />
+        </activity>
+        <activity android:name=".StudySignUpActivity" android:exported="false" android:excludeFromRecents="true">
+            <meta-data android:name="com.upspa.mobile.fixtures.STUDY_ORIGIN" android:value="https://study-fixture.upspa.invalid" />
+        </activity>
     </application>
 
 </manifest>

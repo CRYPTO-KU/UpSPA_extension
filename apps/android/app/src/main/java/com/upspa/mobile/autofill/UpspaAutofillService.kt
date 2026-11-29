@@ -3,6 +3,7 @@ package com.upspa.mobile.autofill
 import android.app.PendingIntent
 import android.os.Build
 import android.os.CancellationSignal
+import android.service.autofill.Dataset
 import android.service.autofill.AutofillService
 import android.service.autofill.FillCallback
 import android.service.autofill.FillRequest
@@ -11,6 +12,7 @@ import android.service.autofill.SaveCallback
 import android.service.autofill.SaveRequest
 import android.util.Log
 import android.widget.RemoteViews
+import com.upspa.mobile.BuildConfig
 import com.upspa.mobile.R
 import com.upspa.mobile.secureui.CredentialAuthActivity
 import java.util.concurrent.atomic.AtomicBoolean
@@ -48,7 +50,15 @@ class UpspaAutofillService : AutofillService() {
             }
             val targetPackage = target.packageName
 
-            val result = FieldClassifier.classify(structure)
+            val verified = if (BuildConfig.STUDY_BUILD) {
+                verifyStudyForm(this, structure) ?: run {
+                    refuse(callback, "unverified-study-target", targetPackage)
+                    return
+                }
+            } else {
+                null
+            }
+            val result = verified?.classified ?: FieldClassifier.classify(structure)
             val decision = LockedResponsePolicy.DEFAULT.decide(result, targetPackage)
             if (decision !is LockedResponsePolicy.Decision.LockedEntry) {
                 refuse(callback, "nothing-classified", targetPackage)
@@ -66,7 +76,7 @@ class UpspaAutofillService : AutofillService() {
                 return
             }
 
-            val requestToken = autofillAuthRequests.issue(AuthRequestBinding(target, fields))
+            val requestToken = autofillAuthRequests.issue(AuthRequestBinding(target, fields, verified?.destination))
             issuedToken.set(requestToken)
             val authIntent = CredentialAuthActivity.newIntent(this, requestToken)
 
@@ -83,12 +93,17 @@ class UpspaAutofillService : AutofillService() {
             ).intentSender
 
             val presentation = RemoteViews(packageName, android.R.layout.simple_list_item_1).apply {
-                setTextViewText(android.R.id.text1, getString(R.string.locked_entry))
+                val label = if (BuildConfig.STUDY_BUILD) R.string.study_locked_entry else R.string.locked_entry
+                setTextViewText(android.R.id.text1, getString(label))
             }
             @Suppress("DEPRECATION")
-            val response = FillResponse.Builder()
-                .setAuthentication(ids.toTypedArray(), intentSender, presentation)
-                .build()
+            val response = if (BuildConfig.STUDY_BUILD) {
+                val locked = Dataset.Builder()
+                ids.forEach { locked.setValue(it, null, presentation) }
+                FillResponse.Builder().addDataset(locked.setAuthentication(intentSender).build()).build()
+            } else {
+                FillResponse.Builder().setAuthentication(ids.toTypedArray(), intentSender, presentation).build()
+            }
 
             if (canceled.get()) {
                 autofillAuthRequests.cancel(requestToken)
@@ -96,7 +111,11 @@ class UpspaAutofillService : AutofillService() {
                 return
             }
             callback.onSuccess(response)
-            Log.i(TAG, "locked response target=$targetPackage roles=${result.safeSummary()}")
+            if (BuildConfig.STUDY_BUILD) {
+                Log.i(TAG, "study locked response")
+            } else {
+                Log.i(TAG, "locked response target=$targetPackage roles=${result.safeSummary()}")
+            }
         } catch (error: Throwable) {
             issuedToken.get()?.let(autofillAuthRequests::cancel)
             Log.e(TAG, "fill failed type=${error.javaClass.simpleName}")
@@ -112,11 +131,15 @@ class UpspaAutofillService : AutofillService() {
      */
     private fun refuse(callback: FillCallback, reason: String, targetPackage: String?) {
         callback.onSuccess(null)
-        Log.i(TAG, "no response target=${targetPackage.orEmpty()} reason=$reason")
+        if (BuildConfig.STUDY_BUILD) {
+            Log.i(TAG, "study no response reason=$reason")
+        } else {
+            Log.i(TAG, "no response target=${targetPackage.orEmpty()} reason=$reason")
+        }
     }
 
     override fun onSaveRequest(request: SaveRequest, callback: SaveCallback) {
-        // The walking skeleton does not read submitted field values.
+        // Study enrollment uses protected explicit confirmation. No submitted values are read.
         callback.onSuccess()
     }
 

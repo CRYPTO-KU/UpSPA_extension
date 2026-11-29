@@ -4,6 +4,8 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+val studyFixtureCertificate = providers.gradleProperty("upspaStudyFixtureCertSha256").orElse("")
+
 android {
     namespace = "com.upspa.mobile"
     compileSdk = 35
@@ -14,12 +16,27 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "0.1.0-bootstrap"
+        buildConfigField("boolean", "STUDY_BUILD", "false")
+        buildConfigField("String", "STUDY_FIXTURE_CERT_SHA256", "\"\"")
     }
 
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
+        }
+        create("study") {
+            initWith(getByName("debug"))
+            isDebuggable = false
+            applicationIdSuffix = ".study"
+            versionNameSuffix = "-study"
+            ndk.abiFilters.addAll(listOf("x86_64", "arm64-v8a"))
+            buildConfigField("boolean", "STUDY_BUILD", "true")
+            val fingerprint = studyFixtureCertificate.get().lowercase()
+            require(fingerprint.isEmpty() || fingerprint.matches(Regex("[0-9a-f]{64}"))) {
+                "upspaStudyFixtureCertSha256 must be a SHA-256 certificate fingerprint in hex"
+            }
+            buildConfigField("String", "STUDY_FIXTURE_CERT_SHA256", "\"$fingerprint\"")
         }
         release {
             isMinifyEnabled = false

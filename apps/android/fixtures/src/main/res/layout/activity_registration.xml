@@ -17,6 +17,7 @@
             android:textSize="22sp" />
 
         <TextView
+            android:id="@+id/fixture_expectation"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:paddingBottom="16dp"

@@ -1,9 +1,15 @@
 package com.upspa.mobile
 
 import android.content.Intent
+import android.content.ActivityNotFoundException
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.View
+import android.view.WindowManager
+import android.view.autofill.AutofillManager
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
@@ -15,27 +21,66 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.upspa.mobile.study.StudyHome
 
 class MainActivity : ComponentActivity() {
+    private var protectedUiGeneration by mutableIntStateOf(0)
+    private var autofillEnabled by mutableStateOf(false)
+    private var autofillSupported by mutableStateOf(false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (BuildConfig.STUDY_BUILD) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            window.decorView.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+        }
         setContent {
             MaterialTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    BootstrapScreen(onEnableAutofill = ::openAutofillSettings)
+                    if (BuildConfig.STUDY_BUILD) {
+                        key(protectedUiGeneration) {
+                            StudyHome(autofillEnabled, autofillSupported, ::openAutofillSettings)
+                        }
+                    } else {
+                        BootstrapScreen(onEnableAutofill = ::openAutofillSettings)
+                    }
                 }
             }
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (BuildConfig.STUDY_BUILD) {
+            val manager = getSystemService(AutofillManager::class.java)
+            autofillSupported =
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && manager?.isAutofillSupported == true
+            autofillEnabled = autofillSupported && manager?.hasEnabledAutofillServices() == true
+        }
+    }
+
+    override fun onPause() {
+        if (BuildConfig.STUDY_BUILD) protectedUiGeneration += 1
+        super.onPause()
+    }
+
     private fun openAutofillSettings() {
-        startActivity(
-            Intent(Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE).apply {
-                data = Uri.parse("package:$packageName")
-            },
-        )
+        try {
+            startActivity(
+                Intent(Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE).apply {
+                    data = Uri.parse("package:$packageName")
+                },
+            )
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(this, "Android Autofill settings are unavailable.", Toast.LENGTH_SHORT).show()
+        }
     }
 }
 
