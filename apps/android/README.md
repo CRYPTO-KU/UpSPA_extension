@@ -7,7 +7,12 @@ It currently proves only the Android platform boundary:
 1. A controlled fixture app exposes nine Autofill scenarios.
 2. `UpspaAutofillService` classifies the screen and returns one locked UpSPA entry, or nothing.
 3. Selection opens a screenshot-protected UpSPA Activity.
-4. The Activity returns clearly synthetic values through the system Autofill contract.
+4. The Activity consumes a one-use request and returns synthetic values through Android Autofill.
+
+The request is kept in memory for at most two minutes. It binds the result recipient activity
+and the classified field IDs and roles. The protected Activity checks the Android caller and
+framework structure before proceeding. Cancellation, loss of focus, backgrounding, expiration,
+or process restart require a fresh Autofill request.
 
 The template intentionally:
 
@@ -49,7 +54,7 @@ Your project path contains non-ASCII characters.
 All commands are written to run from the repository root.
 
 ```bash
-# Unit tests: the classifier rules and the locked-response policy
+# Unit tests: classifier rules, locked-response policy, and one-use requests
 ./apps/android/gradlew -p apps/android :app:testDebugUnitTest
 
 # Both debug APKs
@@ -74,6 +79,12 @@ The full procedure, expected decisions, and API 26 / 30 / 34 results are in
 
 All values are fixed synthetic markers (for example `template-user`, `UPSPA-TEMPLATE...`,
 or an address under `.invalid`) and must never be used as credentials.
+
+For the one-use flow, confirm that continuing with a fresh fixture suggestion fills the expected
+fields. Then reopen the fixture for each check. Cancel from the protected dialog, switch apps
+while it is open, wait two minutes, and terminate the UpSPA process. Each case should leave
+the fixture unfilled until a fresh Autofill request. The JVM tests also verify exact deadline
+rejection, consumption, caller and field mismatches, and a restarted request registry.
 
 ## Next implementation step
 

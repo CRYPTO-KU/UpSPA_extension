@@ -13,9 +13,9 @@ import android.util.Log
 import android.widget.RemoteViews
 import com.upspa.mobile.R
 import com.upspa.mobile.secureui.CredentialAuthActivity
-import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
 
 class UpspaAutofillService : AutofillService() {
     override fun onFillRequest(
@@ -24,7 +24,11 @@ class UpspaAutofillService : AutofillService() {
         callback: FillCallback,
     ) {
         val canceled = AtomicBoolean(false)
-        cancellationSignal.setOnCancelListener { canceled.set(true) }
+        val issuedToken = AtomicReference<String?>()
+        cancellationSignal.setOnCancelListener {
+            canceled.set(true)
+            issuedToken.get()?.let(autofillAuthRequests::cancel)
+        }
 
         try {
             val structure = request.fillContexts.lastOrNull()?.structure
@@ -37,11 +41,12 @@ class UpspaAutofillService : AutofillService() {
                 return
             }
 
-            val targetPackage = structure.activityComponent?.packageName
-            if (targetPackage.isNullOrBlank()) {
-                refuse(callback, "unknown-package", targetPackage)
+            val target = structure.activityComponent
+            if (target == null || target.packageName.isBlank()) {
+                refuse(callback, "unknown-package", null)
                 return
             }
+            val targetPackage = target.packageName
 
             val result = FieldClassifier.classify(structure)
             val decision = LockedResponsePolicy.DEFAULT.decide(result, targetPackage)
@@ -54,21 +59,16 @@ class UpspaAutofillService : AutofillService() {
                 return
             }
 
-            // A node without an autofill id cannot be addressed. The classifier already drops
-            // those, so this only keeps the ids and the roles aligned if that ever changes.
-            val fields = decision.fields.filter { it.autofillId != null }
-            if (fields.isEmpty()) {
-                refuse(callback, "no-addressable-id", targetPackage)
+            val fields = decision.fields.authFields()
+            val ids = fields.map { it.id }
+            if (ids.isEmpty() || ids.toSet().size != ids.size) {
+                refuse(callback, "invalid-addressable-ids", targetPackage)
                 return
             }
 
-            val requestToken = UUID.randomUUID().toString()
-            val authIntent = CredentialAuthActivity.newIntent(
-                context = this,
-                targetPackage = targetPackage,
-                requestToken = requestToken,
-                fields = fields,
-            )
+            val requestToken = autofillAuthRequests.issue(AuthRequestBinding(target, fields))
+            issuedToken.set(requestToken)
+            val authIntent = CredentialAuthActivity.newIntent(this, requestToken)
 
             var flags = PendingIntent.FLAG_CANCEL_CURRENT or PendingIntent.FLAG_ONE_SHOT
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -85,21 +85,22 @@ class UpspaAutofillService : AutofillService() {
             val presentation = RemoteViews(packageName, android.R.layout.simple_list_item_1).apply {
                 setTextViewText(android.R.id.text1, getString(R.string.locked_entry))
             }
-            val ids = fields.mapNotNull { it.autofillId }.toTypedArray()
             @Suppress("DEPRECATION")
             val response = FillResponse.Builder()
-                .setAuthentication(ids, intentSender, presentation)
+                .setAuthentication(ids.toTypedArray(), intentSender, presentation)
                 .build()
 
             if (canceled.get()) {
+                autofillAuthRequests.cancel(requestToken)
                 refuse(callback, "canceled", targetPackage)
                 return
             }
             callback.onSuccess(response)
             Log.i(TAG, "locked response target=$targetPackage roles=${result.safeSummary()}")
         } catch (error: Throwable) {
+            issuedToken.get()?.let(autofillAuthRequests::cancel)
             Log.e(TAG, "fill failed type=${error.javaClass.simpleName}")
-            callback.onFailure("UpSPA bootstrap could not prepare a locked entry")
+            callback.onFailure("UpSPA could not prepare a locked entry")
         }
     }
 
@@ -115,7 +116,7 @@ class UpspaAutofillService : AutofillService() {
     }
 
     override fun onSaveRequest(request: SaveRequest, callback: SaveCallback) {
-        // Do not inspect or log submitted field values in the walking skeleton.
+        // The walking skeleton does not read submitted field values.
         callback.onSuccess()
     }
 
