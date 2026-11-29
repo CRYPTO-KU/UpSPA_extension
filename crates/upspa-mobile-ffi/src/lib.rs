@@ -14,6 +14,7 @@ pub mod encoder;
 pub mod engine;
 pub mod fakes;
 pub mod ports;
+pub mod study;
 
 pub use contract::*;
 pub use encoder::{encode_password, NormalizedPasswordPolicy};

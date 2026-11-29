@@ -165,7 +165,7 @@ def regenerate(out_dir: Path) -> None:
         ["cargo", "build", "--locked", "--profile", "release", "-p", "upspa-mobile-ffi"],
         ["cargo", "run", "--locked", "--profile", "release", "-p", "upspa-mobile-ffi",
          "--bin", "uniffi-bindgen", "--", "generate", "--library", str(lib_path),
-         "--language", "kotlin", "--out-dir", str(out_dir), "--no-format"],
+         "--language", "kotlin", "--out-dir", str(out_dir), "--metadata-no-deps", "--no-format"],
     ]
     for command in commands:
         result = subprocess.run(command, cwd=REPO_ROOT, stdout=subprocess.PIPE,

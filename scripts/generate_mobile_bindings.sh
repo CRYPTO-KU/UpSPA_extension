@@ -14,6 +14,8 @@
 #     generator version can never drift from the scaffolding version.
 #   - Generation runs off the compiled cdylib (`--library`), not a hand-maintained .udl file,
 #     so the bindings are always derived from the code that actually built.
+#   - All exported types live within the workspace. Skip metadata for external dependencies,
+#     which would otherwise resolve foreign-platform dependencies unnecessary for generation.
 #   - The output directory is wiped before generation; no stale symbols can survive a rename.
 
 set -euo pipefail
@@ -54,6 +56,7 @@ cargo run --locked --profile "$PROFILE" -p "$CRATE" --bin uniffi-bindgen -- \
   generate --library "$LIB_PATH" \
   --language "$LANGUAGE" \
   --out-dir "$OUT_DIR" \
+  --metadata-no-deps \
   --no-format
 
 echo "==> generated:"
