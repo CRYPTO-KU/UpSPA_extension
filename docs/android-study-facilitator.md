@@ -1,8 +1,20 @@
 # UpSPA Android study facilitator guide
 
 Use a dedicated Android phone and disposable test accounts. The study app provisions one local
-storage provider, so the fixture runs without UpSPA servers or network access. The study app uses
-Compose placeholders pending Figma designs.
+storage provider, so the fixture runs without UpSPA servers or network access.
+
+Setup and protected unlock use the mobile Figma designs. The setup sequence includes the
+[password form](https://www.figma.com/design/oFRdwHqGIYoQd1BHFxsH4a/tpkd--Copy-?node-id=1090-752),
+[checklist](https://www.figma.com/design/oFRdwHqGIYoQd1BHFxsH4a/tpkd--Copy-?node-id=1090-796),
+and [review](https://www.figma.com/design/oFRdwHqGIYoQd1BHFxsH4a/tpkd--Copy-?node-id=1090-884).
+The [sign-in sheet](https://www.figma.com/design/oFRdwHqGIYoQd1BHFxsH4a/tpkd--Copy-?node-id=1110-1646)
+opens over the verified fixture. Android draws its system bars and the fixture supplies the
+background. The bundled logos and icons are 4× rasterizations of Figma SVG exports. The app
+bundles Ubuntu and Libre Franklin with their font licenses.
+
+The study profile uses an anonymous local identifier and a participant-chosen master password.
+The Figma email and auto-generation controls are outside this checkpoint. The protected sheet
+shows the full verified destination, in addition to the design's password field and actions.
 
 ## Build and install
 
@@ -49,7 +61,7 @@ The study package is `com.upspa.mobile.study`. The separate fixture package is
 
 | Task | Facilitator steps and pass condition |
 | --- | --- |
-| Set up UpSPA | Open **UpSPA Study**. Create a profile with a fresh study master password, confirm it, complete the checklist, and enable Autofill when prompted. Return to UpSPA and check that Autofill is enabled. |
+| Set up UpSPA | Open **UpSPA Study**, enter and confirm a fresh study master password, and tap **Check your password**. Complete all four checklist items and tap **Confirm**. Review the profile and tap **Create Account**. Enable Autofill when prompted, then return to UpSPA and check that it is enabled. |
 | Create a website account | In the fixture menu open **Study fixture · Create account**. Focus a field and select the generic UpSPA entry. Unlock, enter a disposable identifier, choose a priority, and review the password settings. Verify all three target fields fill. Tap **Create fixture account** yourself and wait for the fixture success message. Return to the UpSPA vault, unlock, and confirm the pending signup. Repeat with the other priority. |
 | Sign in | Open **Study fixture · Sign in**. Choose UpSPA, unlock, and select the intended account if there is more than one. Check the correct identifier fills and tap **Sign in to fixture** yourself. Fixture success verifies the supplied value against the verifier recorded at signup. |
 | Add an existing account | Disabled in this build pending independent review of the exact-password record and storage boundary. |
@@ -99,6 +111,21 @@ master was rejected and the replacement unlocked the same saved account for a su
 sign-in. Force-stopping the app during a separate protected request closed the unlock screen
 without filling. The standalone bootstrap also passed fresh synthetic fill and cancellation.
 These checks used synthetic inputs. Complete the full preflight on the dedicated phone.
+
+The Figma UI checkpoint was verified on the same emulator. Short and mismatched passwords and
+an incomplete checklist each blocked progression. Keyboard Next focused the confirmation field
+and Done opened the checklist for matching valid inputs. Review showed a masked password and
+**Edit Account Credentials** returned to the form. The protected sheet rejected a wrong master
+password, **Cancel** left the fixture fields empty, and a valid unlock supported manual signup
+and successful sign-in. Both Android app unit suites passed with 69 tests each.
+
+The UI checkpoint ran this narrower command with the local fixture certificate.
+
+```bash
+./apps/android/gradlew -p apps/android :app:testDebugUnitTest :app:testStudyUnitTest \
+  :app:assembleStudy :fixtures:assembleDebug --offline --no-daemon \
+  "-PupspaStudyFixtureCertSha256=$fixture_cert_sha256"
+```
 
 Run these checks from the repository root. Use the facilitator-build certificate digest from
 the build instructions for the study APK.

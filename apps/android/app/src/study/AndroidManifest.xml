@@ -9,6 +9,11 @@
         android:fullBackupContent="false"
         android:label="UpSPA Study"
         tools:replace="android:label">
+        <activity
+            android:name=".secureui.CredentialAuthActivity"
+            android:exported="false"
+            android:theme="@style/Theme.UpSpaMobile.StudyUnlock"
+            android:windowSoftInputMode="adjustResize" />
         <service android:name=".autofill.UpspaAutofillService"
             android:exported="true"
             android:label="UpSPA Study"

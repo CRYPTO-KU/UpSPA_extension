@@ -66,17 +66,17 @@ class CredentialAuthActivity : ComponentActivity() {
         onBackPressedDispatcher.addCallback(this) { cancelAndFinish() }
         setContent {
             MaterialTheme {
-                Surface(modifier = Modifier.fillMaxSize()) {
-                    val destination = binding.studyDestination
-                    if (destination != null) {
-                        StudyAutofillUnlock(
-                            origin = destination.origin,
-                            purpose = destination.purpose,
-                            mayProceed = { canDeliver(token, binding) },
-                            onFill = { username, value -> deliverStudyDataset(token, binding, username, value) },
-                            onCancel = ::cancelAndFinish,
-                        )
-                    } else {
+                val destination = binding.studyDestination
+                if (destination != null) {
+                    StudyAutofillUnlock(
+                        origin = destination.origin,
+                        purpose = destination.purpose,
+                        mayProceed = { canDeliver(token, binding) },
+                        onFill = { username, value -> deliverStudyDataset(token, binding, username, value) },
+                        onCancel = ::cancelAndFinish,
+                    )
+                } else {
+                    Surface(modifier = Modifier.fillMaxSize()) {
                         Column(
                             modifier = Modifier.fillMaxSize().padding(24.dp),
                             verticalArrangement = Arrangement.spacedBy(16.dp),

@@ -19,6 +19,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -84,23 +85,26 @@ internal fun StudyHome(
 
     LaunchedEffect(Unit) { loadStatus() }
 
+    val currentStatus = status
+    if (currentStatus?.initialized == false) {
+        StudySetupScreens(work.busy, work.error) { master, confirmation ->
+            work.run(master, confirmation) { context ->
+                val result = studyExecute(context, StudyCommandV1.Setup(master, confirmation))
+                if (result is StudyOutcomeV1.Updated) {
+                    work.expectStatus(studyExecute(context, StudyCommandV1.Status)) {
+                        status = it
+                        notice = "Your study profile is ready."
+                    }
+                } else work.report(result)
+            }
+        }
+        return
+    }
+
     StudyLayout("UpSPA Study") {
-        val currentStatus = status
         if (currentStatus == null) {
             Text(if (work.busy) "Opening the study profile…" else "The study profile is unavailable.")
             if (!work.busy) Button(onClick = ::loadStatus) { Text("Try again") }
-        } else if (!currentStatus.initialized) {
-            StudySetup(work.busy) { master, confirmation ->
-                work.run(master, confirmation) { context ->
-                    val result = studyExecute(context, StudyCommandV1.Setup(master, confirmation))
-                    if (result is StudyOutcomeV1.Updated) {
-                        work.expectStatus(studyExecute(context, StudyCommandV1.Status)) {
-                            status = it
-                            notice = "Your study profile is ready."
-                        }
-                    } else work.report(result)
-                }
-            }
         } else {
             if (autofillEnabled) {
                 Text("UpSPA Autofill is enabled.")
@@ -181,36 +185,6 @@ internal fun StudyHome(
         notice?.let { Text(it) }
         WorkStatus(work)
     }
-}
-
-@Composable
-private fun StudySetup(
-    busy: Boolean,
-    onSetup: (SecretBytes, SecretBytes) -> Unit,
-) {
-    var master by remember { mutableStateOf("") }
-    var confirmation by remember { mutableStateOf("") }
-    var disposable by remember { mutableStateOf(false) }
-    var remembered by remember { mutableStateOf(false) }
-    var local by remember { mutableStateOf(false) }
-    Subheading("Set up your study profile")
-    Text("Choose a master password of at least 8 characters. Use a different password for your study accounts.")
-    SecretEntry("Master password", master, !busy) { master = it }
-    SecretEntry("Confirm master password", confirmation, !busy) { confirmation = it }
-    ChecklistItem("I’m using disposable study accounts.", disposable, !busy) { disposable = it }
-    ChecklistItem("I can remember my study master password.", remembered, !busy) { remembered = it }
-    ChecklistItem("I’ll use this phone for my study profile.", local, !busy) { local = it }
-    Button(
-        enabled = !busy && master.isNotEmpty() && confirmation.isNotEmpty() &&
-            disposable && remembered && local,
-        onClick = {
-            val first = master.secretBytes()
-            val second = confirmation.secretBytes()
-            master = ""
-            confirmation = ""
-            onSetup(first, second)
-        },
-    ) { Text("Create study profile") }
 }
 
 private enum class VaultAction(val title: String, val button: String, val success: String) {
@@ -376,44 +350,42 @@ internal fun StudyAutofillUnlock(
         }
     }
 
-    StudyLayout(if (signup) "Create a study account" else "Sign in with UpSPA") {
-        Text(origin)
-        val available = candidates
-        if (available == null) {
-            MasterEntry(work.busy, "Unlock UpSPA") { secret ->
-                if (!mayProceed()) {
-                    secret.clear()
-                    onCancel()
-                } else {
-                    work.run(secret) { context ->
-                        val result = studyExecute(context, StudyCommandV1.ListAccounts(secret))
-                        work.expectAccounts(result) { listed ->
-                            val matching = listed.filter { it.reference.enrolledOrigin == origin && it.pending == signup }
-                            unlockedMaster?.clear()
-                            unlockedMaster = if (signup || matching.isNotEmpty()) {
-                                SecretBytes(secret.bytes.copyOf())
-                            } else {
-                                null
-                            }
-                            when {
-                                signup && matching.isEmpty() -> enteringNewAccount = true
-                                !signup && matching.size == 1 -> {
-                                    candidates = matching
-                                    fill(matching.single())
-                                }
-                            }
-                            candidates = matching
+    val available = candidates
+    if (available == null) {
+        StudyUnlockSheet(origin, signup, work.busy, work.error, onCancel) { secret ->
+            if (!mayProceed()) {
+                secret.clear()
+                onCancel()
+            } else {
+                work.run(secret) { context ->
+                    val result = studyExecute(context, StudyCommandV1.ListAccounts(secret))
+                    work.expectAccounts(result) { listed ->
+                        val matching = listed.filter { it.reference.enrolledOrigin == origin && it.pending == signup }
+                        unlockedMaster?.clear()
+                        unlockedMaster = if (signup || matching.isNotEmpty()) {
+                            SecretBytes(secret.bytes.copyOf())
+                        } else {
+                            null
                         }
+                        candidates = matching
+                        if (signup && matching.isEmpty()) enteringNewAccount = true
+                        if (!signup && matching.size == 1) fill(matching.single())
                     }
                 }
             }
-        } else if (signup && enteringNewAccount) {
-            SignupDetails(work.busy) { accountId, important ->
-                if (!mayProceed()) {
-                    onCancel()
-                } else {
-                    val secret = unlockedMaster
-                    if (secret != null) {
+        }
+        return
+    }
+
+    Surface(Modifier.fillMaxSize()) {
+        StudyLayout(if (signup) "Create a study account" else "Sign in with UpSPA") {
+            Text(origin)
+            if (signup && enteringNewAccount) {
+                SignupDetails(work.busy) { accountId, important ->
+                    if (!mayProceed()) {
+                        onCancel()
+                    } else {
+                        val secret = unlockedMaster ?: return@SignupDetails
                         val attempt = SecretBytes(secret.bytes.copyOf())
                         work.run(attempt) { context ->
                             val account = StudyAccountInputV1(origin, accountId, important, fixturePolicy)
@@ -432,26 +404,26 @@ internal fun StudyAutofillUnlock(
                         }
                     }
                 }
-            }
-            if (available.isNotEmpty()) {
-                TextButton(enabled = !work.busy, onClick = { enteringNewAccount = false }) {
-                    Text("Back to pending signups")
+                if (available.isNotEmpty()) {
+                    TextButton(enabled = !work.busy, onClick = { enteringNewAccount = false }) {
+                        Text("Back to pending signups")
+                    }
+                }
+            } else {
+                if (!signup && available.isEmpty()) Text("No saved accounts for this form.")
+                if (available.isNotEmpty()) Subheading(if (signup) "Resume a pending signup" else "Choose an account")
+                available.forEach { account ->
+                    Button(enabled = !work.busy, onClick = { fill(account) }) { Text(account.reference.accountId) }
+                }
+                if (signup) {
+                    TextButton(enabled = !work.busy, onClick = { enteringNewAccount = true }) {
+                        Text("Create another account")
+                    }
                 }
             }
-        } else {
-            if (!signup && available.isEmpty()) Text("No saved accounts for this form.")
-            if (available.isNotEmpty()) Subheading(if (signup) "Resume a pending signup" else "Choose an account")
-            available.forEach { account ->
-                Button(enabled = !work.busy, onClick = { fill(account) }) { Text(account.reference.accountId) }
-            }
-            if (signup) {
-                TextButton(enabled = !work.busy, onClick = { enteringNewAccount = true }) {
-                    Text("Create another account")
-                }
-            }
+            WorkStatus(work)
+            TextButton(onClick = onCancel) { Text("Cancel") }
         }
-        WorkStatus(work)
-        TextButton(onClick = onCancel) { Text("Cancel") }
     }
 }
 
