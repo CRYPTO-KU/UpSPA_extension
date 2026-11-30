@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.upspa.mobile.autofill.STUDY_FIXTURE_LABEL
 import com.upspa.mobile.autofill.STUDY_FIXTURE_ORIGIN
 import com.upspa.mobile.autofill.StudyFillPurpose
 import kotlinx.coroutines.CoroutineScope
@@ -63,11 +64,34 @@ internal fun StudyHome(
     onEnableAutofill: () -> Unit,
 ) {
     val work = rememberStudyWork()
+    val context = LocalContext.current
     var status by remember { mutableStateOf<StudyOutcomeV1.Status?>(null) }
     var accounts by remember { mutableStateOf<List<StudyAccountV1>?>(null) }
     var action by remember { mutableStateOf<VaultAction?>(null) }
     var selected by remember { mutableStateOf<StudyAccountV1?>(null) }
     var notice by remember { mutableStateOf<String?>(null) }
+
+    val savedOrigins = accounts?.filterNot { it.pending }?.map { it.reference.enrolledOrigin }?.toSet()
+    var apps by remember(savedOrigins) { mutableStateOf(emptyList<StudyAppCandidate>()) }
+    LaunchedEffect(savedOrigins) {
+        if (savedOrigins != null) {
+            apps = withContext(Dispatchers.IO) { discoverStudyApps(context.applicationContext, savedOrigins) }
+        }
+    }
+
+    fun openAction(next: VaultAction, account: StudyAccountV1? = null) {
+        if ((next == VaultAction.Import || next == VaultAction.Refresh) && status?.exactRecordsEnabled != true) {
+            return
+        }
+        notice = null
+        work.clearError()
+        selected = account
+        action = next
+    }
+
+    fun openApp(app: StudyAppCandidate?) {
+        if (app == null || !launchStudyApp(context, app)) notice = "The study fixture is unavailable."
+    }
 
     fun loadStatus() {
         work.run { context ->
@@ -164,19 +188,21 @@ internal fun StudyHome(
                 Subheading("Vault")
                 MasterEntry(work.busy, "Unlock vault", ::unlock)
             } else {
-                Vault(
+                StudyVaultScreen(
                     accounts = currentAccounts,
                     exactRecordsEnabled = currentStatus.exactRecordsEnabled,
+                    apps = apps,
+                    onOpenApp = { app -> openApp(app) },
+                    onCreateAccount = { openApp(discoverStudyApps(context, emptyList()).singleOrNull()) },
+                    onImport = { openAction(VaultAction.Import) },
+                    onRefresh = { openAction(VaultAction.Refresh, it) },
+                    onConfirm = { openAction(VaultAction.Confirm, it) },
+                    onDiscard = { openAction(VaultAction.Discard, it) },
+                    onRotate = { openAction(VaultAction.Rotate) },
                     onLock = {
                         accounts = null
                         notice = null
                         work.clearError()
-                    },
-                    onAction = { next, account ->
-                        notice = null
-                        work.clearError()
-                        selected = account
-                        action = next
                     },
                 )
             }
@@ -200,58 +226,6 @@ private enum class VaultAction(val title: String, val button: String, val succes
 }
 
 @Composable
-private fun Vault(
-    accounts: List<StudyAccountV1>,
-    exactRecordsEnabled: Boolean,
-    onLock: () -> Unit,
-    onAction: (VaultAction, StudyAccountV1?) -> Unit,
-) {
-    Subheading("Vault")
-    TextButton(onClick = onLock) { Text("Lock vault") }
-    val saved = accounts.filterNot { it.pending }
-    for ((important, title) in listOf(true to "Important", false to "Low Priority")) {
-        Subheading(title)
-        val group = saved.filter { it.important == important }
-        if (group.isEmpty()) Text("No saved accounts.")
-        group.forEach { account ->
-            Text(account.reference.accountId)
-            Text(account.reference.enrolledOrigin, style = MaterialTheme.typography.bodySmall)
-            if (exactRecordsEnabled) {
-                TextButton(onClick = { onAction(VaultAction.Refresh, account) }) {
-                    Text("Refresh saved record")
-                }
-            }
-        }
-    }
-
-    val pending = accounts.filter { it.pending }
-    if (pending.isNotEmpty()) {
-        Subheading("Pending signups")
-        pending.forEach { account ->
-            Text(account.reference.accountId)
-            Text(account.reference.enrolledOrigin, style = MaterialTheme.typography.bodySmall)
-            Text(if (account.important) "Important" else "Low Priority")
-            Text("To resume, open the signup form and select UpSPA again.")
-            if (account.confirmable) {
-                TextButton(onClick = { onAction(VaultAction.Confirm, account) }) {
-                    Text("Confirm account creation")
-                }
-            }
-            TextButton(onClick = { onAction(VaultAction.Discard, account) }) { Text("Discard signup") }
-        }
-    }
-
-    Subheading("Add another account")
-    Text("To create a new account, open the fixture signup form and select UpSPA.")
-    if (exactRecordsEnabled) {
-        Button(onClick = { onAction(VaultAction.Import, null) }) { Text("Add an existing account") }
-    } else {
-        Text("Adding existing accounts and refreshing saved records are disabled in this build.")
-    }
-    TextButton(onClick = { onAction(VaultAction.Rotate, null) }) { Text("Change master password") }
-}
-
-@Composable
 private fun VaultActionScreen(
     action: VaultAction,
     account: StudyAccountV1?,
@@ -265,6 +239,8 @@ private fun VaultActionScreen(
     var accountId by remember(action) { mutableStateOf("") }
     var important by remember(action) { mutableStateOf(true) }
     var submitted by remember(action) { mutableStateOf(false) }
+    var exactInputError by remember(action) { mutableStateOf(false) }
+    val exactEdit = action == VaultAction.Import || action == VaultAction.Refresh
     Subheading(action.title)
     account?.let { Text(it.reference.accountId) }
     when (action) {
@@ -280,7 +256,9 @@ private fun VaultActionScreen(
             AccountFields(accountId, important, !busy, { accountId = it }, { important = it })
             Text("Enter the disposable account’s current website password.")
         }
-        VaultAction.Refresh -> Text("This changes the saved UpSPA record only. Use the website to change its password.")
+        VaultAction.Refresh -> Text(
+            "Change the password on the website first. Enter the current password here to update your saved UpSPA record.",
+        )
     }
     SecretEntry("Current master password", master, !busy) { master = it }
     when (action) {
@@ -289,8 +267,14 @@ private fun VaultActionScreen(
             SecretEntry("Confirm new master password", confirmation, !busy) { confirmation = it }
         }
         VaultAction.Import, VaultAction.Refresh ->
-            SecretEntry("Current website password", extra, !busy) { extra = it }
+            SecretEntry("Current website password", extra, !busy) {
+                extra = it
+                exactInputError = false
+            }
         else -> Unit
+    }
+    if (exactInputError) {
+        Text("The entered password must be valid text of up to 1,024 UTF-8 bytes.", color = MaterialTheme.colorScheme.error)
     }
     val ready = when (action) {
         VaultAction.Confirm -> submitted
@@ -300,10 +284,17 @@ private fun VaultActionScreen(
         VaultAction.Refresh -> extra.isNotEmpty()
     }
     Button(
-        enabled = !busy && ready && master.isNotEmpty(),
+        enabled = !busy && ready && master.isNotEmpty() && !exactInputError,
         onClick = {
+            val second = if (exactEdit) {
+                encodeExactStudyValue(extra) ?: run {
+                    exactInputError = true
+                    return@Button
+                }
+            } else {
+                extra.takeIf(String::isNotEmpty)?.secretBytes()
+            }
             val first = master.secretBytes()
-            val second = extra.takeIf(String::isNotEmpty)?.secretBytes()
             val third = confirmation.takeIf(String::isNotEmpty)?.secretBytes()
             val details = if (action == VaultAction.Import) {
                 StudyAccountInputV1(STUDY_FIXTURE_ORIGIN, accountId, important, fixturePolicy)
@@ -377,52 +368,69 @@ internal fun StudyAutofillUnlock(
         return
     }
 
-    Surface(Modifier.fillMaxSize()) {
-        StudyLayout(if (signup) "Create a study account" else "Sign in with UpSPA") {
-            Text(origin)
-            if (signup && enteringNewAccount) {
-                SignupDetails(work.busy) { accountId, important ->
-                    if (!mayProceed()) {
-                        onCancel()
-                    } else {
-                        val secret = unlockedMaster ?: return@SignupDetails
-                        val attempt = SecretBytes(secret.bytes.copyOf())
-                        work.run(attempt) { context ->
-                            val account = StudyAccountInputV1(origin, accountId, important, fixturePolicy)
-                            val staged = studyExecute(context, StudyCommandV1.PrepareSignup(attempt, account))
-                            if (staged !is StudyOutcomeV1.Updated) {
-                                work.report(staged)
-                                return@run
-                            }
-                            val listed = studyExecute(context, StudyCommandV1.ListAccounts(attempt))
-                            work.expectAccounts(listed) { refreshed ->
-                                val matching = refreshed.filter { it.reference.enrolledOrigin == origin && it.pending }
-                                candidates = matching
-                                enteringNewAccount = false
-                                matching.singleOrNull { it.reference.accountId == accountId }?.let(::fill)
-                            }
+    val accountContent: @Composable ColumnScope.() -> Unit = {
+        Text(origin, style = StudyAccessTheme.labelStyle)
+        if (signup && enteringNewAccount) {
+            SignupDetails(work.busy) { accountId, important ->
+                if (!mayProceed()) {
+                    onCancel()
+                } else {
+                    val secret = unlockedMaster ?: return@SignupDetails
+                    val attempt = SecretBytes(secret.bytes.copyOf())
+                    work.run(attempt) { context ->
+                        val account = StudyAccountInputV1(origin, accountId, important, fixturePolicy)
+                        val staged = studyExecute(context, StudyCommandV1.PrepareSignup(attempt, account))
+                        if (staged !is StudyOutcomeV1.Updated) {
+                            work.report(staged)
+                            return@run
+                        }
+                        val listed = studyExecute(context, StudyCommandV1.ListAccounts(attempt))
+                        work.expectAccounts(listed) { refreshed ->
+                            val matching = refreshed.filter { it.reference.enrolledOrigin == origin && it.pending }
+                            candidates = matching
+                            enteringNewAccount = false
+                            matching.singleOrNull { it.reference.accountId == accountId }?.let(::fill)
                         }
                     }
                 }
-                if (available.isNotEmpty()) {
-                    TextButton(enabled = !work.busy, onClick = { enteringNewAccount = false }) {
-                        Text("Back to pending signups")
-                    }
-                }
-            } else {
-                if (!signup && available.isEmpty()) Text("No saved accounts for this form.")
-                if (available.isNotEmpty()) Subheading(if (signup) "Resume a pending signup" else "Choose an account")
-                available.forEach { account ->
-                    Button(enabled = !work.busy, onClick = { fill(account) }) { Text(account.reference.accountId) }
-                }
-                if (signup) {
-                    TextButton(enabled = !work.busy, onClick = { enteringNewAccount = true }) {
-                        Text("Create another account")
-                    }
+            }
+            if (available.isNotEmpty()) {
+                TextButton(enabled = !work.busy, onClick = { enteringNewAccount = false }) {
+                    Text("Back to pending signups")
                 }
             }
-            WorkStatus(work)
-            TextButton(onClick = onCancel) { Text("Cancel") }
+        } else {
+            if (!signup && available.isEmpty()) Text("No saved accounts for this form.")
+            if (available.isNotEmpty()) Subheading(if (signup) "Resume a pending signup" else "Choose an account")
+            available.forEach { account ->
+                Button(enabled = !work.busy, onClick = { fill(account) }) { Text(account.reference.accountId) }
+            }
+            if (signup) {
+                TextButton(enabled = !work.busy, onClick = { enteringNewAccount = true }) {
+                    Text("Create another account")
+                }
+            }
+        }
+        AccessStatus(work.busy, work.error)
+        StudySheetCancel(onCancel)
+    }
+    if (signup) {
+        StudyAccessSheet {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                AccessHeading(
+                    if (origin == STUDY_FIXTURE_ORIGIN) "Create an account for $STUDY_FIXTURE_LABEL"
+                    else "Create an account",
+                )
+                accountContent()
+            }
+        }
+    } else {
+        Surface(Modifier.fillMaxSize()) {
+            StudyLayout("Sign in with UpSPA", content = accountContent)
         }
     }
 }
@@ -434,9 +442,7 @@ private fun SignupDetails(busy: Boolean, onSubmit: (String, Boolean) -> Unit) {
     var review by remember { mutableStateOf(false) }
     if (!review) {
         AccountFields(accountId, important, !busy, { accountId = it }, { important = it })
-        Button(enabled = !busy && accountId.isNotBlank(), onClick = { review = true }) {
-            Text("Review password settings")
-        }
+        AccessButton("Review password settings", !busy && accountId.isNotBlank()) { review = true }
     } else {
         Subheading("Password settings")
         Text(accountId)
@@ -445,7 +451,7 @@ private fun SignupDetails(busy: Boolean, onSubmit: (String, Boolean) -> Unit) {
         Text("${policy.minLen}–${policy.maxLen} characters using uppercase and lowercase letters, numbers, and symbols.")
         Text("Allowed symbols are ${policy.allowedSymbols}. Spaces are excluded.")
         Text("After UpSPA fills the form, submit it yourself. Confirm success in the UpSPA vault to save the account.")
-        Button(enabled = !busy, onClick = { onSubmit(accountId, important) }) { Text("Fill signup form") }
+        AccessButton("Fill out the form", !busy) { onSubmit(accountId, important) }
         TextButton(enabled = !busy, onClick = { review = false }) { Text("Back to account details") }
     }
 }

@@ -1,0 +1,306 @@
+package com.upspa.mobile.study
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import uniffi.upspa_mobile_ffi.StudyAccountV1
+
+private enum class VaultPage { Vault, Add, Apps }
+
+@Composable
+internal fun StudyVaultScreen(
+    accounts: List<StudyAccountV1>,
+    exactRecordsEnabled: Boolean,
+    apps: List<StudyAppCandidate>,
+    onOpenApp: (StudyAppCandidate) -> Unit,
+    onCreateAccount: () -> Unit,
+    onImport: () -> Unit,
+    onRefresh: (StudyAccountV1) -> Unit,
+    onConfirm: (StudyAccountV1) -> Unit,
+    onDiscard: (StudyAccountV1) -> Unit,
+    onRotate: () -> Unit,
+    onLock: () -> Unit,
+) {
+    var page by remember { mutableStateOf(VaultPage.Vault) }
+    var search by remember { mutableStateOf("") }
+    val focusManager = LocalFocusManager.current
+    val dismissPage = {
+        page = when (page) {
+            VaultPage.Apps -> VaultPage.Add
+            VaultPage.Add, VaultPage.Vault -> VaultPage.Vault
+        }
+    }
+
+    BackHandler(enabled = page != VaultPage.Vault, onBack = dismissPage)
+
+    when (page) {
+        VaultPage.Add -> AddAccountMenu(
+            exactRecordsEnabled = exactRecordsEnabled,
+            onCreateAccount = onCreateAccount,
+            onImport = onImport,
+            onFindApps = { page = VaultPage.Apps },
+            onBack = dismissPage,
+        )
+        VaultPage.Apps -> InstalledApps(apps, exactRecordsEnabled, onOpenApp, onImport, dismissPage)
+        VaultPage.Vault -> {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                VaultHeading("Vault")
+                VaultTextButton("Lock vault", onLock)
+            }
+
+            OutlinedTextField(
+                value = search,
+                onValueChange = { search = it },
+                label = { Text("Find an account") },
+                textStyle = StudyAccessTheme.bodyStyle,
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
+                shape = RoundedCornerShape(8.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = StudyAccessTheme.primary,
+                    unfocusedBorderColor = StudyAccessTheme.inactiveStroke,
+                    focusedLabelColor = StudyAccessTheme.primary,
+                ),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            VaultButton("Add account", { page = VaultPage.Add })
+
+            val query = search.trim()
+            val visible = if (query.isEmpty()) accounts else accounts.filter { account ->
+                account.reference.accountId.contains(query, ignoreCase = true) ||
+                    account.reference.enrolledOrigin.contains(query, ignoreCase = true)
+            }
+            val saved = visible.filterNot { it.pending }
+
+            SavedAccounts(
+                title = "Important",
+                accounts = saved.filter { it.important },
+                searching = query.isNotEmpty(),
+                exactRecordsEnabled = exactRecordsEnabled,
+                onRefresh = onRefresh,
+            )
+            SavedAccounts(
+                title = "Low Priority",
+                accounts = saved.filterNot { it.important },
+                searching = query.isNotEmpty(),
+                exactRecordsEnabled = exactRecordsEnabled,
+                onRefresh = onRefresh,
+            )
+            if (saved.isNotEmpty() && !exactRecordsEnabled) {
+                VaultDescription("Refreshing saved records is disabled in this study build.")
+            }
+
+            val pending = visible.filter { it.pending }
+            if (pending.isNotEmpty()) {
+                VaultHeading("Pending signups", section = true)
+                pending.forEach { account ->
+                    VaultCard {
+                        AccountDetails(account)
+                        VaultDescription(if (account.important) "Important" else "Low Priority")
+                        VaultDescription("To resume, open the signup form and choose UpSPA again.")
+                        if (account.confirmable) {
+                            VaultTextButton("Confirm account creation", { onConfirm(account) })
+                        }
+                        VaultTextButton("Discard signup", { onDiscard(account) })
+                    }
+                }
+            }
+            VaultTextButton("Change master password", onRotate)
+        }
+    }
+}
+
+@Composable
+private fun SavedAccounts(
+    title: String,
+    accounts: List<StudyAccountV1>,
+    searching: Boolean,
+    exactRecordsEnabled: Boolean,
+    onRefresh: (StudyAccountV1) -> Unit,
+) {
+    VaultHeading(title, section = true)
+    if (accounts.isEmpty()) {
+        VaultDescription(if (searching) "No matching accounts." else "No saved accounts.")
+    }
+    accounts.forEach { account ->
+        VaultCard {
+            AccountDetails(account)
+            VaultTextButton("Refresh saved record", { onRefresh(account) }, enabled = exactRecordsEnabled)
+        }
+    }
+}
+
+@Composable
+private fun AddAccountMenu(
+    exactRecordsEnabled: Boolean,
+    onCreateAccount: () -> Unit,
+    onImport: () -> Unit,
+    onFindApps: () -> Unit,
+    onBack: () -> Unit,
+) {
+    VaultHeading("Add an account")
+    VaultButton("Create a website account", onCreateAccount)
+    VaultButton("Find installed apps", onFindApps)
+    VaultButton("Add an existing account", onImport, enabled = exactRecordsEnabled)
+    if (!exactRecordsEnabled) {
+        VaultDescription("Saving an existing password is disabled in this study build.")
+    }
+    VaultTextButton("Back to vault", onBack)
+}
+
+@Composable
+private fun InstalledApps(
+    apps: List<StudyAppCandidate>,
+    exactRecordsEnabled: Boolean,
+    onOpenApp: (StudyAppCandidate) -> Unit,
+    onImport: () -> Unit,
+    onBack: () -> Unit,
+) {
+    var selected by remember { mutableStateOf<StudyAppCandidate?>(null) }
+    val current = selected?.takeIf { it in apps }
+    VaultHeading("Find installed apps")
+    if (current != null) {
+        VaultCard {
+            VaultCardTitle(current.label)
+            VaultDescription(current.origin)
+        }
+        VaultButton("Create a website account", { onOpenApp(current) })
+        VaultButton("Add an existing account", onImport, enabled = exactRecordsEnabled)
+        if (!exactRecordsEnabled) {
+            VaultDescription("Saving an existing password is disabled in this study build.")
+        }
+        VaultTextButton("Back to installed apps", { selected = null })
+    } else if (apps.isEmpty()) {
+        VaultDescription("No qualified installed apps without a saved account.")
+    } else {
+        VaultDescription("Choose an app to see available account actions.")
+        apps.forEach { app ->
+            OutlinedCard(
+                onClick = { selected = app },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(8.dp),
+                border = BorderStroke(1.dp, StudyAccessTheme.inactiveStroke),
+                colors = CardDefaults.outlinedCardColors(containerColor = StudyAccessTheme.background),
+            ) {
+                Column(
+                    modifier = Modifier.padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    VaultCardTitle(app.label)
+                    VaultDescription(app.origin)
+                }
+            }
+        }
+    }
+    VaultTextButton("Back to add account", onBack)
+}
+
+@Composable
+private fun AccountDetails(account: StudyAccountV1) {
+    VaultCardTitle(account.reference.accountId)
+    VaultDescription(account.reference.enrolledOrigin)
+}
+
+@Composable
+private fun VaultCard(content: @Composable ColumnScope.() -> Unit) {
+    OutlinedCard(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(8.dp),
+        border = BorderStroke(1.dp, StudyAccessTheme.inactiveStroke),
+        colors = CardDefaults.outlinedCardColors(containerColor = StudyAccessTheme.background),
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+            content = content,
+        )
+    }
+}
+
+@Composable
+private fun VaultHeading(text: String, section: Boolean = false) {
+    Text(
+        text,
+        style = if (section) StudyAccessTheme.descriptionStyle else StudyAccessTheme.titleStyle,
+        color = StudyAccessTheme.primary,
+        modifier = Modifier.semantics { heading() },
+    )
+}
+
+@Composable
+private fun VaultCardTitle(text: String) {
+    Text(
+        text,
+        color = StudyAccessTheme.primary,
+        style = StudyAccessTheme.bodyStyle.copy(fontWeight = FontWeight.SemiBold),
+    )
+}
+
+@Composable
+private fun VaultDescription(text: String) {
+    Text(
+        text,
+        color = StudyAccessTheme.text,
+        style = StudyAccessTheme.bodyStyle.copy(fontSize = 16.sp, lineHeight = 22.sp),
+    )
+}
+
+@Composable
+private fun VaultButton(text: String, onClick: () -> Unit, enabled: Boolean = true) {
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        shape = RoundedCornerShape(8.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = StudyAccessTheme.primary,
+            disabledContainerColor = StudyAccessTheme.inactive,
+            disabledContentColor = StudyAccessTheme.primary.copy(alpha = 0.60f),
+        ),
+    ) { Text(text, style = StudyAccessTheme.inputStyle) }
+}
+
+@Composable
+private fun VaultTextButton(text: String, onClick: () -> Unit, enabled: Boolean = true) {
+    TextButton(
+        onClick = onClick,
+        enabled = enabled,
+        colors = ButtonDefaults.textButtonColors(contentColor = StudyAccessTheme.primary),
+    ) { Text(text, style = StudyAccessTheme.labelStyle) }
+}

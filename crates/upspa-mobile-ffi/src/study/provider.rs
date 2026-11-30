@@ -575,6 +575,41 @@ mod tests {
     }
 
     #[test]
+    fn exact_ciphertext_authenticates_the_account_id_and_record_version() {
+        let mut rng = ChaCha20Rng::seed_from_u64(20);
+        let profile = Profile::setup(b"fixture master", &mut rng);
+        let unlocked = profile.unlock(b"fixture master", &mut rng).unwrap();
+        let account = super::super::tests::input("one@example.invalid");
+        let value = " exact fixture λ ".as_bytes();
+        let mut record =
+            Record::import_exact(account.clone(), profile.uid, &unlocked.k0, value, &mut rng)
+                .unwrap();
+        let ProviderCredential::Exact { ciphertext, .. } = &record.credential else {
+            panic!("expected an exact record");
+        };
+        let ciphertext = ciphertext.clone();
+        let opened = Zeroizing::new(
+            record
+                .open_exact(profile.uid, &unlocked.k0, &ciphertext)
+                .unwrap(),
+        );
+        assert!(opened.bytes == value);
+
+        // Exercise the inner AEAD independently of the enclosing record authenticator.
+        record.account.account_id = "two@example.invalid".to_owned();
+        assert_eq!(
+            record.open_exact(profile.uid, &unlocked.k0, &ciphertext),
+            Err(Failure::InvalidState)
+        );
+        record.account = account;
+        record.version += 1;
+        assert_eq!(
+            record.open_exact(profile.uid, &unlocked.k0, &ciphertext),
+            Err(Failure::InvalidState)
+        );
+    }
+
+    #[test]
     fn provider_checks_the_signature_and_logical_revision_before_rotation() {
         let mut rng = ChaCha20Rng::seed_from_u64(19);
         let master = b"fixture master";

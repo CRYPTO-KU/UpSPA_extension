@@ -116,7 +116,7 @@ internal fun StudySetupScreens(
 
     when (step) {
         SetupStep.Password -> SetupPage(
-            title = "Create an account",
+            title = "Set up UpSPA",
             description = "This is the only password you must remember.",
             actions = {
                 AccessButton("Check your password", longEnough && matches, onClick = ::checkPassword)
@@ -148,7 +148,7 @@ internal fun StudySetupScreens(
             }
         }
         SetupStep.Checklist -> SetupPage(
-            title = "Create an account",
+            title = "Set up UpSPA",
             description = "Make sure your password does not include personal information.",
             actions = {
                 AccessButton("Confirm", checked.all { it }) { step = SetupStep.Review }
@@ -183,7 +183,7 @@ internal fun StudySetupScreens(
             title = "You're ready to start",
             description = "Your UpSPA account will be saved on this device.",
             actions = {
-                AccessButton("Create Account", !busy && password.isNotEmpty()) {
+                AccessButton("Create UpSPA profile", !busy && password.isNotEmpty()) {
                     val master = SecretBytes(password.encodeToByteArray())
                     val repeated = SecretBytes(confirmation.encodeToByteArray())
                     password = ""
@@ -296,6 +296,34 @@ internal fun StudyUnlockSheet(
         onSubmit(value)
     }
 
+    StudyAccessSheet {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            StudyUnlockMark()
+            AccessHeading(title)
+        }
+        Spacer(Modifier.height(12.dp))
+        Text(origin, Modifier.fillMaxWidth(), StudyAccessTheme.primary, style = StudyAccessTheme.labelStyle)
+        Spacer(Modifier.height(12.dp))
+        AccessPasswordField(
+            label = "Master Password",
+            value = password,
+            enabled = !busy,
+            keyboardActions = KeyboardActions(onDone = { submit() }),
+        ) { password = it }
+        AccessStatus(busy, error)
+        Spacer(Modifier.height(20.dp))
+        AccessButton(title, ready, onClick = ::submit)
+        Spacer(Modifier.height(10.dp))
+        StudySheetCancel(onCancel)
+    }
+}
+
+@Composable
+internal fun StudyAccessSheet(content: @Composable ColumnScope.() -> Unit) {
     Box(
         modifier = Modifier.fillMaxSize().statusBarsPadding(),
         contentAlignment = Alignment.BottomCenter,
@@ -303,6 +331,7 @@ internal fun StudyUnlockSheet(
         Surface(
             modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth(),
             color = StudyAccessTheme.background,
+            contentColor = StudyAccessTheme.text,
             shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp),
         ) {
             Column(
@@ -310,43 +339,26 @@ internal fun StudyUnlockSheet(
                     .verticalScroll(rememberScrollState()).padding(horizontal = 24.dp)
                     .padding(top = 24.dp, bottom = 20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    StudyUnlockMark()
-                    AccessHeading(title)
-                }
-                Spacer(Modifier.height(12.dp))
-                Text(origin, Modifier.fillMaxWidth(), StudyAccessTheme.primary, style = StudyAccessTheme.labelStyle)
-                Spacer(Modifier.height(12.dp))
-                AccessPasswordField(
-                    label = "Master Password",
-                    value = password,
-                    enabled = !busy,
-                    keyboardActions = KeyboardActions(onDone = { submit() }),
-                ) { password = it }
-                AccessStatus(busy, error)
-                Spacer(Modifier.height(20.dp))
-                AccessButton(title, ready, onClick = ::submit)
-                Spacer(Modifier.height(10.dp))
-                TextButton(onClick = onCancel) {
-                    Text(
-                        "Cancel",
-                        color = StudyAccessTheme.primary,
-                        style = StudyAccessTheme.buttonStyle,
-                        textDecoration = TextDecoration.Underline,
-                    )
-                }
-            }
+                content = content,
+            )
         }
     }
 }
 
 @Composable
-private fun AccessHeading(title: String) {
+internal fun StudySheetCancel(onCancel: () -> Unit) {
+    TextButton(onClick = onCancel) {
+        Text(
+            "Cancel",
+            color = StudyAccessTheme.primary,
+            style = StudyAccessTheme.buttonStyle,
+            textDecoration = TextDecoration.Underline,
+        )
+    }
+}
+
+@Composable
+internal fun AccessHeading(title: String) {
     Text(title, Modifier.semantics { heading() }, StudyAccessTheme.text, style = StudyAccessTheme.titleStyle)
 }
 
@@ -400,7 +412,7 @@ private fun AccessPasswordField(
 }
 
 @Composable
-private fun AccessButton(label: String, enabled: Boolean, outlined: Boolean = false, onClick: () -> Unit) {
+internal fun AccessButton(label: String, enabled: Boolean, outlined: Boolean = false, onClick: () -> Unit) {
     Button(
         onClick = onClick,
         enabled = enabled,
@@ -417,7 +429,7 @@ private fun AccessButton(label: String, enabled: Boolean, outlined: Boolean = fa
 }
 
 @Composable
-private fun AccessStatus(busy: Boolean, error: String?) {
+internal fun AccessStatus(busy: Boolean, error: String?) {
     val status = if (busy) "Working…" else error ?: return
     Text(
         status,

@@ -61,12 +61,36 @@ The study package is `com.upspa.mobile.study`. The separate fixture package is
 
 | Task | Facilitator steps and pass condition |
 | --- | --- |
-| Set up UpSPA | Open **UpSPA Study**, enter and confirm a fresh study master password, and tap **Check your password**. Complete all four checklist items and tap **Confirm**. Review the profile and tap **Create Account**. Enable Autofill when prompted, then return to UpSPA and check that it is enabled. |
-| Create a website account | In the fixture menu open **Study fixture · Create account**. Focus a field and select the generic UpSPA entry. Unlock, enter a disposable identifier, choose a priority, and review the password settings. Verify all three target fields fill. Tap **Create fixture account** yourself and wait for the fixture success message. Return to the UpSPA vault, unlock, and confirm the pending signup. Repeat with the other priority. |
+| Set up UpSPA | Open **UpSPA Study**, enter and confirm a fresh study master password, and tap **Check your password**. Complete all four checklist items and tap **Confirm**. Review the profile and tap **Create UpSPA profile**. Enable Autofill when prompted, then return to UpSPA and check that it is enabled. |
+| Create a website account | Open the fixture from **Vault → Add account → Create a website account**, or open it directly. Select **Study fixture · Create account**, focus a field, choose UpSPA, and unlock. In **Create an account for Study fixture**, enter a disposable identifier, choose priority, and review the password settings. Tap **Fill out the form**, verify all three target fields fill, and tap **Create fixture account** yourself. Wait for fixture success before confirming the pending signup in the vault. Repeat with the other priority. |
 | Sign in | Open **Study fixture · Sign in**. Choose UpSPA, unlock, and select the intended account if there is more than one. Check the correct identifier fills and tap **Sign in to fixture** yourself. Fixture success verifies the supplied value against the verifier recorded at signup. |
-| Add an existing account | Disabled in this build pending independent review of the exact-password record and storage boundary. |
-| Refresh a saved record | Disabled by the same review gate. After approval, verify on the next sign-in after restart and confirm that only the selected UpSPA record changes. |
+| Add an existing account | **Vault → Add account → Add an existing account** is visible and disabled. After independent storage review and enablement, enter the disposable account details, exact current website password, and master password. Verify sign-in after restarting UpSPA. |
+| Refresh a saved record | **Refresh saved record** in the account card is disabled by the same gate. After enablement, change the password on the website, then select the account in UpSPA and enter the exact current value. Verify successful sign-in after restarting UpSPA and verify a second account at the same origin is unchanged. |
+| Find installed apps | In a fresh vault choose **Add account → Find installed apps → Study fixture**. **Create a website account** opens the fixture menu. **Add an existing account** reflects the same review gate as manual import. Once a fixture account is saved, discovery hides that service. The direct create action stays available for a second account. |
 | Change the master password | In the unlocked vault choose **Change master password**. Enter the current password, enter and confirm the replacement, and reopen the vault with the replacement. Verify the old password is rejected and both previously enrolled fixture accounts still sign in after force-stop and relaunch. |
+
+## Account flow implementation and qualification
+
+1. **Study fixture workflows.** The vault supports search, Important and Low Priority groups,
+   pending signup confirmation, and a qualified installed-app picker. Discovery checks the
+   preapproved fixture package, pinned signer, both fixture form declarations, and exact
+   launcher. Opening the fixture passes no account data and uses a separate Android task.
+   Complete signup with a fresh platform Autofill request. The Compose signup sheet reuses
+   the existing Android study components. [Android package visibility](https://developer.android.com/training/package-visibility/declaring)
+2. **Exact-value import and refresh.** Keep participant actions disabled until the record and
+   Keystore storage review below is approved. Automated tests exercise exact Unicode and
+   whitespace, malformed input, conflicting and stale writes, and another account's isolation.
+   After approval, use a disposable qualified service that lets the participant change the
+   website password, or seed a stale fixture record with a qualification harness. The fixture's
+   participant forms currently support account creation and sign-in.
+3. **Real apps and remaining visual designs.** Port the remaining Figma details when the
+   source layers and assets are available. Separately qualify each real service and form
+   before adding it to the picker or Autofill allowlist. The password refresh flow starts in
+   the UpSPA vault. An OEM sidebar shortcut requires study-device qualification.
+
+The Figma Starter limit blocked detailed inspection of the account-flow frames during this
+checkpoint. The PDF describes the workflows. The vault and signup use the existing study
+components pending the detailed Figma port.
 
 ## Preflight and negative checks
 
@@ -86,6 +110,9 @@ The study package is `com.upspa.mobile.study`. The separate fixture package is
   chooses to discard it.
 - Keep **Important** and **Low Priority** records independent. Test two accounts on the same
   form, choose each in turn, and verify that each signs in with its own identifier and password.
+- From **Find installed apps**, confirm that builds with an absent or mismatched fixture do not
+  list a candidate. Opening a discovered fixture should show its menu and require a fresh
+  signup request and unlock.
 - Check that UpSPA never presses a submit button and that ordinary app logs contain no task
   passwords, identifiers, or website payloads.
 
@@ -118,6 +145,13 @@ and Done opened the checklist for matching valid inputs. Review showed a masked 
 **Edit Account Credentials** returned to the form. The protected sheet rejected a wrong master
 password, **Cancel** left the fixture fields empty, and a valid unlock supported manual signup
 and successful sign-in. Both Android app unit suites passed with 69 tests each.
+
+For the account-flow checkpoint, both Android app unit suites passed with 75 tests each, and
+`cargo test --locked -p upspa-mobile-ffi` passed all 42 tests. An isolated discovery test
+failed when the signer match was removed. On the same emulator, discovery opened the signed
+fixture, the UpSPA launcher returned to the locked vault, and pending signup survived an app
+restart. Manual submission, vault confirmation, search, hiding the saved service in discovery,
+and sign-in passed. Import and refresh controls stayed disabled during the smoke test.
 
 The UI checkpoint ran this narrower command with the local fixture certificate.
 

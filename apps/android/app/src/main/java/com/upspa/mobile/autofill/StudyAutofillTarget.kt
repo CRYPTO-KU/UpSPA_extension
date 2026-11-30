@@ -4,14 +4,14 @@ import android.app.assist.AssistStructure
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
-import android.content.pm.Signature
 import android.os.Build
 import com.upspa.mobile.BuildConfig
 import java.security.MessageDigest
 
 internal const val STUDY_FIXTURE_ORIGIN = "https://study-fixture.upspa.invalid"
-private const val FIXTURE_PACKAGE = "com.upspa.mobile.fixtures"
-private const val ORIGIN_METADATA = "$FIXTURE_PACKAGE.STUDY_ORIGIN"
+internal const val STUDY_FIXTURE_LABEL = "Study fixture"
+internal const val STUDY_FIXTURE_PACKAGE = "com.upspa.mobile.fixtures"
+private const val ORIGIN_METADATA = "$STUDY_FIXTURE_PACKAGE.STUDY_ORIGIN"
 
 internal enum class StudyFillPurpose { SIGN_IN, SIGN_UP }
 
@@ -40,7 +40,7 @@ internal data class StudyForm(
 }
 
 private val studyForms = mapOf(
-    "$FIXTURE_PACKAGE.StudySignInActivity" to StudyForm(
+    "$STUDY_FIXTURE_PACKAGE.StudySignInActivity" to StudyForm(
         StudyFillPurpose.SIGN_IN,
         FieldClassifier.ScreenIntent.LOGIN,
         listOf(
@@ -48,7 +48,7 @@ private val studyForms = mapOf(
             "login_password" to FieldClassifier.Role.PASSWORD_CURRENT,
         ),
     ),
-    "$FIXTURE_PACKAGE.StudySignUpActivity" to StudyForm(
+    "$STUDY_FIXTURE_PACKAGE.StudySignUpActivity" to StudyForm(
         StudyFillPurpose.SIGN_UP,
         FieldClassifier.ScreenIntent.REGISTRATION,
         listOf(
@@ -67,18 +67,10 @@ internal fun verifyStudyForm(
     // API 31 added an authentication result that the framework fills once without caching.
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
     val component = structure.activityComponent ?: return null
-    if (component.packageName != FIXTURE_PACKAGE || component.className !in studyForms) return null
+    if (component.packageName != STUDY_FIXTURE_PACKAGE || component.className !in studyForms) return null
     val packageManager = context.packageManager
     return try {
-        val activity = packageManager.getActivityInfo(component, PackageManager.GET_META_DATA)
-        if (activity.exported || activity.targetActivity != null) return null
-        val form = studyFormForIdentity(
-            component.packageName,
-            component.className,
-            activity.metaData?.getString(ORIGIN_METADATA),
-            BuildConfig.STUDY_FIXTURE_CERT_SHA256,
-            packageManager.fixtureSigner()?.sha256(),
-        ) ?: return null
+        val form = packageManager.verifiedFixtureForm(component, packageManager.studyFixtureSigner()) ?: return null
         form.qualify(
             structure.windowNodeCount,
             native = { structure.getWindowNodeAt(0).rootViewNode.hasOnlyNativeNodes() },
@@ -91,6 +83,27 @@ internal fun verifyStudyForm(
     }
 }
 
+internal fun PackageManager.hasVerifiedFixtureForms(actualSigner: String?): Boolean =
+    studyForms.keys.all { className ->
+        verifiedFixtureForm(ComponentName(STUDY_FIXTURE_PACKAGE, className), actualSigner) != null
+    }
+
+private fun PackageManager.verifiedFixtureForm(component: ComponentName, actualSigner: String?): StudyForm? {
+    val activity = getActivityInfo(component, PackageManager.GET_META_DATA)
+    if (activity.name != component.className || activity.packageName != component.packageName ||
+        !activity.enabled || !activity.applicationInfo.enabled || activity.exported || activity.targetActivity != null
+    ) {
+        return null
+    }
+    return studyFormForIdentity(
+        activity.packageName,
+        activity.name,
+        activity.metaData?.getString(ORIGIN_METADATA),
+        BuildConfig.STUDY_FIXTURE_CERT_SHA256,
+        actualSigner,
+    )
+}
+
 /** Permission and shape checks separated from Android PackageManager for regression tests. */
 internal fun studyFormForIdentity(
     packageName: String,
@@ -99,24 +112,21 @@ internal fun studyFormForIdentity(
     expectedSigner: String,
     actualSigner: String?,
 ): StudyForm? {
-    if (packageName != FIXTURE_PACKAGE || declaredOrigin != STUDY_FIXTURE_ORIGIN) return null
-    if (expectedSigner.length != 64 || !expectedSigner.equals(actualSigner, ignoreCase = true)) {
-        return null
-    }
+    if (packageName != STUDY_FIXTURE_PACKAGE || declaredOrigin != STUDY_FIXTURE_ORIGIN) return null
+    if (!matchesStudyFixtureSigner(expectedSigner, actualSigner)) return null
     return studyForms[className]
 }
 
-@Suppress("DEPRECATION")
-private fun PackageManager.fixtureSigner(): Signature? =
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-        getPackageInfo(FIXTURE_PACKAGE, PackageManager.GET_SIGNING_CERTIFICATES)
-            .signingInfo?.apkContentsSigners?.singleOrNull()
-    } else {
-        getPackageInfo(FIXTURE_PACKAGE, PackageManager.GET_SIGNATURES).signatures?.singleOrNull()
-    }
+internal fun matchesStudyFixtureSigner(expected: String, actual: String?): Boolean =
+    expected.length == 64 && expected.equals(actual, ignoreCase = true)
 
-private fun Signature.sha256(): String = MessageDigest.getInstance("SHA-256")
-    .digest(toByteArray()).joinToString("") { "%02x".format(it) }
+@Suppress("DEPRECATION")
+internal fun PackageManager.studyFixtureSigner(): String? {
+    val certificate = getPackageInfo(STUDY_FIXTURE_PACKAGE, PackageManager.GET_SIGNING_CERTIFICATES)
+        .signingInfo?.apkContentsSigners?.singleOrNull() ?: return null
+    return MessageDigest.getInstance("SHA-256").digest(certificate.toByteArray())
+        .joinToString("") { "%02x".format(it) }
+}
 
 private fun AssistStructure.ViewNode.hasOnlyNativeNodes(): Boolean {
     if (webDomain != null || htmlInfo != null || className == "android.webkit.WebView" ||

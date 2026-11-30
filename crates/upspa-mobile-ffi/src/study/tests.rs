@@ -6,10 +6,16 @@ const ORIGIN: &str = "https://study-fixture.upspa.invalid";
 const MASTER: &[u8] = b"fixture master one";
 const NEW_MASTER: &[u8] = b"fixture master two";
 
+#[derive(Clone, Copy)]
+enum CommitRejection {
+    Unavailable,
+    Conflict,
+}
+
 #[derive(Default)]
 struct MemoryStorage {
     snapshot: Mutex<Option<StudySnapshotV1>>,
-    reject_commit: Mutex<bool>,
+    reject_commit: Mutex<Option<CommitRejection>>,
 }
 
 impl StudyStorageV1 for MemoryStorage {
@@ -26,9 +32,12 @@ impl StudyStorageV1 for MemoryStorage {
                 expected_revision,
                 mut next,
             } => {
-                if *self.reject_commit.lock().unwrap() {
+                if let Some(rejection) = *self.reject_commit.lock().unwrap() {
                     next.payload.zeroize();
-                    return StudyStorageReplyV1::Unavailable;
+                    return match rejection {
+                        CommitRejection::Unavailable => StudyStorageReplyV1::Unavailable,
+                        CommitRejection::Conflict => StudyStorageReplyV1::Conflict,
+                    };
                 }
                 if stored.as_ref().map(|s| s.revision) != expected_revision {
                     next.payload.zeroize();
@@ -186,12 +195,12 @@ fn signup_commit_is_required_and_pending_survives_engine_restart() {
         Err(Failure::InvalidState)
     );
 
-    *engine.storage.reject_commit.lock().unwrap() = true;
+    *engine.storage.reject_commit.lock().unwrap() = Some(CommitRejection::Unavailable);
     assert_eq!(
         engine.run(fill(MASTER, prepared.clone(), StudyFormV1::SignUp)),
         Err(Failure::StorageUnavailable)
     );
-    *engine.storage.reject_commit.lock().unwrap() = false;
+    *engine.storage.reject_commit.lock().unwrap() = None;
 
     // Discard all volatile engine state. Only the durable provider port is reused.
     let mut engine = TestEngine {
@@ -286,9 +295,9 @@ fn master_rotation_commits_all_or_nothing_and_keeps_account_values() {
         confirmation: secret(NEW_MASTER),
     };
 
-    *engine.storage.reject_commit.lock().unwrap() = true;
+    *engine.storage.reject_commit.lock().unwrap() = Some(CommitRejection::Unavailable);
     assert_eq!(engine.run(rotate()), Err(Failure::StorageUnavailable));
-    *engine.storage.reject_commit.lock().unwrap() = false;
+    *engine.storage.reject_commit.lock().unwrap() = None;
     assert_eq!(
         engine.run(fill(NEW_MASTER, saved.clone(), StudyFormV1::SignIn)),
         Err(Failure::WrongMaster)
@@ -308,48 +317,136 @@ fn master_rotation_commits_all_or_nothing_and_keeps_account_values() {
 }
 
 #[test]
-fn exact_records_require_review_and_preserve_entered_bytes_when_exercised() {
-    const ORIGINAL: &[u8] = " fixture password λ ".as_bytes();
-    const REFRESHED: &[u8] = "  replacement β  ".as_bytes();
-    let import = || StudyCommandV1::ImportExact {
-        master: secret(MASTER),
-        account: input("import@example.invalid"),
-        entered: secret(ORIGINAL),
-    };
+fn participant_contract_rejects_exact_import_and_refresh() {
     let mut engine = TestEngine::new(false);
-    assert_eq!(engine.run(import()), Err(Failure::ExactRecordsDisabled));
-    assert!(engine.accounts(MASTER).is_empty());
+    let (saved, original) = engine.activate("saved@example.invalid");
+    let storage: Arc<dyn StudyStorageV1> = Arc::new(engine.storage);
+    assert_eq!(
+        study_execute_v1(Arc::clone(&storage), StudyCommandV1::Status),
+        StudyOutcomeV1::Status {
+            initialized: true,
+            exact_records_enabled: false,
+        }
+    );
+    for command in [
+        import_exact("import@example.invalid", b"fixture import"),
+        refresh_exact(saved.clone(), b"fixture refresh"),
+    ] {
+        assert_eq!(
+            study_execute_v1(Arc::clone(&storage), command),
+            StudyOutcomeV1::Rejected {
+                reason: Failure::ExactRecordsDisabled,
+            }
+        );
+    }
+    let unchanged = filled(Ok(study_execute_v1(
+        storage,
+        fill(MASTER, saved, StudyFormV1::SignIn),
+    )));
+    assert!(unchanged.bytes == original.bytes);
+}
 
-    // Internal conformance exercise, independent of the always-disabled participant build.
+#[test]
+fn exact_refresh_preserves_the_committed_value_across_restart() {
+    const ORIGINAL: &[u8] = " fixture password λ ".as_bytes();
+    const REFRESHED: &[u8] = "  replacement β 🐈  ".as_bytes();
+    const OTHER: &[u8] = "other fixture account".as_bytes();
+
+    // Exercise sealed records through the internal engine. Participant commands stay disabled.
     let mut engine = TestEngine::new(true);
-    assert_eq!(engine.run(import()), Ok(StudyOutcomeV1::Updated));
+    assert_eq!(
+        engine.run(import_exact("import@example.invalid", ORIGINAL)),
+        Ok(StudyOutcomeV1::Updated)
+    );
+    assert_eq!(
+        engine.run(import_exact("other@example.invalid", OTHER)),
+        Ok(StudyOutcomeV1::Updated)
+    );
     let mut engine = TestEngine {
         storage: engine.storage,
         rng: ChaCha20Rng::seed_from_u64(17),
         exact: true,
     };
-    let account = engine.accounts(MASTER).pop().unwrap();
-    assert!(account.important && !account.pending);
-    let current = account.reference;
+    let accounts = engine.accounts(MASTER);
+    assert!(accounts[0].important && !accounts[0].pending);
+    let current = accounts[0].reference.clone();
+    let other = accounts[1].reference.clone();
     let original = filled(engine.run(fill(MASTER, current.clone(), StudyFormV1::PasswordStep)));
     assert!(original.bytes == ORIGINAL);
 
-    let refresh = || StudyCommandV1::RefreshExact {
-        master: secret(MASTER),
-        account: current.clone(),
-        entered: secret(REFRESHED),
-    };
-    assert_eq!(engine.run(refresh()), Ok(StudyOutcomeV1::Updated));
-    assert_eq!(engine.run(refresh()), Err(Failure::StaleRecord));
-
+    *engine.storage.reject_commit.lock().unwrap() = Some(CommitRejection::Conflict);
+    assert_eq!(
+        engine.run(refresh_exact(current.clone(), REFRESHED)),
+        Err(Failure::StorageConflict)
+    );
+    *engine.storage.reject_commit.lock().unwrap() = None;
     let mut engine = TestEngine {
         storage: engine.storage,
         rng: ChaCha20Rng::seed_from_u64(18),
         exact: true,
     };
-    let updated = engine.accounts(MASTER).pop().unwrap().reference;
+    assert!(
+        filled(engine.run(fill(MASTER, current.clone(), StudyFormV1::SignIn))).bytes == ORIGINAL
+    );
+    assert_eq!(
+        engine.run(refresh_exact(current.clone(), REFRESHED)),
+        Ok(StudyOutcomeV1::Updated)
+    );
+    assert_eq!(
+        engine.run(refresh_exact(current.clone(), b"stale fixture update")),
+        Err(Failure::StaleRecord)
+    );
+
+    let mut engine = TestEngine {
+        storage: engine.storage,
+        rng: ChaCha20Rng::seed_from_u64(19),
+        exact: true,
+    };
+    let updated = engine.accounts(MASTER)[0].reference.clone();
     assert_eq!(current.record_id, updated.record_id);
-    assert!(current.version < updated.version);
+    assert_eq!(current.version + 1, updated.version);
     let refreshed = filled(engine.run(fill(MASTER, updated, StudyFormV1::SignIn)));
     assert!(refreshed.bytes == REFRESHED);
+    let unmodified = filled(engine.run(fill(MASTER, other, StudyFormV1::SignIn)));
+    assert!(unmodified.bytes == OTHER);
+}
+
+#[test]
+fn malformed_utf8_cannot_create_or_replace_an_exact_record() {
+    const ACCOUNT: &str = "import@example.invalid";
+    const ORIGINAL: &[u8] = "fixture password λ".as_bytes();
+    const INVALID_UTF8: &[u8] = &[0xED, 0xA0, 0x80]; // Encoded surrogate.
+    let mut engine = TestEngine::new(true);
+    assert_eq!(
+        engine.run(import_exact(ACCOUNT, INVALID_UTF8)),
+        Err(Failure::InvalidInput)
+    );
+    assert!(engine.accounts(MASTER).is_empty());
+    assert_eq!(
+        engine.run(import_exact(ACCOUNT, ORIGINAL)),
+        Ok(StudyOutcomeV1::Updated)
+    );
+    let reference = engine.accounts(MASTER).pop().unwrap().reference;
+    assert_eq!(
+        engine.run(refresh_exact(reference.clone(), INVALID_UTF8)),
+        Err(Failure::InvalidInput)
+    );
+    let unchanged = filled(engine.run(fill(MASTER, reference, StudyFormV1::SignIn)));
+    assert!(unchanged.bytes == ORIGINAL);
+}
+
+fn import_exact(account_id: &str, value: &[u8]) -> StudyCommandV1 {
+    StudyCommandV1::ImportExact {
+        master: secret(MASTER),
+        account: input(account_id),
+        entered: secret(value),
+    }
+}
+
+fn refresh_exact(account: StudyAccountRefV1, value: &[u8]) -> StudyCommandV1 {
+    StudyCommandV1::RefreshExact {
+        master: secret(MASTER),
+        account,
+        entered: secret(value),
+    }
 }
