@@ -118,6 +118,10 @@ components pending the detailed Figma port.
 
 ## Qualification record
 
+The [Android browser-study parity plan](android-browser-study-parity.md) tracks the
+website and official-app candidates and explains how to run the separate Overleaf
+metadata probe.
+
 | Surface | Build scope | Physical phone result |
 | --- | --- | --- |
 | Signed native signup and sign-in fixtures | Two exact native activities with a pinned signing certificate, signed metadata for `https://study-fixture.upspa.invalid`, and an exact field allowlist. The fixture simulates site verification with salted PBKDF2 verifiers. The alias is a local test identity. | Pending |

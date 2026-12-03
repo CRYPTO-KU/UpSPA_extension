@@ -16,6 +16,11 @@ android {
     }
 
     buildTypes {
+        create("qualification") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".qualification"
+            versionNameSuffix = "-qualification"
+        }
         release {
             isMinifyEnabled = false
         }
@@ -35,4 +40,5 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.ktx)
     implementation(libs.material)
+    "testQualificationImplementation"(libs.junit)
 }

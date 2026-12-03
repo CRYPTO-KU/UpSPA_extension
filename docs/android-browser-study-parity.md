@@ -1,0 +1,204 @@
+# Android support for browser-study services
+
+The implementation starts on `ozan/mobile-prototype` at `4b29ed1`.
+The service reference is `UpSPA_Extension_User_Study_Version` at
+`5a3480bff9e0555865d314ec5813c853ab26ac49`, using
+`packages/extension/src/shared/supportedSites.ts`, `docs/SUPPORTED_SITES.md`,
+and the live pilot in `docs/USER_STUDY.md`.
+
+## Implementation status
+
+| Surface | Status |
+| --- | --- |
+| Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
+| Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
+| Study websites | Credential delivery is disabled. The Overleaf login page loaded in Chrome 133 on an Android 16 emulator during a manual check. Qualification requires a current Chrome build and verified request identity. |
+| Official Android apps | Credential delivery is disabled. Package listings and published associations identify candidates. Installed signing evidence and individual forms need qualification. |
+| Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
+
+[Study facilitator guide](android-study-facilitator.md) · [Overleaf supported browsers](https://docs.overleaf.com/troubleshooting-and-support/supported-browsers)
+
+## Coverage
+
+The registry defines 28 candidate services. D&R signup and sign-in and Gmail import
+and sign-in are the browser pilot's live tasks. Gmail password change is optional.
+Overleaf is the first Android website candidate and Spotify is the next candidate with
+distinct signup and login origins. e-Devlet remains detection-only with synthetic inputs.
+
+The origin in this table describes the browser study's enrollment namespace. Match and
+qualify each live form separately, including when signup, sign-in and password change
+occur at different origins. Reuse the maintained Rust encoder and validation contracts.
+The browser study supplies flow and policy evidence. Existing generated records from that
+study require a separate compatibility decision before reuse.
+
+| Service | Browser-study enrolled origin | First-party Android candidate |
+| --- | --- | --- |
+| Google / Gmail | `https://accounts.google.com` | Gmail [`com.google.android.gm`](https://play.google.com/store/apps/details?id=com.google.android.gm) |
+| Apple Account / iCloud | `https://account.apple.com` | Apple documents browser access. [Apple Support](https://support.apple.com/en-us/111001) |
+| Facebook | `https://www.facebook.com` | [`com.facebook.katana`](https://play.google.com/store/apps/details?id=com.facebook.katana) |
+| Instagram | `https://www.instagram.com` | [`com.instagram.android`](https://play.google.com/store/apps/details?id=com.instagram.android) |
+| Overleaf | `https://www.overleaf.com` | Overleaf directs mobile users to its website. [Overleaf mobile guidance](https://www.overleaf.com/learn/how-to/Can_I_use_Overleaf_on_an_iPad_or_other_mobile_devices%3F) |
+| LinkedIn | `https://www.linkedin.com` | [`com.linkedin.android`](https://play.google.com/store/apps/details?id=com.linkedin.android) |
+| GitHub | `https://github.com` | [`com.github.android`](https://play.google.com/store/apps/details?id=com.github.android) |
+| n11 | `https://www.n11.com` | [`com.dmall.mfandroid`](https://play.google.com/store/apps/details?id=com.dmall.mfandroid) |
+| Biletinial | `https://biletinial.com` | [`com.DijitalSahne.Biletinial`](https://play.google.com/store/apps/details?id=com.DijitalSahne.Biletinial) |
+| Stack Overflow | `https://stackoverflow.com` | Former Android app discontinued. [Stack Exchange](https://meta.stackexchange.com/questions/154797/do-stack-overflow-and-other-stack-exchange-sites-have-an-app-i-can-use) |
+| Reddit | `https://www.reddit.com` | [`com.reddit.frontpage`](https://play.google.com/store/apps/details?id=com.reddit.frontpage) |
+| Discord | `https://discord.com` | [`com.discord`](https://play.google.com/store/apps/details?id=com.discord) |
+| Zoom | `https://zoom.us` | Zoom Workplace [`us.zoom.videomeetings`](https://play.google.com/store/apps/details?id=us.zoom.videomeetings) |
+| Dropbox | `https://www.dropbox.com` | [`com.dropbox.android`](https://play.google.com/store/apps/details?id=com.dropbox.android) |
+| Box | `https://account.box.com` | [`com.box.android`](https://play.google.com/store/apps/details?id=com.box.android) |
+| Adobe | `https://auth.services.adobe.com` | Several products, including [Acrobat Reader](https://play.google.com/store/apps/details?id=com.adobe.reader) and [Express](https://play.google.com/store/apps/details?id=com.adobe.spark.post). Select and qualify each relevant product independently. |
+| Spotify | `https://accounts.spotify.com` | [`com.spotify.music`](https://play.google.com/store/apps/details?id=com.spotify.music) |
+| Netflix | `https://www.netflix.com` | [`com.netflix.mediaclient`](https://play.google.com/store/apps/details?id=com.netflix.mediaclient) |
+| Amazon | `https://www.amazon.com` | Amazon Shopping [`com.amazon.mShop.android.shopping`](https://play.google.com/store/apps/details?id=com.amazon.mShop.android.shopping) |
+| eBay | `https://signin.ebay.com` | [`com.ebay.mobile`](https://play.google.com/store/apps/details?id=com.ebay.mobile) |
+| D&R | `https://www.dr.com.tr` | [`tr.com.dr.android`](https://play.google.com/store/apps/details?id=tr.com.dr.android) |
+| Proton Mail | `https://account.proton.me` | [`ch.protonmail.android`](https://play.google.com/store/apps/details?id=ch.protonmail.android) |
+| WordPress.com | `https://wordpress.com` | [Jetpack](https://play.google.com/store/apps/details?id=com.jetpack.android) and [WordPress](https://play.google.com/store/apps/details?id=org.wordpress.android). Confirm the relevant WordPress.com flow per app. [WordPress.com guidance](https://wordpress.com/support/apps/) |
+| Turkey e-Devlet | `https://giris.turkiye.gov.tr` | [`tr.gov.turkiye.edevlet.kapisi`](https://play.google.com/store/apps/details?id=tr.gov.turkiye.edevlet.kapisi). Detection only on all Android surfaces. |
+| Quora | `https://www.quora.com` | [`com.quora.android`](https://play.google.com/store/apps/details?id=com.quora.android) |
+| Steam | `https://store.steampowered.com` | [`com.valvesoftware.android.steam.community`](https://play.google.com/store/apps/details?id=com.valvesoftware.android.steam.community) |
+| Epic Games | `https://www.epicgames.com` | [Epic Games](https://play.google.com/store/apps/details?id=com.epicgames.ega) and [Epic Games Store](https://store.epicgames.com/mobile/android) are separate publisher distributions. Confirm each flow independently. |
+| Asana | `https://app.asana.com` | [`com.asana.app`](https://play.google.com/store/apps/details?id=com.asana.app) |
+
+Aliases, signed-in dashboards, reset links, federated buttons, consent, CAPTCHA and
+OTP are distinct surfaces. The presence of a route in the browser adapter does not
+qualify Android to fill it. App links above identify publishers' distributions for
+preflight and convey no Autofill eligibility.
+
+- **Overleaf** uses `/login` and `/register` at its enrolled origin.
+- **D&R** uses `/uyeol` and `/login` in the pilot. Qualify the app on device
+  and leave name, phone, consent and challenge fields to the participant.
+- **Gmail** has pilot import and two-step sign-in. Review `myaccount.google.com` separately
+  for the optional password change. The account sign-in flow on Android can involve
+  system UI, which requires qualification separate from the Gmail app listing.
+- For **Spotify**, qualify its staged flows, `www.spotify.com` signup and the official app
+  separately. Each needs evidence for its relationship to the login origin.
+- For **n11**, qualify signup and login. The registry has no validated password-change route.
+- For **eBay and Asana**, qualify each distinct login, signup and account-settings origin.
+- Qualify each **Adobe** product independently. Adobe Account Access provides
+  passwordless approval. [Adobe Account Access](https://helpx.adobe.com/account/individual/sign-in-and-security/sign-in-methods/set-up-passwordless-sign-in-with-adobe-account-access-app.html)
+
+### Initial Android association evidence
+
+On 2026-12-03, direct HTTPS requests without redirects returned JSON from the two
+Spotify origins, D&R and Google Accounts. These are public statements for use during
+qualification. The installed APK signer and delivery surfaces still need device evidence.
+
+| Origin | Published result | Consequence |
+| --- | --- | --- |
+| `https://accounts.spotify.com` and `https://www.spotify.com` | Both list `get_login_creds` for `com.spotify.music` with the same certificate digest. | First native candidate for installed-signer and form checks. Review the origin relationship before mapping signup and login. [Login origin statement](https://accounts.spotify.com/.well-known/assetlinks.json) · [Signup origin statement](https://www.spotify.com/.well-known/assetlinks.json) |
+| `https://www.dr.com.tr` | Lists `handle_all_urls` for `tr.com.dr.android`. | Browser pilot candidate. The published relation permits link handling. [D&R statement](https://www.dr.com.tr/.well-known/assetlinks.json) |
+| `https://accounts.google.com` | Returns no direct password-sharing statement for the Gmail Android package. | Qualify the surface Android actually uses for Google account sign-in. [Google Accounts statement](https://accounts.google.com/.well-known/assetlinks.json) |
+| `https://www.overleaf.com` | The DAL endpoint returned HTTP 404. | Start with the website. [Overleaf mobile guidance](https://www.overleaf.com/learn/how-to/Can_I_use_Overleaf_on_an_iPad_or_other_mobile_devices%3F) |
+
+## Overleaf metadata preflight
+
+The fixtures module provides a separate opt-in APK with the **UpSPA Overleaf Metadata
+Probe** service. It inspects metadata in the latest Chrome Autofill structure and
+reports a closed vocabulary for origin representation, field selectors, hints and form
+shape. The service supplies an empty response and reads no field values. Use a dedicated
+test emulator or phone and public forms with empty inputs.
+
+Chrome reports form and field origins through Android's domain API and sends HTML
+autocomplete tokens as Autofill hints. The probe records structural evidence categories
+even when the framework reports roles as hints. It reports a pair only within an
+explicit form grouping. [Chromium Autofill structure](https://github.com/chromium/chromium/blob/main/components/android_autofill/browser/java/src/org/chromium/components/autofill/FormData.java)
+
+Build and install from the repository root. Use `adb devices` to get the test device serial.
+
+```bash
+./apps/android/gradlew -p apps/android :fixtures:testQualificationUnitTest :fixtures:assembleQualification
+adb -s DEVICE_SERIAL install -r apps/android/fixtures/build/outputs/apk/qualification/fixtures-qualification.apk
+```
+
+1. Record Android and Chrome versions. Use a Chrome version within Overleaf's browser
+   support window. Google introduced its native third-party Autofill setting in Chrome
+   135. [Chrome's rollout announcement](https://android-developers.googleblog.com/2025/02/chrome-3p-autofill-services-update.html) · [Overleaf browser requirements](https://docs.overleaf.com/troubleshooting-and-support/supported-browsers)
+2. Select **UpSPA Overleaf Metadata Probe** as the preferred Autofill service in Android
+   Settings. In Chrome's Autofill services settings, select **Autofill using another
+   service** and restart Chrome if prompted. [Chrome Autofill settings](https://support.google.com/chrome/answer/142893?co=GENIE.Platform%3DAndroid)
+3. Run the filtered diagnostic below. Open `https://www.overleaf.com/login`, focus each
+   field, then repeat on `https://www.overleaf.com/register`. Record the categories
+   for each page and whether a callback arrived. Leave the fields empty.
+4. Restore the previous preferred Autofill service after the test.
+
+```bash
+adb -s DEVICE_SERIAL logcat -T 1 -s UpSPAQualification:I '*:S'
+```
+
+`HTTPS_HOST_ONLY` shows that a node carries the expected HTTPS host with no observed
+port. It cannot establish the request's full origin. An observed port, a form shape
+or a matching field hint is also diagnostic evidence and must go through an independently
+qualified identity path before credential release. Keep callback absence separate from
+missing form or origin fields in a received callback.
+
+The connected Pixel 9 API 36 emulator still had Chrome `133.0.6943.137` on 2026-12-03.
+The public page check used that emulator. Probe delivery on a supported Chrome build
+and participant test results are pending.
+
+### Verification for this checkpoint
+
+```bash
+./apps/android/gradlew -p apps/android :fixtures:testQualificationUnitTest :fixtures:assembleQualification :fixtures:assembleDebug --offline --no-daemon
+./apps/android/gradlew -p apps/android :app:testDebugUnitTest :app:testStudyUnitTest --offline --no-daemon
+python3 tools/security-gates/run_gates.py .
+python3 tools/security-gates/test_negative_fixtures.py
+python3 tools/security-gates/test_positive_fixtures.py
+```
+
+Eight qualification regressions passed and both APKs assembled. The debug and study
+app suites reported 75 passing tests each. The APK manifests showed a distinct
+qualification package, the Android-bound service in that package alone and no network
+permission in either APK. The roster's 28 labels and enrolled origins match the pinned
+browser source, and local documentation links resolve.
+
+The security gates and both fixture runners passed against an isolated copy of the
+tracked source with this change applied. In a disposable copy, starting a new form
+scope whenever Chrome repeated an origin caused the repeated-origin regression to fail.
+
+## Checkpoints
+
+1. **Qualify evidence without credentials.** Record the target phone, Android build,
+   browser or app version, package and exact form. Start with Overleaf login and signup.
+   Exercise a valid observation and an intentionally incorrect matcher or evidence case.
+   Inventory first-party Android packages in parallel. Keep this work outside the study
+   app's credential path.
+2. **Qualify the first website.** Verify that the OS path authenticates the full request
+   origin, including scheme, host and port, and identifies the intended form and fields.
+   Standard Android Autofill's `webScheme` and `webDomain` expose scheme and domain.
+   Study a separate privileged Credential Manager browser path if the target form
+   invokes it and the browser supplies verified origin evidence. If no path meets the
+   requirement, keep the site disabled and record the observed API limitation. Once
+   qualified, bind the verified request, form and field IDs to the protected one-use
+   handoff and revalidate them before filling. Run disposable signup, confirmation
+   and sign-in end to end. [Android Autofill web security](https://developer.android.com/reference/android/service/autofill/AutofillService#web-security) · [Android request origin fields](https://developer.android.com/reference/android/app/assist/AssistStructure.ViewNode#getWebDomain()) · [Credential Manager caller origin](https://developer.android.com/reference/androidx/credentials/provider/CallingAppInfo#getOrigin(java.lang.String))
+3. **Qualify the first official Android app.** Confirm the publisher and package, and
+   acquire the Android-reported signing evidence from the installed distribution.
+   Reuse the existing DAL verifier with the exact HTTPS origin and
+   `delegate_permission/common.get_login_creds`. Establish the evidence source, expiry,
+   revocation and rotation policy before wiring any live credential release. Confirm
+   activity and field mappings through the platform. Treat native and WebView forms
+   according to the evidence each actually supplies. Android App Links routing alone
+   conveys the separate `handle_all_urls` relation. [DAL relation definitions](https://developers.google.com/digital-asset-links/v1/relation-strings) · [Repository verifier](../upspa-assetlink-verifier/README.md)
+4. **Complete the pilot and staged flows.** Qualify D&R and Gmail, then Spotify. Bind
+   each identifier and password step to a fresh Android request and verify continued
+   account selection. Review any association across origins before enabling release.
+   Preserve manual submission and pending signup recovery. Independently review exact
+   import and refresh before enabling them for participant accounts. [Mobile identity and storage rules](mobile-architecture.md#identity-and-derivation)
+5. **Expand the matrix.** Add one verified service and surface at a time. Record
+   website-only, app-only and unsupported cases, including published apps whose
+   relevant forms hand off to the browser or use other authentication methods.
+   Repeat qualification after material changes to the browser, app, signers or forms.
+
+Each enablement goes through the real provider entry point. Verify a valid fill,
+missing or conflicting identity, wrong scheme or port, mismatched signer or relation,
+unexpected fields, account mismatch, cancellation, expiry and process death as applicable.
+Bugs in one case must fail an isolated fault control without shipping the fault.
+Record physical-device results separately from simulator or emulator observations.
+
+The maintainer needs to settle new trust decisions before implementation depends on them.
+These include acquiring and refreshing live association evidence, aliasing distinct
+origins and any new browser identity mechanism. Existing Android release, storage and
+request-binding rules apply throughout. [Repository architecture](mobile-architecture.md) · [Approved study build and verification](android-study-facilitator.md)
