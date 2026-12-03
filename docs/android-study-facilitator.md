@@ -126,6 +126,12 @@ The website chooser opens the browser-study routes in Chrome. See the
 [website form coverage and verification](android-website-form-coverage.md) before
 interpreting route access as support for a participant credential task.
 
+For publisher apps, open **Vault → Add account → Find installed apps**. The picker can
+launch the approved Proton Mail, Zoom Workplace, Steam Mobile, and Epic Games Store
+releases when installed. Proton Mail is the only official app with native Autofill
+recipes. The publisher directory lists the remaining app channels for qualification.
+[Native app coverage](android-browser-study-parity.md#native-app-coverage)
+
 | Surface | Build scope | Physical phone result |
 | --- | --- | --- |
 | Signed native signup and sign-in fixtures | Two exact native activities with a pinned signing certificate, signed metadata for `https://study-fixture.upspa.invalid`, and an exact field allowlist. The fixture simulates site verification with salted PBKDF2 verifiers. The alias is a local test identity. | Pending |

@@ -1,4 +1,4 @@
 <resources>
-    <string name="app_name">UpSPA Overleaf Qualification</string>
-    <string name="qualification_service_label">UpSPA Overleaf Metadata Probe</string>
+    <string name="app_name">UpSPA Study Qualification</string>
+    <string name="qualification_service_label">UpSPA Study Metadata Probe</string>
 </resources>

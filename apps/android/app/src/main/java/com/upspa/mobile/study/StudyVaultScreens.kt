@@ -28,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
@@ -41,6 +42,11 @@ import com.upspa.mobile.autofill.STUDY_FIXTURE_ORIGIN
 import uniffi.upspa_mobile_ffi.StudyAccountV1
 
 private enum class VaultPage { Vault, Add, Apps, Websites }
+
+private sealed interface AndroidAppSelection {
+    data class Installed(val app: StudyAppCandidate) : AndroidAppSelection
+    data class Publisher(val service: StudyAndroidService) : AndroidAppSelection
+}
 
 @Composable
 internal fun StudyVaultScreen(
@@ -287,36 +293,96 @@ private fun InstalledApps(
     onImport: () -> Unit,
     onBack: () -> Unit,
 ) {
-    var selected by remember { mutableStateOf<StudyAppCandidate?>(null) }
-    val current = selected?.takeIf { it in apps }
-    VaultHeading("Find installed apps")
-    if (current != null) {
+    val context = LocalContext.current
+    val focusManager = LocalFocusManager.current
+    val directory = remember { studyAndroidServices.sortedBy { it.label.lowercase() } }
+    var search by remember { mutableStateOf("") }
+    var selected by remember { mutableStateOf<AndroidAppSelection?>(null) }
+    val installed = (selected as? AndroidAppSelection.Installed)?.app?.takeIf { it in apps }
+    val service = (selected as? AndroidAppSelection.Publisher)?.service
+    val backToApps = { selected = null }
+    BackHandler(enabled = installed != null || service != null, onBack = backToApps)
+
+    if (installed != null) {
+        VaultHeading(installed.label)
         VaultCard {
-            VaultCardTitle(current.label)
-            VaultDescription(current.origin)
+            VaultDescription(installed.origin)
         }
-        if (current.origin == STUDY_FIXTURE_ORIGIN) {
-            VaultButton("Create a website account", { onOpenApp(current) })
+        if (installed.origin == STUDY_FIXTURE_ORIGIN) {
+            VaultButton("Create a website account", { onOpenApp(installed) })
             VaultButton("Add an existing account", onImport, enabled = exactRecordsEnabled)
             if (!exactRecordsEnabled) {
                 VaultDescription("Saving an existing password is disabled in this study build.")
             }
         } else {
-            VaultButton("Open ${current.label}", { onOpenApp(current) })
+            if (installed.launchOnly) VaultDescription("This release can be opened. Autofill qualification is pending.")
+            VaultButton("Open ${installed.label}", { onOpenApp(installed) })
         }
-        VaultTextButton("Back to installed apps", { selected = null })
-    } else if (apps.isEmpty()) {
-        VaultDescription("No supported installed apps are available.")
+        VaultTextButton("Back to Android apps", backToApps)
+    } else if (service != null) {
+        var launchError by remember(service.id) { mutableStateOf<String?>(null) }
+        VaultHeading(service.label)
+        when (service.status) {
+            StudyAndroidAppStatus.DETECTION_ONLY -> VaultDescription("This service is detection-only in the study.")
+            StudyAndroidAppStatus.PUBLISHER_LISTING -> VaultDescription("Android Autofill qualification is pending.")
+            StudyAndroidAppStatus.QUALIFIED_RELEASE ->
+                VaultDescription("Open an eligible release from Verified installed apps.")
+            StudyAndroidAppStatus.VERIFIED_LAUNCHER ->
+                VaultDescription("Approved builds can be opened from Verified installed apps. Autofill qualification is pending.")
+        }
+        service.releases.forEach { release ->
+            if (studyAndroidPublisherUrl(service.id, release.id) != null) {
+                VaultButton("${release.label} on ${release.publisherLabel}", {
+                    launchError = if (openStudyAndroidPublisher(context, service.id, release.id)) {
+                        null
+                    } else {
+                        "Chrome could not open this publisher page."
+                    }
+                })
+            }
+        }
+        launchError?.let { VaultLaunchError(it) }
+        VaultTextButton("Back to Android apps", backToApps)
     } else {
-        VaultDescription("Choose an app to see available account actions.")
-        apps.forEach { app ->
-            VaultOptionCard(onClick = { selected = app }) {
+        VaultHeading("Android apps")
+        VaultSearch("Find an app", search) { search = it }
+        VaultTextButton("Back to add account", onBack)
+
+        val query = search.trim()
+        val visibleInstalled = apps.filter { app ->
+            app.label.contains(query, ignoreCase = true) || app.launcherPackage.contains(query, ignoreCase = true)
+        }
+        VaultHeading("Verified installed apps", section = true)
+        if (visibleInstalled.isEmpty()) {
+            VaultDescription(if (query.isEmpty()) "No verified apps are installed." else "No matching verified installed apps.")
+        }
+        visibleInstalled.forEach { app ->
+            VaultOptionCard(onClick = {
+                focusManager.clearFocus()
+                selected = AndroidAppSelection.Installed(app)
+            }) {
                 VaultCardTitle(app.label)
-                VaultDescription(app.origin)
+                VaultDescription(if (app.launchOnly) "Verified launcher" else app.origin)
+            }
+        }
+
+        VaultHeading("Publisher directory", section = true)
+        VaultDescription("Publisher links open in Chrome.")
+        val visibleServices = directory.filter { entry ->
+            entry.label.contains(query, ignoreCase = true) || entry.id.contains(query, ignoreCase = true) ||
+                entry.releases.any { it.label.contains(query, ignoreCase = true) || it.id.contains(query, ignoreCase = true) }
+        }
+        if (visibleServices.isEmpty()) VaultDescription("No matching publisher listings.")
+        visibleServices.forEach { entry ->
+            VaultOptionCard(onClick = {
+                focusManager.clearFocus()
+                selected = AndroidAppSelection.Publisher(entry)
+            }) {
+                VaultCardTitle(entry.label)
+                VaultDescription(entry.status.label)
             }
         }
     }
-    VaultTextButton("Back to add account", onBack)
 }
 
 @Composable

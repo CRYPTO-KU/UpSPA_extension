@@ -13,7 +13,7 @@ and the live pilot in `docs/USER_STUDY.md`.
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
 | Study websites | The Study vault opens the configured routes in Chrome. Overleaf sign-in and signup have exact form recipes under the approved HTTPS hostname policy. Device qualification requires Chrome 135 or later. [Website form coverage and verification](android-website-form-coverage.md) |
-| Official Android apps | The Study vault can open the approved Proton Mail build from its installed-app picker. Native Autofill checks each supported form and the publisher's credential association before unlock. See the Proton checkpoint for device results. Other apps remain candidates. |
+| Official Android apps | One app has native Autofill recipes. The Study vault can open four verified app releases, including Proton Mail, and lists publisher distribution channels for 25 services. See [native app coverage](#native-app-coverage). |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
 [Study facilitator guide](android-study-facilitator.md) · [Overleaf supported browsers](https://docs.overleaf.com/troubleshooting-and-support/supported-browsers)
@@ -93,6 +93,62 @@ qualification. The installed APK signer and delivery surfaces still need device 
 | `https://accounts.google.com` | Returns no direct password-sharing statement for the Gmail Android package. | Qualify the surface Android actually uses for Google account sign-in. [Google Accounts statement](https://accounts.google.com/.well-known/assetlinks.json) |
 | `https://www.overleaf.com` | The DAL endpoint returned HTTP 404. | Start with the website. [Overleaf mobile guidance](https://www.overleaf.com/learn/how-to/Can_I_use_Overleaf_on_an_iPad_or_other_mobile_devices%3F) |
 | `https://account.proton.me` | Lists `get_login_creds` for `ch.protonmail.android`. The certificate matches the single signer of the official 7.12.4 APK (version code 19338). | First Study app integration, with an installed signer and current statement check. [Proton's Android release](https://github.com/ProtonMail/android-mail/releases/tag/7.12.4%2819338%29) · [Proton Account statement](https://account.proton.me/.well-known/assetlinks.json) |
+
+## Native app coverage
+
+**Vault → Add account → Find installed apps** separates verified installed
+releases from publisher listings. The directory covers 25 of the 28 browser-study
+services. It has 29 publisher links because some services have multiple products or
+distribution channels. Apple Account, Overleaf, and Stack Overflow have no current
+Android app in the roster. e-Devlet is detection-only and has no directory actions.
+
+| Capability | Services |
+| --- | --- |
+| Native Autofill on the approved release | Proton Mail 7.12.4 (19338). See [Proton Mail in the Study app](#proton-mail-in-the-study-app). |
+| Verified launcher on an approved release | Zoom Workplace 7.2.5.45052 (6702050), Steam Mobile 3.10.11 (10928360), and Epic Games Store 1.7.6 (50115). |
+| Publisher listings | The other 20 services link to their publisher distributions. |
+| Detection only | Turkey e-Devlet. |
+
+The launcher checks the exact installed package, version, current publisher
+certificate, and enabled exported component before opening and sends no account
+data. Each pinned APK was obtained from its first-party download and checked
+with the Android SDK. Epic Games Store uses `com.epicgames.portal`, which is a
+separate distribution from the Epic Games Play package.
+[Zoom installers](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0060407) · [Steam Mobile](https://store.steampowered.com/mobile/?show=steamapp) · [Epic Games Store on Android](https://store.epicgames.com/mobile/android)
+
+Zoom's current direct APK certificate matches the `get_login_creds` statement
+at the exact enrolled origin, `https://zoom.us`. On the Pixel 9 emulator the
+metadata probe observed `LoginActivity` with one native identifier field
+(`inputView`) and no explicit Autofill hints. The synthetic identifier did not
+reach a live password step. Zoom documents a separate identifier and password
+sequence. A future recipe needs evidence that the password step identifies the
+account selected in the identifier step.
+[Zoom credential association](https://zoom.us/.well-known/assetlinks.json) · [Zoom sign-in guidance](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0083521)
+
+Steam, GitHub and Asana publish link-handling associations at the enrolled
+origins. The Epic Games origin rejected the anonymous association request.
+Facebook, Instagram, Spotify, Dropbox, WordPress and Jetpack publish
+credential-sharing statements at the applicable enrolled origins. These apps
+still need installed signer, version, and form evidence.
+[Steam association](https://store.steampowered.com/.well-known/assetlinks.json) · [GitHub association](https://github.com/.well-known/assetlinks.json) · [Asana association](https://app.asana.com/.well-known/assetlinks.json) · [Facebook association](https://www.facebook.com/.well-known/assetlinks.json) · [Instagram association](https://www.instagram.com/.well-known/assetlinks.json) · [Spotify association](https://accounts.spotify.com/.well-known/assetlinks.json) · [Dropbox association](https://www.dropbox.com/.well-known/assetlinks.json) · [WordPress association](https://wordpress.com/.well-known/assetlinks.json)
+
+### Directory and launcher verification
+
+```bash
+# Set fixture_cert_sha256 from the signed fixture as described in the facilitator guide.
+./apps/android/gradlew -p apps/android :app:testDebugUnitTest :app:testStudyUnitTest :app:assembleStudy :fixtures:testQualificationUnitTest :fixtures:assembleQualification "-PupspaStudyFixtureCertSha256=$fixture_cert_sha256" --offline --no-daemon --console=plain
+python3 tools/security-gates/run_gates.py .
+python3 tools/security-gates/test_negative_fixtures.py
+python3 tools/security-gates/test_positive_fixtures.py
+```
+
+Both Android app suites passed 118 tests and the qualification suite passed nine.
+The Study and qualification APKs built. All eight mobile gates and fixture controls
+passed on a tracked-source copy. On the emulator, a temporary instrumentation
+harness ran the Study discovery code and found all four verified packages.
+Android opened the Zoom, Steam and Epic launcher activities. Isolated mutations
+of the pinned signer and the directory's service-to-publisher check each caused the
+expected regression to fail. The emulator's previous Autofill provider was restored.
 
 ## Proton Mail in the Study app
 
@@ -180,7 +236,7 @@ adb -s DEVICE_SERIAL install -r apps/android/fixtures/build/outputs/apk/qualific
 1. Record Android and Chrome versions. Use a Chrome version within Overleaf's browser
    support window. Google introduced its native third-party Autofill setting in Chrome
    135. [Chrome's rollout announcement](https://android-developers.googleblog.com/2025/02/chrome-3p-autofill-services-update.html) · [Overleaf browser requirements](https://docs.overleaf.com/troubleshooting-and-support/supported-browsers)
-2. Select **UpSPA Overleaf Metadata Probe** as the preferred Autofill service in Android
+2. Select **UpSPA Study Metadata Probe** as the preferred Autofill service in Android
    Settings. In Chrome's Autofill services settings, select **Autofill using another
    service** and restart Chrome if prompted. [Chrome Autofill settings](https://support.google.com/chrome/answer/142893?co=GENIE.Platform%3DAndroid)
 3. Run the filtered diagnostic below. Open `https://www.overleaf.com/login`, focus each
@@ -197,6 +253,12 @@ port. It cannot establish the request's full origin. An observed port, a form sh
 or a matching field hint is also diagnostic evidence and must go through an independently
 qualified identity path before credential release. Keep callback absence separate from
 missing form or origin fields in a received callback.
+
+For Zoom native preflight, use the same metadata probe with the verified Zoom APK.
+Open Zoom's signed-out sign-in without a real email or password and focus the relevant
+field. The probe reports allowlisted activity and resource names, structural input
+types, and whether any node carries web metadata. It reads no field values and returns
+an empty Autofill response. Restore the previous Android Autofill service after the check.
 
 The connected Pixel 9 API 36 emulator still had Chrome `133.0.6943.137` on 2026-12-03.
 The public page check used that emulator. Probe delivery on a supported Chrome build

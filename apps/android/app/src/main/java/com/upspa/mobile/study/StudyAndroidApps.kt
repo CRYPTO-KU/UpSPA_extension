@@ -1,0 +1,138 @@
+package com.upspa.mobile.study
+
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import com.upspa.mobile.autofill.STUDY_CHROME_PACKAGE
+
+internal enum class StudyAndroidAppStatus(val label: String) {
+    PUBLISHER_LISTING("Publisher listing"),
+    QUALIFIED_RELEASE("Autofill on qualified release"),
+    VERIFIED_LAUNCHER("Verified launcher on approved release"),
+    DETECTION_ONLY("Detection only"),
+}
+
+internal data class StudyAndroidAppRelease(
+    val id: String,
+    val label: String,
+    val publisherUrl: String,
+    val publisherLabel: String,
+)
+
+internal data class StudyAndroidService(
+    val id: String,
+    val label: String,
+    val status: StudyAndroidAppStatus,
+    val releases: List<StudyAndroidAppRelease>,
+)
+
+/** Public distribution links. Installed Autofill eligibility is checked by StudyAppDiscovery. */
+internal val studyAndroidServices = listOf(
+    androidService("google", playRelease("Gmail", "com.google.android.gm")),
+    androidService("facebook", playRelease("Facebook", "com.facebook.katana")),
+    androidService("instagram", playRelease("Instagram", "com.instagram.android")),
+    androidService("linkedin", playRelease("LinkedIn", "com.linkedin.android")),
+    androidService("github", playRelease("GitHub", "com.github.android")),
+    androidService("n11", playRelease("n11", "com.dmall.mfandroid")),
+    androidService("biletinial", playRelease("Biletinial", "com.DijitalSahne.Biletinial")),
+    androidService("reddit", playRelease("Reddit", "com.reddit.frontpage")),
+    androidService("discord", playRelease("Discord", "com.discord")),
+    androidService(
+        "zoom",
+        playRelease("Zoom Workplace", "us.zoom.videomeetings"),
+        StudyAndroidAppRelease(
+            id = "zoom-direct",
+            label = "Zoom Workplace",
+            publisherUrl = "https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0060407",
+            publisherLabel = "Zoom website",
+        ),
+        status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
+    ),
+    androidService("dropbox", playRelease("Dropbox", "com.dropbox.android")),
+    androidService("box", playRelease("Box", "com.box.android")),
+    androidService(
+        "adobe",
+        playRelease("Adobe Acrobat Reader", "com.adobe.reader"),
+        playRelease("Adobe Express", "com.adobe.spark.post"),
+    ),
+    androidService("spotify", playRelease("Spotify", "com.spotify.music")),
+    androidService("netflix", playRelease("Netflix", "com.netflix.mediaclient")),
+    androidService("amazon", playRelease("Amazon Shopping", "com.amazon.mShop.android.shopping")),
+    androidService("ebay", playRelease("eBay", "com.ebay.mobile")),
+    androidService("dr", playRelease("D&R", "tr.com.dr.android")),
+    androidService(
+        "proton",
+        playRelease("Proton Mail", "ch.protonmail.android"),
+        status = StudyAndroidAppStatus.QUALIFIED_RELEASE,
+    ),
+    androidService(
+        "wordpress",
+        playRelease("Jetpack", "com.jetpack.android"),
+        playRelease("WordPress", "org.wordpress.android"),
+    ),
+    androidService("edevlet", status = StudyAndroidAppStatus.DETECTION_ONLY),
+    androidService("quora", playRelease("Quora", "com.quora.android")),
+    androidService(
+        "steam",
+        playRelease("Steam", "com.valvesoftware.android.steam.community"),
+        StudyAndroidAppRelease(
+            id = "steam-direct",
+            label = "Steam Mobile",
+            publisherUrl = "https://store.steampowered.com/mobile/?show=steamapp",
+            publisherLabel = "Steam website",
+        ),
+        status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
+    ),
+    androidService(
+        "epicgames",
+        playRelease("Epic Games", "com.epicgames.ega"),
+        StudyAndroidAppRelease(
+            id = "epic-games-store",
+            label = "Epic Games Store",
+            publisherUrl = "https://store.epicgames.com/mobile/android",
+            publisherLabel = "Epic Games website",
+        ),
+        status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
+    ),
+    androidService("asana", playRelease("Asana", "com.asana.app")),
+)
+
+private fun androidService(
+    id: String,
+    vararg releases: StudyAndroidAppRelease,
+    status: StudyAndroidAppStatus = StudyAndroidAppStatus.PUBLISHER_LISTING,
+): StudyAndroidService = StudyAndroidService(
+    id = id,
+    label = studyWebsites.single { it.id == id }.label,
+    status = status,
+    releases = releases.toList(),
+)
+
+private fun playRelease(label: String, packageName: String): StudyAndroidAppRelease = StudyAndroidAppRelease(
+    id = packageName,
+    label = label,
+    publisherUrl = "https://play.google.com/store/apps/details?id=$packageName",
+    publisherLabel = "Google Play",
+)
+
+internal fun studyAndroidPublisherUrl(serviceId: String, releaseId: String): String? {
+    val service = studyAndroidServices.singleOrNull { it.id == serviceId } ?: return null
+    if (service.status == StudyAndroidAppStatus.DETECTION_ONLY) return null
+    return service.releases.singleOrNull { it.id == releaseId }?.publisherUrl
+}
+
+internal fun openStudyAndroidPublisher(context: Context, serviceId: String, releaseId: String): Boolean {
+    val url = studyAndroidPublisherUrl(serviceId, releaseId) ?: return false
+    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+        .addCategory(Intent.CATEGORY_BROWSABLE)
+        .setPackage(STUDY_CHROME_PACKAGE)
+    return try {
+        context.startActivity(intent)
+        true
+    } catch (_: ActivityNotFoundException) {
+        false
+    } catch (_: SecurityException) {
+        false
+    }
+}

@@ -6,6 +6,9 @@
     <queries>
         <package android:name="com.upspa.mobile.fixtures" />
         <package android:name="ch.protonmail.android" />
+        <package android:name="us.zoom.videomeetings" />
+        <package android:name="com.valvesoftware.android.steam.community" />
+        <package android:name="com.epicgames.portal" />
         <package android:name="com.android.chrome" />
     </queries>
     <application

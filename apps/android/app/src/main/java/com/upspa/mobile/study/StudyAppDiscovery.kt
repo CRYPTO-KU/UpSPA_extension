@@ -15,6 +15,7 @@ import com.upspa.mobile.autofill.STUDY_FIXTURE_PACKAGE
 import com.upspa.mobile.autofill.hasQualifiedProtonMailPackage
 import com.upspa.mobile.autofill.hasVerifiedFixtureForms
 import com.upspa.mobile.autofill.matchesStudyFixtureSigner
+import com.upspa.mobile.autofill.sha256Fingerprint
 import com.upspa.mobile.autofill.studyFixtureSigner
 
 internal data class StudyAppCandidate(
@@ -22,6 +23,7 @@ internal data class StudyAppCandidate(
     val origin: String,
     val launcherPackage: String,
     val launcherClass: String,
+    val launchOnly: Boolean = false,
 )
 
 private val fixture = StudyAppCandidate(
@@ -38,9 +40,47 @@ private val protonMail = StudyAppCandidate(
     "$PROTON_MAIL_PACKAGE.RoutingActivity",
 )
 
-private val launcherAliases = mapOf(fixture to null, protonMail to "$PROTON_MAIL_PACKAGE.MainActivity")
+private data class PinnedStudyLauncher(
+    val app: StudyAppCandidate,
+    val version: Long,
+    val signer: String,
+)
+
+// These identities authorize opening the publisher launchers. Autofill verifies its own destinations.
+private val pinnedLaunchers = listOf(
+    PinnedStudyLauncher(
+        StudyAppCandidate(
+            "Zoom Workplace", "https://zoom.us", "us.zoom.videomeetings",
+            "com.zipow.videobox.LauncherActivity", launchOnly = true,
+        ),
+        6702050L,
+        "60b75724b34686e52bde944969de120f16bd6d959788d54384494caedd4e445d",
+    ),
+    PinnedStudyLauncher(
+        StudyAppCandidate(
+            "Steam Mobile", "https://store.steampowered.com", "com.valvesoftware.android.steam.community",
+            "com.valvesoftware.android.steam.community.MainActivity", launchOnly = true,
+        ),
+        10928360L,
+        "5dff6b05761447a5bdf919ea88fc6fdf20d301e30b2315415c4d368ec0fbda45",
+    ),
+    PinnedStudyLauncher(
+        StudyAppCandidate(
+            "Epic Games Store", "https://www.epicgames.com", "com.epicgames.portal",
+            "com.epicgames.portal.ui.MainActivity", launchOnly = true,
+        ),
+        50115L,
+        "67699a6b3d315dee51536a67b4f1c6e7e2175f984b096bc2976e512d22940871",
+    ),
+).associateBy { it.app.launcherPackage }
+
+private val launcherAliases = mapOf(
+    fixture to null,
+    protonMail to "$PROTON_MAIL_PACKAGE.MainActivity",
+) + pinnedLaunchers.values.associate { it.app to null }
 
 /** Checks only explicitly approved packages and leaves the profile untouched. */
+@Suppress("DEPRECATION")
 internal fun discoverStudyApps(context: Context, savedOrigins: Collection<String>): List<StudyAppCandidate> {
     if (!BuildConfig.STUDY_BUILD || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return emptyList()
     val packages = context.packageManager
@@ -59,7 +99,14 @@ internal fun discoverStudyApps(context: Context, savedOrigins: Collection<String
             { packages.hasStudyLaunchRoute(protonMail) },
         )
     }
-    return listOfNotNull(installedFixture, installedProtonMail)
+    val installedLaunchers = pinnedLaunchers.keys.mapNotNull { packageName ->
+        verifiedInstallation {
+            val info = packages.getPackageInfo(packageName, PackageManager.GET_SIGNING_CERTIFICATES)
+            val signer = info.signingInfo?.apkContentsSigners?.singleOrNull()?.toByteArray()?.sha256Fingerprint()
+            installedPinnedStudyLauncher(packageName, info.longVersionCode, signer) { packages.hasStudyLaunchRoute(it) }
+        }
+    }
+    return listOfNotNull(installedFixture, installedProtonMail) + installedLaunchers
 }
 
 private fun verifiedInstallation(check: () -> StudyAppCandidate?): StudyAppCandidate? = try {
@@ -108,6 +155,19 @@ internal fun installedStudyProtonMail(
 ): StudyAppCandidate? {
     if (!qualifiedPackage() || !hasLaunchRoute()) return null
     return protonMail
+}
+
+/** Qualifies only the launch route for the exact official APK examined during preflight. */
+internal fun installedPinnedStudyLauncher(
+    packageName: String,
+    version: Long,
+    currentSigner: String?,
+    hasLaunchRoute: (StudyAppCandidate) -> Boolean,
+): StudyAppCandidate? {
+    val pinned = pinnedLaunchers[packageName] ?: return null
+    return pinned.app.takeIf {
+        version == pinned.version && currentSigner == pinned.signer && hasLaunchRoute(it)
+    }
 }
 
 private fun studyLauncherIntent(app: StudyAppCandidate) = Intent(Intent.ACTION_MAIN)

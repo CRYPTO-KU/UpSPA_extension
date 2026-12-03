@@ -22,6 +22,21 @@ class StudyAppDiscoveryTest {
         "Proton Mail", PROTON_ACCOUNT_ORIGIN, PROTON_MAIL_PACKAGE, "$PROTON_MAIL_PACKAGE.RoutingActivity",
     )
     private val protonAliasTarget = "$PROTON_MAIL_PACKAGE.MainActivity"
+    private val zoomApp = StudyAppCandidate(
+        "Zoom Workplace", "https://zoom.us", "us.zoom.videomeetings", "com.zipow.videobox.LauncherActivity",
+        launchOnly = true,
+    )
+    private val zoomSigner = "60b75724b34686e52bde944969de120f16bd6d959788d54384494caedd4e445d"
+    private val steamApp = StudyAppCandidate(
+        "Steam Mobile", "https://store.steampowered.com", "com.valvesoftware.android.steam.community",
+        "com.valvesoftware.android.steam.community.MainActivity", launchOnly = true,
+    )
+    private val steamSigner = "5dff6b05761447a5bdf919ea88fc6fdf20d301e30b2315415c4d368ec0fbda45"
+    private val epicStoreApp = StudyAppCandidate(
+        "Epic Games Store", "https://www.epicgames.com", "com.epicgames.portal",
+        "com.epicgames.portal.ui.MainActivity", launchOnly = true,
+    )
+    private val epicStoreSigner = "67699a6b3d315dee51536a67b4f1c6e7e2175f984b096bc2976e512d22940871"
 
     @Test
     fun `the pinned fixture lists its verified origin and direct launcher`() {
@@ -81,6 +96,53 @@ class StudyAppDiscoveryTest {
         assertFalse(matches("$PROTON_MAIL_PACKAGE.OtherLauncher", protonAliasTarget))
         assertFalse(matches(protonApp.launcherClass, protonAliasTarget, enabled = false))
         assertFalse(matches(protonApp.launcherClass, protonAliasTarget, exported = false))
+    }
+
+    @Test
+    fun `official launchers require the current signer and examined version`() {
+        val releases = listOf(
+            Triple(zoomApp, 6702050L, zoomSigner),
+            Triple(steamApp, 10928360L, steamSigner),
+            Triple(epicStoreApp, 50115L, epicStoreSigner),
+        )
+        for ((app, version, pinnedSigner) in releases) {
+            val packageName = app.launcherPackage
+            assertEquals(app, installedPinnedStudyLauncher(packageName, version, pinnedSigner) { it == app })
+            assertNull(installedPinnedStudyLauncher(packageName, version + 1, pinnedSigner) { true })
+            assertNull(installedPinnedStudyLauncher(packageName, version, null) { true })
+            assertNull(installedPinnedStudyLauncher(packageName, version, signer) { true })
+            assertNull(installedPinnedStudyLauncher(packageName, version, pinnedSigner) { false })
+        }
+    }
+
+    @Test
+    fun `only each direct enabled exported publisher launcher qualifies`() {
+        for (app in listOf(zoomApp, steamApp, epicStoreApp)) {
+            fun matches(
+                packageName: String = app.launcherPackage,
+                className: String = app.launcherClass,
+                alias: String? = null,
+                enabled: Boolean = true,
+                exported: Boolean = true,
+            ) = matchesStudyLauncher(app, packageName, className, alias, enabled, exported)
+
+            assertTrue(matches())
+            assertFalse(matches(packageName = "${app.launcherPackage}.other"))
+            assertFalse(matches(className = "${app.launcherPackage}.OtherActivity"))
+            assertFalse(matches(alias = "${app.launcherPackage}.OtherActivity"))
+            assertFalse(matches(enabled = false))
+            assertFalse(matches(exported = false))
+        }
+    }
+
+    @Test
+    fun `a different product never inherits the examined publisher launcher`() {
+        assertNull(installedPinnedStudyLauncher("com.epicgames.ega", 50115L, epicStoreSigner) {
+            error("The separate Epic Games app has no pinned route")
+        })
+        assertNull(installedPinnedStudyLauncher("com.valvesoftware.steamlink", 10928360L, steamSigner) {
+            error("Steam Link has no pinned route")
+        })
     }
 
     private fun proton(
