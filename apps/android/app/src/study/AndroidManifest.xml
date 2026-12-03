@@ -1,12 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
+    <!-- gates:allow-internet reason="Fetch the exact public Proton Account credential association during protected Autofill" -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <queries>
         <package android:name="com.upspa.mobile.fixtures" />
+        <package android:name="ch.protonmail.android" />
     </queries>
     <application
         android:allowBackup="false"
         android:fullBackupContent="false"
+        android:usesCleartextTraffic="false"
         android:label="UpSPA Study"
         tools:replace="android:label">
         <activity

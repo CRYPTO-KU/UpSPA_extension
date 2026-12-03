@@ -13,7 +13,7 @@ and the live pilot in `docs/USER_STUDY.md`.
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
 | Study websites | Credential delivery is disabled. The Overleaf login page loaded in Chrome 133 on an Android 16 emulator during a manual check. Qualification requires a current Chrome build and verified request identity. |
-| Official Android apps | Credential delivery is disabled. Package listings and published associations identify candidates. Installed signing evidence and individual forms need qualification. |
+| Official Android apps | The Study build includes a version-scoped Proton Mail integration. It checks each native form and the publisher's credential association before unlock. See the Proton checkpoint for device results. Other apps remain candidates. |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
 [Study facilitator guide](android-study-facilitator.md) · [Overleaf supported browsers](https://docs.overleaf.com/troubleshooting-and-support/supported-browsers)
@@ -92,6 +92,65 @@ qualification. The installed APK signer and delivery surfaces still need device 
 | `https://www.dr.com.tr` | Lists `handle_all_urls` for `tr.com.dr.android`. | Browser pilot candidate. The published relation permits link handling. [D&R statement](https://www.dr.com.tr/.well-known/assetlinks.json) |
 | `https://accounts.google.com` | Returns no direct password-sharing statement for the Gmail Android package. | Qualify the surface Android actually uses for Google account sign-in. [Google Accounts statement](https://accounts.google.com/.well-known/assetlinks.json) |
 | `https://www.overleaf.com` | The DAL endpoint returned HTTP 404. | Start with the website. [Overleaf mobile guidance](https://www.overleaf.com/learn/how-to/Can_I_use_Overleaf_on_an_iPad_or_other_mobile_devices%3F) |
+| `https://account.proton.me` | Lists `get_login_creds` for `ch.protonmail.android`. The certificate matches the single signer of the official 7.12.4 APK (version code 19338). | First Study app integration, with an installed signer and current statement check. [Proton's Android release](https://github.com/ProtonMail/android-mail/releases/tag/7.12.4%2819338%29) · [Proton Account statement](https://account.proton.me/.well-known/assetlinks.json) |
+
+## Proton Mail in the Study app
+
+Use the normal `app-study.apk` and select **UpSPA Study** as the Android Autofill service.
+The Proton integration applies to the official version `7.12.4 (19338)`. It checks the
+Android-reported package, current APK signer and exact native activity. The login form
+must expose an identifier and a current password. The separate signup password screen
+must expose a new password and its confirmation. Keep the username, recovery and
+verification stages under participant control.
+
+After the participant chooses **Unlock UpSPA**, the protected activity fetches
+`https://account.proton.me/.well-known/assetlinks.json` and uses the repository's DAL
+verifier for the direct credential-sharing relation. The lookup uses platform TLS,
+refuses redirects, limits response size and stays inside that Autofill request's
+lifetime. The initial Android Autofill callback performs local checks. The protected
+result rechecks the installed route, fields and one-use token. The HTTPS permission
+is scoped to the Study variant. The lookup sends no account data.
+
+1. Install and open the [official Proton Mail APK](https://proton.me/mail/download) on a
+   dedicated test device. The current recipe is for version `7.12.4 (19338)`.
+2. Start a fresh signup. At the password step, select **Unlock UpSPA**. Enter the
+   username or email chosen in the preceding step when prompted inside UpSPA.
+3. Complete Proton's own submission and verification yourself. After Proton confirms
+   account creation, confirm the pending signup in the UpSPA vault.
+4. Sign out of Proton Mail, reopen its native sign-in and choose **Unlock UpSPA**.
+   Verify the saved account fills the correct two fields and submit manually.
+
+The exact enrolled origin used by the existing Rust study engine is
+`https://account.proton.me`. The package check authenticates the Android request
+independently. Keep release-specific native form evidence and proof of the end-to-end
+participant flow in the qualification record.
+
+### Proton device and build verification
+
+On the Pixel 9 API 36 emulator, the official 7.12.4 APK exposed an email hint and a
+password hint for login. It exposed two generic password hints on its native signup
+password screen. The publisher's source defines that pair on the signup password
+stage alone. UpSPA inspected the exact signed release and accepted only those two
+shapes for the associated activities. [Proton login source](https://github.com/ProtonMail/android-mail/blob/ed068ecb89ecdea65b223512e156dcfb251a5d2e/shared/core/auth/presentation/src/main/kotlin/me/proton/android/core/auth/presentation/login/LoginScreen.kt) · [Proton signup routes](https://github.com/ProtonMail/android-mail/blob/ed068ecb89ecdea65b223512e156dcfb251a5d2e/shared/core/auth/presentation/src/main/kotlin/me/proton/android/core/auth/presentation/signup/SignUpRoutes.kt)
+
+The Study build showed its protected unlock with the exact origin and filled both
+Proton signup password fields from a disposable local profile. The test stopped
+before the Proton **Next** action. Proton sign-in offered the locked entry, and a
+fresh association check on that form declined the request without filling.
+Proton account creation, final signup confirmation, and authentication against a
+created account still need a participant test.
+
+```bash
+# Set fixture_cert_sha256 from the signed fixture as described in the facilitator guide.
+./apps/android/gradlew -p apps/android :app:testDebugUnitTest :app:testStudyUnitTest :app:assembleStudy "-PupspaStudyFixtureCertSha256=$fixture_cert_sha256" --offline --no-daemon
+python3 tools/security-gates/run_gates.py .
+python3 tools/security-gates/test_negative_fixtures.py
+python3 tools/security-gates/test_positive_fixtures.py
+```
+
+Both Android suites passed 91 tests each and the Study APK assembled with both
+native ABIs. The mobile gates and their positive and negative fixture controls
+passed on an isolated tracked-source copy with this checkpoint applied.
 
 ## Overleaf metadata preflight
 
@@ -170,8 +229,9 @@ scope whenever Chrome repeated an origin caused the repeated-origin regression t
    Standard Android Autofill's `webScheme` and `webDomain` expose scheme and domain.
    Study a separate privileged Credential Manager browser path if the target form
    invokes it and the browser supplies verified origin evidence. If no path meets the
-   requirement, keep the site disabled and record the observed API limitation. Once
-   qualified, bind the verified request, form and field IDs to the protected one-use
+   requirement, keep the site disabled and record the observed API limitation.
+   Keep Chrome as the study browser. Once qualified, bind the verified request,
+   form and field IDs to the protected one-use
    handoff and revalidate them before filling. Run disposable signup, confirmation
    and sign-in end to end. [Android Autofill web security](https://developer.android.com/reference/android/service/autofill/AutofillService#web-security) · [Android request origin fields](https://developer.android.com/reference/android/app/assist/AssistStructure.ViewNode#getWebDomain()) · [Credential Manager caller origin](https://developer.android.com/reference/androidx/credentials/provider/CallingAppInfo#getOrigin(java.lang.String))
 3. **Qualify the first official Android app.** Confirm the publisher and package, and

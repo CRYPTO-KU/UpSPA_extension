@@ -38,6 +38,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.upspa.mobile.autofill.STUDY_FIXTURE_LABEL
+import com.upspa.mobile.autofill.PROTON_ACCOUNT_ORIGIN
 import com.upspa.mobile.autofill.STUDY_FIXTURE_ORIGIN
 import com.upspa.mobile.autofill.StudyFillPurpose
 import kotlinx.coroutines.CoroutineScope
@@ -56,6 +57,9 @@ import uniffi.upspa_mobile_ffi.StudyOutcomeV1
 
 private val fixturePolicy
     get() = NormalizedPasswordPolicy(20u, 32u, true, true, true, true, "!@#\$%^&*", true, emptyList())
+
+private val protonStudyPolicy
+    get() = NormalizedPasswordPolicy(16u, 20u, true, true, true, false, "!@#\$%^&*", true, emptyList())
 
 @Composable
 internal fun StudyHome(
@@ -327,6 +331,8 @@ internal fun StudyAutofillUnlock(
 
     val signup = purpose == StudyFillPurpose.SIGN_UP
     val form = if (signup) StudyFormV1.SIGN_UP else StudyFormV1.SIGN_IN
+    val proton = origin == PROTON_ACCOUNT_ORIGIN
+    val signupPolicy = if (proton) protonStudyPolicy else fixturePolicy
 
     fun fill(record: StudyAccountV1) {
         if (!mayProceed()) {
@@ -371,14 +377,15 @@ internal fun StudyAutofillUnlock(
     val accountContent: @Composable ColumnScope.() -> Unit = {
         Text(origin, style = StudyAccessTheme.labelStyle)
         if (signup && enteringNewAccount) {
-            SignupDetails(work.busy) { accountId, important ->
+            if (proton) Text("Enter the same username or email you chose in Proton Mail.")
+            SignupDetails(work.busy, signupPolicy) { accountId, important ->
                 if (!mayProceed()) {
                     onCancel()
                 } else {
                     val secret = unlockedMaster ?: return@SignupDetails
                     val attempt = SecretBytes(secret.bytes.copyOf())
                     work.run(attempt) { context ->
-                        val account = StudyAccountInputV1(origin, accountId, important, fixturePolicy)
+                        val account = StudyAccountInputV1(origin, accountId, important, signupPolicy)
                         val staged = studyExecute(context, StudyCommandV1.PrepareSignup(attempt, account))
                         if (staged !is StudyOutcomeV1.Updated) {
                             work.report(staged)
@@ -422,8 +429,11 @@ internal fun StudyAutofillUnlock(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 AccessHeading(
-                    if (origin == STUDY_FIXTURE_ORIGIN) "Create an account for $STUDY_FIXTURE_LABEL"
-                    else "Create an account",
+                    when (origin) {
+                        STUDY_FIXTURE_ORIGIN -> "Create an account for $STUDY_FIXTURE_LABEL"
+                        PROTON_ACCOUNT_ORIGIN -> "Create a Proton account"
+                        else -> "Create an account"
+                    },
                 )
                 accountContent()
             }
@@ -436,7 +446,11 @@ internal fun StudyAutofillUnlock(
 }
 
 @Composable
-private fun SignupDetails(busy: Boolean, onSubmit: (String, Boolean) -> Unit) {
+private fun SignupDetails(
+    busy: Boolean,
+    policy: NormalizedPasswordPolicy,
+    onSubmit: (String, Boolean) -> Unit,
+) {
     var accountId by remember { mutableStateOf("") }
     var important by remember { mutableStateOf(true) }
     var review by remember { mutableStateOf(false) }
@@ -447,9 +461,13 @@ private fun SignupDetails(busy: Boolean, onSubmit: (String, Boolean) -> Unit) {
         Subheading("Password settings")
         Text(accountId)
         Text(if (important) "Important" else "Low Priority")
-        val policy = fixturePolicy
-        Text("${policy.minLen}–${policy.maxLen} characters using uppercase and lowercase letters, numbers, and symbols.")
-        Text("Allowed symbols are ${policy.allowedSymbols}. Spaces are excluded.")
+        val characterTypes = if (policy.requireSymbol) {
+            "uppercase and lowercase letters, numbers, and symbols"
+        } else {
+            "uppercase and lowercase letters and numbers"
+        }
+        Text("${policy.minLen}–${policy.maxLen} characters using $characterTypes.")
+        if (policy.requireSymbol) Text("Allowed symbols are ${policy.allowedSymbols}. Spaces are excluded.")
         Text("After UpSPA fills the form, submit it yourself. Confirm success in the UpSPA vault to save the account.")
         AccessButton("Fill out the form", !busy) { onSubmit(accountId, important) }
         TextButton(enabled = !busy, onClick = { review = false }) { Text("Back to account details") }

@@ -12,9 +12,15 @@ internal const val STUDY_FIXTURE_ORIGIN = "https://study-fixture.upspa.invalid"
 internal const val STUDY_FIXTURE_LABEL = "Study fixture"
 internal const val STUDY_FIXTURE_PACKAGE = "com.upspa.mobile.fixtures"
 private const val ORIGIN_METADATA = "$STUDY_FIXTURE_PACKAGE.STUDY_ORIGIN"
+private const val MAX_NATIVE_TREE_NODES = 512
+private const val MAX_NATIVE_TREE_DEPTH = 32
 
-internal enum class StudyFillPurpose { SIGN_IN, SIGN_UP }
+internal enum class StudyFillPurpose(val screenIntent: FieldClassifier.ScreenIntent) {
+    SIGN_IN(FieldClassifier.ScreenIntent.LOGIN),
+    SIGN_UP(FieldClassifier.ScreenIntent.REGISTRATION),
+}
 
+/** The exact enrolled HTTPS origin and operation authorized for this verified form. */
 internal data class StudyDestination(val origin: String, val purpose: StudyFillPurpose)
 
 internal data class VerifiedStudyForm(
@@ -23,8 +29,7 @@ internal data class VerifiedStudyForm(
 )
 
 internal data class StudyForm(
-    val purpose: StudyFillPurpose,
-    val intent: FieldClassifier.ScreenIntent,
+    val destination: StudyDestination,
     val fields: List<Pair<String, FieldClassifier.Role>>,
 ) {
     fun qualify(
@@ -34,23 +39,23 @@ internal data class StudyForm(
     ): VerifiedStudyForm? {
         if (windows != 1 || !native()) return null
         val result = classify()
-        if (result.intent != intent || result.fields.map { it.debugKey to it.role } != fields) return null
-        return VerifiedStudyForm(StudyDestination(STUDY_FIXTURE_ORIGIN, purpose), result)
+        if (result.intent != destination.purpose.screenIntent ||
+            result.fields.map { it.debugKey to it.role } != fields
+        ) return null
+        return VerifiedStudyForm(destination, result)
     }
 }
 
 private val studyForms = mapOf(
     "$STUDY_FIXTURE_PACKAGE.StudySignInActivity" to StudyForm(
-        StudyFillPurpose.SIGN_IN,
-        FieldClassifier.ScreenIntent.LOGIN,
+        StudyDestination(STUDY_FIXTURE_ORIGIN, StudyFillPurpose.SIGN_IN),
         listOf(
             "login_username" to FieldClassifier.Role.USERNAME,
             "login_password" to FieldClassifier.Role.PASSWORD_CURRENT,
         ),
     ),
     "$STUDY_FIXTURE_PACKAGE.StudySignUpActivity" to StudyForm(
-        StudyFillPurpose.SIGN_UP,
-        FieldClassifier.ScreenIntent.REGISTRATION,
+        StudyDestination(STUDY_FIXTURE_ORIGIN, StudyFillPurpose.SIGN_UP),
         listOf(
             "registration_email" to FieldClassifier.Role.EMAIL,
             "registration_new_password" to FieldClassifier.Role.PASSWORD_NEW,
@@ -59,26 +64,33 @@ private val studyForms = mapOf(
     ),
 )
 
-/** Only the pinned native fixture is qualified here. Public web origins require full OS evidence. */
+/** Matches approved native routes. The protected activity checks live associations before release. */
 internal fun verifyStudyForm(
     context: Context,
     structure: AssistStructure,
 ): VerifiedStudyForm? {
     // API 31 added an authentication result that the framework fills once without caching.
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
-    val component = structure.activityComponent ?: return null
-    if (component.packageName != STUDY_FIXTURE_PACKAGE || component.className !in studyForms) return null
-    val packageManager = context.packageManager
     return try {
+        val component = structure.activityComponent ?: return null
+        val packageManager = context.packageManager
+        if (component.packageName == PROTON_MAIL_PACKAGE) {
+            val purpose = packageManager.protonMailPurpose(component) ?: return null
+            if (structure.windowNodeCount != 1 || !hasOnlyNativeStudyNodes(structure.getWindowNodeAt(0).rootViewNode)) {
+                return null
+            }
+            return protonMailForm(purpose, FieldClassifier.classify(structure))
+        }
+        if (component.packageName != STUDY_FIXTURE_PACKAGE || component.className !in studyForms) return null
         val form = packageManager.verifiedFixtureForm(component, packageManager.studyFixtureSigner()) ?: return null
         form.qualify(
             structure.windowNodeCount,
-            native = { structure.getWindowNodeAt(0).rootViewNode.hasOnlyNativeNodes() },
+            native = { hasOnlyNativeStudyNodes(structure.getWindowNodeAt(0).rootViewNode) },
             classify = { FieldClassifier.classify(structure) },
         )
     } catch (_: PackageManager.NameNotFoundException) {
         null
-    } catch (_: SecurityException) {
+    } catch (_: RuntimeException) {
         null
     }
 }
@@ -112,9 +124,11 @@ internal fun studyFormForIdentity(
     expectedSigner: String,
     actualSigner: String?,
 ): StudyForm? {
-    if (packageName != STUDY_FIXTURE_PACKAGE || declaredOrigin != STUDY_FIXTURE_ORIGIN) return null
+    if (packageName != STUDY_FIXTURE_PACKAGE) return null
+    val form = studyForms[className] ?: return null
+    if (declaredOrigin != form.destination.origin) return null
     if (!matchesStudyFixtureSigner(expectedSigner, actualSigner)) return null
-    return studyForms[className]
+    return form
 }
 
 internal fun matchesStudyFixtureSigner(expected: String, actual: String?): Boolean =
@@ -128,9 +142,34 @@ internal fun PackageManager.studyFixtureSigner(): String? {
         .joinToString("") { "%02x".format(it) }
 }
 
-private fun AssistStructure.ViewNode.hasOnlyNativeNodes(): Boolean {
-    if (webDomain != null || htmlInfo != null || className == "android.webkit.WebView" ||
-        (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && webScheme != null)
-    ) return false
-    return (0 until childCount).all { getChildAt(it).hasOnlyNativeNodes() }
+private fun hasOnlyNativeStudyNodes(root: AssistStructure.ViewNode?): Boolean =
+    hasBoundedNativeStudyTree(
+        root,
+        isNative = { node ->
+            node.webDomain == null && node.htmlInfo == null && node.className != "android.webkit.WebView" &&
+                (Build.VERSION.SDK_INT < Build.VERSION_CODES.P || node.webScheme == null)
+        },
+        childCount = { it.childCount },
+        childAt = { node, index -> node.getChildAt(index) },
+    )
+
+/** The classifier only runs after this pass bounds the depth and size of the platform tree. */
+internal fun <Node : Any> hasBoundedNativeStudyTree(
+    root: Node?,
+    isNative: (Node) -> Boolean,
+    childCount: (Node) -> Int,
+    childAt: (Node, Int) -> Node?,
+): Boolean {
+    var remaining = MAX_NATIVE_TREE_NODES
+    fun visit(node: Node, depth: Int): Boolean {
+        if (remaining == 0 || !isNative(node)) return false
+        remaining -= 1
+        val children = childCount(node)
+        if (children !in 0..remaining || (children > 0 && depth == MAX_NATIVE_TREE_DEPTH)) return false
+        return (0 until children).all { index ->
+            val child = childAt(node, index) ?: return false
+            visit(child, depth + 1)
+        }
+    }
+    return root != null && visit(root, 0)
 }

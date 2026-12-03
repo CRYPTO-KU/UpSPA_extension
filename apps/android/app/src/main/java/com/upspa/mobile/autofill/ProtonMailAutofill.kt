@@ -1,0 +1,70 @@
+package com.upspa.mobile.autofill
+
+import android.content.ComponentName
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.annotation.RequiresApi
+import java.security.MessageDigest
+
+private const val LOGIN_ACTIVITY = "me.proton.android.core.auth.presentation.login.LoginActivity"
+private const val SIGNUP_ACTIVITY = "me.proton.android.core.auth.presentation.signup.SignUpActivity"
+
+/** Limit this recipe to the publisher-signed release whose native forms were inspected. */
+@RequiresApi(Build.VERSION_CODES.P)
+@Suppress("DEPRECATION")
+internal fun PackageManager.protonMailPurpose(component: ComponentName): StudyFillPurpose? {
+    if (component.packageName != PROTON_MAIL_PACKAGE) return null
+    val purpose = when (component.className) {
+        LOGIN_ACTIVITY -> StudyFillPurpose.SIGN_IN
+        SIGNUP_ACTIVITY -> StudyFillPurpose.SIGN_UP
+        else -> return null
+    }
+    val activity = getActivityInfo(component, 0)
+    if (!activity.enabled || !activity.applicationInfo.enabled || activity.targetActivity != null ||
+        activity.name != component.className || activity.packageName != PROTON_MAIL_PACKAGE
+    ) return null
+    val info = getPackageInfo(PROTON_MAIL_PACKAGE, PackageManager.GET_SIGNING_CERTIFICATES)
+    if (info.longVersionCode != PROTON_MAIL_VERSION) return null
+    val signer = info.signingInfo?.apkContentsSigners?.singleOrNull() ?: return null
+    val fingerprint = MessageDigest.getInstance("SHA-256").digest(signer.toByteArray())
+        .joinToString("") { "%02x".format(it) }
+    return purpose.takeIf { fingerprint == PROTON_MAIL_SIGNER }
+}
+
+/**
+ * Proton's native Compose semantics declare username/email and password for sign-in,
+ * and new password and confirmation together on the signup password screen.
+ */
+internal fun protonMailForm(purpose: StudyFillPurpose, result: FieldClassifier.Result): VerifiedStudyForm? {
+    val fields = result.fields
+    if (fields.size != 2 || fields.any { it.tier != 1 || it.htmlAutocomplete != null }) return null
+    val (first, second) = fields
+    if (second.hints != listOf("password") || second.role != FieldClassifier.Role.PASSWORD_CURRENT) return null
+
+    val classified = when (purpose) {
+        StudyFillPurpose.SIGN_IN -> {
+            // The tested platform exported only emailAddress from Proton's combined identifier hint.
+            val identifierHints = first.hints
+            val expectedIdentifier = identifierHints == listOf("emailAddress") ||
+                (identifierHints.size == 2 && identifierHints.toSet() == setOf("username", "emailAddress"))
+            if (result.intent != FieldClassifier.ScreenIntent.LOGIN ||
+                !expectedIdentifier ||
+                first.role !in setOf(FieldClassifier.Role.USERNAME, FieldClassifier.Role.EMAIL)
+            ) return null
+            result
+        }
+        StudyFillPurpose.SIGN_UP -> {
+            // This release's signup activity has one two-password screen. On the tested
+            // Android version, Compose reported a generic password hint for both fields.
+            val newPassword = first.hints == listOf("newPassword") && first.role == FieldClassifier.Role.PASSWORD_NEW
+            val genericPassword =
+                first.hints == listOf("password") && first.role == FieldClassifier.Role.PASSWORD_CURRENT
+            if (!newPassword && !genericPassword) return null
+            FieldClassifier.Result(
+                fields.map { it.copy(role = FieldClassifier.Role.PASSWORD_NEW) },
+                FieldClassifier.ScreenIntent.REGISTRATION,
+            )
+        }
+    }
+    return VerifiedStudyForm(StudyDestination(PROTON_ACCOUNT_ORIGIN, purpose), classified)
+}

@@ -2,7 +2,9 @@ package com.upspa.mobile.autofill
 
 import android.view.View
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class StudyAutofillTargetTest {
@@ -41,6 +43,24 @@ class StudyAutofillTargetTest {
     }
 
     @Test
+    fun `qualified form carries its configured origin and operation`() {
+        val form = checkNotNull(studyFormForIdentity(fixture, signIn, STUDY_FIXTURE_ORIGIN, signer, signer))
+        val result = classifier.classifyScreen(identifier, input)
+        val first = StudyDestination("https://accounts.example.invalid", StudyFillPurpose.SIGN_IN)
+        val otherPort = first.copy(origin = "https://accounts.example.invalid:8443")
+        for (target in listOf(first, otherPort)) {
+            assertEquals(
+                target,
+                form.copy(destination = target).qualify(1, { true }, { result })?.destination,
+            )
+        }
+        assertNull(
+            form.copy(destination = first.copy(purpose = StudyFillPurpose.SIGN_UP))
+                .qualify(1, { true }, { result }),
+        )
+    }
+
+    @Test
     fun `browser package or unknown native forms are refused`() {
         assertNull(destination(packageName = "com.android.chrome"))
         assertNull(destination(className = "$fixture.SplitPasswordActivity"))
@@ -59,6 +79,42 @@ class StudyAutofillTargetTest {
         )
         modifiedForms.forEach { assertNull(destination(result = it)) }
     }
+
+    @Test
+    fun `native tree rejects malformed and nonnative nodes`() {
+        assertTrue(nativeTree(NativeNode(children = listOf(NativeNode()))))
+        assertFalse(nativeTree(null))
+        assertFalse(nativeTree(NativeNode(children = listOf(null))))
+        assertFalse(nativeTree(NativeNode(childCount = -1)))
+        assertFalse(nativeTree(NativeNode(children = listOf(NativeNode(native = false)))))
+    }
+
+    @Test
+    fun `tree walk enforces depth and total node limits`() {
+        val leaf = NativeNode()
+        var deep = leaf
+        repeat(32) { deep = NativeNode(children = listOf(deep)) }
+        assertTrue(nativeTree(deep))
+        assertFalse(nativeTree(NativeNode(children = listOf(deep))))
+
+        assertTrue(nativeTree(NativeNode(children = List(511) { leaf })))
+        assertFalse(nativeTree(NativeNode(children = List(2) { NativeNode(children = List(255) { leaf }) })))
+        assertFalse(nativeTree(NativeNode(childCount = Int.MAX_VALUE)))
+    }
+
+    private data class NativeNode(
+        val native: Boolean = true,
+        val children: List<NativeNode?> = emptyList(),
+        val childCount: Int = children.size,
+    )
+
+    private fun nativeTree(root: NativeNode?): Boolean =
+        hasBoundedNativeStudyTree(
+            root,
+            isNative = { it.native },
+            childCount = { it.childCount },
+            childAt = { node, index -> node.children[index] },
+        )
 
     private fun destination(
         packageName: String = fixture,
