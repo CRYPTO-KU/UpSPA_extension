@@ -1,5 +1,6 @@
 package com.upspa.mobile.study
 
+import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -28,7 +29,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -36,7 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import uniffi.upspa_mobile_ffi.StudyAccountV1
 
-private enum class VaultPage { Vault, Add, Apps }
+private enum class VaultPage { Vault, Add, Apps, Websites }
 
 @Composable
 internal fun StudyVaultScreen(
@@ -44,7 +47,8 @@ internal fun StudyVaultScreen(
     exactRecordsEnabled: Boolean,
     apps: List<StudyAppCandidate>,
     onOpenApp: (StudyAppCandidate) -> Unit,
-    onCreateAccount: () -> Unit,
+    onOpenFixture: () -> Boolean,
+    onOpenWebsite: (String, StudyWebsiteAction) -> Boolean,
     onImport: () -> Unit,
     onRefresh: (StudyAccountV1) -> Unit,
     onConfirm: (StudyAccountV1) -> Unit,
@@ -54,10 +58,9 @@ internal fun StudyVaultScreen(
 ) {
     var page by remember { mutableStateOf(VaultPage.Vault) }
     var search by remember { mutableStateOf("") }
-    val focusManager = LocalFocusManager.current
     val dismissPage = {
         page = when (page) {
-            VaultPage.Apps -> VaultPage.Add
+            VaultPage.Apps, VaultPage.Websites -> VaultPage.Add
             VaultPage.Add, VaultPage.Vault -> VaultPage.Vault
         }
     }
@@ -67,12 +70,13 @@ internal fun StudyVaultScreen(
     when (page) {
         VaultPage.Add -> AddAccountMenu(
             exactRecordsEnabled = exactRecordsEnabled,
-            onCreateAccount = onCreateAccount,
+            onCreateAccount = { page = VaultPage.Websites },
             onImport = onImport,
             onFindApps = { page = VaultPage.Apps },
             onBack = dismissPage,
         )
         VaultPage.Apps -> InstalledApps(apps, exactRecordsEnabled, onOpenApp, onImport, dismissPage)
+        VaultPage.Websites -> WebsiteDirectory(onOpenWebsite, onOpenFixture, dismissPage)
         VaultPage.Vault -> {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -83,22 +87,7 @@ internal fun StudyVaultScreen(
                 VaultTextButton("Lock vault", onLock)
             }
 
-            OutlinedTextField(
-                value = search,
-                onValueChange = { search = it },
-                label = { Text("Find an account") },
-                textStyle = StudyAccessTheme.bodyStyle,
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
-                shape = RoundedCornerShape(8.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = StudyAccessTheme.primary,
-                    unfocusedBorderColor = StudyAccessTheme.inactiveStroke,
-                    focusedLabelColor = StudyAccessTheme.primary,
-                ),
-                modifier = Modifier.fillMaxWidth(),
-            )
+            VaultSearch("Find an account", search) { search = it }
             VaultButton("Add account", { page = VaultPage.Add })
 
             val query = search.trim()
@@ -144,6 +133,107 @@ internal fun StudyVaultScreen(
             VaultTextButton("Change master password", onRotate)
         }
     }
+}
+
+@Composable
+private fun WebsiteDirectory(
+    onOpenWebsite: (String, StudyWebsiteAction) -> Boolean,
+    onOpenFixture: () -> Boolean,
+    onBack: () -> Unit,
+) {
+    val focusManager = LocalFocusManager.current
+    val websites = remember { studyWebsites.sortedBy { it.label.lowercase() } }
+    var search by remember { mutableStateOf("") }
+    var selected by remember { mutableStateOf<StudyWebsite?>(null) }
+    val website = selected
+    var launchError by remember(website) { mutableStateOf<String?>(null) }
+    val backToWebsites = { selected = null }
+    BackHandler(enabled = website != null, onBack = backToWebsites)
+
+    if (website == null) {
+        VaultHeading("Choose a website")
+        VaultDescription("Website links open in Chrome. Website Autofill is unavailable in this build.")
+        VaultSearch("Find a website", search) { search = it }
+        VaultTextButton("Open study fixture", {
+            launchError = if (onOpenFixture()) null else "The study fixture is unavailable."
+        })
+        VaultTextButton("Back to add account", onBack)
+        launchError?.let { VaultLaunchError(it) }
+
+        val query = search.trim()
+        val visible = websites.filter { site ->
+            site.label.contains(query, ignoreCase = true) ||
+                site.id.contains(query, ignoreCase = true) ||
+                site.urlFor(StudyWebsiteAction.SIGN_IN)?.let { Uri.parse(it).host }
+                    ?.contains(query, ignoreCase = true) == true
+        }
+        if (visible.isEmpty()) VaultDescription("No matching websites.")
+        visible.forEach { site ->
+            VaultOptionCard(onClick = {
+                focusManager.clearFocus()
+                selected = site
+            }) {
+                VaultCardTitle(site.label)
+                if (site.detectionOnly) VaultDescription("Detection only")
+            }
+        }
+    } else {
+        VaultHeading(website.label)
+        if (website.detectionOnly) {
+            VaultDescription("This website is detection-only in the study.")
+        } else {
+            VaultDescription("These links open in Chrome. Website Autofill is unavailable in this build.")
+            val actions = listOf(
+                StudyWebsiteAction.SIGN_UP,
+                StudyWebsiteAction.SIGN_IN,
+                StudyWebsiteAction.PASSWORD_SETTINGS,
+            )
+            actions.forEach { action ->
+                website.urlFor(action)?.let { url ->
+                    VaultButton(action.label, {
+                        launchError = if (onOpenWebsite(website.id, action)) {
+                            null
+                        } else {
+                            "Chrome could not open this page."
+                        }
+                    })
+                    Uri.parse(url).host?.let { VaultDescription(it) }
+                }
+            }
+        }
+        launchError?.let { VaultLaunchError(it) }
+        VaultTextButton("Back to websites", backToWebsites)
+    }
+}
+
+@Composable
+private fun VaultLaunchError(message: String) {
+    Text(
+        text = message,
+        style = StudyAccessTheme.warningStyle,
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    )
+}
+
+@Composable
+private fun VaultSearch(label: String, value: String, onValueChange: (String) -> Unit) {
+    val focusManager = LocalFocusManager.current
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(label) },
+        textStyle = StudyAccessTheme.bodyStyle,
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
+        shape = RoundedCornerShape(8.dp),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = StudyAccessTheme.primary,
+            unfocusedBorderColor = StudyAccessTheme.inactiveStroke,
+            focusedLabelColor = StudyAccessTheme.primary,
+        ),
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
 
 @Composable
@@ -211,24 +301,30 @@ private fun InstalledApps(
     } else {
         VaultDescription("Choose an app to see available account actions.")
         apps.forEach { app ->
-            OutlinedCard(
-                onClick = { selected = app },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(8.dp),
-                border = BorderStroke(1.dp, StudyAccessTheme.inactiveStroke),
-                colors = CardDefaults.outlinedCardColors(containerColor = StudyAccessTheme.background),
-            ) {
-                Column(
-                    modifier = Modifier.padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    VaultCardTitle(app.label)
-                    VaultDescription(app.origin)
-                }
+            VaultOptionCard(onClick = { selected = app }) {
+                VaultCardTitle(app.label)
+                VaultDescription(app.origin)
             }
         }
     }
     VaultTextButton("Back to add account", onBack)
+}
+
+@Composable
+private fun VaultOptionCard(onClick: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    OutlinedCard(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(8.dp),
+        border = BorderStroke(1.dp, StudyAccessTheme.inactiveStroke),
+        colors = CardDefaults.outlinedCardColors(containerColor = StudyAccessTheme.background),
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+            content = content,
+        )
+    }
 }
 
 @Composable

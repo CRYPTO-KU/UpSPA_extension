@@ -1,0 +1,249 @@
+package com.upspa.mobile.study
+
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+
+internal enum class StudyWebsiteAction(val label: String) {
+    SIGN_IN("Open sign-in in Chrome"),
+    SIGN_UP("Open signup in Chrome"),
+    PASSWORD_SETTINGS("Open account settings in Chrome"),
+}
+
+internal data class StudyWebsite(
+    val id: String,
+    val label: String,
+    val loginUrl: String,
+    val signupUrl: String? = null,
+    val passwordSettingsUrl: String? = null,
+    val detectionOnly: Boolean = false,
+) {
+    fun urlFor(action: StudyWebsiteAction): String? {
+        if (detectionOnly) return null
+        return when (action) {
+            StudyWebsiteAction.SIGN_IN -> loginUrl
+            StudyWebsiteAction.SIGN_UP -> signupUrl
+            StudyWebsiteAction.PASSWORD_SETTINGS -> passwordSettingsUrl
+        }
+    }
+}
+
+/**
+ * Primary navigation destinations from the browser-study registry at 5a3480b.
+ * Opening a route conveys no evidence that a subsequent Autofill request came from it.
+ */
+internal val studyWebsites = listOf(
+    StudyWebsite(
+        id = "google",
+        label = "Google / Gmail",
+        loginUrl = "https://accounts.google.com/signin",
+        signupUrl = "https://accounts.google.com/signup",
+        passwordSettingsUrl = "https://myaccount.google.com/signinoptions/password",
+    ),
+    StudyWebsite(
+        id = "apple",
+        label = "Apple Account / iCloud",
+        loginUrl = "https://account.apple.com/sign-in",
+        signupUrl = "https://account.apple.com/account",
+        passwordSettingsUrl = "https://account.apple.com/account/manage",
+    ),
+    StudyWebsite(
+        id = "facebook",
+        label = "Facebook",
+        loginUrl = "https://www.facebook.com/login/",
+        signupUrl = "https://www.facebook.com/r.php",
+        passwordSettingsUrl = "https://www.facebook.com/settings?tab=security",
+    ),
+    StudyWebsite(
+        id = "instagram",
+        label = "Instagram",
+        loginUrl = "https://www.instagram.com/accounts/login/",
+        signupUrl = "https://www.instagram.com/accounts/emailsignup/",
+        passwordSettingsUrl = "https://www.instagram.com/accounts/password/change/",
+    ),
+    StudyWebsite(
+        id = "overleaf",
+        label = "Overleaf",
+        loginUrl = "https://www.overleaf.com/login",
+        signupUrl = "https://www.overleaf.com/register",
+        passwordSettingsUrl = "https://www.overleaf.com/user/settings",
+    ),
+    StudyWebsite(
+        id = "linkedin",
+        label = "LinkedIn",
+        loginUrl = "https://www.linkedin.com/login",
+        signupUrl = "https://www.linkedin.com/signup",
+        passwordSettingsUrl = "https://www.linkedin.com/psettings/change-password",
+    ),
+    StudyWebsite(
+        id = "github",
+        label = "GitHub",
+        loginUrl = "https://github.com/login",
+        signupUrl = "https://github.com/signup",
+        passwordSettingsUrl = "https://github.com/settings/security",
+    ),
+    StudyWebsite(
+        id = "n11",
+        label = "n11",
+        loginUrl = "https://www.n11.com/giris-yap",
+        signupUrl = "https://www.n11.com/uye-ol",
+    ),
+    StudyWebsite(
+        id = "biletinial",
+        label = "Biletinial",
+        loginUrl = "https://biletinial.com/tr-tr/WebLogin",
+        signupUrl = "https://biletinial.com/tr-tr/WebLogin/Register?lang=tr",
+        passwordSettingsUrl = "https://biletinial.com/tr-tr/WebLogin/ChangePassword",
+    ),
+    StudyWebsite(
+        id = "stackoverflow",
+        label = "Stack Overflow",
+        loginUrl = "https://stackoverflow.com/users/login",
+        signupUrl = "https://stackoverflow.com/users/signup",
+        passwordSettingsUrl = "https://stackoverflow.com/users/account-info",
+    ),
+    StudyWebsite(
+        id = "reddit",
+        label = "Reddit",
+        loginUrl = "https://www.reddit.com/login/",
+        signupUrl = "https://www.reddit.com/register/",
+        passwordSettingsUrl = "https://www.reddit.com/settings/account",
+    ),
+    StudyWebsite(
+        id = "discord",
+        label = "Discord",
+        loginUrl = "https://discord.com/login",
+        signupUrl = "https://discord.com/register",
+        passwordSettingsUrl = "https://discord.com/channels/@me",
+    ),
+    StudyWebsite(
+        id = "zoom",
+        label = "Zoom",
+        loginUrl = "https://zoom.us/signin",
+        signupUrl = "https://zoom.us/signup",
+        passwordSettingsUrl = "https://zoom.us/profile",
+    ),
+    StudyWebsite(
+        id = "dropbox",
+        label = "Dropbox",
+        loginUrl = "https://www.dropbox.com/login",
+        signupUrl = "https://www.dropbox.com/register",
+        passwordSettingsUrl = "https://www.dropbox.com/account/security",
+    ),
+    StudyWebsite(
+        id = "box",
+        label = "Box",
+        loginUrl = "https://account.box.com/login",
+        signupUrl = "https://account.box.com/signup/n/personal?tc=annual",
+        passwordSettingsUrl = "https://account.box.com/account",
+    ),
+    StudyWebsite(
+        id = "adobe",
+        label = "Adobe",
+        loginUrl = "https://auth.services.adobe.com/en_US/deeplink.html#/signin",
+        signupUrl = "https://auth.services.adobe.com/en_US/deeplink.html#/register",
+        passwordSettingsUrl = "https://account.adobe.com/security",
+    ),
+    StudyWebsite(
+        id = "spotify",
+        label = "Spotify",
+        loginUrl = "https://accounts.spotify.com/login",
+        signupUrl = "https://www.spotify.com/signup",
+        passwordSettingsUrl = "https://www.spotify.com/account/change-password/",
+    ),
+    StudyWebsite(
+        id = "netflix",
+        label = "Netflix",
+        loginUrl = "https://www.netflix.com/login",
+        signupUrl = "https://www.netflix.com/signup",
+        passwordSettingsUrl = "https://www.netflix.com/password",
+    ),
+    StudyWebsite(
+        id = "amazon",
+        label = "Amazon",
+        loginUrl = "https://www.amazon.com/gp/sign-in.html?openid.return_to=https%3A%2F%2Fwww.amazon.com%2F",
+        signupUrl = "https://www.amazon.com/ap/register?openid.return_to=https%3A%2F%2Fwww.amazon.com%2F&openid.assoc_handle=usflex&openid.mode=checkid_setup&openid.ns=http%3A%2F%2Fspecs.openid.net%2Fauth%2F2.0",
+        passwordSettingsUrl = "https://www.amazon.com/ap/cnep",
+    ),
+    StudyWebsite(
+        id = "ebay",
+        label = "eBay",
+        loginUrl = "https://signin.ebay.com/",
+        signupUrl = "https://signup.ebay.com/pa/crte",
+        passwordSettingsUrl = "https://accountsettings.ebay.com/profile",
+    ),
+    StudyWebsite(
+        id = "dr",
+        label = "D&R",
+        loginUrl = "https://www.dr.com.tr/login",
+        signupUrl = "https://www.dr.com.tr/uyeol",
+        passwordSettingsUrl = "https://www.dr.com.tr/sifredegistir",
+    ),
+    StudyWebsite(
+        id = "proton",
+        label = "Proton Mail",
+        loginUrl = "https://account.proton.me/login",
+        signupUrl = "https://account.proton.me/start",
+        passwordSettingsUrl = "https://account.proton.me/u/0/mail/security",
+    ),
+    StudyWebsite(
+        id = "wordpress",
+        label = "WordPress.com",
+        loginUrl = "https://wordpress.com/log-in",
+        signupUrl = "https://wordpress.com/start/user",
+        passwordSettingsUrl = "https://wordpress.com/me/security",
+    ),
+    StudyWebsite(
+        id = "edevlet",
+        label = "Turkey e-Devlet",
+        loginUrl = "https://giris.turkiye.gov.tr/Giris/gir",
+        detectionOnly = true,
+    ),
+    StudyWebsite(
+        id = "quora",
+        label = "Quora",
+        loginUrl = "https://www.quora.com/",
+        signupUrl = "https://www.quora.com/",
+        passwordSettingsUrl = "https://www.quora.com/settings",
+    ),
+    StudyWebsite(
+        id = "steam",
+        label = "Steam",
+        loginUrl = "https://store.steampowered.com/login/",
+        signupUrl = "https://store.steampowered.com/join/",
+        passwordSettingsUrl = "https://store.steampowered.com/account/",
+    ),
+    StudyWebsite(
+        id = "epicgames",
+        label = "Epic Games",
+        loginUrl = "https://www.epicgames.com/id/login",
+        signupUrl = "https://www.epicgames.com/id/register",
+        passwordSettingsUrl = "https://www.epicgames.com/account/password",
+    ),
+    StudyWebsite(
+        id = "asana",
+        label = "Asana",
+        loginUrl = "https://app.asana.com/-/login",
+        signupUrl = "https://asana.com/create-account",
+        passwordSettingsUrl = "https://app.asana.com/-/profile_settings",
+    ),
+)
+
+internal fun studyWebsiteUrl(websiteId: String, action: StudyWebsiteAction): String? =
+    studyWebsites.firstOrNull { it.id == websiteId }?.urlFor(action)
+
+internal fun openStudyWebsite(context: Context, websiteId: String, action: StudyWebsiteAction): Boolean {
+    val url = studyWebsiteUrl(websiteId, action) ?: return false
+    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+        .addCategory(Intent.CATEGORY_BROWSABLE)
+        .setPackage("com.android.chrome")
+    return try {
+        context.startActivity(intent)
+        true
+    } catch (_: ActivityNotFoundException) {
+        false
+    } catch (_: SecurityException) {
+        false
+    }
+}

@@ -12,7 +12,7 @@ and the live pilot in `docs/USER_STUDY.md`.
 | --- | --- |
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
-| Study websites | Credential delivery is disabled. The Overleaf login page loaded in Chrome 133 on an Android 16 emulator during a manual check. Qualification requires a current Chrome build and verified request identity. |
+| Study websites | The Study vault includes the browser-study website chooser and opens its configured routes in Chrome. Website Autofill requires verified request identity. [Website form coverage and verification](android-website-form-coverage.md) |
 | Official Android apps | The Study build includes a version-scoped Proton Mail integration. It checks each native form and the publisher's credential association before unlock. See the Proton checkpoint for device results. Other apps remain candidates. |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 

@@ -93,10 +93,6 @@ internal fun StudyHome(
         action = next
     }
 
-    fun openApp(app: StudyAppCandidate?) {
-        if (app == null || !launchStudyApp(context, app)) notice = "The study fixture is unavailable."
-    }
-
     fun loadStatus() {
         work.run { context ->
             work.expectStatus(studyExecute(context, StudyCommandV1.Status)) { status = it }
@@ -196,8 +192,17 @@ internal fun StudyHome(
                     accounts = currentAccounts,
                     exactRecordsEnabled = currentStatus.exactRecordsEnabled,
                     apps = apps,
-                    onOpenApp = { app -> openApp(app) },
-                    onCreateAccount = { openApp(discoverStudyApps(context, emptyList()).singleOrNull()) },
+                    onOpenApp = { app ->
+                        if (!launchStudyApp(context, app)) notice = "The study app is unavailable."
+                    },
+                    onOpenFixture = {
+                        val fixture = discoverStudyApps(context, emptyList())
+                            .singleOrNull { it.origin == STUDY_FIXTURE_ORIGIN }
+                        fixture != null && launchStudyApp(context, fixture)
+                    },
+                    onOpenWebsite = { websiteId, websiteAction ->
+                        openStudyWebsite(context, websiteId, websiteAction)
+                    },
                     onImport = { openAction(VaultAction.Import) },
                     onRefresh = { openAction(VaultAction.Refresh, it) },
                     onConfirm = { openAction(VaultAction.Confirm, it) },

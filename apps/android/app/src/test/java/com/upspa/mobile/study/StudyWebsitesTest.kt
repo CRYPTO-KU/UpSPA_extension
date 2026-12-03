@@ -1,0 +1,81 @@
+package com.upspa.mobile.study
+
+import com.upspa.mobile.study.StudyWebsiteAction.PASSWORD_SETTINGS
+import com.upspa.mobile.study.StudyWebsiteAction.SIGN_IN
+import com.upspa.mobile.study.StudyWebsiteAction.SIGN_UP
+import java.net.URI
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class StudyWebsitesTest {
+    @Test
+    fun `directory covers the 28 website IDs exactly once`() {
+        val expected = setOf(
+            "google", "apple", "facebook", "instagram", "overleaf", "linkedin", "github",
+            "n11", "biletinial", "stackoverflow", "reddit", "discord", "zoom", "dropbox",
+            "box", "adobe", "spotify", "netflix", "amazon", "ebay", "dr", "proton",
+            "wordpress", "edevlet", "quora", "steam", "epicgames", "asana",
+        )
+        assertEquals(expected, studyWebsites.map { it.id }.toSet())
+        assertEquals(expected.size, studyWebsites.size)
+        assertEquals(27, studyWebsites.count { it.urlFor(SIGN_IN) != null })
+        assertEquals(27, studyWebsites.count { it.urlFor(SIGN_UP) != null })
+        assertEquals(26, studyWebsites.count { it.urlFor(PASSWORD_SETTINGS) != null })
+    }
+
+    @Test
+    fun `every available action opens a fixed HTTPS destination`() {
+        studyWebsites.forEach { website ->
+            StudyWebsiteAction.entries.forEach { action ->
+                website.urlFor(action)?.let { destination ->
+                    val url = URI(destination)
+                    assertEquals("https", url.scheme)
+                    assertNotNull(url.host)
+                    assertNull(url.userInfo)
+                    assertFalse(destination.contains('*'))
+                    assertEquals(destination, studyWebsiteUrl(website.id, action))
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `detection only and unknown IDs cannot launch`() {
+        val detectionOnly = studyWebsites.filter { it.detectionOnly }
+        assertEquals(listOf("edevlet"), detectionOnly.map { it.id })
+        StudyWebsiteAction.entries.forEach { action ->
+            assertNull(studyWebsiteUrl("edevlet", action))
+            assertNull(studyWebsiteUrl("https://www.overleaf.com/login", action))
+            assertNull(studyWebsiteUrl("OVERLEAF", action))
+        }
+        assertNull(studyWebsiteUrl("n11", PASSWORD_SETTINGS))
+    }
+
+    @Test
+    fun `service steps preserve the registry's distinct destinations`() {
+        assertEquals("https://www.dr.com.tr/uyeol", studyWebsiteUrl("dr", SIGN_UP))
+        assertEquals("https://www.overleaf.com/login", studyWebsiteUrl("overleaf", SIGN_IN))
+        assertEquals("https://accounts.google.com/signin", studyWebsiteUrl("google", SIGN_IN))
+        assertEquals("https://myaccount.google.com/signinoptions/password", studyWebsiteUrl("google", PASSWORD_SETTINGS))
+        assertEquals("https://accounts.spotify.com/login", studyWebsiteUrl("spotify", SIGN_IN))
+        assertEquals("https://www.spotify.com/signup", studyWebsiteUrl("spotify", SIGN_UP))
+        assertEquals("https://signup.ebay.com/pa/crte", studyWebsiteUrl("ebay", SIGN_UP))
+        assertEquals("https://asana.com/create-account", studyWebsiteUrl("asana", SIGN_UP))
+    }
+
+    @Test
+    fun `launch keeps route fragments and registration query parameters`() {
+        assertEquals("https://auth.services.adobe.com/en_US/deeplink.html#/register", studyWebsiteUrl("adobe", SIGN_UP))
+        assertEquals("https://biletinial.com/tr-tr/WebLogin/Register?lang=tr", studyWebsiteUrl("biletinial", SIGN_UP))
+        assertEquals("https://account.box.com/signup/n/personal?tc=annual", studyWebsiteUrl("box", SIGN_UP))
+        val amazonSignup = URI(checkNotNull(studyWebsiteUrl("amazon", SIGN_UP)))
+        assertEquals(
+            "openid.return_to=https%3A%2F%2Fwww.amazon.com%2F&openid.assoc_handle=usflex" +
+                "&openid.mode=checkid_setup&openid.ns=http%3A%2F%2Fspecs.openid.net%2Fauth%2F2.0",
+            amazonSignup.rawQuery,
+        )
+    }
+}

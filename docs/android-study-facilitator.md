@@ -62,7 +62,7 @@ The study package is `com.upspa.mobile.study`. The separate fixture package is
 | Task | Facilitator steps and pass condition |
 | --- | --- |
 | Set up UpSPA | Open **UpSPA Study**, enter and confirm a fresh study master password, and tap **Check your password**. Complete all four checklist items and tap **Confirm**. Review the profile and tap **Create UpSPA profile**. Enable Autofill when prompted, then return to UpSPA and check that it is enabled. |
-| Create a website account | Open the fixture from **Vault → Add account → Create a website account**, or open it directly. Select **Study fixture · Create account**, focus a field, choose UpSPA, and unlock. In **Create an account for Study fixture**, enter a disposable identifier, choose priority, and review the password settings. Tap **Fill out the form**, verify all three target fields fill, and tap **Create fixture account** yourself. Wait for fixture success before confirming the pending signup in the vault. Repeat with the other priority. |
+| Create a website account | Open the fixture from **Vault → Add account → Create a website account → Open study fixture**, or open it directly. Select **Study fixture · Create account**, focus a field, choose UpSPA, and unlock. In **Create an account for Study fixture**, enter a disposable identifier, choose priority, and review the password settings. Tap **Fill out the form**, verify all three target fields fill, and tap **Create fixture account** yourself. Wait for fixture success before confirming the pending signup in the vault. Repeat with the other priority. |
 | Sign in | Open **Study fixture · Sign in**. Choose UpSPA, unlock, and select the intended account if there is more than one. Check the correct identifier fills and tap **Sign in to fixture** yourself. Fixture success verifies the supplied value against the verifier recorded at signup. |
 | Add an existing account | **Vault → Add account → Add an existing account** is visible and disabled. After independent storage review and enablement, enter the disposable account details, exact current website password, and master password. Verify sign-in after restarting UpSPA. |
 | Refresh a saved record | **Refresh saved record** in the account card is disabled by the same gate. After enablement, change the password on the website, then select the account in UpSPA and enter the exact current value. Verify successful sign-in after restarting UpSPA and verify a second account at the same origin is unchanged. |
@@ -121,6 +121,10 @@ components pending the detailed Figma port.
 The [Android browser-study parity plan](android-browser-study-parity.md) tracks the
 website and official-app candidates and explains how to run the separate Overleaf
 metadata probe.
+
+The website chooser opens the browser-study routes in Chrome. See the
+[website form coverage and verification](android-website-form-coverage.md) before
+interpreting route access as support for a participant credential task.
 
 | Surface | Build scope | Physical phone result |
 | --- | --- | --- |
