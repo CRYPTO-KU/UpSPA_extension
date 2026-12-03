@@ -4,14 +4,12 @@ import android.content.ComponentName
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.annotation.RequiresApi
-import java.security.MessageDigest
 
 private const val LOGIN_ACTIVITY = "me.proton.android.core.auth.presentation.login.LoginActivity"
 private const val SIGNUP_ACTIVITY = "me.proton.android.core.auth.presentation.signup.SignUpActivity"
 
 /** Limit this recipe to the publisher-signed release whose native forms were inspected. */
 @RequiresApi(Build.VERSION_CODES.P)
-@Suppress("DEPRECATION")
 internal fun PackageManager.protonMailPurpose(component: ComponentName): StudyFillPurpose? {
     if (component.packageName != PROTON_MAIL_PACKAGE) return null
     val purpose = when (component.className) {
@@ -23,13 +21,19 @@ internal fun PackageManager.protonMailPurpose(component: ComponentName): StudyFi
     if (!activity.enabled || !activity.applicationInfo.enabled || activity.targetActivity != null ||
         activity.name != component.className || activity.packageName != PROTON_MAIL_PACKAGE
     ) return null
-    val info = getPackageInfo(PROTON_MAIL_PACKAGE, PackageManager.GET_SIGNING_CERTIFICATES)
-    if (info.longVersionCode != PROTON_MAIL_VERSION) return null
-    val signer = info.signingInfo?.apkContentsSigners?.singleOrNull() ?: return null
-    val fingerprint = MessageDigest.getInstance("SHA-256").digest(signer.toByteArray())
-        .joinToString("") { "%02x".format(it) }
-    return purpose.takeIf { fingerprint == PROTON_MAIL_SIGNER }
+    return purpose.takeIf { hasQualifiedProtonMailPackage() }
 }
+
+@RequiresApi(Build.VERSION_CODES.P)
+@Suppress("DEPRECATION")
+internal fun PackageManager.hasQualifiedProtonMailPackage(): Boolean {
+    val info = getPackageInfo(PROTON_MAIL_PACKAGE, PackageManager.GET_SIGNING_CERTIFICATES)
+    val signer = info.signingInfo?.apkContentsSigners?.singleOrNull()?.toByteArray()?.sha256Fingerprint()
+    return matchesProtonMailInstallation(info.longVersionCode, signer)
+}
+
+internal fun matchesProtonMailInstallation(version: Long, currentSigner: String?): Boolean =
+    version == PROTON_MAIL_VERSION && currentSigner == PROTON_MAIL_SIGNER
 
 /**
  * Proton's native Compose semantics declare username/email and password for sign-in,

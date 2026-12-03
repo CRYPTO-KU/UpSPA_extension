@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import com.upspa.mobile.autofill.STUDY_CHROME_PACKAGE
 
 internal enum class StudyWebsiteAction(val label: String) {
     SIGN_IN("Open sign-in in Chrome"),
@@ -237,7 +238,7 @@ internal fun openStudyWebsite(context: Context, websiteId: String, action: Study
     val url = studyWebsiteUrl(websiteId, action) ?: return false
     val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
         .addCategory(Intent.CATEGORY_BROWSABLE)
-        .setPackage("com.android.chrome")
+        .setPackage(STUDY_CHROME_PACKAGE)
     return try {
         context.startActivity(intent)
         true

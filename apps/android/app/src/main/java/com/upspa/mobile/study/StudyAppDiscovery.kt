@@ -7,9 +7,12 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import com.upspa.mobile.BuildConfig
+import com.upspa.mobile.autofill.PROTON_ACCOUNT_ORIGIN
+import com.upspa.mobile.autofill.PROTON_MAIL_PACKAGE
 import com.upspa.mobile.autofill.STUDY_FIXTURE_LABEL
 import com.upspa.mobile.autofill.STUDY_FIXTURE_ORIGIN
 import com.upspa.mobile.autofill.STUDY_FIXTURE_PACKAGE
+import com.upspa.mobile.autofill.hasQualifiedProtonMailPackage
 import com.upspa.mobile.autofill.hasVerifiedFixtureForms
 import com.upspa.mobile.autofill.matchesStudyFixtureSigner
 import com.upspa.mobile.autofill.studyFixtureSigner
@@ -28,31 +31,50 @@ private val fixture = StudyAppCandidate(
     "$STUDY_FIXTURE_PACKAGE.FixtureMenuActivity",
 )
 
-/** Checks only the preapproved fixture package and leaves the profile untouched. */
+private val protonMail = StudyAppCandidate(
+    "Proton Mail",
+    PROTON_ACCOUNT_ORIGIN,
+    PROTON_MAIL_PACKAGE,
+    "$PROTON_MAIL_PACKAGE.RoutingActivity",
+)
+
+private val launcherAliases = mapOf(fixture to null, protonMail to "$PROTON_MAIL_PACKAGE.MainActivity")
+
+/** Checks only explicitly approved packages and leaves the profile untouched. */
 internal fun discoverStudyApps(context: Context, savedOrigins: Collection<String>): List<StudyAppCandidate> {
     if (!BuildConfig.STUDY_BUILD || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return emptyList()
     val packages = context.packageManager
-    val installed = try {
+    val installedFixture = verifiedInstallation {
         installedStudyFixture(
             savedOrigins,
             BuildConfig.STUDY_FIXTURE_CERT_SHA256,
             packages::studyFixtureSigner,
-            packages::hasFixtureLaunchRoute,
+            { packages.hasStudyLaunchRoute(fixture) },
             packages::hasVerifiedFixtureForms,
         )
-    } catch (_: PackageManager.NameNotFoundException) {
-        null
-    } catch (_: SecurityException) {
-        null
     }
-    return listOfNotNull(installed)
+    val installedProtonMail = verifiedInstallation {
+        installedStudyProtonMail(
+            packages::hasQualifiedProtonMailPackage,
+            { packages.hasStudyLaunchRoute(protonMail) },
+        )
+    }
+    return listOfNotNull(installedFixture, installedProtonMail)
+}
+
+private fun verifiedInstallation(check: () -> StudyAppCandidate?): StudyAppCandidate? = try {
+    check()
+} catch (_: PackageManager.NameNotFoundException) {
+    null
+} catch (_: SecurityException) {
+    null
 }
 
 /** Rechecks the exact signed route at the time of launch and sends no account data to it. */
 internal fun launchStudyApp(context: Context, app: StudyAppCandidate): Boolean {
-    if (discoverStudyApps(context, emptyList()).singleOrNull() != app) return false
-    // Keep the fixture in its own task so the UpSPA launcher returns to the vault.
-    val intent = fixtureLauncherIntent()
+    if (app !in discoverStudyApps(context, emptyList())) return false
+    // Start the selected app in its own task so the UpSPA launcher returns to the vault.
+    val intent = studyLauncherIntent(app)
         .setComponent(ComponentName(app.launcherPackage, app.launcherClass))
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     return try {
@@ -80,15 +102,24 @@ internal fun installedStudyFixture(
     return fixture
 }
 
-private fun fixtureLauncherIntent() = Intent(Intent.ACTION_MAIN)
+internal fun installedStudyProtonMail(
+    qualifiedPackage: () -> Boolean,
+    hasLaunchRoute: () -> Boolean,
+): StudyAppCandidate? {
+    if (!qualifiedPackage() || !hasLaunchRoute()) return null
+    return protonMail
+}
+
+private fun studyLauncherIntent(app: StudyAppCandidate) = Intent(Intent.ACTION_MAIN)
     .addCategory(Intent.CATEGORY_LAUNCHER)
-    .setPackage(fixture.launcherPackage)
+    .setPackage(app.launcherPackage)
 
 @Suppress("DEPRECATION")
-private fun PackageManager.hasFixtureLaunchRoute(): Boolean = queryIntentActivities(fixtureLauncherIntent(), 0)
+private fun PackageManager.hasStudyLaunchRoute(app: StudyAppCandidate): Boolean = queryIntentActivities(studyLauncherIntent(app), 0)
     .count { resolved ->
         val activity = resolved.activityInfo ?: return@count false
-        matchesStudyFixtureLauncher(
+        matchesStudyLauncher(
+            app,
             activity.packageName,
             activity.name,
             activity.targetActivity,
@@ -97,11 +128,12 @@ private fun PackageManager.hasFixtureLaunchRoute(): Boolean = queryIntentActivit
         )
     } == 1
 
-internal fun matchesStudyFixtureLauncher(
+internal fun matchesStudyLauncher(
+    app: StudyAppCandidate,
     packageName: String,
     className: String,
     aliasTarget: String?,
     enabled: Boolean,
     exported: Boolean,
-): Boolean = packageName == fixture.launcherPackage && className == fixture.launcherClass &&
-    aliasTarget == null && enabled && exported
+): Boolean = app in launcherAliases && packageName == app.launcherPackage && className == app.launcherClass &&
+    aliasTarget == launcherAliases[app] && enabled && exported

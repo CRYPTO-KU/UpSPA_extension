@@ -6,6 +6,7 @@
     <queries>
         <package android:name="com.upspa.mobile.fixtures" />
         <package android:name="ch.protonmail.android" />
+        <package android:name="com.android.chrome" />
     </queries>
     <application
         android:allowBackup="false"

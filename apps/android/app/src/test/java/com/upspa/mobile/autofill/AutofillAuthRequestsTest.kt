@@ -1,5 +1,6 @@
 package com.upspa.mobile.autofill
 
+import android.content.ComponentName
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -48,6 +49,29 @@ class AutofillAuthRequestsTest {
             assertNull(requests.consume(token, changed))
             assertNull(requests.consume(token, binding))
         }
+    }
+
+    @Test
+    fun `Chrome hostname, form, and browser build are bound to the one-use request`() {
+        val requests = AutofillAuthRequests<AuthRequestBinding> { now }
+        val identity = ChromeStudyIdentity("www.overleaf.com", "loginForm", 1L)
+        val binding = AuthRequestBinding(
+            ComponentName(STUDY_CHROME_PACKAGE, "TabActivity"),
+            emptyList(),
+            StudyDestination("https://www.overleaf.com", StudyFillPurpose.SIGN_IN),
+            identity,
+        )
+        val token = requests.issue(binding)
+        assertFalse(requests.isPending(token, binding.copy(chromeIdentity = null)))
+        for (changed in listOf(
+            identity.copy(hostname = "other.invalid"),
+            identity.copy(formName = "registerForm"),
+            identity.copy(browserVersion = 2L),
+        )) {
+            assertFalse(requests.isPending(token, binding.copy(chromeIdentity = changed)))
+        }
+        assertEquals(binding, requests.consume(token, binding))
+        assertNull(requests.consume(token, binding))
     }
 
     @Test

@@ -11,6 +11,7 @@ internal data class AuthRequestBinding(
     val target: ComponentName,
     val fields: List<AuthField>,
     val studyDestination: StudyDestination? = null,
+    val chromeIdentity: ChromeStudyIdentity? = null,
 )
 
 internal fun List<FieldClassifier.Field>.authFields(): List<AuthField> =

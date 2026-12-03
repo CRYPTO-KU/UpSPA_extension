@@ -129,12 +129,16 @@ interpreting route access as support for a participant credential task.
 | Surface | Build scope | Physical phone result |
 | --- | --- | --- |
 | Signed native signup and sign-in fixtures | Two exact native activities with a pinned signing certificate, signed metadata for `https://study-fixture.upspa.invalid`, and an exact field allowlist. The fixture simulates site verification with salted PBKDF2 verifiers. The alias is a local test identity. | Pending |
-| Chrome single-step forms | Disabled. Start candidate preflight with the Overleaf and Spotify browser-study forms. Qualify each exact form only if the browser supplies trustworthy full HTTPS origin evidence, including the port, and the expected fields. A host and browser signer alone cannot establish the full origin. | Pending |
+| Chrome single-step forms | Overleaf sign-in and signup recipes are implemented. Select UpSPA in Android Autofill, then choose **Autofill using another service** in stock Chrome 135 or later. The Study path checks Chrome's signer, HTTPS hostname and exact fields. Android leaves port and URL path unavailable. | Pending on Chrome 135 or later |
 | Chrome two-step forms | Disabled. Google/Gmail is a browser-study candidate. A qualifying implementation must bind both steps independently to fresh requests, preserve the enrolled identity and recover account selection safely. | Pending |
 | Exact import and refresh | Disabled by the Rust participant-build gate. Review the boundary below before enabling either task. | Pending review and device verification |
 
 Record model, OS, browser build and tested forms in the study record when the dedicated phone
 is available. Any different form, origin, or platform version requires its own preflight.
+For Overleaf, first verify that focusing a field on the email/password form offers the generic
+UpSPA entry. Cancel once to verify that the form remains empty. For signup, submit the filled
+form manually with a disposable study email and confirm in the UpSPA vault after Overleaf
+accepts the signup. Then test sign-in with that record.
 See the [Android web security guidance](https://developer.android.com/reference/android/service/autofill/AutofillService#web-security)
 and [ephemeral dataset API](https://developer.android.com/reference/android/view/autofill/AutofillManager#EXTRA_AUTHENTICATION_RESULT_EPHEMERAL_DATASET).
 

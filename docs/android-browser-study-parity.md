@@ -12,8 +12,8 @@ and the live pilot in `docs/USER_STUDY.md`.
 | --- | --- |
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
-| Study websites | The Study vault includes the browser-study website chooser and opens its configured routes in Chrome. Website Autofill requires verified request identity. [Website form coverage and verification](android-website-form-coverage.md) |
-| Official Android apps | The Study build includes a version-scoped Proton Mail integration. It checks each native form and the publisher's credential association before unlock. See the Proton checkpoint for device results. Other apps remain candidates. |
+| Study websites | The Study vault opens the configured routes in Chrome. Overleaf sign-in and signup have exact form recipes under the approved HTTPS hostname policy. Device qualification requires Chrome 135 or later. [Website form coverage and verification](android-website-form-coverage.md) |
+| Official Android apps | The Study vault can open the approved Proton Mail build from its installed-app picker. Native Autofill checks each supported form and the publisher's credential association before unlock. See the Proton checkpoint for device results. Other apps remain candidates. |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
 [Study facilitator guide](android-study-facilitator.md) · [Overleaf supported browsers](https://docs.overleaf.com/troubleshooting-and-support/supported-browsers)
@@ -97,6 +97,11 @@ qualification. The installed APK signer and delivery surfaces still need device 
 ## Proton Mail in the Study app
 
 Use the normal `app-study.apk` and select **UpSPA Study** as the Android Autofill service.
+In the Study vault, open **Add account → Find installed apps** to launch the approved build.
+Discovery checks the installed certificate and exact exported launcher alias again when the
+participant taps **Open Proton Mail**. The launcher stays available after a Proton account is
+saved. The installed `7.12.4` package and launcher were confirmed on the Pixel 9 emulator.
+Spotify was absent, so its installed signer and native form remain unverified.
 The Proton integration applies to the official version `7.12.4 (19338)`. It checks the
 Android-reported package, current APK signer and exact native activity. The login form
 must expose an identifier and a current password. The separate signup password screen

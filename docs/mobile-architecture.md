@@ -93,6 +93,14 @@ matching needs them. No substring, naive suffix or branding match may release a 
 A browser package alone does not establish a website identity. Ambiguous native/WebView requests
 remain unverified until the exact destination and association can be established.
 
+The Android Study build has an approved exception for stock Chrome and individually allowlisted
+forms. For this path, Android reports the HTTPS hostname of the form and its fields. The host
+verifies Chrome's current signer and binds the exact hostname, browser version, form and field
+IDs to a one-use request. Android cannot distinguish different HTTPS ports of the same host on
+this path. Study accounts still use the configured exact enrolled origin for account selection
+and Rust password derivation. This exception applies only to the documented study recipes.
+[Android study website policy](android-website-form-coverage.md#chrome-autofill-policy-for-this-study)
+
 ## Secrets, metadata and persistence
 
 Never persist or log the master password, reusable derived LS credential, password-state key,

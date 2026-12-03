@@ -37,8 +37,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import com.upspa.mobile.autofill.STUDY_FIXTURE_LABEL
+import com.upspa.mobile.autofill.OVERLEAF_MAX_PASSWORD_LENGTH
+import com.upspa.mobile.autofill.OVERLEAF_ORIGIN
 import com.upspa.mobile.autofill.PROTON_ACCOUNT_ORIGIN
+import com.upspa.mobile.autofill.STUDY_FIXTURE_LABEL
 import com.upspa.mobile.autofill.STUDY_FIXTURE_ORIGIN
 import com.upspa.mobile.autofill.StudyFillPurpose
 import kotlinx.coroutines.CoroutineScope
@@ -58,8 +60,8 @@ import uniffi.upspa_mobile_ffi.StudyOutcomeV1
 private val fixturePolicy
     get() = NormalizedPasswordPolicy(20u, 32u, true, true, true, true, "!@#\$%^&*", true, emptyList())
 
-private val protonStudyPolicy
-    get() = NormalizedPasswordPolicy(16u, 20u, true, true, true, false, "!@#\$%^&*", true, emptyList())
+private fun alphanumericStudyPolicy(maxLength: UInt) =
+    NormalizedPasswordPolicy(16u, maxLength, true, true, true, false, "!@#\$%^&*", true, emptyList())
 
 @Composable
 internal fun StudyHome(
@@ -321,6 +323,7 @@ private fun VaultActionScreen(
 internal fun StudyAutofillUnlock(
     origin: String,
     purpose: StudyFillPurpose,
+    destinationLabel: String,
     mayProceed: () -> Boolean,
     onFill: (username: String, value: ByteArray?) -> Unit,
     onCancel: () -> Unit,
@@ -337,7 +340,13 @@ internal fun StudyAutofillUnlock(
     val signup = purpose == StudyFillPurpose.SIGN_UP
     val form = if (signup) StudyFormV1.SIGN_UP else StudyFormV1.SIGN_IN
     val proton = origin == PROTON_ACCOUNT_ORIGIN
-    val signupPolicy = if (proton) protonStudyPolicy else fixturePolicy
+    val overleaf = origin == OVERLEAF_ORIGIN
+    val signupPolicy = when (origin) {
+        PROTON_ACCOUNT_ORIGIN -> alphanumericStudyPolicy(20u)
+        OVERLEAF_ORIGIN -> alphanumericStudyPolicy(OVERLEAF_MAX_PASSWORD_LENGTH.toUInt())
+        STUDY_FIXTURE_ORIGIN -> fixturePolicy
+        else -> null
+    }
 
     fun fill(record: StudyAccountV1) {
         if (!mayProceed()) {
@@ -354,7 +363,7 @@ internal fun StudyAutofillUnlock(
 
     val available = candidates
     if (available == null) {
-        StudyUnlockSheet(origin, signup, work.busy, work.error, onCancel) { secret ->
+        StudyUnlockSheet(destinationLabel, signup, work.busy, work.error, onCancel) { secret ->
             if (!mayProceed()) {
                 secret.clear()
                 onCancel()
@@ -379,11 +388,16 @@ internal fun StudyAutofillUnlock(
         return
     }
 
-    val accountContent: @Composable ColumnScope.() -> Unit = {
-        Text(origin, style = StudyAccessTheme.labelStyle)
+    val accountContent: @Composable ColumnScope.() -> Unit = content@{
+        Text(destinationLabel, style = StudyAccessTheme.labelStyle)
         if (signup && enteringNewAccount) {
             if (proton) Text("Enter the same username or email you chose in Proton Mail.")
-            SignupDetails(work.busy, signupPolicy) { accountId, important ->
+            if (signupPolicy == null) {
+                Text("Signup is unavailable for this form.")
+                StudySheetCancel(onCancel)
+                return@content
+            }
+            SignupDetails(work.busy, signupPolicy, emailOnly = overleaf) { accountId, important ->
                 if (!mayProceed()) {
                     onCancel()
                 } else {
@@ -454,14 +468,16 @@ internal fun StudyAutofillUnlock(
 private fun SignupDetails(
     busy: Boolean,
     policy: NormalizedPasswordPolicy,
+    emailOnly: Boolean,
     onSubmit: (String, Boolean) -> Unit,
 ) {
     var accountId by remember { mutableStateOf("") }
     var important by remember { mutableStateOf(true) }
     var review by remember { mutableStateOf(false) }
     if (!review) {
-        AccountFields(accountId, important, !busy, { accountId = it }, { important = it })
-        AccessButton("Review password settings", !busy && accountId.isNotBlank()) { review = true }
+        AccountFields(accountId, important, !busy, { accountId = it }, { important = it }, emailOnly)
+        val valid = if (emailOnly) android.util.Patterns.EMAIL_ADDRESS.matcher(accountId).matches() else accountId.isNotBlank()
+        AccessButton("Review password settings", !busy && valid) { review = true }
     } else {
         Subheading("Password settings")
         Text(accountId)
@@ -486,11 +502,12 @@ private fun AccountFields(
     enabled: Boolean,
     onAccount: (String) -> Unit,
     onPriority: (Boolean) -> Unit,
+    emailOnly: Boolean = false,
 ) {
     OutlinedTextField(
         value = accountId,
         onValueChange = onAccount,
-        label = { Text("Website username or email") },
+        label = { Text(if (emailOnly) "Email address" else "Website username or email") },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, autoCorrectEnabled = false),
         singleLine = true,
         enabled = enabled,

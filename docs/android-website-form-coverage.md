@@ -4,8 +4,8 @@ The Android website directory uses the browser-study registry at
 `5a3480bff9e0555865d314ec5813c853ab26ac49`. The source is
 `UpSPA_Extension_User_Study_Version/packages/extension/src/shared/supportedSites.ts`.
 The accompanying `docs/SUPPORTED_SITES.md` and `docs/40-SITE-COMPATIBILITY-AUDIT.md`
-describe the browser workflow and its historical form checks. The Android
-implementation starts from `ozan/mobile-prototype` at `82aacc7`.
+describe the browser workflow and its historical form checks. The route directory
+was introduced in Android commit `dcd6d8e` on `ozan/mobile-prototype`.
 
 ## Implemented scope
 
@@ -64,39 +64,88 @@ timeout failure from the test environment. A dash marks an unavailable action.
 | Epic Games | Verify email and current password on the Epic account login form. | Leave birth date and display name to the participant. Check the actual credential fields after these screens. | Open Epic's password settings. | 403 / 403 / 403 |
 | Asana | Verify the identifier step and any later current-password field. | Review the email-first signup on `asana.com` separately from `app.asana.com`. | Open profile settings. | 200 / 200 / 200 |
 
-## Plan for Chrome Autofill
+## Chrome Autofill policy for this study
 
-1. Establish a Chrome-supported source for the authenticated full scheme, host
-   and port of the requesting form and its fields. Android's standard Autofill
-   structure stores a domain and scheme. Chrome reports the origin through
-   that interface. A site opened from the directory, a publisher name, and the
-   reported host cannot supply the missing port. [Android origin fields](https://developer.android.com/reference/android/app/assist/AssistStructure.ViewNode#getWebDomain()) · [Android framework implementation](https://github.com/aosp-mirror/platform_frameworks_base/blob/main/core/java/android/app/assist/AssistStructure.java) · [Chromium Autofill structure](https://github.com/chromium/chromium/blob/main/components/android_autofill/browser/java/src/org/chromium/components/autofill/FormData.java)
-   Android Credential Manager can expose an origin from an allowlisted privileged
-   caller. The Chromium password option inspected in this stage explicitly selects
-   Google Password Manager. The audited code provides no qualified third-party
-   password path for these ordinary HTML forms. [Credential Manager caller origin](https://developer.android.com/reference/androidx/credentials/provider/CallingAppInfo#getOrigin(java.lang.String)) · [Chromium provider selection](https://chromium.googlesource.com/chromium/src/+/9111d58693afac79a99b87a92387c11a56bb47b0/components/webauthn/android/java/src/org/chromium/components/webauthn/CredManHelper.java)
-2. Qualify a same-origin form first with Overleaf login and signup. Bind the
-   browser evidence, form identity and observed field IDs to the existing
-   one-use protected flow. Verify the destination again before credential release.
-3. Qualify D&R and Gmail for the live pilot, then Spotify. Verify each stage
-   independently. Any relationship between distinct login, signup and settings
-   origins needs approved evidence before it can select an enrolled account.
-4. Work through the remaining matrix. Record the Android version, Chrome build,
-   URL, exact form and verified field roles for each supported flow. Exercise
-   wrong or missing origins, extra fields, focus loss, cancellation and expiry.
-   Verify saved credentials using disposable accounts and manual submission.
+The Chrome checkpoint uses a study-only HTTPS host policy. It requires Android API 31
+or later, stable Chrome `com.android.chrome` version 135 or later, and a single
+current APK signer matching the Google release certificate SHA-256
+`f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83`. Chrome must
+be configured to use Android's third-party Autofill service. [Chrome Autofill rollout](https://android-developers.googleblog.com/2025/02/chrome-3p-autofill-services-update.html) · [Chrome Autofill settings](https://support.google.com/chrome/answer/142893?co=GENIE.Platform%3DAndroid)
 
-The study website directory is testable independently of Chrome Autofill. The
-provider needs the evidence in step 1 before public website forms can release
-credentials. [Android study parity and device evidence](android-browser-study-parity.md)
+The request must contain an explicit HTTPS form host and matching HTTPS evidence
+on its fields. UpSPA matches one focused form against its exact field recipe and
+uses the existing one-use protected request. The record's exact enrolled origin
+remains the input to password derivation. Chrome matching is limited to the
+catalog's standard-port HTTPS enrolled origins. The form check honors Android
+Autofill exclusions, rejects explicitly invisible inputs, and checks a reported
+password length limit against the generator's configured maximum.
+
+Android's Autofill structure provides the scheme and host. The provider cannot
+recover the requesting document's port or path from that structure. A form served
+on a different HTTPS port of the same host can present the same identity evidence.
+This is a known limitation of the study host policy. Directory navigation also
+provides no evidence about a later Autofill request. [Android origin fields](https://developer.android.com/reference/android/app/assist/AssistStructure.ViewNode#getWebDomain()) · [Android framework implementation](https://github.com/aosp-mirror/platform_frameworks_base/blob/main/core/java/android/app/assist/AssistStructure.java) · [Chromium Autofill structure](https://github.com/chromium/chromium/blob/main/components/android_autofill/browser/java/src/org/chromium/components/autofill/FormData.java)
+
+Android Credential Manager can expose an origin from an allowlisted privileged
+caller. The Chromium password option inspected in this stage explicitly selects
+Google Password Manager. Third-party Autofill for the HTML forms in this study
+uses the Android Autofill service. [Credential Manager caller origin](https://developer.android.com/reference/androidx/credentials/provider/CallingAppInfo#getOrigin(java.lang.String)) · [Chromium provider selection](https://chromium.googlesource.com/chromium/src/+/9111d58693afac79a99b87a92387c11a56bb47b0/components/webauthn/android/java/src/org/chromium/components/webauthn/CredManHelper.java)
+
+## Allowlisted form recipes
+
+The recipe catalog contains two Overleaf form candidates. The listed routes are
+preflight entry points. Chrome matching uses the named form and ordered fields
+from the same form node. Both forms share the exact enrolled origin
+`https://www.overleaf.com`.
+
+| Preflight route | Chrome form name | First field `(id, name, type, hint)` | Second field `(id, name, type, hint)` |
+| --- | --- | --- | --- |
+| `/login` | `loginForm` | `email`, `email`, `email`, `username` | `password`, `password`, `password`, `current-password` |
+| `/register` | `registerForm` | `email`, `email`, `email`, `username` | `password`, `password`, `password`, `new-password` |
+
+The anonymous Overleaf pages expose these identifiers and autocomplete tokens.
+They also contain a separate support form and federated sign-in choices.
+The browser study's Overleaf signup policy uses 16–20 characters with uppercase
+and lowercase letters and digits, and excludes spaces. The participant submits
+the website form and confirms creation in UpSPA after the site accepts it.
+Overleaf can reject common passwords and passwords similar to the email address.
+[Overleaf sign-in](https://www.overleaf.com/login) · [Overleaf signup](https://www.overleaf.com/register) · [Overleaf login options](https://docs.overleaf.com/accounts-and-security/email-address-and-login-options/login-options)
+
+The other 27 entries have no Chrome Autofill recipe. This includes the 26 entries
+with Chrome navigation links and the detection-only e-Devlet entry. Account settings
+and password changes remain outside the Chrome Autofill checkpoint for every site. D&R's public login and
+signup use different password identifiers within pages that include both forms.
+Its HTML omits the password autocomplete role. Stack Overflow's sign-in omits
+the identifier autocomplete role. Gmail and Spotify need separate qualification
+of each step, including any changes of origin. [D&R sign-in](https://www.dr.com.tr/login) · [D&R signup](https://www.dr.com.tr/uyeol) · [Stack Overflow sign-in](https://stackoverflow.com/users/login)
+
+Device qualification is pending. For each candidate, record the Android version,
+Chrome version and exact form observed on the study device. Check wrong or missing
+host evidence, unexpected fields, focus loss, cancellation and expiry. Use a
+disposable account and manual form submission to verify generated signup and saved
+sign-in. The signed fixture remains available for the full study flow during
+qualification. [Android study parity and device evidence](android-browser-study-parity.md)
 
 ## Verification
 
-The directory entries and all configured URLs were compared with the pinned browser
-registry. Both Android app suites passed 96 tests each, and the Study APK built.
+For the route directory checkpoint, the entries and all configured URLs were
+compared with the pinned browser registry. Both Android app suites passed 96 tests
+each, and the Study APK built.
 The mobile security gates and their fixture controls passed on an isolated
 tracked-source copy. In a temporary Kotlin source copy, removing the detection-only
 check caused the e-Devlet launch regression to fail.
+
+The HTTPS hostname checkpoint passed 111 JVM tests in each of the debug and Study
+variants, with no skipped tests. The debug, Study, and fixture APKs built and all
+eight mobile static gates passed on a tracked-source copy. In isolated copies,
+removing Chrome's signer check failed the signer regression. Removing the exact
+field comparison failed three tests covering password role, field identity, and
+input shape. The valid sign-in and signup remained accepted in the field control.
+
+The updated Study APK installed over the existing build and its main activity
+launched on the Pixel 9 emulator. Its installed Chrome was `133.0.6943.137` and
+its APK signer matched the pinned release certificate. Overleaf end-to-end
+Autofill remains unverified until a supported Chrome build is available.
 
 On the Pixel 9 API 36 emulator, a disposable UpSPA profile reached the chooser
 through the vault. Searching for e-Devlet showed the detection-only entry without

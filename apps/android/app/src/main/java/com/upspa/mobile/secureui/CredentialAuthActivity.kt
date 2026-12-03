@@ -108,6 +108,7 @@ class CredentialAuthActivity : ComponentActivity() {
                     StudyAutofillUnlock(
                         origin = destination.origin,
                         purpose = destination.purpose,
+                        destinationLabel = binding.chromeIdentity?.hostname ?: destination.origin,
                         mayProceed = { canDeliver(token, binding) },
                         onFill = { username, value -> deliverStudyDataset(token, binding, username, value) },
                         onCancel = ::cancelAndFinish,
@@ -156,7 +157,7 @@ class CredentialAuthActivity : ComponentActivity() {
                 null
             }
             val result = verified?.classified ?: FieldClassifier.classify(structure)
-            AuthRequestBinding(target, result.fillable.authFields(), verified?.destination)
+            AuthRequestBinding(target, result.fillable.authFields(), verified?.destination, verified?.chromeIdentity)
         } catch (_: RuntimeException) {
             null
         }

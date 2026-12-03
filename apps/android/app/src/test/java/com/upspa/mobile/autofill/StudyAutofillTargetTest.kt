@@ -109,9 +109,9 @@ class StudyAutofillTargetTest {
     )
 
     private fun nativeTree(root: NativeNode?): Boolean =
-        hasBoundedNativeStudyTree(
+        hasBoundedStudyTree(
             root,
-            isNative = { it.native },
+            acceptsNode = { it.native },
             childCount = { it.childCount },
             childAt = { node, index -> node.children[index] },
         )

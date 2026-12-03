@@ -37,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.upspa.mobile.autofill.STUDY_FIXTURE_ORIGIN
 import uniffi.upspa_mobile_ffi.StudyAccountV1
 
 private enum class VaultPage { Vault, Add, Apps, Websites }
@@ -152,7 +153,7 @@ private fun WebsiteDirectory(
 
     if (website == null) {
         VaultHeading("Choose a website")
-        VaultDescription("Website links open in Chrome. Website Autofill is unavailable in this build.")
+        VaultDescription("Website links open in Chrome. Overleaf sign-in and signup have UpSPA Autofill integration.")
         VaultSearch("Find a website", search) { search = it }
         VaultTextButton("Open study fixture", {
             launchError = if (onOpenFixture()) null else "The study fixture is unavailable."
@@ -182,7 +183,11 @@ private fun WebsiteDirectory(
         if (website.detectionOnly) {
             VaultDescription("This website is detection-only in the study.")
         } else {
-            VaultDescription("These links open in Chrome. Website Autofill is unavailable in this build.")
+            if (website.id == "overleaf") {
+                VaultDescription("Sign-in and signup require Chrome 135 or later with UpSPA selected for Autofill.")
+            } else {
+                VaultDescription("Chrome links are available for this website. Autofill has yet to be qualified.")
+            }
             val actions = listOf(
                 StudyWebsiteAction.SIGN_UP,
                 StudyWebsiteAction.SIGN_IN,
@@ -290,14 +295,18 @@ private fun InstalledApps(
             VaultCardTitle(current.label)
             VaultDescription(current.origin)
         }
-        VaultButton("Create a website account", { onOpenApp(current) })
-        VaultButton("Add an existing account", onImport, enabled = exactRecordsEnabled)
-        if (!exactRecordsEnabled) {
-            VaultDescription("Saving an existing password is disabled in this study build.")
+        if (current.origin == STUDY_FIXTURE_ORIGIN) {
+            VaultButton("Create a website account", { onOpenApp(current) })
+            VaultButton("Add an existing account", onImport, enabled = exactRecordsEnabled)
+            if (!exactRecordsEnabled) {
+                VaultDescription("Saving an existing password is disabled in this study build.")
+            }
+        } else {
+            VaultButton("Open ${current.label}", { onOpenApp(current) })
         }
         VaultTextButton("Back to installed apps", { selected = null })
     } else if (apps.isEmpty()) {
-        VaultDescription("No qualified installed apps without a saved account.")
+        VaultDescription("No supported installed apps are available.")
     } else {
         VaultDescription("Choose an app to see available account actions.")
         apps.forEach { app ->

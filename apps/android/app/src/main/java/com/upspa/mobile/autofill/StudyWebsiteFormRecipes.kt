@@ -1,0 +1,69 @@
+package com.upspa.mobile.autofill
+
+internal data class ChromeFormField(
+    val id: String?,
+    val name: String?,
+    val type: String?,
+    val hints: List<String>,
+    val maxLength: Long? = null,
+)
+
+/** A structural recipe match. The caller establishes the browser and destination identity. */
+internal data class VerifiedChromeStudyRecipe(
+    val destination: StudyDestination,
+    /** One role per input, in the order supplied by the caller. */
+    val fieldRoles: List<FieldClassifier.Role>,
+)
+
+private data class ChromeStudyFormRecipe(
+    val name: String,
+    val purpose: StudyFillPurpose,
+    val fields: List<Pair<ChromeFormField, FieldClassifier.Role>>,
+)
+
+private const val OVERLEAF_HOST = "www.overleaf.com"
+internal const val OVERLEAF_ORIGIN = "https://www.overleaf.com"
+internal const val OVERLEAF_MAX_PASSWORD_LENGTH = 20
+
+// Verified against the public Overleaf /login and /register HTML. Chrome exposes the form
+// name and input id/name/type in HtmlInfo, and the autocomplete tokens as Autofill hints.
+private val overleafEmail = ChromeFormField("email", "email", "email", listOf("username"))
+private val overleafForms = listOf(
+    ChromeStudyFormRecipe(
+        name = "loginForm",
+        purpose = StudyFillPurpose.SIGN_IN,
+        fields = listOf(
+            overleafEmail to FieldClassifier.Role.EMAIL,
+            ChromeFormField("password", "password", "password", listOf("current-password")) to
+                FieldClassifier.Role.PASSWORD_CURRENT,
+        ),
+    ),
+    ChromeStudyFormRecipe(
+        name = "registerForm",
+        purpose = StudyFillPurpose.SIGN_UP,
+        fields = listOf(
+            overleafEmail to FieldClassifier.Role.EMAIL,
+            ChromeFormField("password", "password", "password", listOf("new-password")) to
+                FieldClassifier.Role.PASSWORD_NEW,
+        ),
+    ),
+)
+
+/** Matches the complete ordered list of text inputs from one eligible Chrome form node. */
+internal fun matchChromeStudyForm(
+    host: String,
+    formName: String?,
+    fields: List<ChromeFormField>,
+): VerifiedChromeStudyRecipe? {
+    if (host != OVERLEAF_HOST) return null
+    val recipe = overleafForms.singleOrNull { it.name == formName } ?: return null
+    if (fields.map { it.copy(maxLength = null) } != recipe.fields.map { it.first }) return null
+    val shortPasswordField = fields.any { field ->
+        field.type == "password" && (field.maxLength ?: Long.MAX_VALUE) < OVERLEAF_MAX_PASSWORD_LENGTH
+    }
+    if (shortPasswordField) return null
+    return VerifiedChromeStudyRecipe(
+        StudyDestination(OVERLEAF_ORIGIN, recipe.purpose),
+        recipe.fields.map { it.second },
+    )
+}

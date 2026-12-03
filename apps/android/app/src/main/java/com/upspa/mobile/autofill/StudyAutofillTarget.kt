@@ -12,8 +12,8 @@ internal const val STUDY_FIXTURE_ORIGIN = "https://study-fixture.upspa.invalid"
 internal const val STUDY_FIXTURE_LABEL = "Study fixture"
 internal const val STUDY_FIXTURE_PACKAGE = "com.upspa.mobile.fixtures"
 private const val ORIGIN_METADATA = "$STUDY_FIXTURE_PACKAGE.STUDY_ORIGIN"
-private const val MAX_NATIVE_TREE_NODES = 512
-private const val MAX_NATIVE_TREE_DEPTH = 32
+private const val MAX_STUDY_TREE_NODES = 512
+private const val MAX_STUDY_TREE_DEPTH = 32
 
 internal enum class StudyFillPurpose(val screenIntent: FieldClassifier.ScreenIntent) {
     SIGN_IN(FieldClassifier.ScreenIntent.LOGIN),
@@ -26,6 +26,7 @@ internal data class StudyDestination(val origin: String, val purpose: StudyFillP
 internal data class VerifiedStudyForm(
     val destination: StudyDestination,
     val classified: FieldClassifier.Result,
+    val chromeIdentity: ChromeStudyIdentity? = null,
 )
 
 internal data class StudyForm(
@@ -74,6 +75,7 @@ internal fun verifyStudyForm(
     return try {
         val component = structure.activityComponent ?: return null
         val packageManager = context.packageManager
+        if (component.packageName == STUDY_CHROME_PACKAGE) return verifyChromeStudyForm(packageManager, structure)
         if (component.packageName == PROTON_MAIL_PACKAGE) {
             val purpose = packageManager.protonMailPurpose(component) ?: return null
             if (structure.windowNodeCount != 1 || !hasOnlyNativeStudyNodes(structure.getWindowNodeAt(0).rootViewNode)) {
@@ -138,14 +140,16 @@ internal fun matchesStudyFixtureSigner(expected: String, actual: String?): Boole
 internal fun PackageManager.studyFixtureSigner(): String? {
     val certificate = getPackageInfo(STUDY_FIXTURE_PACKAGE, PackageManager.GET_SIGNING_CERTIFICATES)
         .signingInfo?.apkContentsSigners?.singleOrNull() ?: return null
-    return MessageDigest.getInstance("SHA-256").digest(certificate.toByteArray())
-        .joinToString("") { "%02x".format(it) }
+    return certificate.toByteArray().sha256Fingerprint()
 }
 
+internal fun ByteArray.sha256Fingerprint(): String =
+    MessageDigest.getInstance("SHA-256").digest(this).joinToString("") { "%02x".format(it) }
+
 private fun hasOnlyNativeStudyNodes(root: AssistStructure.ViewNode?): Boolean =
-    hasBoundedNativeStudyTree(
+    hasBoundedStudyTree(
         root,
-        isNative = { node ->
+        acceptsNode = { node ->
             node.webDomain == null && node.htmlInfo == null && node.className != "android.webkit.WebView" &&
                 (Build.VERSION.SDK_INT < Build.VERSION_CODES.P || node.webScheme == null)
         },
@@ -154,18 +158,18 @@ private fun hasOnlyNativeStudyNodes(root: AssistStructure.ViewNode?): Boolean =
     )
 
 /** The classifier only runs after this pass bounds the depth and size of the platform tree. */
-internal fun <Node : Any> hasBoundedNativeStudyTree(
+internal fun <Node : Any> hasBoundedStudyTree(
     root: Node?,
-    isNative: (Node) -> Boolean,
+    acceptsNode: (Node) -> Boolean,
     childCount: (Node) -> Int,
     childAt: (Node, Int) -> Node?,
 ): Boolean {
-    var remaining = MAX_NATIVE_TREE_NODES
+    var remaining = MAX_STUDY_TREE_NODES
     fun visit(node: Node, depth: Int): Boolean {
-        if (remaining == 0 || !isNative(node)) return false
+        if (remaining == 0 || !acceptsNode(node)) return false
         remaining -= 1
         val children = childCount(node)
-        if (children !in 0..remaining || (children > 0 && depth == MAX_NATIVE_TREE_DEPTH)) return false
+        if (children !in 0..remaining || (children > 0 && depth == MAX_STUDY_TREE_DEPTH)) return false
         return (0 until children).all { index ->
             val child = childAt(node, index) ?: return false
             visit(child, depth + 1)
