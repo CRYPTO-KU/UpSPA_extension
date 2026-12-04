@@ -122,7 +122,7 @@ Overleaf can reject common passwords and passwords similar to the email address.
 | --- | --- | --- |
 | Biletinial | `frmLogin` and `frmRegister` at `biletinial.com`. Signup requires the expected profile controls and fills only email and both new-password fields. The signup policy generates 16–20 uppercase and lowercase letters. | Both public forms offered the protected entry in Chrome 158. [Biletinial sign-in](https://biletinial.com/tr-tr/WebLogin) · [Biletinial signup](https://biletinial.com/tr-tr/WebLogin/Register?lang=tr) |
 | Stack Overflow | Both `login-form` variants at `stackoverflow.com`. The `current-password` and `new-password` hints distinguish sign-in from signup. Signup uses an email of up to 100 characters and the browser study's 16–20 character policy. | Both public forms offered the protected entry in Chrome 158. [Stack Overflow sign-in](https://stackoverflow.com/users/login) · [Stack Overflow signup](https://stackoverflow.com/users/signup) |
-| D&R | Named `login` and explicitly unnamed signup at `www.dr.com.tr`. The optional invisible empty text and observed reCAPTCHA controls receive no field values. Signup fills only email and new password. | Both public forms offered the protected entry in Chrome 158. [D&R sign-in](https://www.dr.com.tr/login) · [D&R signup](https://www.dr.com.tr/uyeol) |
+| D&R | Named `login` and explicitly unnamed signup at `www.dr.com.tr`. The optional anonymous hidden text and observed reCAPTCHA controls receive no field values. Signup fills only email and new password. | Chrome 158 filled both forms from a disposable QA profile. Both passwords matched the same Rust derivation. [D&R sign-in](https://www.dr.com.tr/login) · [D&R signup](https://www.dr.com.tr/uyeol) |
 | GitHub | Explicitly unnamed sign-in at `github.com`. Matches the username and current-password selectors and allows the optional trailing challenge input only when it is explicitly hidden. | The public sign-in offered the protected entry in Chrome 158. Signup is pending. [GitHub sign-in](https://github.com/login) |
 | LinkedIn | Two explicitly unnamed forms at `www.linkedin.com`. Sign-in requires the identifier with `username` and `webauthn` hints and the paired current-password field. Signup requires the visible email and new-password fields shown together in Desktop site mode. The hidden first- and last-name fields receive no values. | The alternate sign-in offered the protected entry in Chrome 158. Desktop site signup passed a synthetic fill. [LinkedIn sign-in](https://www.linkedin.com/uas/connect/user-signin) · [LinkedIn signup](https://www.linkedin.com/signup) |
 | n11 | Unnamed signup at `www.n11.com`. Matches the five observed controls and fills only the password. Enter the same email in UpSPA and the website during enrollment. | Chrome 158 offered protected signup and filled the exact Rust-derived synthetic password. [n11 signup](https://www.n11.com/uye-ol) |
@@ -155,6 +155,16 @@ D&R's research configuration permits six characters. Its Android signup policy
 uses 8–16 characters with lowercase letters and digits, the subset supported by
 the maintained encoder and the site. The recorded policy and exact enrolled
 origin determine password derivation for the new Android account.
+
+On the Pixel 9 API 36 emulator, Chrome 158 filled the synthetic email and the
+exact Rust-derived password on D&R signup. Name and consent controls stayed
+untouched. The anonymous hidden control kept its publisher default, and
+reCAPTCHA stayed blank. The local record remained pending and confirmable at
+`https://www.dr.com.tr`. QA instrumentation then confirmed the synthetic record
+locally and verified that the password derived for the saved record matched the
+signup value. The protected sign-in flow filled that same email and password.
+Reloads cleared both forms. The test submitted neither form to D&R.
+[D&R signup](https://www.dr.com.tr/uyeol) · [D&R sign-in](https://www.dr.com.tr/login)
 
 The n11 signup check used a disposable profile in Chrome 158 on the Pixel 9
 API 36 emulator. After protected unlock, the password matched the Rust

@@ -143,7 +143,8 @@ interpreting route access as support for a participant credential task.
 
 For publisher apps, open **Vault → Add account → Find installed apps**. The picker can
 launch the approved Proton Mail, Zoom Workplace, Steam Mobile, Epic Games Store,
-Spotify, Instagram, Dropbox, Reddit, LinkedIn, Facebook, and Quora releases when installed.
+Spotify, Instagram, Dropbox, Reddit, LinkedIn, Facebook, Quora, GitHub, and n11
+releases when installed. GitHub.com sign-in from GitHub Mobile uses a Chrome Custom Tab.
 Proton Mail has native signup and sign-in recipes. Reddit, LinkedIn, and Facebook
 have native password sign-in recipes for enrolled records. The publisher directory
 lists the remaining app channels for qualification.
@@ -158,10 +159,15 @@ lists the remaining app channels for qualification.
 
 Record model, OS, browser build and tested forms in the study record when the dedicated phone
 is available. Any different form, origin, or platform version requires its own preflight.
-For Overleaf, first verify that focusing a field on the email/password form offers the generic
-UpSPA entry. Cancel once to verify that the form remains empty. For signup, submit the filled
-form manually with a disposable study email and confirm in the UpSPA vault after Overleaf
-accepts the signup. Then test sign-in with that record.
+Run the [D&R pilot scenario](https://www.dr.com.tr/uyeol) first when checking parity with the
+browser study. Focus email or password and choose the generic UpSPA entry. Cancel once and
+verify that the form remains empty. Use a dedicated study address, review the password
+settings, and fill again. Check that UpSPA supplies email and password and leaves names
+and consent to the participant. Have the account holder submit the form and complete any
+site verification. Confirm the pending signup in UpSPA after D&R accepts it. Sign out of
+D&R and use the same record on the [D&R sign-in form](https://www.dr.com.tr/login).
+Use the same registration and saved-sign-in check on the qualified Overleaf forms when
+Overleaf is part of the run.
 See the [Android web security guidance](https://developer.android.com/reference/android/service/autofill/AutofillService#web-security)
 and [ephemeral dataset API](https://developer.android.com/reference/android/view/autofill/AutofillManager#EXTRA_AUTHENTICATION_RESULT_EPHEMERAL_DATASET).
 
