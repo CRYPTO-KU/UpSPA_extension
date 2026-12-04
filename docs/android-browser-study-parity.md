@@ -149,6 +149,16 @@ Epic Games Store remains launch-only in UpSPA until the later password request
 can be verified against the selected account.
 [Epic Android sign-in guidance](https://www.epicgames.com/help/c-32735058/c-34235392/how-do-i-troubleshoot-android-login-issues-a23245414) · [Epic account sign-in](https://www.epicgames.com/help/c-45487929/c-40721840/a26578797)
 
+### Steam Mobile sign-in preflight
+
+The pinned Steam Mobile release on the Pixel 9 API 36 emulator displayed blank
+account-name and password fields inside the app's `MainActivity`. The check
+stopped before entering either field. Valve's direct HTTPS statements at the
+store and community origins declare link handling for the Steam Mobile
+package. The help and login origins returned HTTP 404. Credential sharing still
+needs verification, so the Android app remains launch-only.
+[Steam Mobile guide](https://help.steampowered.com/en/faqs/view/6891-E071-C9D9-0134) · [Steam store association](https://store.steampowered.com/.well-known/assetlinks.json) · [Steam community association](https://steamcommunity.com/.well-known/assetlinks.json)
+
 ### eBay and Amazon Shopping preflight
 
 The exact enrolled origins, `https://signin.ebay.com` and `https://www.amazon.com`,

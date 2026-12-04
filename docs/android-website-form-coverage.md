@@ -313,10 +313,21 @@ UpSPA declines both initial forms. [Netflix sign-in guide](https://help.netflix.
 
 On the Pixel 9 API 36 emulator, stock Chrome 158 redirected Proton's documented
 `/signin` entry to `/login`. The blank `loginForm` exposed one editable
-username and no password field. The later password step still needs
-qualification. The Chrome session exposed no signup fields at GitHub's
-`/signup` route and showed a browser error document at Discord's `/login`.
+username in mobile and Desktop site modes. The later password step still needs
+qualification. The Chrome session exposed no signup fields at GitHub's `/signup`
+route and showed a browser error document at Discord's `/login`.
 [Proton sign-in guidance](https://proton.me/support/device-data-recovery) · [GitHub signup](https://github.com/signup) · [Discord sign-in](https://discord.com/login)
+
+Stock Chrome 158 reported one `account-form` when the blank Proton signup
+password was focused on `/signup` and `/mail/signup`. Chrome grouped a hidden
+username placeholder and the visible new-password field at
+`https://account.proton.me` with a visible input at
+`https://account-api.proton.me`. Desktop site mode showed the same separate
+iframe host. The configured `/start` route exposed a framed control and no
+top-level password. The regular Study build offered Autofill on the Overleaf
+positive control and declined the mixed-origin Proton signup form. The
+native Proton Mail recipes are independently qualified.
+[Proton account signup](https://account.proton.me/signup) · [Proton signup guide](https://proton.me/support/create-a-free-email-account-address) · [Native Proton Mail verification](android-browser-study-parity.md#proton-mail-in-the-study-app)
 
 Following GitHub's published **Create an account** link from sign-in opened
 `/signup?source=login` and rendered editable email, password, and separate
@@ -348,9 +359,11 @@ study's default Box policy guarantees one digit. The signup recipe still needs
 Android form evidence and a compatible password policy. In the same browser
 run, Amazon's configured registration
 route rendered the `signIn` form with a visible identifier and a hidden
-password hint. Dropbox's registration page exposed no fields during the
-blank inspection.
-[Box personal signup](https://account.box.com/signup/n/personal) · [Box password requirements](https://support.box.com/hc/en-us/articles/52271591320979-Password-requirements-for-Box-accounts) · [Amazon sign-in guidance](https://digprjsurvey.amazon.com/csad/help/node/GAM5QWMWMTFCHEQT) · [Dropbox registration](https://www.dropbox.com/register)
+password hint. After hydration, Dropbox's registration page showed one email
+input in mobile and Desktop site modes, with a generated field ID, the name
+`susi_email`, and the `username webauthn` hints. The blank check stopped at
+that step.
+[Box personal signup](https://account.box.com/signup/n/personal) · [Box password requirements](https://support.box.com/hc/en-us/articles/52271591320979-Password-requirements-for-Box-accounts) · [Amazon sign-in guidance](https://digprjsurvey.amazon.com/csad/help/node/GAM5QWMWMTFCHEQT) · [Dropbox registration](https://www.dropbox.com/register) · [Dropbox signup guide](https://help.dropbox.com/account-access/create-account)
 
 For each candidate, record the Android version,
 Chrome version and exact form observed on the study device. Check wrong or missing
