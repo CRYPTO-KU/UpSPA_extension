@@ -46,7 +46,7 @@ timeout failure from the test environment. A dash marks an unavailable action.
 | n11 | Qualify the identifier and password stages on `/giris-yap`. The initial page hides the password. | Match email and new password on `/uye-ol`. Leave phone, profile and consent alone. | The registry has no reviewed account settings route for password changes. | 403 / 403 / — |
 | Biletinial | Verify the email and current-password pair. | Verify email, new password and confirmation. Leave birth date, phone and CAPTCHA alone. | Open the site's password change route. | 200 / 200 / 200 |
 | Stack Overflow | Verify the email and current-password pair. | Verify the separate signup email and new password. | Open account information. Exclude site search. | 200 / 403 / 404 |
-| Reddit | Verify the current login UI, including any modal or frames. | Verify the email, username and new-password stages. | Open account settings. | 200 / 200 / 200 |
+| Reddit | Match the paired username and current password in Chrome's reported form. Leave verification controls alone. | Verify the email, username and new-password stages. | Open account settings. | 200 / 200 / 200 |
 | Discord | Verify email or username and current password. | Verify email, username and new password. Leave display name and birth date to the participant. | Open Discord's account area. | No reply / No reply / No reply |
 | Zoom | Check the email or account identifier first and qualify the password step separately. | Leave birth-year and account verification stages to the participant. | Open the profile page. | 200 / 200 / 200 |
 | Dropbox | Verify the email-first flow and the separate current-password screen. | Verify email and the actual new-password step. | Open account security settings. | 200 / 200 / 200 |
@@ -123,6 +123,7 @@ Overleaf can reject common passwords and passwords similar to the email address.
 | GitHub | Explicitly unnamed sign-in at `github.com`. Matches the username and current-password selectors and allows the optional trailing challenge input only when it is explicitly hidden. | The public sign-in offered the protected entry in Chrome 158. Signup is pending. [GitHub sign-in](https://github.com/login) |
 | LinkedIn | Two explicitly unnamed forms at `www.linkedin.com`. Sign-in requires the identifier with `username` and `webauthn` hints and the paired current-password field. Signup requires the visible email and new-password fields shown together in Desktop site mode. The hidden first- and last-name fields receive no values. | The alternate sign-in offered the protected entry in Chrome 158. Desktop site signup passed a synthetic fill. [LinkedIn sign-in](https://www.linkedin.com/uas/connect/user-signin) · [LinkedIn signup](https://www.linkedin.com/signup) |
 | n11 | Unnamed signup at `www.n11.com`. Matches the five observed controls and fills only the password. Enter the same email in UpSPA and the website during enrollment. | The public signup offered the protected entry in Chrome 158. [n11 signup](https://www.n11.com/uye-ol) |
+| Reddit | Unnamed sign-in at `www.reddit.com`. Chrome reports the username and password from Reddit's web components together with two hidden one-time-code fields and a hidden reCAPTCHA textarea. Only the visible sign-in pair can receive values. | Chrome 158 on the Pixel 9 API 36 emulator offered protected unlock and filled a disposable QA record. [Reddit sign-in](https://www.reddit.com/login/) |
 | Steam | Unnamed sign-in at `store.steampowered.com`. Requires the observed Unicode identifiers Chrome uses for both the field ID and its Autofill name. | The public sign-in offered the protected entry in Chrome 158. [Steam sign-in](https://store.steampowered.com/login/) |
 
 The Stack Overflow signup smoke test used a separate disposable Study profile on
@@ -157,7 +158,16 @@ initial structure was the same in mobile and Desktop site modes. The original
 setting was restored. The password step and its current-account evidence still
 need qualification. [n11 sign-in](https://www.n11.com/giris-yap)
 
-The other 20 entries have no Chrome Autofill recipe, including the detection-only
+For Reddit, the normal Study APK opened the protected sign-in sheet on the blank
+page. A separate QA installation filled the expected synthetic identifier and a
+password of the configured length. Both one-time-code fields remained empty and a
+reload cleared both sign-in fields. The test submitted no form data. Participant
+enrollment and authentication still need live account testing. Each Android app
+suite passed 193 JVM tests, the qualification suite passed 13, and the Study APK
+built. All eight mobile security gates and their fixture controls passed. An
+isolated change that accepted a visible CAPTCHA failed the new regression test.
+
+The other 19 entries have no Chrome Autofill recipe, including the detection-only
 e-Devlet entry. Account settings and password changes still need coverage. Gmail,
 Spotify, Netflix, and WordPress.com require separate qualification of each
 sign-in step. On Netflix and WordPress.com, the username screen includes a

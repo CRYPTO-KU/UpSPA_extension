@@ -69,6 +69,7 @@ internal fun matchChromeStudyForm(
             ?: matchLinkedInStudySignIn(host, formName, fields)
             ?: matchLinkedInStudySignUp(host, formName, fields)
             ?: matchN11StudySignUp(host, formName, fields)
+            ?: matchRedditStudySignIn(host, formName, fields)
             ?: matchSteamStudySignIn(host, formName, fields)
     }
     val recipe = overleafForms.singleOrNull { it.name == formName } ?: return null
