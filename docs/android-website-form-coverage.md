@@ -44,7 +44,7 @@ timeout failure from the test environment. A dash marks an unavailable action.
 | Overleaf | Match the account email and current password on `/login`. | Match the email and new password on `/register`. | Open user settings. Exclude the support email form on either page. | 200 / 200 / 200 |
 | LinkedIn | Match the login username and current password. | Match email and new password with Chrome's Desktop site mode enabled. | Verify the password change form and current-password field separately. | 200 / 200 / 200 |
 | GitHub | Match the account login and current password. | Distinguish the email, username and new password inputs. | Open account security settings. | 200 / 403 / 200 |
-| n11 | Qualify the identifier and password stages on `/giris-yap`. The initial page hides the password. | Match email and new password on `/uye-ol`. Leave phone, profile and consent alone. | The registry has no reviewed account settings route for password changes. | 403 / 403 / — |
+| n11 | Qualify the identifier and password stages on `/giris-yap`. The initial page hides the password. | Require email and new password in the observed `/uye-ol` form and fill only the password. | The registry has no reviewed account settings route for password changes. | 403 / 403 / — |
 | Biletinial | Verify the email and current-password pair. | Verify email, new password and confirmation. Leave birth date, phone and CAPTCHA alone. | Open the site's password change route. | 200 / 200 / 200 |
 | Stack Overflow | Verify the email and current-password pair. | Verify the separate signup email and new password. | Open account information. Exclude site search. | 200 / 403 / 404 |
 | Reddit | Match the paired username and current password in Chrome's reported form. Leave verification controls alone. | Verify the email, username and new-password stages. | Open account settings. | 200 / 200 / 200 |
@@ -120,7 +120,7 @@ Overleaf can reject common passwords and passwords similar to the email address.
 
 | Site | Implemented recipes | Evidence |
 | --- | --- | --- |
-| Biletinial | `frmLogin` and `frmRegister` at `biletinial.com`. Signup requires the expected profile controls and fills only email and both new-password fields. The signup policy generates 16–20 uppercase and lowercase letters. | Both public forms offered the protected entry in Chrome 158. [Biletinial sign-in](https://biletinial.com/tr-tr/WebLogin) · [Biletinial signup](https://biletinial.com/tr-tr/WebLogin/Register?lang=tr) |
+| Biletinial | `frmLogin` and `frmRegister` at `biletinial.com`. Signup requires the expected profile controls and fills only email and both new-password fields. The signup policy generates 16–20 uppercase and lowercase letters. | Chrome 158 filled signup and saved sign-in from a disposable QA profile. Each password field matched the same Rust derivation. [Biletinial sign-in](https://biletinial.com/tr-tr/WebLogin) · [Biletinial signup](https://biletinial.com/tr-tr/WebLogin/Register?lang=tr) |
 | Stack Overflow | Both `login-form` variants at `stackoverflow.com`. The `current-password` and `new-password` hints distinguish sign-in from signup. Signup uses an email of up to 100 characters and the browser study's 16–20 character policy. | Both public forms offered the protected entry in Chrome 158. [Stack Overflow sign-in](https://stackoverflow.com/users/login) · [Stack Overflow signup](https://stackoverflow.com/users/signup) |
 | D&R | Named `login` and explicitly unnamed signup at `www.dr.com.tr`. The optional anonymous hidden text and observed reCAPTCHA controls receive no field values. Signup fills only email and new password. | Chrome 158 filled both forms from a disposable QA profile. Both passwords matched the same Rust derivation. [D&R sign-in](https://www.dr.com.tr/login) · [D&R signup](https://www.dr.com.tr/uyeol) |
 | GitHub | Explicitly unnamed sign-in at `github.com`. Matches the username and current-password selectors and allows the optional trailing challenge input only when it is explicitly hidden. | The public sign-in offered the protected entry in Chrome 158. Signup is pending. [GitHub sign-in](https://github.com/login) |
@@ -136,6 +136,14 @@ the Pixel 9 API 36 emulator with Chrome 158. After protected unlock, both fields
 filled. The test compared the email with the synthetic input and checked that the
 password followed the configured policy. It then cleared both fields without
 submitting the form. Website account creation and sign-in remain unverified.
+
+On the Pixel 9 API 36 emulator, Biletinial signup filled the synthetic email
+and the same Rust-derived password in both password fields. Name, phone, birth
+date, city, gender, consent, and CAPTCHA controls kept their defaults. UpSPA
+staged a confirmable record at `https://biletinial.com`. After local-only
+confirmation of that disposable record, the protected sign-in flow filled
+the same email and password. Reloads cleared both forms. Neither website
+form was submitted. [Biletinial signup](https://biletinial.com/tr-tr/WebLogin/Register?lang=tr) · [Biletinial sign-in](https://biletinial.com/tr-tr/WebLogin)
 
 For LinkedIn, the updated Study APK offered the protected entry on the alternate
 publisher form. Both Android app JVM suites passed 167 tests. Removing the exact
