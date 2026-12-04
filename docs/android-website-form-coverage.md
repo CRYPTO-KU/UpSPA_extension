@@ -130,6 +130,7 @@ Overleaf can reject common passwords and passwords similar to the email address.
 | Quora | Explicitly unnamed sign-in at `www.quora.com`. Chrome reports one synthesized form containing `email` with `username` and `password` with `current-password`. | The normal Study build offered protected sign-in and a disposable QA installation filled both fields in Chrome 158. [Quora sign-in](https://www.quora.com/login) |
 | Reddit | Unnamed sign-in at `www.reddit.com`. Chrome reports the username and password from Reddit's web components together with two hidden one-time-code fields and a hidden reCAPTCHA textarea. Only the visible sign-in pair can receive values. | Chrome 158 on the Pixel 9 API 36 emulator offered protected unlock and filled a disposable QA record. [Reddit sign-in](https://www.reddit.com/login/) |
 | Steam | Unnamed sign-in at `store.steampowered.com`. Requires the observed Unicode identifiers Chrome uses for both the field ID and its Autofill name. | The public sign-in offered the protected entry in Chrome 158. [Steam sign-in](https://store.steampowered.com/login/) |
+| Instagram | Unnamed sign-in at `www.instagram.com`. Chrome groups the standalone `username` and `password` inputs into one form. Both controls have an empty HTML ID and the `on` Autofill hint. | Chrome 158 opened protected sign-in and filled a disposable saved record. [Instagram sign-in](https://www.instagram.com/accounts/login/) |
 
 The Stack Overflow signup smoke test used a separate disposable Study profile on
 the Pixel 9 API 36 emulator with Chrome 158. After protected unlock, both fields
@@ -232,7 +233,17 @@ the qualification suite passed 13, and the Study APK and all eight security
 gates passed. Changing an expressly empty form-name requirement to allow missing
 names failed the scratch regression.
 
-The other 17 entries have no Chrome Autofill recipe, including the detection-only
+For Instagram, the Pixel 9 API 36 emulator reported exactly two eligible
+fields in a synthesized Chrome 158 form. The regular Study build offered
+protected sign-in for `www.instagram.com`. A separate QA profile filled the
+synthetic account identifier and the exact Rust-derived password. Reloading
+cleared both controls. The test submitted no form and used a locally seeded
+record. Instagram signup and authentication with a live account still need
+verification. Both Android app suites passed 211 tests. A scratch change
+that ignored the hidden-password check failed the new regression.
+[Instagram sign-in](https://www.instagram.com/accounts/login/)
+
+The other 16 entries have no Chrome Autofill recipe, including the detection-only
 e-Devlet entry. Account settings and password changes still need coverage. Gmail,
 Spotify, Netflix, and WordPress.com require separate qualification of each
 sign-in step. On Netflix and WordPress.com, the username screen includes a

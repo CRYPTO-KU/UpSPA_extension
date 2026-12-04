@@ -5,6 +5,7 @@ private data class SignInRecipe(
     val formName: String,
     val fields: List<ChromeFormField>,
     val minimumPasswordCapacity: Long,
+    val identifierRole: FieldClassifier.Role = FieldClassifier.Role.EMAIL,
 )
 
 private val signInRecipes = mapOf(
@@ -39,6 +40,17 @@ private val signInRecipes = mapOf(
         ),
         minimumPasswordCapacity = 20,
     ),
+    // Chrome groups Instagram's two standalone login controls into one unnamed form.
+    "www.instagram.com" to SignInRecipe(
+        origin = "https://www.instagram.com",
+        formName = "",
+        fields = listOf(
+            ChromeFormField("", "username", "text", listOf("on")),
+            ChromeFormField("", "password", "password", listOf("on")),
+        ),
+        minimumPasswordCapacity = 20,
+        identifierRole = FieldClassifier.Role.USERNAME,
+    ),
 )
 
 /** Matches only complete candidate sign-in forms. Browser and request checks remain in the caller. */
@@ -53,6 +65,6 @@ internal fun matchAdditionalChromeStudySignIn(
     if ((password.maxLength ?: Long.MAX_VALUE) < recipe.minimumPasswordCapacity) return null
     return VerifiedChromeStudyRecipe(
         StudyDestination(recipe.origin, StudyFillPurpose.SIGN_IN),
-        listOf(FieldClassifier.Role.EMAIL, FieldClassifier.Role.PASSWORD_CURRENT),
+        listOf(recipe.identifierRole, FieldClassifier.Role.PASSWORD_CURRENT),
     )
 }

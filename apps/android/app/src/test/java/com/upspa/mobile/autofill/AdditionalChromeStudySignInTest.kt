@@ -1,5 +1,6 @@
 package com.upspa.mobile.autofill
 
+import android.view.View
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -17,6 +18,10 @@ class AdditionalChromeStudySignInTest {
     private val quora = listOf(
         ChromeFormField("email", "email", "email", listOf("username")),
         ChromeFormField("password", "password", "password", listOf("current-password")),
+    )
+    private val instagram = listOf(
+        ChromeFormField("", "username", "text", listOf("on")),
+        ChromeFormField("", "password", "password", listOf("on")),
     )
 
     @Test fun `selects each candidate's exact enrolled origin and sign in fields`() {
@@ -96,5 +101,67 @@ class AdditionalChromeStudySignInTest {
         )
         for (fields in mismatches) assertNull(matchChromeStudyForm("www.quora.com", "", fields))
         assertNotNull(matchChromeStudyForm("www.quora.com", "", listOf(email, password.copy(maxLength = 20))))
+    }
+
+    @Test fun `Instagram grouped sign in binds the exact host and ordered field ids`() {
+        val host = "www.instagram.com"
+        val form = ChromeStudyNode(
+            host = host,
+            scheme = "https",
+            tag = "form",
+            attributes = listOf("name" to ""),
+            children = instagram.mapIndexed { index, field ->
+                ChromeStudyNode(
+                    host = host,
+                    scheme = "https",
+                    tag = "input",
+                    attributes = listOf(
+                        "id" to field.id.orEmpty(),
+                        "name" to field.name.orEmpty(),
+                        "type" to field.type.orEmpty(),
+                        "maxlength" to "-1",
+                    ),
+                    hints = field.hints,
+                    id = index,
+                    autofillType = View.AUTOFILL_TYPE_TEXT,
+                    focused = index == 1,
+                )
+            },
+        )
+        val actual = checkNotNull(matchFocusedChromeStudyForm(form))
+        assertEquals(host, actual.hostname)
+        assertEquals(listOf(0, 1), actual.ids)
+        assertEquals(
+            VerifiedChromeStudyRecipe(
+                StudyDestination("https://www.instagram.com", StudyFillPurpose.SIGN_IN),
+                listOf(FieldClassifier.Role.USERNAME, FieldClassifier.Role.PASSWORD_CURRENT),
+            ),
+            actual.recipe,
+        )
+        assertNull(matchFocusedChromeStudyForm(form.copy(tag = "iframe")))
+        val mixedOrigin = form.children.map { it.copy(host = "www.facebook.com") }
+        assertNull(matchFocusedChromeStudyForm(form.copy(children = mixedOrigin)))
+    }
+
+    @Test fun `Instagram rejects other forms and field layouts including a hidden password`() {
+        val host = "www.instagram.com"
+        val (username, password) = instagram
+        for (wrongHost in listOf("instagram.com", "www.instagram.com:443", "www.facebook.com")) {
+            assertNull(matchChromeStudyForm(wrongHost, "", instagram))
+        }
+        for (wrongName in listOf(null, "login_form", "signup")) {
+            assertNull(matchChromeStudyForm(host, wrongName, instagram))
+        }
+        val mismatches = listOf(
+            listOf(username),
+            listOf(password, username),
+            instagram + username,
+            listOf(username.copy(id = null), password),
+            listOf(username.copy(name = "email"), password),
+            listOf(username, password.copy(hints = listOf("new-password"))),
+            listOf(username, password.copy(eligible = false, explicitlyHidden = true)),
+            listOf(username, password.copy(maxLength = 19)),
+        )
+        for (fields in mismatches) assertNull(matchChromeStudyForm(host, "", fields))
     }
 }
