@@ -76,8 +76,10 @@ be configured to use Android's third-party Autofill service. [Chrome Autofill ro
 The request must contain an explicit HTTPS form host and matching HTTPS evidence
 on its fields. UpSPA matches one focused form against its exact field recipe and
 uses the existing one-use protected request. The record's exact enrolled origin
-remains the input to password derivation. Chrome matching is limited to the
-catalog's standard-port HTTPS enrolled origins. The form check honors Android
+remains the input to password derivation. Chrome matching uses the catalog's exact
+standard-port HTTPS enrolled hosts and individually approved signup hosts. Each
+signup recipe binds its exact requesting host and can generate a password for
+pending enrollment at the configured sign-in origin. The form check honors Android
 Autofill exclusions, rejects explicitly invisible inputs, and checks a reported
 password length limit against the generator's configured maximum.
 
@@ -123,6 +125,7 @@ Overleaf can reject common passwords and passwords similar to the email address.
 | GitHub | Explicitly unnamed sign-in at `github.com`. Matches the username and current-password selectors and allows the optional trailing challenge input only when it is explicitly hidden. | The public sign-in offered the protected entry in Chrome 158. Signup is pending. [GitHub sign-in](https://github.com/login) |
 | LinkedIn | Two explicitly unnamed forms at `www.linkedin.com`. Sign-in requires the identifier with `username` and `webauthn` hints and the paired current-password field. Signup requires the visible email and new-password fields shown together in Desktop site mode. The hidden first- and last-name fields receive no values. | The alternate sign-in offered the protected entry in Chrome 158. Desktop site signup passed a synthetic fill. [LinkedIn sign-in](https://www.linkedin.com/uas/connect/user-signin) · [LinkedIn signup](https://www.linkedin.com/signup) |
 | n11 | Unnamed signup at `www.n11.com`. Matches the five observed controls and fills only the password. Enter the same email in UpSPA and the website during enrollment. | The public signup offered the protected entry in Chrome 158. [n11 signup](https://www.n11.com/uye-ol) |
+| eBay | Named `create-personal-account-with-email` at `signup.ebay.com`. Fills the email and new password. The name inputs and the hidden email suggestion receive no values. The enrolled origin is `https://signin.ebay.com`. | Chrome 158 offered protected signup and filled a synthetic record. UpSPA declined the initial identifier-only sign-in. [eBay signup](https://signup.ebay.com/pa/crte) · [eBay sign-in](https://signin.ebay.com/signin) |
 | Reddit | Unnamed sign-in at `www.reddit.com`. Chrome reports the username and password from Reddit's web components together with two hidden one-time-code fields and a hidden reCAPTCHA textarea. Only the visible sign-in pair can receive values. | Chrome 158 on the Pixel 9 API 36 emulator offered protected unlock and filled a disposable QA record. [Reddit sign-in](https://www.reddit.com/login/) |
 | Steam | Unnamed sign-in at `store.steampowered.com`. Requires the observed Unicode identifiers Chrome uses for both the field ID and its Autofill name. | The public sign-in offered the protected entry in Chrome 158. [Steam sign-in](https://store.steampowered.com/login/) |
 
@@ -165,6 +168,24 @@ email confirmation, country and challenge controls. Chrome rendered no password
 field in this step. Account-name and password entry after email verification
 still need qualification. [Steam signup](https://store.steampowered.com/join/) · [Steam Support](https://help.steampowered.com/en/faqs/view/1DED-79C6-0568-A72C)
 
+eBay's help links its personal signup and sign-in hosts to the same account
+flow. The Digital Asset Links statement at `www.ebay.com` names both exact HTTPS
+hosts for credential sharing. The Android recipe uses the approved pair for
+this signup form only. Chrome reported the signup suggestion as hidden and
+ineligible, and the sign-in password remained hidden on the identifier step.
+[eBay registration guide](https://www.ebay.com/help/account/account-getting-started/setup-verify?id=4191) · [eBay sign-in guide](https://www.ebay.com/help/account/signing-account/signing-account?id=4189) · [eBay publisher associations](https://www.ebay.com/.well-known/assetlinks.json)
+
+On the Pixel 9 API 36 emulator, the normal Study build offered protected signup
+at `signup.ebay.com`. A disposable QA installation filled a synthetic email and
+a password matching the configured policy. The name fields stayed empty, and a
+reload cleared the test inputs. Local QA inspection found the pending,
+confirmable record only at `https://signin.ebay.com`. No form data was submitted
+to eBay. The later password step still needs qualification before participant
+sign-in can be tested. Both Android app suites passed 205 JVM tests each, the
+qualification suite passed 13, and the Study APK and all eight security gates
+passed. An isolated mutation that stored the signup origin failed the binding
+regression.
+
 For Reddit, the normal Study APK opened the protected sign-in sheet on the blank
 page. A separate QA installation filled the expected synthetic identifier and a
 password of the configured length. Both one-time-code fields remained empty and a
@@ -174,7 +195,7 @@ suite passed 193 JVM tests, the qualification suite passed 13, and the Study APK
 built. All eight mobile security gates and their fixture controls passed. An
 isolated change that accepted a visible CAPTCHA failed the new regression test.
 
-The other 19 entries have no Chrome Autofill recipe, including the detection-only
+The other 18 entries have no Chrome Autofill recipe, including the detection-only
 e-Devlet entry. Account settings and password changes still need coverage. Gmail,
 Spotify, Netflix, and WordPress.com require separate qualification of each
 sign-in step. On Netflix and WordPress.com, the username screen includes a

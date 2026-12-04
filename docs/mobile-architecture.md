@@ -99,6 +99,10 @@ verifies Chrome's current signer and binds the exact hostname, browser version, 
 IDs to a one-use request. Android cannot distinguish different HTTPS ports of the same host on
 this path. Study accounts still use the configured exact enrolled origin for account selection
 and Rust password derivation. This exception applies only to the documented study recipes.
+An individually approved publisher pair can use an exact signup host with a
+separately configured sign-in origin as the enrolled origin. The one-use
+request binds the exact signup host and form independently of the enrolled
+identity. Each approved recipe names its own host and purpose.
 [Android study website policy](android-website-form-coverage.md#chrome-autofill-policy-for-this-study)
 
 ## Secrets, metadata and persistence

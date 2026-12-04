@@ -12,7 +12,7 @@ and the live pilot in `docs/USER_STUDY.md`.
 | --- | --- |
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
-| Study websites | The Study vault opens the configured routes in Chrome. Overleaf, Biletinial, D&R, Stack Overflow, and LinkedIn have sign-in and signup recipes. LinkedIn signup requires Chrome's Desktop site mode. GitHub, Steam, and Reddit have sign-in recipes. n11 has a signup recipe. See device results for each form. [Website form coverage and verification](android-website-form-coverage.md) |
+| Study websites | The Study vault opens the configured routes in Chrome. Overleaf, Biletinial, D&R, Stack Overflow, and LinkedIn have sign-in and signup recipes. LinkedIn signup requires Chrome's Desktop site mode. GitHub, Steam, and Reddit have sign-in recipes. n11 and eBay have signup recipes. See device results for each form. [Website form coverage and verification](android-website-form-coverage.md) |
 | Official Android apps | Proton Mail has native signup and sign-in recipes. Facebook, LinkedIn, and Reddit have native password sign-in recipes. The Study vault can open ten verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
@@ -76,7 +76,10 @@ preflight and convey no Autofill eligibility.
 - For **Spotify**, qualify its staged flows, `www.spotify.com` signup and the official app
   separately. Each needs evidence for its relationship to the login origin.
 - For **n11**, qualify signup and login. The registry has no validated password-change route.
-- For **eBay and Asana**, qualify each distinct login, signup and account-settings origin.
+- **eBay** uses an approved signup host for the exact personal-account form. Its
+  pending records use the sign-in origin. The later sign-in password step and
+  account settings need qualification.
+- For **Asana**, qualify each distinct login, signup and account-settings origin.
 - Qualify each **Adobe** product independently. Adobe Account Access provides
   passwordless approval. [Adobe Account Access](https://helpx.adobe.com/account/individual/sign-in-and-security/sign-in-methods/set-up-passwordless-sign-in-with-adobe-account-access-app.html)
 

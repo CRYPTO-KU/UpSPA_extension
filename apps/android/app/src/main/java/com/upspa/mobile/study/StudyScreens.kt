@@ -39,6 +39,8 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.upspa.mobile.autofill.BILETINIAL_ORIGIN
 import com.upspa.mobile.autofill.DR_ORIGIN
+import com.upspa.mobile.autofill.EBAY_ORIGIN
+import com.upspa.mobile.autofill.EBAY_SIGNUP_EMAIL_MAX_LENGTH
 import com.upspa.mobile.autofill.LINKEDIN_ORIGIN
 import com.upspa.mobile.autofill.N11_ORIGIN
 import com.upspa.mobile.autofill.OVERLEAF_MAX_PASSWORD_LENGTH
@@ -352,14 +354,14 @@ internal fun StudyAutofillUnlock(
     val signup = purpose == StudyFillPurpose.SIGN_UP
     val proton = origin == PROTON_ACCOUNT_ORIGIN
     val emailOnly = origin in setOf(
-        OVERLEAF_ORIGIN, BILETINIAL_ORIGIN, DR_ORIGIN, N11_ORIGIN, STACK_OVERFLOW_ORIGIN, LINKEDIN_ORIGIN,
+        OVERLEAF_ORIGIN, BILETINIAL_ORIGIN, DR_ORIGIN, N11_ORIGIN, STACK_OVERFLOW_ORIGIN, LINKEDIN_ORIGIN, EBAY_ORIGIN,
     )
     val signupPolicy = when (origin) {
         PROTON_ACCOUNT_ORIGIN -> alphanumericStudyPolicy(20u)
         OVERLEAF_ORIGIN -> alphanumericStudyPolicy(OVERLEAF_MAX_PASSWORD_LENGTH.toUInt())
         BILETINIAL_ORIGIN -> biletinialStudySignupPolicy
         DR_ORIGIN -> drStudySignupPolicy
-        LINKEDIN_ORIGIN -> alphanumericStudyPolicy(20u)
+        LINKEDIN_ORIGIN, EBAY_ORIGIN -> alphanumericStudyPolicy(20u)
         N11_ORIGIN -> n11StudySignupPolicy
         STACK_OVERFLOW_ORIGIN -> stackOverflowStudySignupPolicy
         STUDY_FIXTURE_ORIGIN -> fixturePolicy
@@ -429,7 +431,11 @@ internal fun StudyAutofillUnlock(
                 work.busy,
                 signupPolicy,
                 emailOnly = emailOnly,
-                emailMaxLength = STACK_OVERFLOW_SIGNUP_EMAIL_MAX_LENGTH.takeIf { origin == STACK_OVERFLOW_ORIGIN },
+                emailMaxLength = when (origin) {
+                    STACK_OVERFLOW_ORIGIN -> STACK_OVERFLOW_SIGNUP_EMAIL_MAX_LENGTH
+                    EBAY_ORIGIN -> EBAY_SIGNUP_EMAIL_MAX_LENGTH
+                    else -> null
+                },
             ) { accountId, important ->
                 if (!mayProceed()) {
                     onCancel()
