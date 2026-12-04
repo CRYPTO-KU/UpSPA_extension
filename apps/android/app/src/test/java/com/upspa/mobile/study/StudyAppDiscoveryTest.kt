@@ -66,6 +66,11 @@ class StudyAppDiscoveryTest {
         "com.facebook.katana.LoginActivity", launchOnly = false,
     )
     private val facebookSigner = "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27"
+    private val quoraApp = StudyAppCandidate(
+        "Quora", "https://www.quora.com", "com.quora.android",
+        "com.quora.android.components.activities.LauncherActivity", launchOnly = true,
+    )
+    private val quoraSigner = "a0e40ba626dd2e403e2463cc82f3caaf02bb59943b3b1f06eafabaaa8d43984c"
 
     @Test
     fun `the pinned fixture lists its verified origin and direct launcher`() {
@@ -139,6 +144,7 @@ class StudyAppDiscoveryTest {
             Triple(redditApp, 2648030L, redditSigner),
             Triple(linkedInApp, 218800L, linkedInSigner),
             Triple(facebookApp, 707827228L, facebookSigner),
+            Triple(quoraApp, 30295L, quoraSigner),
         )
         for ((app, version, pinnedSigner) in releases) {
             val packageName = app.launcherPackage
@@ -203,7 +209,7 @@ class StudyAppDiscoveryTest {
 
     @Test
     fun `only each direct enabled exported publisher launcher qualifies`() {
-        for (app in listOf(zoomApp, steamApp, epicStoreApp, dropboxApp)) {
+        for (app in listOf(zoomApp, steamApp, epicStoreApp, dropboxApp, quoraApp)) {
             fun matches(
                 packageName: String = app.launcherPackage,
                 className: String = app.launcherClass,

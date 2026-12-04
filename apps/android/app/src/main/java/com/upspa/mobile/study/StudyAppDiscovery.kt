@@ -139,6 +139,14 @@ private val pinnedLaunchers = listOf(
         FACEBOOK_SIGNER,
         aliasTarget = "com.facebook.katana.activity.FbMainTabActivity",
     ),
+    PinnedStudyLauncher(
+        StudyAppCandidate(
+            "Quora", "https://www.quora.com", "com.quora.android",
+            "com.quora.android.components.activities.LauncherActivity", launchOnly = true,
+        ),
+        30295L,
+        "a0e40ba626dd2e403e2463cc82f3caaf02bb59943b3b1f06eafabaaa8d43984c",
+    ),
 ).associateBy { it.app.launcherPackage }
 
 private val launcherAliases = mapOf(

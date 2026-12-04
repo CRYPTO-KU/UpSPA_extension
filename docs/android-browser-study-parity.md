@@ -13,7 +13,7 @@ and the live pilot in `docs/USER_STUDY.md`.
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
 | Study websites | The Study vault opens the configured routes in Chrome. Overleaf, Biletinial, D&R, Stack Overflow, and LinkedIn have sign-in and signup recipes. LinkedIn signup requires Chrome's Desktop site mode. GitHub, Steam, and Reddit have sign-in recipes. n11 and eBay have signup recipes. See device results for each form. [Website form coverage and verification](android-website-form-coverage.md) |
-| Official Android apps | Proton Mail has native signup and sign-in recipes. Facebook, LinkedIn, and Reddit have native password sign-in recipes. The Study vault can open ten verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
+| Official Android apps | Proton Mail has native signup and sign-in recipes. Facebook, LinkedIn, and Reddit have native password sign-in recipes. The Study vault can open eleven verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
 [Study facilitator guide](android-study-facilitator.md) · [Overleaf supported browsers](https://docs.overleaf.com/troubleshooting-and-support/supported-browsers)
@@ -108,8 +108,8 @@ Android app in the roster. e-Devlet is detection-only and has no directory actio
 | Capability | Services |
 | --- | --- |
 | Native Autofill on the approved release | Proton Mail 7.12.4 (19338) for signup and sign-in, Reddit 2026.48.1 (2648030) for sign-in, LinkedIn 4.1.1280 (218800) for sign-in, and Facebook 589.0.0.103.55 (707827228) for sign-in. See the [Proton Mail](#proton-mail-in-the-study-app), [Reddit](#reddit-play-release), [LinkedIn](#linkedin-play-release), and [Facebook](#facebook-play-release) verification notes. |
-| Verified launcher on an approved release | Zoom Workplace 7.2.5.45052 (6702050), Steam Mobile 3.10.11 (10928360), Epic Games Store 1.7.6 (50115), Spotify 9.2.4.2659 (148916405), Instagram 457.0.0.55.73 (386314341), and Dropbox 501.2.2 (50120200). |
-| Publisher listings | The other 14 services link to their publisher distributions. |
+| Verified launcher on an approved release | Zoom Workplace 7.2.5.45052 (6702050), Steam Mobile 3.10.11 (10928360), Epic Games Store 1.7.6 (50115), Spotify 9.2.4.2659 (148916405), Instagram 457.0.0.55.73 (386314341), Dropbox 501.2.2 (50120200), and Quora 3.2.47 (30295). |
+| Publisher listings | The other 13 services link to their publisher distributions. |
 | Detection only | Turkey e-Devlet. |
 
 The launcher checks the exact installed package, version, current publisher
@@ -286,6 +286,26 @@ Both Android app variants passed 201 JVM tests and the qualification suite
 passed 13. The Study APK built, and all eight mobile security gates and their
 fixture controls passed. Removing the private-activity requirement or substituting
 the legacy signer in scratch copies failed the relevant regressions.
+
+### Quora Play release
+
+Google Play installed Quora `3.2.47 (30295)` on the Pixel 9 API 36 emulator.
+The Android SDK verified one APK signer,
+`a0e40ba626dd2e403e2463cc82f3caaf02bb59943b3b1f06eafabaaa8d43984c`, matching
+Quora's public credential statement for `com.quora.android`. Android resolved
+and opened the direct `com.quora.android.components.activities.LauncherActivity`
+launcher. [Quora Play listing](https://play.google.com/store/apps/details?id=com.quora.android) · [Quora credential association](https://www.quora.com/.well-known/assetlinks.json)
+
+Quora's **Login** action puts the email and password controls in WebViews owned
+by `com.quora.android.components.activities.FullScreenActivity`. Focusing the
+blank email produced an unverified-target refusal on the Study build. The
+installed-app picker offers the verified Quora launcher. Its embedded login
+needs separate qualification.
+
+On the emulator, the Study discovery code returned the exact Quora package,
+launcher, enrolled origin and launch-only status. The focused discovery suites
+passed 17 tests. Replacing the pinned launcher with another signed activity in a
+scratch copy failed the route regression.
 
 ### Directory and launcher verification
 

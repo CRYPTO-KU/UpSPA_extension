@@ -99,7 +99,11 @@ internal val studyAndroidServices = listOf(
         playRelease("WordPress", "org.wordpress.android"),
     ),
     androidService("edevlet", status = StudyAndroidAppStatus.DETECTION_ONLY),
-    androidService("quora", playRelease("Quora", "com.quora.android")),
+    androidService(
+        "quora",
+        playRelease("Quora", "com.quora.android"),
+        status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
+    ),
     androidService(
         "steam",
         playRelease("Steam", "com.valvesoftware.android.steam.community"),
