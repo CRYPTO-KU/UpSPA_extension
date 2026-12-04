@@ -5,6 +5,11 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.annotation.RequiresApi
 
+internal const val PROTON_MAIL_PACKAGE = "ch.protonmail.android"
+internal const val PROTON_ACCOUNT_ORIGIN = "https://account.proton.me"
+internal const val PROTON_MAIL_VERSION = 19338L
+internal const val PROTON_MAIL_SIGNER = "dcc9439ec1a6c6a8d0203f3423ee42bcc8b970628e53cb73a0393f398dd5b853"
+
 private const val LOGIN_ACTIVITY = "me.proton.android.core.auth.presentation.login.LoginActivity"
 private const val SIGNUP_ACTIVITY = "me.proton.android.core.auth.presentation.signup.SignUpActivity"
 

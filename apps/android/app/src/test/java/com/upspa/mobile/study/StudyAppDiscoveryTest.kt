@@ -52,6 +52,10 @@ class StudyAppDiscoveryTest {
         launchOnly = true,
     )
     private val dropboxSigner = "3467b909be2a577043bb77406388320df882276c937d09689c4d894193984c01"
+    private val redditApp = StudyAppCandidate(
+        "Reddit", "https://www.reddit.com", "com.reddit.frontpage", "launcher.default", launchOnly = false,
+    )
+    private val redditSigner = "970b91143813b4c9d5f3634f672c9fcaa5621b4efaaedafd6c235cbbb869736f"
 
     @Test
     fun `the pinned fixture lists its verified origin and direct launcher`() {
@@ -122,6 +126,7 @@ class StudyAppDiscoveryTest {
             Triple(spotifyApp, 148916405L, spotifySigner),
             Triple(instagramApp, 386314341L, instagramSigner),
             Triple(dropboxApp, 50120200L, dropboxSigner),
+            Triple(redditApp, 2648030L, redditSigner),
         )
         for ((app, version, pinnedSigner) in releases) {
             val packageName = app.launcherPackage
@@ -134,10 +139,11 @@ class StudyAppDiscoveryTest {
     }
 
     @Test
-    fun `Spotify and Instagram require the examined exported alias and its exact target`() {
+    fun `publisher launcher aliases must match the examined name and target exactly`() {
         val targets = mapOf(
             spotifyApp to "com.spotify.music.SpotifyMainActivity",
             instagramApp to "com.instagram.mainactivity.InstagramMainActivity",
+            redditApp to "com.reddit.launch.main.MainActivity",
         )
         for ((app, expectedTarget) in targets) {
             fun matches(
@@ -149,6 +155,7 @@ class StudyAppDiscoveryTest {
 
             assertTrue(matches())
             assertFalse(matches(className = expectedTarget))
+            assertFalse(matches(className = "${app.launcherPackage}.${app.launcherClass}"))
             assertFalse(matches(alias = null))
             assertFalse(matches(alias = "${app.launcherPackage}.OtherActivity"))
             assertFalse(matches(enabled = false))

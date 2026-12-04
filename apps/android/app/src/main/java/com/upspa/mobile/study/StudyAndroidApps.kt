@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import com.upspa.mobile.autofill.REDDIT_PACKAGE
 import com.upspa.mobile.autofill.STUDY_CHROME_PACKAGE
 
 internal enum class StudyAndroidAppStatus(val label: String) {
@@ -40,7 +41,11 @@ internal val studyAndroidServices = listOf(
     androidService("github", playRelease("GitHub", "com.github.android")),
     androidService("n11", playRelease("n11", "com.dmall.mfandroid")),
     androidService("biletinial", playRelease("Biletinial", "com.DijitalSahne.Biletinial")),
-    androidService("reddit", playRelease("Reddit", "com.reddit.frontpage")),
+    androidService(
+        "reddit",
+        playRelease("Reddit", REDDIT_PACKAGE),
+        status = StudyAndroidAppStatus.QUALIFIED_RELEASE,
+    ),
     androidService("discord", playRelease("Discord", "com.discord")),
     androidService(
         "zoom",

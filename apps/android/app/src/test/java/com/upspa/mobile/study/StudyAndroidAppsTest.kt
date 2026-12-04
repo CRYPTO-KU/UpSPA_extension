@@ -22,8 +22,8 @@ class StudyAndroidAppsTest {
             studyWebsites.map { it.id }.toSet() - expectedIds,
         )
         assertEquals(
-            listOf("proton"),
-            studyAndroidServices.filter { it.status == StudyAndroidAppStatus.QUALIFIED_RELEASE }.map { it.id },
+            setOf("proton", "reddit"),
+            studyAndroidServices.filter { it.status == StudyAndroidAppStatus.QUALIFIED_RELEASE }.map { it.id }.toSet(),
         )
         assertEquals(
             listOf("edevlet"),

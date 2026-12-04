@@ -34,6 +34,7 @@ internal data class VerifiedStudyForm(
     val classified: FieldClassifier.Result,
     val chromeIdentity: ChromeStudyIdentity? = null,
     val stagedAccountId: String? = null,
+    val nativeAssociation: StudyNativeAssociation? = null,
 )
 
 internal data class StudyForm(
@@ -85,10 +86,13 @@ internal fun verifyStudyForm(
         if (component.packageName == STUDY_CHROME_PACKAGE) return verifyChromeStudyForm(packageManager, structure)
         if (component.packageName == PROTON_MAIL_PACKAGE) {
             val purpose = packageManager.protonMailPurpose(component) ?: return null
-            if (structure.windowNodeCount != 1 || !hasOnlyNativeStudyNodes(structure.getWindowNodeAt(0).rootViewNode)) {
-                return null
+            return verifyAssociatedNativeForm(structure, StudyNativeAssociation.PROTON_MAIL) { result ->
+                protonMailForm(purpose, result)
             }
-            return protonMailForm(purpose, FieldClassifier.classify(structure))
+        }
+        if (component.packageName == REDDIT_PACKAGE) {
+            if (!packageManager.hasQualifiedRedditLogin(component)) return null
+            return verifyAssociatedNativeForm(structure, StudyNativeAssociation.REDDIT, ::redditSignInForm)
         }
         if (component.packageName != STUDY_FIXTURE_PACKAGE) return null
         if (component.className == STAGED_FIXTURE) {
@@ -106,6 +110,18 @@ internal fun verifyStudyForm(
     } catch (_: RuntimeException) {
         null
     }
+}
+
+private fun verifyAssociatedNativeForm(
+    structure: AssistStructure,
+    association: StudyNativeAssociation,
+    match: (FieldClassifier.Result) -> VerifiedStudyForm?,
+): VerifiedStudyForm? {
+    if (structure.activityComponent?.packageName != association.packageName || structure.windowNodeCount != 1 ||
+        !hasOnlyNativeStudyNodes(structure.getWindowNodeAt(0).rootViewNode)
+    ) return null
+    val form = match(FieldClassifier.classify(structure)) ?: return null
+    return form.takeIf { it.destination.origin == association.origin }?.copy(nativeAssociation = association)
 }
 
 internal fun PackageManager.hasVerifiedFixtureForms(actualSigner: String?): Boolean =

@@ -34,17 +34,14 @@ import com.upspa.mobile.R
 import com.upspa.mobile.autofill.AuthRequestBinding
 import com.upspa.mobile.autofill.EXTRA_STUDY_CONTINUATION
 import com.upspa.mobile.autofill.FieldClassifier
-import com.upspa.mobile.autofill.PROTON_ACCOUNT_ORIGIN
-import com.upspa.mobile.autofill.PROTON_MAIL_PACKAGE
-import com.upspa.mobile.autofill.PROTON_MAIL_SIGNER
 import com.upspa.mobile.autofill.StudyAutofillAccount
 import com.upspa.mobile.autofill.StudyFillPurpose
 import com.upspa.mobile.autofill.StudySignInRequest
 import com.upspa.mobile.autofill.authFields
 import com.upspa.mobile.autofill.autofillAuthRequests
 import com.upspa.mobile.autofill.studyAutofillContinuations
-import com.upspa.mobile.autofill.verifyProtonMailAssociation
 import com.upspa.mobile.autofill.verifyStudyForm
+import com.upspa.mobile.autofill.verifyStudyNativeAssociation
 import com.upspa.mobile.engine.TemplateCredentialEngine
 import com.upspa.mobile.study.StudyAutofillUnlock
 import java.nio.charset.CharacterCodingException
@@ -58,7 +55,7 @@ class CredentialAuthActivity : ComponentActivity() {
     private var wasFocused = false
     private val handler = Handler(Looper.getMainLooper())
     private val expire = Runnable { cancelAndFinish() }
-    private val protonAssociation = mutableStateOf<Boolean?>(null)
+    private val nativeAssociationVerified = mutableStateOf<Boolean?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -80,31 +77,31 @@ class CredentialAuthActivity : ComponentActivity() {
 
         handler.postDelayed(expire, remaining)
         onBackPressedDispatcher.addCallback(this) { cancelAndFinish() }
-        val verifyProton = binding.isProtonMailRequest()
-        if (verifyProton) {
+        val nativeAssociation = binding.nativeAssociation
+        if (nativeAssociation != null) {
             lifecycleScope.launch {
                 val verified = withTimeoutOrNull(6_000L) {
-                    runInterruptible(Dispatchers.IO) { verifyProtonMailAssociation(PROTON_MAIL_SIGNER) }
+                    runInterruptible(Dispatchers.IO) { verifyStudyNativeAssociation(nativeAssociation) }
                 } == true
                 if (isFinishing || readFrameworkBinding() != binding || !autofillAuthRequests.isPending(token, binding)) {
                     cancelAndFinish()
                 } else {
-                    protonAssociation.value = verified
+                    nativeAssociationVerified.value = verified
                 }
             }
         }
         setContent {
             MaterialTheme {
                 val destination = binding.studyDestination
-                if (verifyProton && protonAssociation.value != true) {
+                if (nativeAssociation != null && nativeAssociationVerified.value != true) {
                     Surface(modifier = Modifier.fillMaxSize()) {
                         Column(
                             modifier = Modifier.fillMaxSize().padding(24.dp),
                             verticalArrangement = Arrangement.spacedBy(16.dp),
                         ) {
                             Text(
-                                if (protonAssociation.value == null) "Verifying Proton Mail…"
-                                else "UpSPA could not verify Proton Mail for this request.",
+                                if (nativeAssociationVerified.value == null) "Verifying ${nativeAssociation.label}…"
+                                else "UpSPA could not verify ${nativeAssociation.label} for this request.",
                             )
                             Button(onClick = ::cancelAndFinish) { Text("Cancel") }
                         }
@@ -177,7 +174,14 @@ class CredentialAuthActivity : ComponentActivity() {
                 }
                 else -> null
             }
-            AuthRequestBinding(target, result.fillable.authFields(), verified?.destination, verified?.chromeIdentity, step)
+            AuthRequestBinding(
+                target = target,
+                fields = result.fillable.authFields(),
+                studyDestination = verified?.destination,
+                chromeIdentity = verified?.chromeIdentity,
+                step = step,
+                nativeAssociation = verified?.nativeAssociation,
+            )
         } catch (_: RuntimeException) {
             null
         }
@@ -185,11 +189,8 @@ class CredentialAuthActivity : ComponentActivity() {
 
     private fun canDeliver(token: String, binding: AuthRequestBinding): Boolean =
         !isFinishing && hasWindowFocus() && readFrameworkBinding() == binding &&
-            (!binding.isProtonMailRequest() || protonAssociation.value == true) &&
+            (binding.nativeAssociation == null || nativeAssociationVerified.value == true) &&
             requestToken == token && autofillAuthRequests.isPending(token, binding)
-
-    private fun AuthRequestBinding.isProtonMailRequest(): Boolean =
-        target.packageName == PROTON_MAIL_PACKAGE && studyDestination?.origin == PROTON_ACCOUNT_ORIGIN
 
     private fun deliverStudyDataset(
         token: String,

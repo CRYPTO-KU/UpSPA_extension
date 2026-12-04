@@ -13,37 +13,42 @@ import org.upspa.assetlinks.model.Origin
 import org.upspa.assetlinks.result.VerificationResult
 import org.upspa.assetlinks.verifier.UpSpaAssetLinkVerifier
 
-internal const val PROTON_MAIL_PACKAGE = "ch.protonmail.android"
-internal const val PROTON_ACCOUNT_ORIGIN = "https://account.proton.me"
-internal const val PROTON_MAIL_VERSION = 19338L
-internal const val PROTON_MAIL_SIGNER = "dcc9439ec1a6c6a8d0203f3423ee42bcc8b970628e53cb73a0393f398dd5b853"
-
 private const val LOGIN_CREDS_RELATION = "delegate_permission/common.get_login_creds"
 private const val ASSET_LINK_TIMEOUT_MILLIS = 2_000
 private const val ASSET_LINK_MAX_BYTES = 64 * 1024
 
-/** Only the installed current signer may use the publisher's credential-sharing association. */
-internal fun verifyProtonMailAssociation(
-    currentSigner: String,
-    fetcher: AssetLinkFetcher = ProtonMailAssetLinks,
+/** Identity of an independently qualified native request and its publisher statement. */
+internal enum class StudyNativeAssociation(
+    val origin: String,
+    val packageName: String,
+    val signer: String,
+    val label: String,
+) {
+    PROTON_MAIL(PROTON_ACCOUNT_ORIGIN, PROTON_MAIL_PACKAGE, PROTON_MAIL_SIGNER, "Proton Mail"),
+    REDDIT(REDDIT_ORIGIN, REDDIT_PACKAGE, REDDIT_SIGNER, "Reddit"),
+}
+
+/** The caller qualifies the installed package and current signer before selecting an association. */
+internal fun verifyStudyNativeAssociation(
+    association: StudyNativeAssociation,
+    fetcherOverride: AssetLinkFetcher = StudyNativeAssetLinks(association),
 ): Boolean {
-    if (currentSigner != PROTON_MAIL_SIGNER) return false
     val app = AppSigningInfo(
-        PROTON_MAIL_PACKAGE,
-        currentFingerprints = setOf(CertificateDigest.fromHex(currentSigner)),
+        association.packageName,
+        currentFingerprints = setOf(CertificateDigest.fromHex(association.signer)),
     )
-    val result = UpSpaAssetLinkVerifier(fetcher).verify(PROTON_ACCOUNT_ORIGIN, app, LOGIN_CREDS_RELATION)
+    val result = UpSpaAssetLinkVerifier(fetcherOverride).verify(association.origin, app, LOGIN_CREDS_RELATION)
     return result is VerificationResult.Verified
 }
 
 /** Fetches the allowlisted public statement on a worker thread before the protected unlock. */
-private object ProtonMailAssetLinks : AssetLinkFetcher {
+private class StudyNativeAssetLinks(private val association: StudyNativeAssociation) : AssetLinkFetcher {
     override fun fetchAssetLinks(origin: Origin): FetchResult {
-        if (origin.toOriginString() != PROTON_ACCOUNT_ORIGIN) {
+        if (origin.toOriginString() != association.origin) {
             return FetchResult.NetworkFailure(IOException("Unexpected association origin"))
         }
         return try {
-            val connection = URL("$PROTON_ACCOUNT_ORIGIN/.well-known/assetlinks.json")
+            val connection = URL("${association.origin}/.well-known/assetlinks.json")
                 .openConnection() as HttpsURLConnection
             try {
                 connection.instanceFollowRedirects = false

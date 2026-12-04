@@ -143,9 +143,10 @@ interpreting route access as support for a participant credential task.
 
 For publisher apps, open **Vault → Add account → Find installed apps**. The picker can
 launch the approved Proton Mail, Zoom Workplace, Steam Mobile, Epic Games Store,
-Spotify, Instagram, and Dropbox releases when installed. Proton Mail is the only
-official app with native Autofill recipes. The publisher directory lists the
-remaining app channels for qualification.
+Spotify, Instagram, Dropbox, and Reddit releases when installed. Proton Mail has
+native signup and sign-in recipes. Reddit has a native password sign-in recipe
+for an enrolled record. The publisher directory lists the remaining app channels
+for qualification.
 [Native app coverage](android-browser-study-parity.md#native-app-coverage)
 
 | Surface | Build scope | Physical phone result |

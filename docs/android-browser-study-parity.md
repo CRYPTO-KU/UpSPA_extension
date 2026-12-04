@@ -13,7 +13,7 @@ and the live pilot in `docs/USER_STUDY.md`.
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
 | Study websites | The Study vault opens the configured routes in Chrome. Overleaf, Biletinial, D&R, Stack Overflow, and LinkedIn have sign-in and signup recipes. LinkedIn signup requires Chrome's Desktop site mode. GitHub and Steam have sign-in recipes. n11 has a signup recipe. See device results for each form. [Website form coverage and verification](android-website-form-coverage.md) |
-| Official Android apps | Proton Mail has native Autofill recipes. The Study vault can open seven verified app releases, including Proton Mail, and lists publisher distribution channels for 25 services. See [native app coverage](#native-app-coverage). |
+| Official Android apps | Proton Mail has native signup and sign-in recipes. Reddit has a native password sign-in recipe. The Study vault can open eight verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
 [Study facilitator guide](android-study-facilitator.md) · [Overleaf supported browsers](https://docs.overleaf.com/troubleshooting-and-support/supported-browsers)
@@ -104,9 +104,9 @@ Android app in the roster. e-Devlet is detection-only and has no directory actio
 
 | Capability | Services |
 | --- | --- |
-| Native Autofill on the approved release | Proton Mail 7.12.4 (19338). See [Proton Mail in the Study app](#proton-mail-in-the-study-app). |
+| Native Autofill on the approved release | Proton Mail 7.12.4 (19338) for signup and sign-in. Reddit 2026.48.1 (2648030) for sign-in. See [Proton Mail in the Study app](#proton-mail-in-the-study-app) and [Reddit Play release](#reddit-play-release). |
 | Verified launcher on an approved release | Zoom Workplace 7.2.5.45052 (6702050), Steam Mobile 3.10.11 (10928360), Epic Games Store 1.7.6 (50115), Spotify 9.2.4.2659 (148916405), Instagram 457.0.0.55.73 (386314341), and Dropbox 501.2.2 (50120200). |
-| Publisher listings | The other 17 services link to their publisher distributions. |
+| Publisher listings | The other 16 services link to their publisher distributions. |
 | Detection only | Turkey e-Devlet. |
 
 The launcher checks the exact installed package, version, current publisher
@@ -183,6 +183,36 @@ provider was restored. [Dropbox sign-in guidance](https://help.dropbox.com/accou
 
 The launcher change passed 16 directory and discovery tests. Substituting another
 signer from the Dropbox association in an isolated copy failed the expected test.
+
+### Reddit Play release
+
+Google Play installed Reddit `2026.48.1 (2648030)` on the Pixel 9 API 36 emulator.
+The Android SDK verified `com.reddit.frontpage` with one current APK signer,
+`970b91143813b4c9d5f3634f672c9fcaa5621b4efaaedafd6c235cbbb869736f`.
+Android opened the literal `launcher.default` alias for `ACTION_MAIN` and
+`CATEGORY_LAUNCHER`. The alias targets `com.reddit.launch.main.MainActivity`.
+[Reddit Play listing](https://play.google.com/store/apps/details?id=com.reddit.frontpage)
+
+From the signed-out screen, select **I already have an account → Use email or
+username**. The observed native `com.reddit.auth.login.screen.AuthActivityKt`
+Autofill request exposes the current password first, with `password`, followed by
+the identifier, with `username` and `emailAddress`. Study requires this exact
+pair, the installed release and signer, and a fresh HTTPS `get_login_creds`
+statement from `https://www.reddit.com`. On the emulator, the blank form offered
+**Unlock UpSPA**, displayed the verified origin in the protected sign-in sheet,
+and stayed empty when canceled. The separate email-only signup received no UpSPA
+offer. A disposable Study installation with a locally seeded synthetic Reddit
+record then filled the expected identifier and a masked password on the official
+app. The test restarted Reddit and confirmed both fields were blank without
+submitting the form. A participant needs an enrolled Reddit record to use native
+sign-in. Reddit account enrollment and authentication on the live service are
+still pending. [Reddit credential association](https://www.reddit.com/.well-known/assetlinks.json)
+
+The Reddit checkpoint passed 181 JVM tests in each Android app variant and 13 in
+the qualification suite. The Study APK built and all eight security gates and
+their fixture controls passed. Changing the credential relation to the
+link-handling relation in a scratch copy failed four association tests.
+Prefixing `launcher.default` with the package name failed the exact-alias test.
 
 ### Directory and launcher verification
 

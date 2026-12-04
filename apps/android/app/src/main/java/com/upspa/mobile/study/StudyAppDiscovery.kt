@@ -9,6 +9,10 @@ import android.os.Build
 import com.upspa.mobile.BuildConfig
 import com.upspa.mobile.autofill.PROTON_ACCOUNT_ORIGIN
 import com.upspa.mobile.autofill.PROTON_MAIL_PACKAGE
+import com.upspa.mobile.autofill.REDDIT_ORIGIN
+import com.upspa.mobile.autofill.REDDIT_PACKAGE
+import com.upspa.mobile.autofill.REDDIT_SIGNER
+import com.upspa.mobile.autofill.REDDIT_VERSION
 import com.upspa.mobile.autofill.STUDY_FIXTURE_LABEL
 import com.upspa.mobile.autofill.STUDY_FIXTURE_ORIGIN
 import com.upspa.mobile.autofill.STUDY_FIXTURE_PACKAGE
@@ -98,6 +102,15 @@ private val pinnedLaunchers = listOf(
         ),
         50120200L,
         "3467b909be2a577043bb77406388320df882276c937d09689c4d894193984c01",
+    ),
+    PinnedStudyLauncher(
+        StudyAppCandidate(
+            "Reddit", REDDIT_ORIGIN, REDDIT_PACKAGE,
+            "launcher.default", launchOnly = false,
+        ),
+        REDDIT_VERSION,
+        REDDIT_SIGNER,
+        aliasTarget = "com.reddit.launch.main.MainActivity",
     ),
 ).associateBy { it.app.launcherPackage }
 

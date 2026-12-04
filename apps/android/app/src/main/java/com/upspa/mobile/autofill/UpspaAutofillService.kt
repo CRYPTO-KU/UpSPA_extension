@@ -98,7 +98,15 @@ class UpspaAutofillService : AutofillService() {
                 else -> null
             }
             val requestToken = autofillAuthRequests.issue(
-                AuthRequestBinding(target, fields, verified?.destination, verified?.chromeIdentity, step), authDeadline,
+                AuthRequestBinding(
+                    target = target,
+                    fields = fields,
+                    studyDestination = verified?.destination,
+                    chromeIdentity = verified?.chromeIdentity,
+                    step = step,
+                    nativeAssociation = verified?.nativeAssociation,
+                ),
+                authDeadline,
             )
             issuedToken.set(requestToken)
             val authIntent = CredentialAuthActivity.newIntent(this, requestToken)

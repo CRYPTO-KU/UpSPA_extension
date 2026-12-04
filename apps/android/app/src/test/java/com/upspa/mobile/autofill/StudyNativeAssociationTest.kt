@@ -1,0 +1,171 @@
+package com.upspa.mobile.autofill
+
+import java.io.IOException
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.upspa.assetlinks.fetcher.FakeAssetLinkFetcher
+import org.upspa.assetlinks.fetcher.FetchResult
+import org.upspa.assetlinks.model.Origin
+
+class StudyNativeAssociationTest {
+    private val accountOrigin = Origin("https", "account.proton.me", 443)
+    private val redditOrigin = Origin("https", "www.reddit.com", 443)
+    private val redditSigner = "970b91143813b4c9d5f3634f672c9fcaa5621b4efaaedafd6c235cbbb869736f"
+    private val otherSigner = "ab".repeat(32)
+
+    @Test
+    fun `exact origin authorizes the current signer for credentials`() {
+        val fetcher = FakeAssetLinkFetcher.withJson(accountOrigin, statement())
+
+        assertTrue(verifyStudyNativeAssociation(StudyNativeAssociation.PROTON_MAIL, fetcher))
+        assertEquals(listOf(accountOrigin), fetcher.recordedRequests)
+    }
+
+    @Test
+    fun `association evidence must come from the exact HTTPS host and port`() {
+        val otherOrigins = listOf(
+            Origin("http", "account.proton.me", 80),
+            Origin("https", "proton.me", 443),
+            Origin("https", "account.proton.me", 8443),
+        )
+        for (origin in otherOrigins) {
+            val fetcher = FakeAssetLinkFetcher.withJson(origin, statement())
+
+            assertFalse(verifyStudyNativeAssociation(StudyNativeAssociation.PROTON_MAIL, fetcher))
+            assertEquals(listOf(accountOrigin), fetcher.recordedRequests)
+        }
+    }
+
+    @Test
+    fun `a declared Proton signer outside the approved release cannot authorize credentials`() {
+        val fetcher = FakeAssetLinkFetcher.withJson(accountOrigin, statement(signer = otherSigner))
+
+        assertFalse(verifyStudyNativeAssociation(StudyNativeAssociation.PROTON_MAIL, fetcher))
+        assertEquals(listOf(accountOrigin), fetcher.recordedRequests)
+    }
+
+    @Test
+    fun `a statement with missing signer or another Proton package cannot authorize credentials`() {
+        for (evidence in listOf(
+            statement(signer = null),
+            statement(targetPackage = "ch.protonmail.android.beta"),
+        )) {
+            val fetcher = FakeAssetLinkFetcher.withJson(accountOrigin, evidence)
+
+            assertFalse(verifyStudyNativeAssociation(StudyNativeAssociation.PROTON_MAIL, fetcher))
+            assertEquals(listOf(accountOrigin), fetcher.recordedRequests)
+        }
+    }
+
+    @Test
+    fun `URL handling permission cannot authorize credential sharing`() {
+        val fetcher = FakeAssetLinkFetcher.withJson(
+            accountOrigin,
+            statement(relation = "delegate_permission/common.handle_all_urls"),
+        )
+
+        assertFalse(verifyStudyNativeAssociation(StudyNativeAssociation.PROTON_MAIL, fetcher))
+    }
+
+    @Test
+    fun `errors and redirects cannot authorize credentials`() {
+        val responses = listOf(
+            FetchResult.HttpError(503, "Fixture unavailable"),
+            FetchResult.NetworkFailure(IOException("Fixture unavailable")),
+            FetchResult.Redirect(302, "https://account.proton.me/assetlinks.json"),
+        )
+        for (response in responses) {
+            val fetcher = FakeAssetLinkFetcher(mapOf(accountOrigin to response))
+
+            assertFalse(verifyStudyNativeAssociation(StudyNativeAssociation.PROTON_MAIL, fetcher))
+            assertEquals(listOf(accountOrigin), fetcher.recordedRequests)
+        }
+    }
+
+    @Test
+    fun `Reddit credential association fetches its exact publisher statement each time`() {
+        val association = StudyNativeAssociation.REDDIT
+        val fetcher = FakeAssetLinkFetcher.withJson(redditOrigin, redditStatement())
+
+        assertEquals("https://www.reddit.com", association.origin)
+        assertEquals("com.reddit.frontpage", association.packageName)
+        assertEquals(redditSigner, association.signer)
+        assertEquals("Reddit", association.label)
+        assertTrue(verifyStudyNativeAssociation(association, fetcherOverride = fetcher))
+        assertTrue(verifyStudyNativeAssociation(association, fetcherOverride = fetcher))
+        assertEquals(listOf(redditOrigin, redditOrigin), fetcher.recordedRequests)
+    }
+
+    @Test
+    fun `Reddit and Proton cannot authorize one another`() {
+        val redditWithProtonStatement = FakeAssetLinkFetcher.withJson(redditOrigin, statement())
+        val protonWithRedditStatement = FakeAssetLinkFetcher.withJson(accountOrigin, redditStatement())
+
+        assertFalse(verifyStudyNativeAssociation(StudyNativeAssociation.REDDIT, redditWithProtonStatement))
+        assertFalse(verifyStudyNativeAssociation(StudyNativeAssociation.PROTON_MAIL, protonWithRedditStatement))
+        assertEquals(listOf(redditOrigin), redditWithProtonStatement.recordedRequests)
+        assertEquals(listOf(accountOrigin), protonWithRedditStatement.recordedRequests)
+    }
+
+    @Test
+    fun `Reddit requires the production package current signer and credential relation`() {
+        for (evidence in listOf(
+            redditStatement(targetPackage = "com.reddit.frontpage.alpha"),
+            redditStatement(signer = otherSigner),
+            redditStatement(signer = null),
+            redditStatement(relation = "delegate_permission/common.handle_all_urls"),
+        )) {
+            val fetcher = FakeAssetLinkFetcher.withJson(redditOrigin, evidence)
+            assertFalse(verifyStudyNativeAssociation(StudyNativeAssociation.REDDIT, fetcher))
+            assertEquals(listOf(redditOrigin), fetcher.recordedRequests)
+        }
+    }
+
+    @Test
+    fun `Reddit does not qualify from another endpoint or follow redirects`() {
+        for (otherOrigin in listOf(
+            Origin("http", "www.reddit.com", 80),
+            Origin("https", "reddit.com", 443),
+            Origin("https", "www.reddit.com", 8443),
+            accountOrigin,
+        )) {
+            val validOtherStatement = FetchResult.Success(redditStatement(), "application/json")
+            val redirect = FetchResult.Redirect(302, "${otherOrigin.toOriginString()}/.well-known/assetlinks.json")
+            val fetchers = listOf(
+                FakeAssetLinkFetcher(mapOf(otherOrigin to validOtherStatement)),
+                FakeAssetLinkFetcher(mapOf(otherOrigin to validOtherStatement, redditOrigin to redirect)),
+            )
+            for (fetcher in fetchers) {
+                assertFalse(verifyStudyNativeAssociation(StudyNativeAssociation.REDDIT, fetcher))
+                assertEquals(listOf(redditOrigin), fetcher.recordedRequests)
+            }
+        }
+    }
+
+    private fun redditStatement(
+        signer: String? = redditSigner,
+        targetPackage: String = "com.reddit.frontpage",
+        relation: String = "delegate_permission/common.get_login_creds",
+    ): String = statement(signer, targetPackage, relation)
+
+    private fun statement(
+        signer: String? = PROTON_MAIL_SIGNER,
+        targetPackage: String = "ch.protonmail.android",
+        relation: String = "delegate_permission/common.get_login_creds",
+    ): String {
+        val fingerprint = signer?.uppercase()?.chunked(2)?.joinToString(":")
+        val fingerprints = fingerprint?.let { "\"$it\"" }.orEmpty()
+        return """
+            [{
+              "relation": ["$relation"],
+              "target": {
+                "namespace": "android_app",
+                "package_name": "$targetPackage",
+                "sha256_cert_fingerprints": [$fingerprints]
+              }
+            }]
+        """.trimIndent()
+    }
+}
