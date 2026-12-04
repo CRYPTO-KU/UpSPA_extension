@@ -1,7 +1,7 @@
 package com.upspa.mobile.autofill
 
-private const val LINKEDIN_HOST = "www.linkedin.com"
-private const val LINKEDIN_ORIGIN = "https://www.linkedin.com"
+internal const val LINKEDIN_HOST = "www.linkedin.com"
+internal const val LINKEDIN_ORIGIN = "https://$LINKEDIN_HOST"
 
 // Chrome exposes the rendered identifier and WebAuthn autocomplete tokens as separate hints.
 private val linkedInSignInFields = listOf(

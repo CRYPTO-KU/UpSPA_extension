@@ -205,6 +205,9 @@ private fun WebsiteDirectory(
                         }
                     })
                     Uri.parse(url).host?.let { VaultDescription(it) }
+                    if (website.id == "linkedin" && action == StudyWebsiteAction.SIGN_UP) {
+                        VaultDescription("Turn on Desktop site in Chrome to show the email and password together.")
+                    }
                 }
             }
         }
