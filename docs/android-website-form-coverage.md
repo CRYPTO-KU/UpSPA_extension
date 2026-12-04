@@ -125,7 +125,7 @@ Overleaf can reject common passwords and passwords similar to the email address.
 | D&R | Named `login` and explicitly unnamed signup at `www.dr.com.tr`. The optional invisible empty text and observed reCAPTCHA controls receive no field values. Signup fills only email and new password. | Both public forms offered the protected entry in Chrome 158. [D&R sign-in](https://www.dr.com.tr/login) · [D&R signup](https://www.dr.com.tr/uyeol) |
 | GitHub | Explicitly unnamed sign-in at `github.com`. Matches the username and current-password selectors and allows the optional trailing challenge input only when it is explicitly hidden. | The public sign-in offered the protected entry in Chrome 158. Signup is pending. [GitHub sign-in](https://github.com/login) |
 | LinkedIn | Two explicitly unnamed forms at `www.linkedin.com`. Sign-in requires the identifier with `username` and `webauthn` hints and the paired current-password field. Signup requires the visible email and new-password fields shown together in Desktop site mode. The hidden first- and last-name fields receive no values. | The alternate sign-in offered the protected entry in Chrome 158. Desktop site signup passed a synthetic fill. [LinkedIn sign-in](https://www.linkedin.com/uas/connect/user-signin) · [LinkedIn signup](https://www.linkedin.com/signup) |
-| n11 | Unnamed signup at `www.n11.com`. Matches the five observed controls and fills only the password. Enter the same email in UpSPA and the website during enrollment. | The public signup offered the protected entry in Chrome 158. [n11 signup](https://www.n11.com/uye-ol) |
+| n11 | Unnamed signup at `www.n11.com`. Matches the five observed controls and fills only the password. Enter the same email in UpSPA and the website during enrollment. | Chrome 158 offered protected signup and filled the exact Rust-derived synthetic password. [n11 signup](https://www.n11.com/uye-ol) |
 | eBay | Named `create-personal-account-with-email` at `signup.ebay.com`. Fills the email and new password. The name inputs and the hidden email suggestion receive no values. The enrolled origin is `https://signin.ebay.com`. | Chrome 158 offered protected signup and filled a synthetic record. UpSPA declined the initial identifier-only sign-in. [eBay signup](https://signup.ebay.com/pa/crte) · [eBay sign-in](https://signin.ebay.com/signin) |
 | Quora | Explicitly unnamed sign-in at `www.quora.com`. Chrome reports one synthesized form containing `email` with `username` and `password` with `current-password`. | The normal Study build offered protected sign-in and a disposable QA installation filled both fields in Chrome 158. [Quora sign-in](https://www.quora.com/login) |
 | Reddit | Unnamed sign-in at `www.reddit.com`. Chrome reports the username and password from Reddit's web components together with two hidden one-time-code fields and a hidden reCAPTCHA textarea. Only the visible sign-in pair can receive values. | Chrome 158 on the Pixel 9 API 36 emulator offered protected unlock and filled a disposable QA record. [Reddit sign-in](https://www.reddit.com/login/) |
@@ -155,6 +155,14 @@ D&R's research configuration permits six characters. Its Android signup policy
 uses 8–16 characters with lowercase letters and digits, the subset supported by
 the maintained encoder and the site. The recorded policy and exact enrolled
 origin determine password derivation for the new Android account.
+
+The n11 signup check used a disposable profile in Chrome 158 on the Pixel 9
+API 36 emulator. After protected unlock, the password matched the Rust
+derivation and satisfied the configured policy. First name, last name, email,
+phone, and consent stayed untouched. UpSPA held one confirmable pending
+record for the synthetic account at `https://www.n11.com`. A reload cleared
+the password. The test submitted no form data and left enrollment unconfirmed.
+[n11 signup](https://www.n11.com/uye-ol)
 
 On the Pixel 9 API 36 emulator, Chrome 158 rendered n11's initial sign-in with
 a visible email-or-phone input and a password input under a container with
