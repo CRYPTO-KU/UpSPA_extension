@@ -13,7 +13,7 @@ and the live pilot in `docs/USER_STUDY.md`.
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
 | Study websites | The Study vault opens the configured routes in Chrome. Overleaf, Biletinial, D&R, Stack Overflow, and LinkedIn have sign-in and signup recipes. LinkedIn signup requires Chrome's Desktop site mode. GitHub, Steam, Reddit, and Quora have sign-in recipes. n11 and eBay have signup recipes. See device results for each form. [Website form coverage and verification](android-website-form-coverage.md) |
-| Official Android apps | Proton Mail has native signup and sign-in recipes. Facebook, LinkedIn, and Reddit have native password sign-in recipes. GitHub Mobile uses Chrome Autofill for its GitHub.com sign-in. The Study vault can open fourteen verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
+| Official Android apps | Proton Mail has native signup and sign-in recipes. Facebook, LinkedIn, and Reddit have native password sign-in recipes. GitHub Mobile uses Chrome Autofill for its GitHub.com sign-in. The Study vault can open fifteen verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
 [Study facilitator guide](android-study-facilitator.md) · [Overleaf supported browsers](https://docs.overleaf.com/troubleshooting-and-support/supported-browsers)
@@ -110,8 +110,8 @@ Android app in the roster. e-Devlet is detection-only and has no directory actio
 | --- | --- |
 | Native Autofill on the approved release | Proton Mail 7.12.4 (19338) for signup and sign-in, Reddit 2026.48.1 (2648030) for sign-in, LinkedIn 4.1.1280 (218800) for sign-in, and Facebook 589.0.0.103.55 (707827228) for sign-in. See the [Proton Mail](#proton-mail-in-the-study-app), [Reddit](#reddit-play-release), [LinkedIn](#linkedin-play-release), and [Facebook](#facebook-play-release) verification notes. |
 | Autofill in a Chrome tab opened by an approved app | GitHub Mobile 1.287.0 (958) for GitHub.com sign-in. See [GitHub Mobile](#github-mobile-play-release). |
-| Verified launcher on an approved release | Zoom Workplace 7.2.5.45052 (6702050), Steam Mobile 3.10.11 (10928360), Epic Games Store 1.7.6 (50115), Spotify 9.2.4.2659 (148916405), Instagram 457.0.0.55.73 (386314341), Dropbox 501.2.2 (50120200), Quora 3.2.47 (30295), n11 19.11.2 (363), and D&R 4.4.2 (4420). |
-| Publisher listings | The other 10 services link to their publisher distributions. |
+| Verified launcher on an approved release | Zoom Workplace 7.2.5.45052 (6702050), Steam Mobile 3.10.11 (10928360), Epic Games Store 1.7.6 (50115), Spotify 9.2.4.2659 (148916405), Instagram 457.0.0.55.73 (386314341), Dropbox 501.2.2 (50120200), Quora 3.2.47 (30295), n11 19.11.2 (363), D&R 4.4.2 (4420), and Biletinial 3.2.2 (534). |
+| Publisher listings | The other 9 services link to their publisher distributions. |
 | Detection only | Turkey e-Devlet. |
 
 The launcher checks the exact installed package, version, current publisher
@@ -375,6 +375,25 @@ The Debug and Study app suites passed 208 tests each, and the qualification
 suite passed 13. Device instrumentation discovered and opened the launcher
 through the normal Study functions. A scratch build that bypassed D&R's signer
 check failed the launcher regression.
+
+### Biletinial Play release
+
+Google Play installed Biletinial `3.2.2 (534)` on the Pixel 9 API 36 emulator.
+The Android SDK verified its single current APK signer,
+`6e04cda86b12b01ba1d9455c7b44fbccf842a5e20564d8c48fc7f91885ca2b37`.
+Study pins the exact-case package `com.DijitalSahne.Biletinial` and its
+direct exported launcher `com.pickaseat.pickaseatapp.MainActivity`.
+After choosing a city manually, the signed-out app opened its login and
+registration screens inside the same Android activity. The login screen
+had an identifier and a password. The exact enrolled origin returned
+HTTP 404 for its association file. Native Autofill still needs a
+credential-sharing association and Android Autofill form evidence.
+[Biletinial Play listing](https://play.google.com/store/apps/details?id=com.DijitalSahne.Biletinial) · [Biletinial association endpoint](https://biletinial.com/.well-known/assetlinks.json)
+
+Device instrumentation discovered and opened the exact launcher through the
+normal Study functions. Both Android app JVM suites passed 209 tests each,
+and the qualification suite passed 13. An isolated change allowing a
+different package case failed the Biletinial identity regression.
 
 ### Directory and launcher verification
 

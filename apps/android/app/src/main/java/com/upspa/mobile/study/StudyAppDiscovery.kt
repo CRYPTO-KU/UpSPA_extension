@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import com.upspa.mobile.BuildConfig
+import com.upspa.mobile.autofill.BILETINIAL_ORIGIN
 import com.upspa.mobile.autofill.DR_ORIGIN
 import com.upspa.mobile.autofill.FACEBOOK_ORIGIN
 import com.upspa.mobile.autofill.FACEBOOK_PACKAGE
@@ -173,6 +174,14 @@ private val pinnedLaunchers = listOf(
         ),
         4420L,
         "2f89d81ab5c44dd6fc2f018e7a9c83bb59d831ca821c59fc439153c4db19fca8",
+    ),
+    PinnedStudyLauncher(
+        StudyAppCandidate(
+            "Biletinial", BILETINIAL_ORIGIN, "com.DijitalSahne.Biletinial",
+            "com.pickaseat.pickaseatapp.MainActivity", launchOnly = true,
+        ),
+        534L,
+        "6e04cda86b12b01ba1d9455c7b44fbccf842a5e20564d8c48fc7f91885ca2b37",
     ),
 ).associateBy { it.app.launcherPackage }
 

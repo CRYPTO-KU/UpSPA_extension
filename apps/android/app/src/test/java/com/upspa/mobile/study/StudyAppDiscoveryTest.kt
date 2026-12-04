@@ -86,6 +86,11 @@ class StudyAppDiscoveryTest {
         launchOnly = true,
     )
     private val drSigner = "2f89d81ab5c44dd6fc2f018e7a9c83bb59d831ca821c59fc439153c4db19fca8"
+    private val biletinialApp = StudyAppCandidate(
+        "Biletinial", "https://biletinial.com", "com.DijitalSahne.Biletinial", "com.pickaseat.pickaseatapp.MainActivity",
+        launchOnly = true,
+    )
+    private val biletinialSigner = "6e04cda86b12b01ba1d9455c7b44fbccf842a5e20564d8c48fc7f91885ca2b37"
 
     @Test
     fun `the pinned fixture lists its verified origin and direct launcher`() {
@@ -163,6 +168,7 @@ class StudyAppDiscoveryTest {
             Triple(gitHubApp, 958L, gitHubSigner),
             Triple(n11App, 363L, n11Signer),
             Triple(drApp, 4420L, drSigner),
+            Triple(biletinialApp, 534L, biletinialSigner),
         )
         for ((app, version, pinnedSigner) in releases) {
             val packageName = app.launcherPackage
@@ -228,7 +234,7 @@ class StudyAppDiscoveryTest {
 
     @Test
     fun `only each direct enabled exported publisher launcher qualifies`() {
-        for (app in listOf(zoomApp, steamApp, epicStoreApp, dropboxApp, quoraApp, gitHubApp, drApp)) {
+        for (app in listOf(zoomApp, steamApp, epicStoreApp, dropboxApp, quoraApp, gitHubApp, drApp, biletinialApp)) {
             fun matches(
                 packageName: String = app.launcherPackage,
                 className: String = app.launcherClass,
@@ -264,6 +270,13 @@ class StudyAppDiscoveryTest {
         })
         assertNull(installedPinnedStudyLauncher("com.linkedin.android.learning", 218800L, linkedInSigner) {
             error("LinkedIn Learning has no pinned route")
+        })
+    }
+
+    @Test
+    fun `Biletinial requires the exact installed package case`() {
+        assertNull(installedPinnedStudyLauncher("com.dijitalsahne.biletinial", 534L, biletinialSigner) {
+            error("The differently cased package has no pinned route")
         })
     }
 

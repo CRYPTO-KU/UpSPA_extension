@@ -59,7 +59,11 @@ internal val studyAndroidServices = listOf(
         playRelease("n11", "com.dmall.mfandroid"),
         status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
     ),
-    androidService("biletinial", playRelease("Biletinial", "com.DijitalSahne.Biletinial")),
+    androidService(
+        "biletinial",
+        playRelease("Biletinial", "com.DijitalSahne.Biletinial"),
+        status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
+    ),
     androidService(
         "reddit",
         playRelease("Reddit", REDDIT_PACKAGE),
