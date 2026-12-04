@@ -78,4 +78,10 @@ class StudyWebsitesTest {
             amazonSignup.rawQuery,
         )
     }
+
+    @Test
+    fun `LinkedIn sign in opens its qualified password form`() {
+        assertEquals("https://www.linkedin.com/uas/connect/user-signin", studyWebsiteUrl("linkedin", SIGN_IN))
+        assertEquals("https://www.linkedin.com/signup", studyWebsiteUrl("linkedin", SIGN_UP))
+    }
 }

@@ -17,9 +17,10 @@ fixture can also be opened from this screen.
 
 The route list preserves the browser registry's primary URLs, including the
 Amazon return parameters, the Adobe fragments, and the locale or plan parameters on
-Biletinial and Box. Account settings actions can lead to sign-in, account overview,
-or security settings before the user reaches a password form. App-to-Chrome
-navigation does not share vault data. Chrome chooses the destination after normal
+Biletinial and Box. LinkedIn's sign-in action opens the qualified publisher route
+at `/uas/connect/user-signin`. Account settings actions can lead to sign-in,
+account overview, or security settings before the user reaches a password form.
+The app passes the URL to Chrome. Chrome chooses the destination after normal
 website navigation, so opening a URL cannot authorize a later Autofill request.
 
 ## Form requirements by service
@@ -120,6 +121,7 @@ Overleaf can reject common passwords and passwords similar to the email address.
 | Stack Overflow | Both `login-form` variants at `stackoverflow.com`. The `current-password` and `new-password` hints distinguish sign-in from signup. Signup uses an email of up to 100 characters and the browser study's 16–20 character policy. | Both public forms offered the protected entry in Chrome 158. [Stack Overflow sign-in](https://stackoverflow.com/users/login) · [Stack Overflow signup](https://stackoverflow.com/users/signup) |
 | D&R | Named `login` and explicitly unnamed signup at `www.dr.com.tr`. The optional invisible empty text and observed reCAPTCHA controls receive no field values. Signup fills only email and new password. | Both public forms offered the protected entry in Chrome 158. [D&R sign-in](https://www.dr.com.tr/login) · [D&R signup](https://www.dr.com.tr/uyeol) |
 | GitHub | Explicitly unnamed sign-in at `github.com`. Matches the username and current-password selectors and allows the optional trailing challenge input only when it is explicitly hidden. | The public sign-in offered the protected entry in Chrome 158. Signup is pending. [GitHub sign-in](https://github.com/login) |
+| LinkedIn | Explicitly unnamed password form at `www.linkedin.com`. Chrome splits the identifier hint into `username` and `webauthn`. The recipe also requires the paired current-password field. | The alternate publisher sign-in offered the protected entry in Chrome 158. Signup and actual sign-in are pending. [LinkedIn sign-in](https://www.linkedin.com/uas/connect/user-signin) |
 | n11 | Unnamed signup at `www.n11.com`. Matches the five observed controls and fills only the password. Enter the same email in UpSPA and the website during enrollment. | The public signup offered the protected entry in Chrome 158. [n11 signup](https://www.n11.com/uye-ol) |
 | Steam | Unnamed sign-in at `store.steampowered.com`. Requires the observed Unicode identifiers Chrome uses for both the field ID and its Autofill name. | The public sign-in offered the protected entry in Chrome 158. [Steam sign-in](https://store.steampowered.com/login/) |
 
@@ -129,12 +131,17 @@ filled. The test compared the email with the synthetic input and checked that th
 password followed the configured policy. It then cleared both fields without
 submitting the form. Website account creation and sign-in remain unverified.
 
+For LinkedIn, the updated Study APK offered the protected entry on the alternate
+publisher form. Both Android app JVM suites passed 167 tests. Removing the exact
+hint check in an isolated copy failed the LinkedIn regression. The eight mobile
+security gates and their fixture controls passed.
+
 D&R's research configuration permits six characters. Its Android signup policy
 uses 8–16 characters with lowercase letters and digits, the subset supported by
 the maintained encoder and the site. The recorded policy and exact enrolled
 origin determine password derivation for the new Android account.
 
-The other 21 entries have no Chrome Autofill recipe, including the detection-only
+The other 20 entries have no Chrome Autofill recipe, including the detection-only
 e-Devlet entry. Account settings and password changes still need coverage. Gmail,
 Spotify, Netflix, and WordPress.com require separate qualification of each
 sign-in step. On Netflix and WordPress.com, the username screen includes a

@@ -66,6 +66,7 @@ internal fun matchChromeStudyForm(
             ?: matchBiletinialStudySignUp(host, formName, fields)
             ?: matchDrStudyForm(host, formName, fields)
             ?: matchGitHubStudySignIn(host, formName, fields)
+            ?: matchLinkedInStudySignIn(host, formName, fields)
             ?: matchN11StudySignUp(host, formName, fields)
             ?: matchSteamStudySignIn(host, formName, fields)
     }

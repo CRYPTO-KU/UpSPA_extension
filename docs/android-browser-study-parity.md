@@ -12,7 +12,7 @@ and the live pilot in `docs/USER_STUDY.md`.
 | --- | --- |
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
-| Study websites | The Study vault opens the configured routes in Chrome. Overleaf, Biletinial, D&R, and Stack Overflow have sign-in and signup recipes. GitHub and Steam have sign-in recipes. n11 has a signup recipe. See device results for each form. [Website form coverage and verification](android-website-form-coverage.md) |
+| Study websites | The Study vault opens the configured routes in Chrome. Overleaf, Biletinial, D&R, and Stack Overflow have sign-in and signup recipes. GitHub, LinkedIn, and Steam have sign-in recipes. n11 has a signup recipe. See device results for each form. [Website form coverage and verification](android-website-form-coverage.md) |
 | Official Android apps | Proton Mail has native Autofill recipes. The Study vault can open seven verified app releases, including Proton Mail, and lists publisher distribution channels for 25 services. See [native app coverage](#native-app-coverage). |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 

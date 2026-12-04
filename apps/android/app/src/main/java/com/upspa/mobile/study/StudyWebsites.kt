@@ -73,7 +73,7 @@ internal val studyWebsites = listOf(
     StudyWebsite(
         id = "linkedin",
         label = "LinkedIn",
-        loginUrl = "https://www.linkedin.com/login",
+        loginUrl = "https://www.linkedin.com/uas/connect/user-signin",
         signupUrl = "https://www.linkedin.com/signup",
         passwordSettingsUrl = "https://www.linkedin.com/psettings/change-password",
     ),
