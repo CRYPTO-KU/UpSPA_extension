@@ -96,7 +96,11 @@ internal val studyAndroidServices = listOf(
     androidService("netflix", playRelease("Netflix", "com.netflix.mediaclient")),
     androidService("amazon", playRelease("Amazon Shopping", "com.amazon.mShop.android.shopping")),
     androidService("ebay", playRelease("eBay", "com.ebay.mobile")),
-    androidService("dr", playRelease("D&R", "tr.com.dr.android")),
+    androidService(
+        "dr",
+        playRelease("D&R", "tr.com.dr.android"),
+        status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
+    ),
     androidService(
         "proton",
         playRelease("Proton Mail", "ch.protonmail.android"),

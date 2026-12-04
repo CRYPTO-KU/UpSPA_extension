@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import com.upspa.mobile.BuildConfig
+import com.upspa.mobile.autofill.DR_ORIGIN
 import com.upspa.mobile.autofill.FACEBOOK_ORIGIN
 import com.upspa.mobile.autofill.FACEBOOK_PACKAGE
 import com.upspa.mobile.autofill.FACEBOOK_SIGNER
@@ -164,6 +165,14 @@ private val pinnedLaunchers = listOf(
         363L,
         "04c1e76b55c9e097d4a2a2163bda2fc49569a5211e2ab192a6bbaca9c0087ba5",
         aliasTarget = "com.dmall.mfandroid.activity.base.SplashActivity",
+    ),
+    PinnedStudyLauncher(
+        StudyAppCandidate(
+            "D&R", DR_ORIGIN, "tr.com.dr.android",
+            "tr.com.dr.android.MainActivity", launchOnly = true,
+        ),
+        4420L,
+        "2f89d81ab5c44dd6fc2f018e7a9c83bb59d831ca821c59fc439153c4db19fca8",
     ),
 ).associateBy { it.app.launcherPackage }
 

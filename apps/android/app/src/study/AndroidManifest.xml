@@ -18,6 +18,7 @@
         <package android:name="com.quora.android" />
         <package android:name="com.github.android" />
         <package android:name="com.dmall.mfandroid" />
+        <package android:name="tr.com.dr.android" />
         <package android:name="com.android.chrome" />
     </queries>
     <application

@@ -81,6 +81,11 @@ class StudyAppDiscoveryTest {
         "com.dmall.mfandroid.activity.base.AppIconDefault", launchOnly = true,
     )
     private val n11Signer = "04c1e76b55c9e097d4a2a2163bda2fc49569a5211e2ab192a6bbaca9c0087ba5"
+    private val drApp = StudyAppCandidate(
+        "D&R", "https://www.dr.com.tr", "tr.com.dr.android", "tr.com.dr.android.MainActivity",
+        launchOnly = true,
+    )
+    private val drSigner = "2f89d81ab5c44dd6fc2f018e7a9c83bb59d831ca821c59fc439153c4db19fca8"
 
     @Test
     fun `the pinned fixture lists its verified origin and direct launcher`() {
@@ -157,6 +162,7 @@ class StudyAppDiscoveryTest {
             Triple(quoraApp, 30295L, quoraSigner),
             Triple(gitHubApp, 958L, gitHubSigner),
             Triple(n11App, 363L, n11Signer),
+            Triple(drApp, 4420L, drSigner),
         )
         for ((app, version, pinnedSigner) in releases) {
             val packageName = app.launcherPackage
@@ -222,7 +228,7 @@ class StudyAppDiscoveryTest {
 
     @Test
     fun `only each direct enabled exported publisher launcher qualifies`() {
-        for (app in listOf(zoomApp, steamApp, epicStoreApp, dropboxApp, quoraApp, gitHubApp)) {
+        for (app in listOf(zoomApp, steamApp, epicStoreApp, dropboxApp, quoraApp, gitHubApp, drApp)) {
             fun matches(
                 packageName: String = app.launcherPackage,
                 className: String = app.launcherClass,

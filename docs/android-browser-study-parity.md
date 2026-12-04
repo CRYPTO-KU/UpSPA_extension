@@ -13,7 +13,7 @@ and the live pilot in `docs/USER_STUDY.md`.
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
 | Study websites | The Study vault opens the configured routes in Chrome. Overleaf, Biletinial, D&R, Stack Overflow, and LinkedIn have sign-in and signup recipes. LinkedIn signup requires Chrome's Desktop site mode. GitHub, Steam, Reddit, and Quora have sign-in recipes. n11 and eBay have signup recipes. See device results for each form. [Website form coverage and verification](android-website-form-coverage.md) |
-| Official Android apps | Proton Mail has native signup and sign-in recipes. Facebook, LinkedIn, and Reddit have native password sign-in recipes. GitHub Mobile uses Chrome Autofill for its GitHub.com sign-in. The Study vault can open thirteen verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
+| Official Android apps | Proton Mail has native signup and sign-in recipes. Facebook, LinkedIn, and Reddit have native password sign-in recipes. GitHub Mobile uses Chrome Autofill for its GitHub.com sign-in. The Study vault can open fourteen verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
 [Study facilitator guide](android-study-facilitator.md) · [Overleaf supported browsers](https://docs.overleaf.com/troubleshooting-and-support/supported-browsers)
@@ -110,8 +110,8 @@ Android app in the roster. e-Devlet is detection-only and has no directory actio
 | --- | --- |
 | Native Autofill on the approved release | Proton Mail 7.12.4 (19338) for signup and sign-in, Reddit 2026.48.1 (2648030) for sign-in, LinkedIn 4.1.1280 (218800) for sign-in, and Facebook 589.0.0.103.55 (707827228) for sign-in. See the [Proton Mail](#proton-mail-in-the-study-app), [Reddit](#reddit-play-release), [LinkedIn](#linkedin-play-release), and [Facebook](#facebook-play-release) verification notes. |
 | Autofill in a Chrome tab opened by an approved app | GitHub Mobile 1.287.0 (958) for GitHub.com sign-in. See [GitHub Mobile](#github-mobile-play-release). |
-| Verified launcher on an approved release | Zoom Workplace 7.2.5.45052 (6702050), Steam Mobile 3.10.11 (10928360), Epic Games Store 1.7.6 (50115), Spotify 9.2.4.2659 (148916405), Instagram 457.0.0.55.73 (386314341), Dropbox 501.2.2 (50120200), Quora 3.2.47 (30295), and n11 19.11.2 (363). |
-| Publisher listings | The other 11 services link to their publisher distributions. |
+| Verified launcher on an approved release | Zoom Workplace 7.2.5.45052 (6702050), Steam Mobile 3.10.11 (10928360), Epic Games Store 1.7.6 (50115), Spotify 9.2.4.2659 (148916405), Instagram 457.0.0.55.73 (386314341), Dropbox 501.2.2 (50120200), Quora 3.2.47 (30295), n11 19.11.2 (363), and D&R 4.4.2 (4420). |
+| Publisher listings | The other 10 services link to their publisher distributions. |
 | Detection only | Turkey e-Devlet. |
 
 The launcher checks the exact installed package, version, current publisher
@@ -357,6 +357,24 @@ and credential sharing still need qualification.
 On the emulator, Study discovery returned the exact n11 candidate and the
 normal launch function opened it. Both Android app JVM suites passed 208
 tests and the qualification suite passed 13. The Study APK built.
+
+### D&R Play release
+
+Google Play installed D&R `4.4.2 (4420)` on the Pixel 9 API 36 emulator.
+The Android SDK verified its single current APK signer,
+`2f89d81ab5c44dd6fc2f018e7a9c83bb59d831ca821c59fc439153c4db19fca8`.
+Study pins the direct exported `tr.com.dr.android.MainActivity` launcher.
+From the signed-out app, **Hesabım** opened both an email and a password
+field in the D&R activity. The enrolled origin publishes Android link
+handling for the exact signer. Native Autofill still needs a
+`get_login_creds` association for that installed release. The blank native
+password input showed no UpSPA offer during this check.
+[D&R Play listing](https://play.google.com/store/apps/details?id=tr.com.dr.android) · [D&R association](https://www.dr.com.tr/.well-known/assetlinks.json)
+
+The Debug and Study app suites passed 208 tests each, and the qualification
+suite passed 13. Device instrumentation discovered and opened the launcher
+through the normal Study functions. A scratch build that bypassed D&R's signer
+check failed the launcher regression.
 
 ### Directory and launcher verification
 

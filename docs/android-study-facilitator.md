@@ -143,8 +143,8 @@ interpreting route access as support for a participant credential task.
 
 For publisher apps, open **Vault → Add account → Find installed apps**. The picker can
 launch the approved Proton Mail, Zoom Workplace, Steam Mobile, Epic Games Store,
-Spotify, Instagram, Dropbox, Reddit, LinkedIn, Facebook, Quora, GitHub, and n11
-releases when installed. GitHub.com sign-in from GitHub Mobile uses a Chrome Custom Tab.
+Spotify, Instagram, Dropbox, Reddit, LinkedIn, Facebook, Quora, GitHub, n11,
+and D&R releases when installed. GitHub.com sign-in from GitHub Mobile uses a Chrome Custom Tab.
 Proton Mail has native signup and sign-in recipes. Reddit, LinkedIn, and Facebook
 have native password sign-in recipes for enrolled records. The publisher directory
 lists the remaining app channels for qualification.
