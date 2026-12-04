@@ -16,6 +16,7 @@ import com.upspa.mobile.autofill.LINKEDIN_ORIGIN
 import com.upspa.mobile.autofill.LINKEDIN_PACKAGE
 import com.upspa.mobile.autofill.LINKEDIN_SIGNER
 import com.upspa.mobile.autofill.LINKEDIN_VERSION
+import com.upspa.mobile.autofill.N11_ORIGIN
 import com.upspa.mobile.autofill.PROTON_ACCOUNT_ORIGIN
 import com.upspa.mobile.autofill.PROTON_MAIL_PACKAGE
 import com.upspa.mobile.autofill.REDDIT_ORIGIN
@@ -154,6 +155,15 @@ private val pinnedLaunchers = listOf(
         ),
         958L,
         "df08c9f2d809189d9d506497c15745a7395a41536efb433e3aee1aedbe11b261",
+    ),
+    PinnedStudyLauncher(
+        StudyAppCandidate(
+            "n11", N11_ORIGIN, "com.dmall.mfandroid",
+            "com.dmall.mfandroid.activity.base.AppIconDefault", launchOnly = true,
+        ),
+        363L,
+        "04c1e76b55c9e097d4a2a2163bda2fc49569a5211e2ab192a6bbaca9c0087ba5",
+        aliasTarget = "com.dmall.mfandroid.activity.base.SplashActivity",
     ),
 ).associateBy { it.app.launcherPackage }
 

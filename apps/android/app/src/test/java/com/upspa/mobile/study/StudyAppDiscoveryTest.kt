@@ -76,6 +76,11 @@ class StudyAppDiscoveryTest {
         "com.github.android.main.MainActivity", launchOnly = true,
     )
     private val gitHubSigner = "df08c9f2d809189d9d506497c15745a7395a41536efb433e3aee1aedbe11b261"
+    private val n11App = StudyAppCandidate(
+        "n11", "https://www.n11.com", "com.dmall.mfandroid",
+        "com.dmall.mfandroid.activity.base.AppIconDefault", launchOnly = true,
+    )
+    private val n11Signer = "04c1e76b55c9e097d4a2a2163bda2fc49569a5211e2ab192a6bbaca9c0087ba5"
 
     @Test
     fun `the pinned fixture lists its verified origin and direct launcher`() {
@@ -151,6 +156,7 @@ class StudyAppDiscoveryTest {
             Triple(facebookApp, 707827228L, facebookSigner),
             Triple(quoraApp, 30295L, quoraSigner),
             Triple(gitHubApp, 958L, gitHubSigner),
+            Triple(n11App, 363L, n11Signer),
         )
         for ((app, version, pinnedSigner) in releases) {
             val packageName = app.launcherPackage
@@ -170,6 +176,7 @@ class StudyAppDiscoveryTest {
             redditApp to "com.reddit.launch.main.MainActivity",
             linkedInApp to "com.linkedin.android.infra.navigation.MainActivity",
             facebookApp to "com.facebook.katana.activity.FbMainTabActivity",
+            n11App to "com.dmall.mfandroid.activity.base.SplashActivity",
         )
         for ((app, expectedTarget) in targets) {
             fun matches(
