@@ -93,6 +93,11 @@ class StudyWebsitesTest {
     }
 
     @Test
+    fun `GitHub signup starts where GitHub publishes its create an account link`() {
+        assertEquals("https://github.com/login", studyWebsiteUrl("github", SIGN_UP))
+    }
+
+    @Test
     fun `desktop site guidance is limited to qualified desktop routes`() {
         assertEquals(
             setOf("facebook", "instagram", "linkedin"),

@@ -1,6 +1,7 @@
 package com.upspa.mobile.autofill
 
-private const val GITHUB_ORIGIN = "https://github.com"
+internal const val GITHUB_ORIGIN = "https://github.com"
+internal const val GITHUB_HOST = "github.com"
 
 // https://github.com/login posts an unnamed form with these two visible credentials.
 private val githubCredentials = listOf(
@@ -8,7 +9,7 @@ private val githubCredentials = listOf(
     ChromeFormField("password", "password", "password", listOf("current-password")),
 )
 
-private val githubHiddenName = Regex("required_field_[0-9a-f]{4}")
+internal val githubHiddenName = Regex("required_field_[0-9a-f]{4}")
 private val githubHiddenInput = ChromeFormField(
     id = "",
     name = null,
@@ -24,7 +25,7 @@ internal fun matchGitHubStudySignIn(
     formName: String?,
     fields: List<ChromeFormField>,
 ): VerifiedChromeStudyRecipe? {
-    if (host != "github.com" || formName != "" || fields.size !in 2..3) return null
+    if (host != GITHUB_HOST || formName != "" || fields.size !in 2..3) return null
     if (fields.take(2) != githubCredentials) return null
 
     val destination = StudyDestination(GITHUB_ORIGIN, StudyFillPurpose.SIGN_IN)

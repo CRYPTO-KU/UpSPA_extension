@@ -87,7 +87,7 @@ internal val studyWebsites = listOf(
         id = "github",
         label = "GitHub",
         loginUrl = "https://github.com/login",
-        signupUrl = "https://github.com/signup",
+        signupUrl = "https://github.com/login",
         passwordSettingsUrl = "https://github.com/settings/security",
     ),
     StudyWebsite(

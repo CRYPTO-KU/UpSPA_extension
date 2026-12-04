@@ -45,6 +45,7 @@ import com.upspa.mobile.autofill.EBAY_ORIGIN
 import com.upspa.mobile.autofill.EBAY_SIGNUP_EMAIL_MAX_LENGTH
 import com.upspa.mobile.autofill.FACEBOOK_ORIGIN
 import com.upspa.mobile.autofill.FACEBOOK_SIGNUP_MAX_PASSWORD_LENGTH
+import com.upspa.mobile.autofill.GITHUB_ORIGIN
 import com.upspa.mobile.autofill.INSTAGRAM_ORIGIN
 import com.upspa.mobile.autofill.INSTAGRAM_SIGNUP_MAX_PASSWORD_LENGTH
 import com.upspa.mobile.autofill.LINKEDIN_ORIGIN
@@ -62,6 +63,7 @@ import com.upspa.mobile.autofill.StudyAutofillAccount
 import com.upspa.mobile.autofill.StudyFillPurpose
 import com.upspa.mobile.autofill.biletinialStudySignupPolicy
 import com.upspa.mobile.autofill.drStudySignupPolicy
+import com.upspa.mobile.autofill.githubStudySignupPolicy
 import com.upspa.mobile.autofill.isSyntheticStagedAccount
 import com.upspa.mobile.autofill.n11StudySignupPolicy
 import com.upspa.mobile.autofill.stackOverflowStudySignupPolicy
@@ -363,7 +365,7 @@ internal fun StudyAutofillUnlock(
     val proton = origin == PROTON_ACCOUNT_ORIGIN
     val emailOnly = origin in setOf(
         OVERLEAF_ORIGIN, BILETINIAL_ORIGIN, DR_ORIGIN, N11_ORIGIN, STACK_OVERFLOW_ORIGIN, LINKEDIN_ORIGIN, EBAY_ORIGIN,
-        INSTAGRAM_ORIGIN, FACEBOOK_ORIGIN, NETFLIX_ORIGIN, BOX_ORIGIN,
+        INSTAGRAM_ORIGIN, FACEBOOK_ORIGIN, NETFLIX_ORIGIN, BOX_ORIGIN, GITHUB_ORIGIN,
     )
     val signupPolicy = when (origin) {
         PROTON_ACCOUNT_ORIGIN -> alphanumericStudyPolicy(20u)
@@ -371,6 +373,7 @@ internal fun StudyAutofillUnlock(
         BILETINIAL_ORIGIN -> biletinialStudySignupPolicy
         BOX_ORIGIN -> alphanumericStudyPolicy(BOX_SIGNUP_MAX_PASSWORD_LENGTH)
         DR_ORIGIN -> drStudySignupPolicy
+        GITHUB_ORIGIN -> githubStudySignupPolicy
         LINKEDIN_ORIGIN, EBAY_ORIGIN -> alphanumericStudyPolicy(20u)
         FACEBOOK_ORIGIN -> alphanumericStudyPolicy(FACEBOOK_SIGNUP_MAX_PASSWORD_LENGTH.toUInt())
         INSTAGRAM_ORIGIN -> alphanumericStudyPolicy(INSTAGRAM_SIGNUP_MAX_PASSWORD_LENGTH.toUInt())
@@ -436,6 +439,7 @@ internal fun StudyAutofillUnlock(
             if (proton) Text("Enter the same username or email you chose in Proton Mail.")
             if (origin == N11_ORIGIN) Text("Enter the same email address you use on n11.")
             if (origin == INSTAGRAM_ORIGIN) Text("Choose your Instagram username on the website.")
+            if (origin == GITHUB_ORIGIN) Text("Choose your GitHub username on the website.")
             if (signupPolicy == null) {
                 Text("Signup is unavailable for this form.")
                 StudySheetCancel(onCancel)

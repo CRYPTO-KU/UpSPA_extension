@@ -208,6 +208,8 @@ private fun WebsiteDirectory(
                     when (action) {
                         StudyWebsiteAction.SIGN_UP -> if (website.signupRequiresDesktop) {
                             VaultDescription("Turn on Desktop site in Chrome, then open signup again.")
+                        } else if (website.id == "github") {
+                            VaultDescription("Choose Create an account on the GitHub sign-in page.")
                         }
                         StudyWebsiteAction.SIGN_IN -> if (website.signInRequiresDesktop) {
                             VaultDescription("Turn on Desktop site in Chrome, then open sign-in again.")

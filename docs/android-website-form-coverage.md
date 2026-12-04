@@ -19,6 +19,8 @@ The route list preserves the browser registry's primary URLs, including the
 Amazon return parameters, the Adobe fragments, and the locale or plan parameters on
 Biletinial and Box. LinkedIn's sign-in action opens the qualified publisher route
 at `/uas/connect/user-signin`, and Quora's opens its qualified `/login` route.
+GitHub's signup action opens `/login`, where participants choose **Create an
+account**. Direct loads of the signup URL did not consistently render the form.
 Account settings actions can lead to sign-in,
 account overview, or security settings before the user reaches a password form.
 The app passes the URL to Chrome. Chrome chooses the destination after normal
@@ -165,7 +167,7 @@ Overleaf can reject common passwords and passwords similar to the email address.
 | Biletinial | `frmLogin` and `frmRegister` at `biletinial.com`. Signup requires the expected profile controls and fills only email and both new-password fields. The signup policy generates 16–20 uppercase and lowercase letters. | Chrome 158 filled signup and saved sign-in from a disposable QA profile. Each password field matched the same Rust derivation. [Biletinial sign-in](https://biletinial.com/tr-tr/WebLogin) · [Biletinial signup](https://biletinial.com/tr-tr/WebLogin/Register?lang=tr) |
 | Stack Overflow | Both `login-form` variants at `stackoverflow.com`. The `current-password` and `new-password` hints distinguish sign-in from signup. Signup uses an email of up to 100 characters and the browser study's 16–20 character policy. | Chrome 158 filled both forms with synthetic values. The sign-in password matched the local Rust derivation. [Stack Overflow sign-in](https://stackoverflow.com/users/login) · [Stack Overflow signup](https://stackoverflow.com/users/signup) |
 | D&R | Named `login` and explicitly unnamed signup at `www.dr.com.tr`. The optional anonymous hidden text and observed reCAPTCHA controls receive no field values. Signup fills only email and new password. | Chrome 158 filled both forms from a disposable QA profile. Both passwords matched the same Rust derivation. [D&R sign-in](https://www.dr.com.tr/login) · [D&R signup](https://www.dr.com.tr/uyeol) |
-| GitHub | Explicitly unnamed sign-in at `github.com`. Matches the username and current-password selectors and allows the optional trailing challenge input only when it is explicitly hidden. | The public sign-in offered the protected entry in Chrome 158. Signup is pending. [GitHub sign-in](https://github.com/login) |
+| GitHub | Unnamed sign-in and signup at `github.com`. The signup form has three credential controls followed by a hidden country filter and two hidden verification fields. Signup fills email and new password. The participant chooses the username. | Chrome 158 filled the synthetic email and exact Rust-derived password. Cancellation left the form blank and staged no account. [GitHub sign-in](https://github.com/login) · [GitHub signup](https://github.com/signup?source=login) |
 | LinkedIn | Two explicitly unnamed forms at `www.linkedin.com`. Sign-in requires the identifier with `username` and `webauthn` hints and the paired current-password field. Signup requires the visible email and new-password fields shown together in Desktop site mode. The hidden first- and last-name fields receive no values. | The alternate sign-in offered the protected entry in Chrome 158. Desktop site signup passed a synthetic fill. [LinkedIn sign-in](https://www.linkedin.com/uas/connect/user-signin) · [LinkedIn signup](https://www.linkedin.com/signup) |
 | n11 | Unnamed signup at `www.n11.com`. Matches the five observed controls and fills only the password. Enter the same email in UpSPA and the website during enrollment. | Chrome 158 offered protected signup and filled the exact Rust-derived synthetic password. [n11 signup](https://www.n11.com/uye-ol) |
 | eBay | Named `create-personal-account-with-email` at `signup.ebay.com`. Fills the email and new password. The name inputs and the hidden email suggestion receive no values. The enrolled origin is `https://signin.ebay.com`. | Chrome 158 offered protected signup and filled a synthetic record. UpSPA declined the initial identifier-only sign-in. [eBay signup](https://signup.ebay.com/pa/crte) · [eBay sign-in](https://signin.ebay.com/signin) |
@@ -388,12 +390,32 @@ native Proton Mail recipes are independently qualified.
 [Proton account signup](https://account.proton.me/signup) · [Proton signup guide](https://proton.me/support/create-a-free-email-account-address) · [Native Proton Mail verification](android-browser-study-parity.md#proton-mail-in-the-study-app)
 
 Following GitHub's published **Create an account** link from sign-in opened
-`/signup?source=login` and rendered editable email, password, and separate
-username fields in one Chrome 158 run. A later load of the same route
-provided no blank signup controls. The Study qualification APK categorizes
-signup form metadata when Chrome reports it. The protected
-GitHub signup recipe still needs Android Autofill evidence on the blank form.
-[GitHub sign-in](https://github.com/login) · [GitHub signup link](https://github.com/signup?source=login)
+`/signup?source=login` in stock Chrome 158. Android reported the three visible
+credential fields and three explicitly hidden ancillary fields. The last field
+name changes on reload within the observed `required_field_` pattern.
+
+The disposable Study build opened protected signup on the Pixel 9 API 36
+emulator. Canceling left both fields blank and created no pending record.
+On a later visit through **Create an account**, protected unlock filled the
+synthetic email and exact Rust-derived password. The username and country
+filter kept their original values. UpSPA held one pending, confirmable account
+at `https://github.com`. The test returned to sign-in without submitting signup.
+GitHub sometimes served a verification page before displaying signup. Those
+visits stopped at the verification page.
+
+Both Android app variants passed 230 tests, the qualification suite passed 20,
+and the Study APK built. The captured layout test confirmed that focus on the
+username cannot open protected signup. Removing the signup host check in an
+isolated copy failed the foreign-host regression. A disposable Rust provider
+test used the Android signup policy and derived the same password after local
+confirmation.
+
+The browser-study policy allows any character classes within 15–20 characters.
+The maintained encoder requires enabled character classes to build the generation
+alphabet, so Android uses 15–20 uppercase and lowercase letters and digits for
+new GitHub accounts. This satisfies GitHub's published length requirement and
+keeps the derivation inputs stable for each saved account.
+[GitHub signup link](https://github.com/signup?source=login) · [GitHub password guidance](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/creating-a-strong-password)
 
 On Apple's public `https://account.apple.com/account` page, Chrome 158
 reported an `appleid.apple.com` frame and no visible credential controls in
