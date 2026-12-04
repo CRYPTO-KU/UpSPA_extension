@@ -14,11 +14,16 @@ class AdditionalChromeStudySignInTest {
         ChromeFormField("", "UserName", "email", emptyList()),
         ChromeFormField("inpPassword", "inpPassword", "password", emptyList()),
     )
+    private val quora = listOf(
+        ChromeFormField("email", "email", "email", listOf("username")),
+        ChromeFormField("password", "password", "password", listOf("current-password")),
+    )
 
-    @Test fun `selects the exact enrolled origin and sign in fields for both candidates`() {
+    @Test fun `selects each candidate's exact enrolled origin and sign in fields`() {
         val cases = listOf(
             Triple("stackoverflow.com", "login-form", stackOverflow),
             Triple("biletinial.com", "frmLogin", biletinial),
+            Triple("www.quora.com", "", quora),
         )
         for ((host, formName, fields) in cases) {
             assertEquals(
@@ -67,5 +72,29 @@ class AdditionalChromeStudySignInTest {
         assertNotNull(
             matchAdditionalChromeStudySignIn("biletinial.com", "frmLogin", listOf(email, password.copy(maxLength = 2147483647))),
         )
+    }
+
+    @Test fun `accepts Quora only with exact host and an explicitly unnamed form`() {
+        assertNotNull(matchChromeStudyForm("www.quora.com", "", quora))
+        for (host in listOf("quora.com", "www.quora.com:443", "www.quora.com.example")) {
+            assertNull(matchChromeStudyForm(host, "", quora))
+        }
+        assertNull(matchChromeStudyForm("www.quora.com", null, quora))
+        assertNull(matchChromeStudyForm("www.quora.com", "login", quora))
+    }
+
+    @Test fun `rejects hidden, extra, or reclassified Quora fields and short password capacity`() {
+        val (email, password) = quora
+        val mismatches = listOf(
+            listOf(email),
+            quora + email,
+            listOf(password, email),
+            listOf(email.copy(hints = listOf("email")), password),
+            listOf(email, password.copy(hints = listOf("new-password"))),
+            listOf(email, password.copy(eligible = false, explicitlyHidden = true)),
+            listOf(email, password.copy(maxLength = 19)),
+        )
+        for (fields in mismatches) assertNull(matchChromeStudyForm("www.quora.com", "", fields))
+        assertNotNull(matchChromeStudyForm("www.quora.com", "", listOf(email, password.copy(maxLength = 20))))
     }
 }

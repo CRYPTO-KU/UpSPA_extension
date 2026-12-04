@@ -204,7 +204,7 @@ internal val studyWebsites = listOf(
     StudyWebsite(
         id = "quora",
         label = "Quora",
-        loginUrl = "https://www.quora.com/",
+        loginUrl = "https://www.quora.com/login",
         signupUrl = "https://www.quora.com/",
         passwordSettingsUrl = "https://www.quora.com/settings",
     ),

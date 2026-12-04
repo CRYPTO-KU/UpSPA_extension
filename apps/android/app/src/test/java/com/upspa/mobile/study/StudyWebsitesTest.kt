@@ -63,6 +63,7 @@ class StudyWebsitesTest {
         assertEquals("https://accounts.spotify.com/login", studyWebsiteUrl("spotify", SIGN_IN))
         assertEquals("https://www.spotify.com/signup", studyWebsiteUrl("spotify", SIGN_UP))
         assertEquals("https://signup.ebay.com/pa/crte", studyWebsiteUrl("ebay", SIGN_UP))
+        assertEquals("https://www.quora.com/login", studyWebsiteUrl("quora", SIGN_IN))
         assertEquals("https://asana.com/create-account", studyWebsiteUrl("asana", SIGN_UP))
     }
 

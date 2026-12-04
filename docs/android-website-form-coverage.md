@@ -18,7 +18,8 @@ fixture can also be opened from this screen.
 The route list preserves the browser registry's primary URLs, including the
 Amazon return parameters, the Adobe fragments, and the locale or plan parameters on
 Biletinial and Box. LinkedIn's sign-in action opens the qualified publisher route
-at `/uas/connect/user-signin`. Account settings actions can lead to sign-in,
+at `/uas/connect/user-signin`, and Quora's opens its qualified `/login` route.
+Account settings actions can lead to sign-in,
 account overview, or security settings before the user reaches a password form.
 The app passes the URL to Chrome. Chrome chooses the destination after normal
 website navigation, so opening a URL cannot authorize a later Autofill request.
@@ -126,6 +127,7 @@ Overleaf can reject common passwords and passwords similar to the email address.
 | LinkedIn | Two explicitly unnamed forms at `www.linkedin.com`. Sign-in requires the identifier with `username` and `webauthn` hints and the paired current-password field. Signup requires the visible email and new-password fields shown together in Desktop site mode. The hidden first- and last-name fields receive no values. | The alternate sign-in offered the protected entry in Chrome 158. Desktop site signup passed a synthetic fill. [LinkedIn sign-in](https://www.linkedin.com/uas/connect/user-signin) · [LinkedIn signup](https://www.linkedin.com/signup) |
 | n11 | Unnamed signup at `www.n11.com`. Matches the five observed controls and fills only the password. Enter the same email in UpSPA and the website during enrollment. | The public signup offered the protected entry in Chrome 158. [n11 signup](https://www.n11.com/uye-ol) |
 | eBay | Named `create-personal-account-with-email` at `signup.ebay.com`. Fills the email and new password. The name inputs and the hidden email suggestion receive no values. The enrolled origin is `https://signin.ebay.com`. | Chrome 158 offered protected signup and filled a synthetic record. UpSPA declined the initial identifier-only sign-in. [eBay signup](https://signup.ebay.com/pa/crte) · [eBay sign-in](https://signin.ebay.com/signin) |
+| Quora | Explicitly unnamed sign-in at `www.quora.com`. Chrome reports one synthesized form containing `email` with `username` and `password` with `current-password`. | The normal Study build offered protected sign-in and a disposable QA installation filled both fields in Chrome 158. [Quora sign-in](https://www.quora.com/login) |
 | Reddit | Unnamed sign-in at `www.reddit.com`. Chrome reports the username and password from Reddit's web components together with two hidden one-time-code fields and a hidden reCAPTCHA textarea. Only the visible sign-in pair can receive values. | Chrome 158 on the Pixel 9 API 36 emulator offered protected unlock and filled a disposable QA record. [Reddit sign-in](https://www.reddit.com/login/) |
 | Steam | Unnamed sign-in at `store.steampowered.com`. Requires the observed Unicode identifiers Chrome uses for both the field ID and its Autofill name. | The public sign-in offered the protected entry in Chrome 158. [Steam sign-in](https://store.steampowered.com/login/) |
 
@@ -195,7 +197,16 @@ suite passed 193 JVM tests, the qualification suite passed 13, and the Study APK
 built. All eight mobile security gates and their fixture controls passed. An
 isolated change that accepted a visible CAPTCHA failed the new regression test.
 
-The other 18 entries have no Chrome Autofill recipe, including the detection-only
+For Quora, the site’s public **Login** action opened `/login`. On the Pixel 9
+API 36 emulator, the normal Study APK offered protected unlock on the blank
+pair and a disposable QA installation filled the expected synthetic identifier
+and a password of the configured length. Reloading cleared both fields. No
+form data was submitted. Both Android app variants passed 207 JVM tests each,
+the qualification suite passed 13, and the Study APK and all eight security
+gates passed. Changing an expressly empty form-name requirement to allow missing
+names failed the scratch regression.
+
+The other 17 entries have no Chrome Autofill recipe, including the detection-only
 e-Devlet entry. Account settings and password changes still need coverage. Gmail,
 Spotify, Netflix, and WordPress.com require separate qualification of each
 sign-in step. On Netflix and WordPress.com, the username screen includes a

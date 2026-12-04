@@ -29,6 +29,16 @@ private val signInRecipes = mapOf(
         ),
         minimumPasswordCapacity = 24,
     ),
+    // Chrome exposes the Quora /login form with an explicitly empty name.
+    "www.quora.com" to SignInRecipe(
+        origin = "https://www.quora.com",
+        formName = "",
+        fields = listOf(
+            ChromeFormField("email", "email", "email", listOf("username")),
+            ChromeFormField("password", "password", "password", listOf("current-password")),
+        ),
+        minimumPasswordCapacity = 20,
+    ),
 )
 
 /** Matches only complete candidate sign-in forms. Browser and request checks remain in the caller. */
