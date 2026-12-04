@@ -496,7 +496,7 @@ passed on an isolated tracked-source copy with this checkpoint applied.
 
 ## Overleaf metadata preflight
 
-The fixtures module provides a separate opt-in APK with the **UpSPA Overleaf Metadata
+The fixtures module provides a separate opt-in APK with the **UpSPA Study Metadata
 Probe** service. It inspects metadata in the latest Chrome Autofill structure and
 reports a closed vocabulary for origin representation, field selectors, hints and form
 shape. The service supplies an empty response and reads no field values. Use a dedicated
@@ -534,6 +534,20 @@ port. It cannot establish the request's full origin. An observed port, a form sh
 or a matching field hint is also diagnostic evidence and must go through an independently
 qualified identity path before credential release. Keep callback absence separate from
 missing form or origin fields in a received callback.
+
+For GitHub signup, open [GitHub sign-in](https://github.com/login) and follow the
+published **Create an account** link. If the signup form shows blank email,
+password, and username controls, focus a credential field and check the same
+filtered log. The probe checks the current Chrome signer and version and reports
+only fixed categories for the exact HTTPS `github.com` host, form grouping,
+field order, focus, and eligibility. It reads no field values and returns an
+empty response. Keep a missing callback separate from a callback with no
+candidate form. [GitHub signup route](https://github.com/signup?source=login)
+
+The qualification APK preserved the Overleaf `LOGIN_SAME_FORM` observation
+on the Pixel 9 API 36 emulator with Chrome 158. Its 17 JVM tests passed.
+Removing the Chrome signer requirement in a scratch copy failed the GitHub
+probe regression. A live GitHub signup callback remains pending.
 
 For native preflight, use the same metadata probe with the official Zoom, Spotify,
 or Instagram APK. Open signed-out sign-in and focus the relevant blank field.

@@ -256,8 +256,15 @@ On the Pixel 9 API 36 emulator, stock Chrome 158 redirected Proton's documented
 username and no password field. The later password step still needs
 qualification. The Chrome session exposed no signup fields at GitHub's
 `/signup` route and showed a browser error document at Discord's `/login`.
-Neither observation qualifies a website form.
 [Proton sign-in guidance](https://proton.me/support/device-data-recovery) · [GitHub signup](https://github.com/signup) · [Discord sign-in](https://discord.com/login)
+
+Following GitHub's published **Create an account** link from sign-in opened
+`/signup?source=login` and rendered editable email, password, and separate
+username fields in one Chrome 158 run. A later load of the same route
+provided no blank signup controls. The Study qualification APK categorizes
+signup form metadata when Chrome reports it. The protected
+GitHub signup recipe still needs Android Autofill evidence on the blank form.
+[GitHub sign-in](https://github.com/login) · [GitHub signup link](https://github.com/signup?source=login)
 
 On Apple's public `https://account.apple.com/account` page, Chrome 158
 reported an `appleid.apple.com` frame and no visible credential controls in

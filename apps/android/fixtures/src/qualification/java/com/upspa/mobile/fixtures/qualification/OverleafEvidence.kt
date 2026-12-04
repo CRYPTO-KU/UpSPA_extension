@@ -13,12 +13,12 @@ internal enum class OriginEvidence(val inspectFields: Boolean = false) {
     MALFORMED_PORT,
 }
 
-internal fun originEvidence(scheme: String?, domain: String?): OriginEvidence {
+internal fun originEvidence(scheme: String?, domain: String?, expectedHost: String = OVERLEAF_HOST): OriginEvidence {
     if (scheme == null && domain == null) return OriginEvidence.ABSENT
-    if (domain == null || domain.length > OVERLEAF_HOST.length + 6) return OriginEvidence.OUTSIDE_SCOPE
+    if (domain == null || domain.length > expectedHost.length + 6) return OriginEvidence.OUTSIDE_SCOPE
 
     val host = domain.substringBefore(':')
-    if (!host.equals(OVERLEAF_HOST, ignoreCase = true)) return OriginEvidence.OUTSIDE_SCOPE
+    if (!host.equals(expectedHost, ignoreCase = true)) return OriginEvidence.OUTSIDE_SCOPE
 
     val portPart = domain.substringAfter(':', missingDelimiterValue = "")
     val hasPort = domain.length != host.length

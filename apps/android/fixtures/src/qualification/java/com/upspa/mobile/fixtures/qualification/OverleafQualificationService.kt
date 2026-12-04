@@ -9,6 +9,8 @@ import android.service.autofill.FillRequest
 import android.service.autofill.SaveCallback
 import android.service.autofill.SaveRequest
 import android.util.Log
+import android.util.Pair
+import android.view.View
 
 /** Opt-in inspection of structural evidence. Each fill request receives an empty response. */
 class OverleafQualificationService : AutofillService() {
@@ -36,15 +38,18 @@ class OverleafQualificationService : AutofillService() {
         val windows = structure.windowNodeCount
         if (windows !in 1..MAX_WINDOWS) return "result=TRAVERSAL_LIMIT"
         val evidence = ProbeEvidence()
+        val github = structure.activityComponent
+            ?.takeIf { windows == 1 && hasGitHubQualificationBrowser(packageManager, it) }
+            ?.let { GitHubSignupEvidence() }
         val pending = ArrayDeque<Node>()
         for (index in 0 until windows) {
-            pending.addLast(Node(structure.getWindowNodeAt(index).rootViewNode, 0, null))
+            pending.addLast(Node(structure.getWindowNodeAt(index).rootViewNode, 0, null, GitHubDocumentScope()))
         }
         var visited = 0
 
         while (pending.isNotEmpty()) {
             if (signal.isCanceled) return null
-            val (view, depth, inheritedScope) = pending.removeLast()
+            val (view, depth, inheritedScope, inheritedGitHub) = pending.removeLast()
             visited += 1
             val children = view.childCount
             if (children > MAX_NODES - visited - pending.size || (children != 0 && depth == MAX_DEPTH)) {
@@ -52,53 +57,91 @@ class OverleafQualificationService : AutofillService() {
             }
 
             val scheme = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) view.webScheme else null
-            val origin = originEvidence(scheme, view.webDomain)
+            val domain = view.webDomain
+            val origin = originEvidence(scheme, domain)
             if (origin != OriginEvidence.ABSENT) evidence.origins += origin
 
-            // Inspect metadata only within a scoped Overleaf document. Never read text or values.
-            val html = if (origin.inspectFields || (origin == OriginEvidence.ABSENT && inheritedScope != null)) {
-                view.htmlInfo
-            } else null
-            val scope = evidence.scope(inheritedScope, origin, html?.tag)
-            if (scope != null) {
+            val githubOrigin = github?.let { githubOriginEvidence(scheme, domain) }
+            val inspectGitHubTag = githubOrigin != null && inheritedGitHub.inspectTag(githubOrigin)
+            val inspectOverleaf = origin.inspectFields || (origin == OriginEvidence.ABSENT && inheritedScope != null)
+            val html = if (inspectOverleaf || inspectGitHubTag) view.htmlInfo else null
+            val tag = html?.tag
+            val scope = evidence.scope(inheritedScope, origin, tag)
+
+            // Tag observation stops at frames. Attribute comparisons require a scoped form.
+            val githubFormAttributes = if (tag == "form" && inspectGitHubTag &&
+                (githubOrigin?.isGitHubHttps == true || inheritedGitHub.origin != null)
+            ) html?.attributes.orEmpty() else emptyList()
+            if (githubFormAttributes.size > MAX_ATTRIBUTES) return "result=METADATA_LIMIT"
+            val githubScope = if (github != null && githubOrigin != null) {
+                val usable = inheritedGitHub.usable && view.visibility == View.VISIBLE && view.isEnabled &&
+                    view.importantForAutofill != View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS &&
+                    view.importantForAutofill != View.IMPORTANT_FOR_AUTOFILL_YES_EXCLUDE_DESCENDANTS
+                github.scope(inheritedGitHub.copy(usable = usable), githubOrigin, tag) {
+                    attributeEvidence(githubFormAttributes, "name") { it.isEmpty() } == AttributeEvidence.MATCH
+                }
+            } else inheritedGitHub
+
+            val githubInput = tag == "input" && githubScope.form != null
+            if (scope != null || githubInput) {
                 val hints = view.autofillHints.orEmpty()
                 if (hints.size > MAX_HINTS) return "result=METADATA_LIMIT"
                 val recognizedHints = hints.mapNotNull(::platformHint)
-                evidence.hints += recognizedHints
-                if (html?.tag == "input") {
-                    val attributes = html.attributes.orEmpty()
+                if (scope != null) evidence.hints += recognizedHints
+                if (tag == "input") {
+                    val attributes = html?.attributes.orEmpty()
                     if (attributes.size > MAX_ATTRIBUTES) return "result=METADATA_LIMIT"
-                    val field = htmlField({ key, expected ->
-                        var result = AttributeEvidence.ABSENT
-                        for (attribute in attributes) {
-                            if (attribute.first != key) continue
-                            if (result != AttributeEvidence.ABSENT) return@htmlField AttributeEvidence.DUPLICATE
-                            result = if (attribute.second == expected) AttributeEvidence.MATCH else AttributeEvidence.OTHER
-                        }
-                        result
-                    }, recognizedHints)
-                    if (field != null) {
+                    val lookup: AttributeLookup = { name, matches -> attributeEvidence(attributes, name, matches) }
+                    val field = if (scope != null) htmlField({ name, expected ->
+                        lookup(name) { it == expected }
+                    }, recognizedHints) else null
+                    if (scope != null && field != null) {
                         evidence.fields += field
                         scope.form?.include(field)
+                    }
+                    if (githubInput) {
+                        val visibility = lookup("visibility") { it == "visible" }
+                        githubScope.form?.include(
+                            lookup,
+                            focused = view.isFocused,
+                            eligible = githubScope.usable && view.autofillType == View.AUTOFILL_TYPE_TEXT &&
+                                view.importantForAutofill != View.IMPORTANT_FOR_AUTOFILL_NO &&
+                                (visibility == AttributeEvidence.ABSENT || visibility == AttributeEvidence.MATCH),
+                            hasHints = hints.isNotEmpty(),
+                        )
                     }
                 }
             }
 
             for (index in children - 1 downTo 0) {
-                pending.addLast(Node(view.getChildAt(index), depth + 1, scope))
+                pending.addLast(Node(view.getChildAt(index), depth + 1, scope, githubScope))
             }
         }
-        return evidence.report()
+        return github?.report() ?: evidence.report()
+    }
+
+    private fun attributeEvidence(
+        attributes: List<Pair<String, String>>,
+        name: String,
+        matches: (String) -> Boolean,
+    ): AttributeEvidence {
+        var result = AttributeEvidence.ABSENT
+        for (attribute in attributes) {
+            if (attribute.first != name) continue
+            if (result != AttributeEvidence.ABSENT) return AttributeEvidence.DUPLICATE
+            result = if (attribute.second?.let(matches) == true) AttributeEvidence.MATCH else AttributeEvidence.OTHER
+        }
+        return result
     }
 
     private data class Node(
         val view: AssistStructure.ViewNode,
         val depth: Int,
         val scope: DocumentScope?,
+        val githubScope: GitHubDocumentScope,
     )
 
     private companion object {
-        const val CHROME_PACKAGE = "com.android.chrome"
         const val TAG = "UpSPAQualification"
         const val MAX_WINDOWS = 4
         const val MAX_NODES = 512
