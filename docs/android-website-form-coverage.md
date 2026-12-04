@@ -248,6 +248,18 @@ qualification. The Chrome session exposed no signup fields at GitHub's
 Neither observation qualifies a website form.
 [Proton sign-in guidance](https://proton.me/support/device-data-recovery) · [GitHub signup](https://github.com/signup) · [Discord sign-in](https://discord.com/login)
 
+On Apple's public `https://account.apple.com/account` page, Chrome 158
+reported an `appleid.apple.com` frame and no visible credential controls in
+the top-level document. The current Study verifier excludes framed forms.
+[Apple Account creation guide](https://support.apple.com/en-us/108647)
+
+Adobe documents a signup screen with email and password. The signed-out
+`account.adobe.com` entry on Chrome 158 redirected to the enrolled
+`auth.services.adobe.com` host, where the public form exposed an email and
+a hidden current-password hint. The documented **Create an account** action
+was absent in that run. Qualify the actual new-password form before enabling
+Adobe signup. [Adobe signup guide](https://helpx.adobe.com/account/individual/manage-your-account/create-adobe-account-email.html)
+
 Box's personal signup link redirected on the same host to
 `https://account.box.com/signup/personal`. Stock Chrome 158 rendered a blank
 form with full name, email, and a visible new password. DOM IDs changed across

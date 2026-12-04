@@ -148,6 +148,19 @@ incompatible. Google Play stopped Amazon Shopping installation at the storage
 prompt. Neither app was installed during this check.
 [eBay Play listing](https://play.google.com/store/apps/details?id=com.ebay.mobile) · [eBay association](https://signin.ebay.com/.well-known/assetlinks.json) · [Amazon Shopping Play listing](https://play.google.com/store/apps/details?id=com.amazon.mShop.android.shopping) · [Amazon association](https://www.amazon.com/.well-known/assetlinks.json)
 
+### Box Android preflight
+
+The exact enrolled origin `https://account.box.com` returned direct HTTPS
+credential-sharing and link-handling statements for `com.box.android`.
+The statement names signer
+`5e6e4b828299ca01d7a492211fcc88fa68050baaa25a50ea69596fd2a3e6b366`.
+Google Play stopped the attempted installation on the Pixel 9 emulator at
+the storage prompt. The installed signer, release, and blank sign-in
+structure still need qualification. Box documents Chrome Custom Tabs
+for mobile sign-in, so the runtime check must establish which activity
+actually owns the password fields and which origin it reports.
+[Box Play listing](https://play.google.com/store/apps/details?id=com.box.android) · [Box association](https://account.box.com/.well-known/assetlinks.json) · [Box mobile sign-in guidance](https://support.box.com/hc/en-us/articles/360043694534-Safari-View-Controller-and-Chrome-Custom-Tabs-Support)
+
 ### Spotify and Instagram Play releases
 
 On 2026-12-04, Google Play installed both releases on the Pixel 9 API 36 emulator.
