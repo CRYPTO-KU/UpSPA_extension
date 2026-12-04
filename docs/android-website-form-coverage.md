@@ -364,7 +364,12 @@ Spotify, Netflix, and WordPress.com require separate qualification of each
 sign-in step. On Netflix and WordPress.com, the username screen includes a
 password input even though the user enters a password later. Chrome 158 reported
 the WordPress.com password as invisible and the Netflix password as eligible.
-UpSPA declines both initial forms. [Netflix sign-in guide](https://help.netflix.com/en/node/311830241325668) · [WordPress.com sign-in guide](https://wordpress.com/support/log-in-to-wordpress-com/)
+UpSPA declines both initial forms. On a repeat Netflix visit, the initial
+password input had bounds in the viewport, but its form disabled pointer
+interaction. **Get Help** offered no password-mode choice on the blank screen.
+Netflix documents **Use password instead** after the participant continues with
+their identifier. Qualify that later form separately.
+[Netflix sign-in guide](https://help.netflix.com/en/node/311830241325668) · [WordPress.com sign-in guide](https://wordpress.com/support/log-in-to-wordpress-com/)
 
 The alternate WordPress.com `/wp-login.php` redirected to the same identifier
 step at `/log-in`. The `/start` link in the publisher's signup guide opened a
@@ -429,10 +434,21 @@ the top-level document. The current Study verifier excludes framed forms.
 
 Adobe documents a signup screen with email and password. The signed-out
 `account.adobe.com` entry on Chrome 158 redirected to the enrolled
-`auth.services.adobe.com` host, where the public form exposed an email and
-a hidden current-password hint. The documented **Create an account** action
-was absent in that run. Qualify the actual new-password form before enabling
-Adobe signup. [Adobe signup guide](https://helpx.adobe.com/account/individual/manage-your-account/create-adobe-account-email.html)
+`auth.services.adobe.com` host. Both that entry and the configured `#/register`
+link exposed an email and a hidden current-password hint. The documented
+**Create an account** action was absent in these runs. Qualify the actual
+new-password form before enabling Adobe signup.
+[Adobe signup guide](https://helpx.adobe.com/account/individual/manage-your-account/create-adobe-account-email.html)
+
+On Chrome 158 in the Pixel 9 API 36 emulator, Quora's **Sign up with email**
+opened name and email fields. The separate `/login` form still showed the
+qualified email and current-password fields. Both `www.reddit.com/register/`
+and the Old Reddit registration entry displayed email first and kept the
+verification code, username, and new-password inputs hidden. Reddit documents
+email verification before password creation. Asana's public signup page showed
+one editable email field in the signup form. These checks ended with all fields
+blank. The new-password step for each site still needs qualification.
+[Quora email signup](https://www.quora.com/) · [Reddit signup guide](https://support.reddithelp.com/hc/en-us/articles/360060420092-How-do-I-sign-up-for-a-Reddit-account) · [Asana signup](https://asana.com/create-account)
 
 Box's personal signup link redirected on the same host to
 `https://account.box.com/signup/personal`. Stock Chrome 158 reported the three
