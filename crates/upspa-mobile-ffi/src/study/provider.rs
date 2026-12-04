@@ -33,6 +33,8 @@ const PROVIDER_ID: u32 = 1;
 const ENCODER_COUNTER: u32 = 0;
 const EXACT_SCHEMA: u32 = 1;
 const MAX_EXACT_BYTES: usize = 1024;
+const BOX_ENROLLED_ORIGIN: &str = "https://account.box.com";
+const BOX_SIGNUP_ATTEMPTS: usize = 16;
 type ExactCipher = CtBlob<{ MAX_EXACT_BYTES + 2 }>;
 
 #[derive(Serialize, Deserialize, ZeroizeOnDrop)]
@@ -222,33 +224,47 @@ impl Profile {
         unlocked: &Unlocked,
         rng: &mut (impl RngCore + CryptoRng),
     ) -> Result<Record, Failure> {
-        let mut prepared = client_register(
-            &self.uid,
-            &login_server_id(&account),
-            &unlocked.state_key,
-            &self.cid,
-            1,
-            rng,
-        )
-        .map_err(|_| Failure::InvalidState)?;
-        let vinfo = Zeroizing::new(std::mem::take(&mut prepared.to_ls.vinfo));
-        // A policy that cannot encode this record fails before a signup is staged.
-        let _test_value = Zeroizing::new(encode(&account, &vinfo)?);
-        let payload = prepared.per_sp.pop().ok_or(Failure::InvalidState)?;
-        if payload.sp_id != PROVIDER_ID {
-            return Err(Failure::InvalidState);
+        let local_part = box_signup_local_part(&account)?;
+        let attempts = if local_part.is_some() {
+            BOX_SIGNUP_ATTEMPTS
+        } else {
+            1
+        };
+        let server_id = login_server_id(&account);
+        for _ in 0..attempts {
+            let mut prepared = client_register(
+                &self.uid,
+                &server_id,
+                &unlocked.state_key,
+                &self.cid,
+                1,
+                rng,
+            )
+            .map_err(|_| Failure::InvalidState)?;
+            let vinfo = Zeroizing::new(std::mem::take(&mut prepared.to_ls.vinfo));
+            // Select acceptable registration randomness before creating a pending record. The
+            // saved policy, counter and canonical encoder also derive the password on sign-in.
+            let value = Zeroizing::new(encode(&account, &vinfo)?);
+            if local_part.is_some_and(|local| !box_signup_password_matches(&value.bytes, local)) {
+                continue;
+            }
+            let payload = prepared.per_sp.pop().ok_or(Failure::InvalidState)?;
+            if payload.sp_id != PROVIDER_ID {
+                return Err(Failure::InvalidState);
+            }
+            return Record::new(
+                account,
+                Stage::Prepared,
+                ProviderCredential::Generated {
+                    suid: payload.suid,
+                    ciphertext: payload.cj,
+                },
+                self.uid,
+                &unlocked.k0,
+                rng,
+            );
         }
-        Record::new(
-            account,
-            Stage::Prepared,
-            ProviderCredential::Generated {
-                suid: payload.suid,
-                ciphertext: payload.cj,
-            },
-            self.uid,
-            &unlocked.k0,
-            rng,
-        )
+        Err(Failure::EncodingFailed)
     }
 
     pub fn credential(
@@ -274,7 +290,14 @@ impl Profile {
                 if result.best_ctr != 0 {
                     return Err(Failure::InvalidState);
                 }
-                encode(&record.account, &vinfo)
+                let mut value = Zeroizing::new(encode(&record.account, &vinfo)?);
+                if record.stage != Stage::Saved
+                    && box_signup_local_part(&record.account)?
+                        .is_some_and(|local| !box_signup_password_matches(&value.bytes, local))
+                {
+                    return Err(Failure::EncodingFailed);
+                }
+                Ok(SecretBytes::new(std::mem::take(&mut value.bytes)))
             }
             ProviderCredential::Exact { schema, ciphertext } => {
                 if !exact_enabled {
@@ -356,6 +379,35 @@ fn valid_share(bytes: &[u8; 32]) -> bool {
 
 fn login_server_id(account: &StudyAccountInputV1) -> Vec<u8> {
     format!("{}|{}", account.enrolled_origin, account.account_id).into_bytes()
+}
+
+fn box_signup_local_part(account: &StudyAccountInputV1) -> Result<Option<&[u8]>, Failure> {
+    if account.enrolled_origin != BOX_ENROLLED_ORIGIN {
+        return Ok(None);
+    }
+    account
+        .account_id
+        .split_once('@')
+        .filter(|(local, domain)| !local.is_empty() && !domain.is_empty() && !domain.contains('@'))
+        .map(|(local, _)| Some(local.as_bytes()))
+        .ok_or(Failure::InvalidInput)
+}
+
+fn box_signup_password_matches(value: &[u8], local_part: &[u8]) -> bool {
+    !local_part.is_empty()
+        && value.len() >= 8
+        && value
+            .iter()
+            .filter(|byte| byte.is_ascii_digit())
+            .take(2)
+            .count()
+            == 2
+        && !value
+            .iter()
+            .any(|byte| byte.is_ascii_whitespace() || b"/<>".contains(byte))
+        && !value
+            .windows(local_part.len())
+            .any(|part| part.eq_ignore_ascii_case(local_part))
 }
 
 fn encode(account: &StudyAccountInputV1, vinfo: &[u8; 32]) -> Result<SecretBytes, Failure> {
@@ -564,6 +616,80 @@ mod tests {
     use super::*;
     use rand_chacha::ChaCha20Rng;
     use rand_core::SeedableRng;
+
+    #[test]
+    fn box_signup_password_checks_objective_publisher_requirements() {
+        let local_part = b"sample";
+        assert!(box_signup_password_matches(b"LongQA12fixture", local_part));
+        for rejected in [
+            b"LongQA1fixture".as_slice(),
+            b"LongSAMPLE12fixture",
+            b"LongQA12 fixture",
+            b"LongQA12/fixture",
+            b"LongQA12<fixture",
+            b"LongQA12>fixture",
+            b"AB12cd",
+        ] {
+            assert!(!box_signup_password_matches(rejected, local_part));
+        }
+    }
+
+    #[test]
+    fn box_signup_retries_registration_randomness_without_changing_derivation() {
+        let master = b"fixture master";
+        let mut setup_rng = ChaCha20Rng::seed_from_u64(40);
+        let profile = Profile::setup(master, &mut setup_rng);
+        let unlocked = profile.unlock(master, &mut setup_rng).unwrap();
+        let mut account = super::super::tests::input("sample@example.invalid");
+        account.enrolled_origin = BOX_ENROLLED_ORIGIN.to_owned();
+        account.policy.min_len = 8;
+        account.policy.max_len = 8;
+        account.policy.require_symbol = false;
+
+        // Find a repeatable RNG state whose first canonical candidate has only one digit.
+        let mut rng = (0..32)
+            .map(ChaCha20Rng::seed_from_u64)
+            .find(|candidate_rng| {
+                let mut prepared = client_register(
+                    &profile.uid,
+                    &login_server_id(&account),
+                    &unlocked.state_key,
+                    &profile.cid,
+                    1,
+                    &mut candidate_rng.clone(),
+                )
+                .unwrap();
+                let vinfo = Zeroizing::new(std::mem::take(&mut prepared.to_ls.vinfo));
+                let value = Zeroizing::new(encode(&account, &vinfo).unwrap());
+                value
+                    .bytes
+                    .iter()
+                    .filter(|byte| byte.is_ascii_digit())
+                    .count()
+                    == 1
+            })
+            .expect("a deterministic rejected first candidate");
+        let mut record = profile
+            .prepare_signup(account, &unlocked, &mut rng)
+            .unwrap();
+        let signup = Zeroizing::new(profile.credential(&record, &unlocked, false).unwrap());
+        assert!(
+            signup
+                .bytes
+                .iter()
+                .filter(|byte| byte.is_ascii_digit())
+                .count()
+                >= 2
+        );
+        record
+            .transition(Stage::Offered, profile.uid, &unlocked.k0, &mut rng)
+            .unwrap();
+        record
+            .transition(Stage::Saved, profile.uid, &unlocked.k0, &mut rng)
+            .unwrap();
+        let sign_in = Zeroizing::new(profile.credential(&record, &unlocked, false).unwrap());
+        assert!(sign_in.bytes == signup.bytes);
+    }
 
     #[test]
     fn generation_uses_the_same_protocol_bytes_as_the_browser_encoder() {

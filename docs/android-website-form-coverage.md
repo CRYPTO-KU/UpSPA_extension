@@ -169,6 +169,7 @@ Overleaf can reject common passwords and passwords similar to the email address.
 | LinkedIn | Two explicitly unnamed forms at `www.linkedin.com`. Sign-in requires the identifier with `username` and `webauthn` hints and the paired current-password field. Signup requires the visible email and new-password fields shown together in Desktop site mode. The hidden first- and last-name fields receive no values. | The alternate sign-in offered the protected entry in Chrome 158. Desktop site signup passed a synthetic fill. [LinkedIn sign-in](https://www.linkedin.com/uas/connect/user-signin) · [LinkedIn signup](https://www.linkedin.com/signup) |
 | n11 | Unnamed signup at `www.n11.com`. Matches the five observed controls and fills only the password. Enter the same email in UpSPA and the website during enrollment. | Chrome 158 offered protected signup and filled the exact Rust-derived synthetic password. [n11 signup](https://www.n11.com/uye-ol) |
 | eBay | Named `create-personal-account-with-email` at `signup.ebay.com`. Fills the email and new password. The name inputs and the hidden email suggestion receive no values. The enrolled origin is `https://signin.ebay.com`. | Chrome 158 offered protected signup and filled a synthetic record. UpSPA declined the initial identifier-only sign-in. [eBay signup](https://signup.ebay.com/pa/crte) · [eBay sign-in](https://signin.ebay.com/signin) |
+| Box | Unnamed personal signup at `account.box.com`. Requires the exact ordered full name, email, new password, and two hidden challenge controls. Only email and new password receive values. | Chrome 158 filled the synthetic email and exact Rust-derived password. Cancellation left the form blank and staged no account. [Box personal signup](https://account.box.com/signup/n/personal) |
 | Quora | Explicitly unnamed sign-in at `www.quora.com`. Chrome reports one synthesized form containing `email` with `username` and `password` with `current-password`. | The normal Study build offered protected sign-in and a disposable QA installation filled both fields in Chrome 158. [Quora sign-in](https://www.quora.com/login) |
 | Reddit | Unnamed sign-in at `www.reddit.com`. Chrome reports the username and password from Reddit's web components together with two hidden one-time-code fields and a hidden reCAPTCHA textarea. Only the visible sign-in pair can receive values. | Chrome 158 on the Pixel 9 API 36 emulator offered protected unlock and filled a disposable QA record. [Reddit sign-in](https://www.reddit.com/login/) |
 | Steam | Unnamed sign-in at `store.steampowered.com`. Requires the observed Unicode identifiers Chrome uses for both the field ID and its Autofill name. | Chrome 158 filled a synthetic account name and the exact Rust-derived password after protected unlock. Cancellation left both fields blank. [Steam sign-in](https://store.steampowered.com/login/) |
@@ -355,7 +356,7 @@ app variants passed 224 JVM tests, the qualification suite passed 17, and all
 eight mobile security gates and their fixture controls passed. Removing the
 hostname check in an isolated copy failed the alias-rejection regression.
 
-The other 14 entries have no Chrome Autofill recipe, including the detection-only
+The other 13 entries have no Chrome Autofill recipe, including the detection-only
 e-Devlet entry. Account settings and password changes still need coverage. Gmail,
 Spotify, Netflix, and WordPress.com require separate qualification of each
 sign-in step. On Netflix and WordPress.com, the username screen includes a
@@ -407,20 +408,38 @@ was absent in that run. Qualify the actual new-password form before enabling
 Adobe signup. [Adobe signup guide](https://helpx.adobe.com/account/individual/manage-your-account/create-adobe-account-email.html)
 
 Box's personal signup link redirected on the same host to
-`https://account.box.com/signup/personal`. Stock Chrome 158 rendered a blank
-form with full name, email, and a visible new password. DOM IDs changed across
-loads, and a later load added hidden challenge inputs. The Android probe did
-not capture a matching Autofill callback. Box publishes a two-digit minimum,
-an email-username restriction, and a strong rating requirement. The browser
-study's default Box policy guarantees one digit. The signup recipe still needs
-Android form evidence and a compatible password policy. In the same browser
-run, Amazon's configured registration
+`https://account.box.com/signup/personal`. Stock Chrome 158 reported the three
+visible controls and two explicitly hidden challenge textareas in the same
+HTTPS form. Their generated IDs changed on reload, while their names, roles and
+order stayed constant. The initial Box sign-in request exposed only the
+account field. The later password request still needs qualification.
+
+The study provider uses the browser-compatible policy and encoder. For new
+Box accounts it checks each candidate for at least two digits, at least eight
+characters, no prohibited characters and no email local part. It tries up to
+16 fresh registrations before staging any record. The selected registration
+material and the unchanged encoder reproduce the same password after local
+confirmation. Resume also checks pending Box records before any password fill.
+Box applies its own strength rating when the participant submits signup.
+[Box personal signup](https://account.box.com/signup/n/personal) · [Box password requirements](https://support.box.com/hc/en-us/articles/52271591320979-Password-requirements-for-Box-accounts)
+
+On the Pixel 9 API 36 emulator, cancellation left the form blank and the
+disposable vault empty. A fresh protected signup filled only the synthetic email
+and the exact Rust-derived password, with both challenge values and the name
+unchanged. The local record remained pending and confirmable at
+`https://account.box.com`. Reopening the form cleared the fields. The test did
+not submit the form. Both Android app variants passed 226 JVM tests each, the
+qualification suite passed 20, and the 45 Rust mobile FFI tests passed. The
+Study APK built. Removing the host check or weakening the digit requirement
+in isolated copies caused the corresponding regression tests to fail.
+
+Amazon's configured registration
 route rendered the `signIn` form with a visible identifier and a hidden
 password hint. After hydration, Dropbox's registration page showed one email
 input in mobile and Desktop site modes, with a generated field ID, the name
 `susi_email`, and the `username webauthn` hints. The blank check stopped at
 that step.
-[Box personal signup](https://account.box.com/signup/n/personal) · [Box password requirements](https://support.box.com/hc/en-us/articles/52271591320979-Password-requirements-for-Box-accounts) · [Amazon sign-in guidance](https://digprjsurvey.amazon.com/csad/help/node/GAM5QWMWMTFCHEQT) · [Dropbox registration](https://www.dropbox.com/register) · [Dropbox signup guide](https://help.dropbox.com/account-access/create-account)
+[Amazon sign-in guidance](https://digprjsurvey.amazon.com/csad/help/node/GAM5QWMWMTFCHEQT) · [Dropbox registration](https://www.dropbox.com/register) · [Dropbox signup guide](https://help.dropbox.com/account-access/create-account)
 
 For each candidate, record the Android version,
 Chrome version and exact form observed on the study device. Check wrong or missing
