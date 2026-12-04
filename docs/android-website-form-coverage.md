@@ -469,6 +469,14 @@ characters with uppercase and lowercase letters and digits. Adobe evaluates
 password strength during signup. Sign-in still needs a verified password step.
 [Adobe signup guide](https://helpx.adobe.com/account/individual/manage-your-account/create-adobe-account-email.html) · [Acrobat on the web](https://helpx.adobe.com/acrobat/web/get-set-up/access-the-app/access-acrobat-on-web.html)
 
+In a separate blank-form check, Acrobat's **Sign in** action opened
+`https://auth.services.adobe.com/en_US/index.html` in Chrome 158 on the
+Pixel 9 API 36 emulator. The page exposed `EmailForm` with the editable
+`EmailPage-EmailField` (`username`, `email webauthn`) and a hidden `passwd`
+control (`current-password`). The check ended at the email step without
+submitting a form. Adobe sign-in remains pending capture of the later password
+step and its account binding.
+
 On the Pixel 9 API 36 emulator, the Study vault's Adobe signup action opened
 Acrobat in Chrome 158. The protected flow filled a synthetic email and the
 exact Rust-derived password, left the hidden field unchanged and staged one
@@ -543,8 +551,9 @@ step still needs qualification. [eBay sign-in guide](https://www.ebay.com/help/a
 After hydration, Dropbox's registration page showed one email
 input in mobile and Desktop site modes, with a generated field ID, the name
 `susi_email`, and the `username webauthn` hints. The blank check stopped at
-that step.
-[Dropbox registration](https://www.dropbox.com/register) · [Dropbox signup guide](https://help.dropbox.com/account-access/create-account)
+that step. Dropbox Basic's **Sign up for free** and **Already have an account?
+Sign in** links point to the same public `/register` and `/login` routes.
+[Dropbox Basic](https://www.dropbox.com/basic) · [Dropbox registration](https://www.dropbox.com/register) · [Dropbox signup guide](https://help.dropbox.com/account-access/create-account)
 
 For each candidate, record the Android version,
 Chrome version and exact form observed on the study device. Check wrong or missing
