@@ -43,6 +43,8 @@ import com.upspa.mobile.autofill.N11_ORIGIN
 import com.upspa.mobile.autofill.OVERLEAF_MAX_PASSWORD_LENGTH
 import com.upspa.mobile.autofill.OVERLEAF_ORIGIN
 import com.upspa.mobile.autofill.PROTON_ACCOUNT_ORIGIN
+import com.upspa.mobile.autofill.STACK_OVERFLOW_ORIGIN
+import com.upspa.mobile.autofill.STACK_OVERFLOW_SIGNUP_EMAIL_MAX_LENGTH
 import com.upspa.mobile.autofill.STUDY_FIXTURE_LABEL
 import com.upspa.mobile.autofill.STUDY_FIXTURE_ORIGIN
 import com.upspa.mobile.autofill.StudyAutofillAccount
@@ -51,6 +53,7 @@ import com.upspa.mobile.autofill.biletinialStudySignupPolicy
 import com.upspa.mobile.autofill.drStudySignupPolicy
 import com.upspa.mobile.autofill.isSyntheticStagedAccount
 import com.upspa.mobile.autofill.n11StudySignupPolicy
+import com.upspa.mobile.autofill.stackOverflowStudySignupPolicy
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -347,13 +350,14 @@ internal fun StudyAutofillUnlock(
 
     val signup = purpose == StudyFillPurpose.SIGN_UP
     val proton = origin == PROTON_ACCOUNT_ORIGIN
-    val emailOnly = origin in setOf(OVERLEAF_ORIGIN, BILETINIAL_ORIGIN, DR_ORIGIN, N11_ORIGIN)
+    val emailOnly = origin in setOf(OVERLEAF_ORIGIN, BILETINIAL_ORIGIN, DR_ORIGIN, N11_ORIGIN, STACK_OVERFLOW_ORIGIN)
     val signupPolicy = when (origin) {
         PROTON_ACCOUNT_ORIGIN -> alphanumericStudyPolicy(20u)
         OVERLEAF_ORIGIN -> alphanumericStudyPolicy(OVERLEAF_MAX_PASSWORD_LENGTH.toUInt())
         BILETINIAL_ORIGIN -> biletinialStudySignupPolicy
         DR_ORIGIN -> drStudySignupPolicy
         N11_ORIGIN -> n11StudySignupPolicy
+        STACK_OVERFLOW_ORIGIN -> stackOverflowStudySignupPolicy
         STUDY_FIXTURE_ORIGIN -> fixturePolicy
         else -> null
     }
@@ -417,7 +421,12 @@ internal fun StudyAutofillUnlock(
                 StudySheetCancel(onCancel)
                 return@content
             }
-            SignupDetails(work.busy, signupPolicy, emailOnly = emailOnly) { accountId, important ->
+            SignupDetails(
+                work.busy,
+                signupPolicy,
+                emailOnly = emailOnly,
+                emailMaxLength = STACK_OVERFLOW_SIGNUP_EMAIL_MAX_LENGTH.takeIf { origin == STACK_OVERFLOW_ORIGIN },
+            ) { accountId, important ->
                 if (!mayProceed()) {
                     onCancel()
                 } else {
@@ -489,14 +498,23 @@ private fun SignupDetails(
     busy: Boolean,
     policy: NormalizedPasswordPolicy,
     emailOnly: Boolean,
+    emailMaxLength: Int?,
     onSubmit: (String, Boolean) -> Unit,
 ) {
     var accountId by remember { mutableStateOf("") }
     var important by remember { mutableStateOf(true) }
     var review by remember { mutableStateOf(false) }
+    val exceededLimit = emailMaxLength?.takeIf { accountId.length > it }
+    val valid = exceededLimit == null && if (emailOnly) {
+        android.util.Patterns.EMAIL_ADDRESS.matcher(accountId).matches()
+    } else {
+        accountId.isNotBlank()
+    }
     if (!review) {
         AccountFields(accountId, important, !busy, { accountId = it }, { important = it }, emailOnly)
-        val valid = if (emailOnly) android.util.Patterns.EMAIL_ADDRESS.matcher(accountId).matches() else accountId.isNotBlank()
+        if (exceededLimit != null) {
+            Text("Email address must be $exceededLimit characters or fewer.", style = StudyAccessTheme.warningStyle)
+        }
         AccessButton("Review password settings", !busy && valid) { review = true }
     } else {
         Subheading("Password settings")
@@ -511,7 +529,7 @@ private fun SignupDetails(
         Text("${policy.minLen}–${policy.maxLen} characters using $characterTypes.")
         if (policy.requireSymbol) Text("Allowed symbols are ${policy.allowedSymbols}. Spaces are excluded.")
         Text("After UpSPA fills the form, submit it yourself. Confirm success in the UpSPA vault to save the account.")
-        AccessButton("Fill out the form", !busy) { onSubmit(accountId, important) }
+        AccessButton("Fill out the form", !busy && valid) { onSubmit(accountId, important) }
         TextButton(enabled = !busy, onClick = { review = false }) { Text("Back to account details") }
     }
 }
