@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import com.upspa.mobile.autofill.FACEBOOK_PACKAGE
 import com.upspa.mobile.autofill.LINKEDIN_PACKAGE
 import com.upspa.mobile.autofill.REDDIT_PACKAGE
 import com.upspa.mobile.autofill.STUDY_CHROME_PACKAGE
@@ -32,7 +33,11 @@ internal data class StudyAndroidService(
 /** Public distribution links. Installed Autofill eligibility is checked by StudyAppDiscovery. */
 internal val studyAndroidServices = listOf(
     androidService("google", playRelease("Gmail", "com.google.android.gm")),
-    androidService("facebook", playRelease("Facebook", "com.facebook.katana")),
+    androidService(
+        "facebook",
+        playRelease("Facebook", FACEBOOK_PACKAGE),
+        status = StudyAndroidAppStatus.QUALIFIED_RELEASE,
+    ),
     androidService(
         "instagram",
         playRelease("Instagram", "com.instagram.android"),

@@ -143,10 +143,10 @@ interpreting route access as support for a participant credential task.
 
 For publisher apps, open **Vault → Add account → Find installed apps**. The picker can
 launch the approved Proton Mail, Zoom Workplace, Steam Mobile, Epic Games Store,
-Spotify, Instagram, Dropbox, Reddit, and LinkedIn releases when installed.
-Proton Mail has native signup and sign-in recipes. Reddit and LinkedIn have native
-password sign-in recipes for enrolled records. The publisher directory lists the
-remaining app channels for qualification.
+Spotify, Instagram, Dropbox, Reddit, LinkedIn, and Facebook releases when installed.
+Proton Mail has native signup and sign-in recipes. Reddit, LinkedIn, and Facebook
+have native password sign-in recipes for enrolled records. The publisher directory
+lists the remaining app channels for qualification.
 [Native app coverage](android-browser-study-parity.md#native-app-coverage)
 
 | Surface | Build scope | Physical phone result |

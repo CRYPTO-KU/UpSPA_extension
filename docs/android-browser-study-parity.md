@@ -13,7 +13,7 @@ and the live pilot in `docs/USER_STUDY.md`.
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
 | Study websites | The Study vault opens the configured routes in Chrome. Overleaf, Biletinial, D&R, Stack Overflow, and LinkedIn have sign-in and signup recipes. LinkedIn signup requires Chrome's Desktop site mode. GitHub, Steam, and Reddit have sign-in recipes. n11 has a signup recipe. See device results for each form. [Website form coverage and verification](android-website-form-coverage.md) |
-| Official Android apps | Proton Mail has native signup and sign-in recipes. LinkedIn and Reddit have native password sign-in recipes. The Study vault can open nine verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
+| Official Android apps | Proton Mail has native signup and sign-in recipes. Facebook, LinkedIn, and Reddit have native password sign-in recipes. The Study vault can open ten verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
 [Study facilitator guide](android-study-facilitator.md) · [Overleaf supported browsers](https://docs.overleaf.com/troubleshooting-and-support/supported-browsers)
@@ -104,9 +104,9 @@ Android app in the roster. e-Devlet is detection-only and has no directory actio
 
 | Capability | Services |
 | --- | --- |
-| Native Autofill on the approved release | Proton Mail 7.12.4 (19338) for signup and sign-in, Reddit 2026.48.1 (2648030) for sign-in, and LinkedIn 4.1.1280 (218800) for sign-in. See the [Proton Mail](#proton-mail-in-the-study-app), [Reddit](#reddit-play-release), and [LinkedIn](#linkedin-play-release) verification notes. |
+| Native Autofill on the approved release | Proton Mail 7.12.4 (19338) for signup and sign-in, Reddit 2026.48.1 (2648030) for sign-in, LinkedIn 4.1.1280 (218800) for sign-in, and Facebook 589.0.0.103.55 (707827228) for sign-in. See the [Proton Mail](#proton-mail-in-the-study-app), [Reddit](#reddit-play-release), [LinkedIn](#linkedin-play-release), and [Facebook](#facebook-play-release) verification notes. |
 | Verified launcher on an approved release | Zoom Workplace 7.2.5.45052 (6702050), Steam Mobile 3.10.11 (10928360), Epic Games Store 1.7.6 (50115), Spotify 9.2.4.2659 (148916405), Instagram 457.0.0.55.73 (386314341), and Dropbox 501.2.2 (50120200). |
-| Publisher listings | The other 15 services link to their publisher distributions. |
+| Publisher listings | The other 14 services link to their publisher distributions. |
 | Detection only | Turkey e-Devlet. |
 
 The launcher checks the exact installed package, version, current publisher
@@ -253,6 +253,36 @@ The LinkedIn checkpoint passed 188 JVM tests in each Android app variant and 13
 in the qualification suite. The Study APK built and all eight security gates
 and their fixture controls passed. Removing the sign-in layout requirement in
 a scratch copy failed the new rejection test.
+
+### Facebook Play release
+
+Google Play installed Facebook `589.0.0.103.55 (707827228)` on the Pixel 9
+API 36 emulator. The Android SDK verified the current APK signer for API 33 and
+later, `911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27`.
+Study opens the enabled `com.facebook.katana.LoginActivity` alias to
+`com.facebook.katana.activity.FbMainTabActivity`. The legacy signer used by
+that APK on API 32 and earlier falls outside this qualification.
+[Facebook Play listing](https://play.google.com/store/apps/details?id=com.facebook.katana)
+
+Select **I already have a profile** on the signed-out welcome screen. The native
+Autofill request came from the nonexported
+`com.facebook.bloks.facebook.loggedout.FbExperimentalLoggedOutBloksActivity`.
+Its two eligible fields appeared in order with `emailAddress`, then `password`
+and `passwordAuto`. Before protected unlock, Study requires a fresh credential
+association for exact `https://www.facebook.com`, the pinned app and signer, and
+this activity's declared app communication permission. Facebook account
+enrollment and authentication on the live service still need verification.
+[Facebook credential association](https://www.facebook.com/.well-known/assetlinks.json)
+
+The installed Study APK opened protected unlock with the verified Facebook
+origin, and a separate QA build filled a synthetic identifier and masked
+password. Restarting Facebook cleared both inputs. The test submitted no form
+data. An earlier request stopped at publisher verification and released nothing.
+
+Both Android app variants passed 201 JVM tests and the qualification suite
+passed 13. The Study APK built, and all eight mobile security gates and their
+fixture controls passed. Removing the private-activity requirement or substituting
+the legacy signer in scratch copies failed the relevant regressions.
 
 ### Directory and launcher verification
 

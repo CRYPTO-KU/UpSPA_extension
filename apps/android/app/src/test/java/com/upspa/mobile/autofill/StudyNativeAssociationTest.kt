@@ -170,6 +170,33 @@ class StudyNativeAssociationTest {
         }
     }
 
+    @Test
+    fun `Facebook fetches the exact enrolled origin for its current app signer`() {
+        val origin = Origin("https", "www.facebook.com", 443)
+        val evidence = statement(FACEBOOK_SIGNER, "com.facebook.katana")
+        val fetcher = FakeAssetLinkFetcher.withJson(origin, evidence)
+
+        assertTrue(verifyStudyNativeAssociation(StudyNativeAssociation.FACEBOOK, fetcher))
+        assertEquals(listOf(origin), fetcher.recordedRequests)
+    }
+
+    @Test
+    fun `Facebook rejects an alternate host sibling app or link-only statement`() {
+        val origin = Origin("https", "www.facebook.com", 443)
+        val mobile = Origin("https", "m.facebook.com", 443)
+        val fetchers = listOf(
+            FakeAssetLinkFetcher.withJson(mobile, statement(FACEBOOK_SIGNER, "com.facebook.katana")),
+            FakeAssetLinkFetcher.withJson(origin, statement(FACEBOOK_SIGNER, "com.facebook.lite")),
+            FakeAssetLinkFetcher.withJson(origin, statement(
+                FACEBOOK_SIGNER, "com.facebook.katana", "delegate_permission/common.handle_all_urls",
+            )),
+        )
+        for (fetcher in fetchers) {
+            assertFalse(verifyStudyNativeAssociation(StudyNativeAssociation.FACEBOOK, fetcher))
+            assertEquals(listOf(origin), fetcher.recordedRequests)
+        }
+    }
+
     private fun redditStatement(
         signer: String? = redditSigner,
         targetPackage: String = "com.reddit.frontpage",

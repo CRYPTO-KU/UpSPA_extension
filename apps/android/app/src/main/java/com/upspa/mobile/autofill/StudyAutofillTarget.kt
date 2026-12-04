@@ -103,6 +103,12 @@ internal fun verifyStudyForm(
                 linkedInSignInForm(result, hasLinkedInLoginLayout(root, resources, result.fields))
             }
         }
+        if (component.packageName == FACEBOOK_PACKAGE) {
+            if (!packageManager.hasQualifiedFacebookLogin(component)) return null
+            return verifyAssociatedNativeForm(structure, StudyNativeAssociation.FACEBOOK) { _, result ->
+                facebookSignInForm(result)
+            }
+        }
         if (component.packageName != STUDY_FIXTURE_PACKAGE) return null
         if (component.className == STAGED_FIXTURE) {
             return verifyStagedFixture(packageManager, component, structure)

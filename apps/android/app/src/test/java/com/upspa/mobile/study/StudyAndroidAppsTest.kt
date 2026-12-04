@@ -22,7 +22,7 @@ class StudyAndroidAppsTest {
             studyWebsites.map { it.id }.toSet() - expectedIds,
         )
         assertEquals(
-            setOf("proton", "reddit", "linkedin"),
+            setOf("proton", "reddit", "linkedin", "facebook"),
             studyAndroidServices.filter { it.status == StudyAndroidAppStatus.QUALIFIED_RELEASE }.map { it.id }.toSet(),
         )
         assertEquals(

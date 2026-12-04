@@ -61,6 +61,11 @@ class StudyAppDiscoveryTest {
         "com.linkedin.android.authenticator.LaunchActivityDefault", launchOnly = false,
     )
     private val linkedInSigner = "3b6a403ca91d56ab854517720203176640816d3f923f92cca16138f5cc3d0727"
+    private val facebookApp = StudyAppCandidate(
+        "Facebook", "https://www.facebook.com", "com.facebook.katana",
+        "com.facebook.katana.LoginActivity", launchOnly = false,
+    )
+    private val facebookSigner = "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27"
 
     @Test
     fun `the pinned fixture lists its verified origin and direct launcher`() {
@@ -133,6 +138,7 @@ class StudyAppDiscoveryTest {
             Triple(dropboxApp, 50120200L, dropboxSigner),
             Triple(redditApp, 2648030L, redditSigner),
             Triple(linkedInApp, 218800L, linkedInSigner),
+            Triple(facebookApp, 707827228L, facebookSigner),
         )
         for ((app, version, pinnedSigner) in releases) {
             val packageName = app.launcherPackage
@@ -151,6 +157,7 @@ class StudyAppDiscoveryTest {
             instagramApp to "com.instagram.mainactivity.InstagramMainActivity",
             redditApp to "com.reddit.launch.main.MainActivity",
             linkedInApp to "com.linkedin.android.infra.navigation.MainActivity",
+            facebookApp to "com.facebook.katana.activity.FbMainTabActivity",
         )
         for ((app, expectedTarget) in targets) {
             fun matches(
@@ -183,6 +190,14 @@ class StudyAppDiscoveryTest {
         val otherPublishedSigner = "66687ef69a75a274626399fdf5ff0ab28c40bd110a8b00472a8440c1052e982a"
         assertNull(installedPinnedStudyLauncher(dropboxApp.launcherPackage, 50120200L, otherPublishedSigner) {
             error("A different published signer must skip launch lookup")
+        })
+    }
+
+    @Test
+    fun `Facebook launcher discovery rejects the legacy API 32 signer`() {
+        val legacy = "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
+        assertNull(installedPinnedStudyLauncher(facebookApp.launcherPackage, 707827228L, legacy) {
+            error("The legacy signing identity must skip launch lookup")
         })
     }
 

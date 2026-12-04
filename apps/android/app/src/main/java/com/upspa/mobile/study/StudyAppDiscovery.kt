@@ -7,6 +7,10 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import com.upspa.mobile.BuildConfig
+import com.upspa.mobile.autofill.FACEBOOK_ORIGIN
+import com.upspa.mobile.autofill.FACEBOOK_PACKAGE
+import com.upspa.mobile.autofill.FACEBOOK_SIGNER
+import com.upspa.mobile.autofill.FACEBOOK_VERSION
 import com.upspa.mobile.autofill.LINKEDIN_LOGIN_ACTIVITY
 import com.upspa.mobile.autofill.LINKEDIN_ORIGIN
 import com.upspa.mobile.autofill.LINKEDIN_PACKAGE
@@ -125,6 +129,15 @@ private val pinnedLaunchers = listOf(
         LINKEDIN_VERSION,
         LINKEDIN_SIGNER,
         aliasTarget = LINKEDIN_LOGIN_ACTIVITY,
+    ),
+    PinnedStudyLauncher(
+        StudyAppCandidate(
+            "Facebook", FACEBOOK_ORIGIN, FACEBOOK_PACKAGE,
+            "com.facebook.katana.LoginActivity", launchOnly = false,
+        ),
+        FACEBOOK_VERSION,
+        FACEBOOK_SIGNER,
+        aliasTarget = "com.facebook.katana.activity.FbMainTabActivity",
     ),
 ).associateBy { it.app.launcherPackage }
 
