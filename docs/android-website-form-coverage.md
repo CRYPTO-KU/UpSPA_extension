@@ -43,7 +43,7 @@ timeout failure from the test environment. A dash marks an unavailable action.
 | Overleaf | Match the account email and current password on `/login`. | Match the email and new password on `/register`. | Open user settings. Exclude the support email form on either page. | 200 / 200 / 200 |
 | LinkedIn | Match the login username and current password. | Match email and new password with Chrome's Desktop site mode enabled. | Verify the password change form and current-password field separately. | 200 / 200 / 200 |
 | GitHub | Match the account login and current password. | Distinguish the email, username and new password inputs. | Open account security settings. | 200 / 403 / 200 |
-| n11 | Match email and current password on `/giris-yap`. | Match email and new password on `/uye-ol`. Leave phone, profile and consent alone. | The registry has no reviewed account settings route for password changes. | 403 / 403 / — |
+| n11 | Qualify the identifier and password stages on `/giris-yap`. The initial page hides the password. | Match email and new password on `/uye-ol`. Leave phone, profile and consent alone. | The registry has no reviewed account settings route for password changes. | 403 / 403 / — |
 | Biletinial | Verify the email and current-password pair. | Verify email, new password and confirmation. Leave birth date, phone and CAPTCHA alone. | Open the site's password change route. | 200 / 200 / 200 |
 | Stack Overflow | Verify the email and current-password pair. | Verify the separate signup email and new password. | Open account information. Exclude site search. | 200 / 403 / 404 |
 | Reddit | Verify the current login UI, including any modal or frames. | Verify the email, username and new-password stages. | Open account settings. | 200 / 200 / 200 |
@@ -149,6 +149,13 @@ D&R's research configuration permits six characters. Its Android signup policy
 uses 8–16 characters with lowercase letters and digits, the subset supported by
 the maintained encoder and the site. The recorded policy and exact enrolled
 origin determine password derivation for the new Android account.
+
+On the Pixel 9 API 36 emulator, Chrome 158 rendered n11's initial sign-in with
+a visible email-or-phone input and a password input under a container with
+`display: none`. Both controls were outside an HTML form on that screen. The
+initial structure was the same in mobile and Desktop site modes. The original
+setting was restored. The password step and its current-account evidence still
+need qualification. [n11 sign-in](https://www.n11.com/giris-yap)
 
 The other 20 entries have no Chrome Autofill recipe, including the detection-only
 e-Devlet entry. Account settings and password changes still need coverage. Gmail,
