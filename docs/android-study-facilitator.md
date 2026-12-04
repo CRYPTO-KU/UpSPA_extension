@@ -64,6 +64,7 @@ The study package is `com.upspa.mobile.study`. The separate fixture package is
 | Set up UpSPA | Open **UpSPA Study**, enter and confirm a fresh study master password, and tap **Check your password**. Complete all four checklist items and tap **Confirm**. Review the profile and tap **Create UpSPA profile**. Enable Autofill when prompted, then return to UpSPA and check that it is enabled. |
 | Create a website account | Open the fixture from **Vault → Add account → Create a website account → Open study fixture**, or open it directly. Select **Study fixture · Create account**, focus a field, choose UpSPA, and unlock. In **Create an account for Study fixture**, enter a disposable identifier, choose priority, and review the password settings. Tap **Fill out the form**, verify all three target fields fill, and tap **Create fixture account** yourself. Wait for fixture success before confirming the pending signup in the vault. Repeat with the other priority. |
 | Sign in | Open **Study fixture · Sign in**. Choose UpSPA, unlock, and select the intended account if there is more than one. Check the correct identifier fills and tap **Sign in to fixture** yourself. Fixture success verifies the supplied value against the verifier recorded at signup. |
+| Sign in in two steps | First create and confirm a fixture account using an address under a reserved `.invalid` domain, such as `participant@upspa.invalid`. Open **Study fixture · Sign in in two steps**, choose UpSPA and unlock to fill the identifier. Tap **Continue**. Choose UpSPA again and unlock to fill the password. Tap **Sign in to fixture** and expect fixture success. |
 | Add an existing account | **Vault → Add account → Add an existing account** is visible and disabled. After independent storage review and enablement, enter the disposable account details, exact current website password, and master password. Verify sign-in after restarting UpSPA. |
 | Refresh a saved record | **Refresh saved record** in the account card is disabled by the same gate. After enablement, change the password on the website, then select the account in UpSPA and enter the exact current value. Verify successful sign-in after restarting UpSPA and verify a second account at the same origin is unchanged. |
 | Find installed apps | In a fresh vault choose **Add account → Find installed apps → Study fixture**. **Create a website account** opens the fixture menu. **Add an existing account** reflects the same review gate as manual import. Once a fixture account is saved, discovery hides that service. The direct create action stays available for a second account. |
@@ -102,6 +103,11 @@ components pending the detailed Figma port.
   the OS cannot refill from the previous authenticated result.
 - Open another fixture scenario or a Chrome page and check UpSPA offers nothing. Repeat with
   an unpinned fixture build. Record outcomes for wrong targets separately from wrong unlocks.
+- In the two-step fixture, type a synthetic address manually and tap **Continue** without
+  selecting UpSPA. The password screen should have no UpSPA suggestion. Restart the task,
+  fill the identifier with UpSPA, change it to a different synthetic address, and repeat.
+  To check expiry, wait two minutes after the first step's suggestion was issued before
+  continuing. Each interrupted attempt requires a fresh identifier fill and password unlock.
 - Interrupt signup before confirming. Verify it is absent from the saved groups and appears under
   **Pending signups** after restart. Reopen the signed signup form and freshly unlock to resume.
   If the fixture already reported success, return to the vault and confirm instead of submitting
@@ -122,19 +128,29 @@ The [Android browser-study parity plan](android-browser-study-parity.md) tracks 
 website and official-app candidates and explains how to run the separate Overleaf
 metadata probe.
 
+The two-step fixture fills only the identifier on the first request. UpSPA keeps
+the selected account record and request deadline in memory. Android carries an
+opaque continuation in the same Autofill session. The password step requires
+a fresh request, this continuation, and the same account displayed by the signed
+fixture. The second unlock uses the exact saved record and only fills the password
+field. A different account, reused continuation, expiry, or process restart
+requires restarting the task. Real staged forms each need their own verified
+account evidence. [Android Autofill client state](https://developer.android.com/reference/android/service/autofill/FillRequest#getClientState())
+
 The website chooser opens the browser-study routes in Chrome. See the
 [website form coverage and verification](android-website-form-coverage.md) before
 interpreting route access as support for a participant credential task.
 
 For publisher apps, open **Vault → Add account → Find installed apps**. The picker can
 launch the approved Proton Mail, Zoom Workplace, Steam Mobile, Epic Games Store,
-Spotify, and Instagram releases when installed. Proton Mail is the only official app with native Autofill
-recipes. The publisher directory lists the remaining app channels for qualification.
+Spotify, Instagram, and Dropbox releases when installed. Proton Mail is the only
+official app with native Autofill recipes. The publisher directory lists the
+remaining app channels for qualification.
 [Native app coverage](android-browser-study-parity.md#native-app-coverage)
 
 | Surface | Build scope | Physical phone result |
 | --- | --- | --- |
-| Signed native signup and sign-in fixtures | Two exact native activities with a pinned signing certificate, signed metadata for `https://study-fixture.upspa.invalid`, and an exact field allowlist. The fixture simulates site verification with salted PBKDF2 verifiers. The alias is a local test identity. | Pending |
+| Signed native signup and sign-in fixtures | Exact native activities with a pinned signing certificate, signed metadata for `https://study-fixture.upspa.invalid`, and exact field allowlists. The fixture simulates site verification with salted PBKDF2 verifiers. The two-step activity uses the same Android Autofill session and a read-only selected account. | Pending |
 | Chrome single-step forms | Select UpSPA in Android Autofill, then choose **Autofill using another service** in stock Chrome 135 or later. The Study path checks Chrome's signer, HTTPS hostname and form fields. See the [website coverage](android-website-form-coverage.md#allowlisted-form-recipes) for the current recipes and emulator checks. | Pending |
 | Chrome two-step forms | Disabled. Google/Gmail is a browser-study candidate. A qualifying implementation must bind both steps independently to fresh requests, preserve the enrolled identity and recover account selection safely. | Pending |
 | Exact import and refresh | Disabled by the Rust participant-build gate. Review the boundary below before enabling either task. | Pending review and device verification |
@@ -156,6 +172,16 @@ master was rejected and the replacement unlocked the same saved account for a su
 sign-in. Force-stopping the app during a separate protected request closed the unlock screen
 without filling. The standalone bootstrap also passed fresh synthetic fill and cancellation.
 These checks used synthetic inputs. Complete the full preflight on the dedicated phone.
+
+On the Pixel 9 API 36 emulator, a separate disposable Study profile completed the
+two-step fixture. The first unlock filled only the identifier and the second unlock
+filled a password accepted by the fixture's local verifier. Opening the password
+screen after entering the identifier manually or changing the Autofilled account
+produced no Autofill suggestion. The app passed the continuation tests,
+including the expected failure in an isolated build with the selected-account
+check removed.
+`cargo test --offline --locked -p upspa-mobile-ffi` passed 43 tests, including the
+identifier-only engine result.
 
 The Figma UI checkpoint was verified on the same emulator. Short and mismatched passwords and
 an incomplete checklist each blocked progression. Keyboard Next focused the confirmation field

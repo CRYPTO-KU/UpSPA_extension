@@ -2,6 +2,7 @@ package com.upspa.mobile.autofill
 
 import android.app.PendingIntent
 import android.os.Build
+import android.os.Bundle
 import android.os.CancellationSignal
 import android.service.autofill.Dataset
 import android.service.autofill.AutofillService
@@ -76,8 +77,28 @@ class UpspaAutofillService : AutofillService() {
                 return
             }
 
+            var authDeadline = Long.MAX_VALUE
+            val step = when (verified?.destination?.purpose) {
+                StudyFillPurpose.USERNAME_STEP -> StudySignInRequest.Identifier(request.id)
+                StudyFillPurpose.PASSWORD_STEP -> {
+                    val accountId = verified.stagedAccountId
+                    val handle = request.clientState?.getString(EXTRA_STUDY_CONTINUATION)
+                    val continuation = if (accountId != null && handle != null) {
+                        studyAutofillContinuations.take(
+                            handle, target, request.id, verified.destination.origin, accountId,
+                        )
+                    } else null
+                    if (handle == null || continuation == null) {
+                        refuse(callback, "unbound-password-step", targetPackage)
+                        return
+                    }
+                    authDeadline = continuation.deadline
+                    StudySignInRequest.Password(handle, continuation.account)
+                }
+                else -> null
+            }
             val requestToken = autofillAuthRequests.issue(
-                AuthRequestBinding(target, fields, verified?.destination, verified?.chromeIdentity),
+                AuthRequestBinding(target, fields, verified?.destination, verified?.chromeIdentity, step), authDeadline,
             )
             issuedToken.set(requestToken)
             val authIntent = CredentialAuthActivity.newIntent(this, requestToken)
@@ -102,7 +123,12 @@ class UpspaAutofillService : AutofillService() {
             val response = if (BuildConfig.STUDY_BUILD) {
                 val locked = Dataset.Builder()
                 ids.forEach { locked.setValue(it, null, presentation) }
-                FillResponse.Builder().addDataset(locked.setAuthentication(intentSender).build()).build()
+                val builder = FillResponse.Builder().addDataset(locked.setAuthentication(intentSender).build())
+                if (step is StudySignInRequest.Password) {
+                    // A new response replaces Android's client state before password authentication opens.
+                    builder.setClientState(Bundle().apply { putString(EXTRA_STUDY_CONTINUATION, step.handle) })
+                }
+                builder.build()
             } else {
                 FillResponse.Builder().setAuthentication(ids.toTypedArray(), intentSender, presentation).build()
             }

@@ -45,9 +45,11 @@ import com.upspa.mobile.autofill.OVERLEAF_ORIGIN
 import com.upspa.mobile.autofill.PROTON_ACCOUNT_ORIGIN
 import com.upspa.mobile.autofill.STUDY_FIXTURE_LABEL
 import com.upspa.mobile.autofill.STUDY_FIXTURE_ORIGIN
+import com.upspa.mobile.autofill.StudyAutofillAccount
 import com.upspa.mobile.autofill.StudyFillPurpose
 import com.upspa.mobile.autofill.biletinialStudySignupPolicy
 import com.upspa.mobile.autofill.drStudySignupPolicy
+import com.upspa.mobile.autofill.isSyntheticStagedAccount
 import com.upspa.mobile.autofill.n11StudySignupPolicy
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -60,7 +62,6 @@ import uniffi.upspa_mobile_ffi.StudyAccountInputV1
 import uniffi.upspa_mobile_ffi.StudyAccountV1
 import uniffi.upspa_mobile_ffi.StudyCommandV1
 import uniffi.upspa_mobile_ffi.StudyFailureV1
-import uniffi.upspa_mobile_ffi.StudyFormV1
 import uniffi.upspa_mobile_ffi.StudyOutcomeV1
 
 private val fixturePolicy
@@ -329,9 +330,10 @@ private fun VaultActionScreen(
 internal fun StudyAutofillUnlock(
     origin: String,
     purpose: StudyFillPurpose,
+    stagedAccount: StudyAutofillAccount?,
     destinationLabel: String,
     mayProceed: () -> Boolean,
-    onFill: (username: String, value: ByteArray?) -> Unit,
+    onFill: (account: StudyAutofillAccount, value: ByteArray?) -> Unit,
     onCancel: () -> Unit,
 ) {
     val work = rememberStudyWork()
@@ -344,7 +346,6 @@ internal fun StudyAutofillUnlock(
     }
 
     val signup = purpose == StudyFillPurpose.SIGN_UP
-    val form = if (signup) StudyFormV1.SIGN_UP else StudyFormV1.SIGN_IN
     val proton = origin == PROTON_ACCOUNT_ORIGIN
     val emailOnly = origin in setOf(OVERLEAF_ORIGIN, BILETINIAL_ORIGIN, DR_ORIGIN, N11_ORIGIN)
     val signupPolicy = when (origin) {
@@ -364,9 +365,12 @@ internal fun StudyAutofillUnlock(
         }
         val secret = unlockedMaster ?: return
         unlockedMaster = null
+        val account = StudyAutofillAccount(record.reference)
         work.run(secret) { context ->
-            val result = studyExecute(context, StudyCommandV1.Fill(secret, origin, record.reference, form))
-            work.deliver(result, onFill) { candidates = null }
+            val result = studyExecute(context, StudyCommandV1.Fill(secret, origin, account.reference(), purpose.engineForm))
+            work.deliver(result, { accountId, value ->
+                if (accountId == account.accountId) onFill(account, value) else onCancel()
+            }) { candidates = null }
         }
     }
 
@@ -380,7 +384,13 @@ internal fun StudyAutofillUnlock(
                 work.run(secret) { context ->
                     val result = studyExecute(context, StudyCommandV1.ListAccounts(secret))
                     work.expectAccounts(result) { listed ->
-                        val matching = listed.filter { it.reference.enrolledOrigin == origin && it.pending == signup }
+                        val matching = listed.filter { record ->
+                            record.reference.enrolledOrigin == origin && record.pending == signup && when (purpose) {
+                                StudyFillPurpose.USERNAME_STEP -> isSyntheticStagedAccount(record.reference.accountId)
+                                StudyFillPurpose.PASSWORD_STEP -> StudyAutofillAccount(record.reference) == stagedAccount
+                                else -> true
+                            }
+                        }
                         unlockedMaster?.clear()
                         unlockedMaster = if (signup || matching.isNotEmpty()) {
                             SecretBytes(secret.bytes.copyOf())

@@ -3,21 +3,27 @@ package com.upspa.mobile.autofill
 import android.app.assist.AssistStructure
 import android.content.ComponentName
 import android.content.Context
+import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.os.Build
+import android.view.View
 import com.upspa.mobile.BuildConfig
 import java.security.MessageDigest
+import uniffi.upspa_mobile_ffi.StudyFormV1
 
 internal const val STUDY_FIXTURE_ORIGIN = "https://study-fixture.upspa.invalid"
 internal const val STUDY_FIXTURE_LABEL = "Study fixture"
 internal const val STUDY_FIXTURE_PACKAGE = "com.upspa.mobile.fixtures"
 private const val ORIGIN_METADATA = "$STUDY_FIXTURE_PACKAGE.STUDY_ORIGIN"
+private const val STAGED_FIXTURE = "$STUDY_FIXTURE_PACKAGE.StudyStagedSignInActivity"
 private const val MAX_STUDY_TREE_NODES = 512
 private const val MAX_STUDY_TREE_DEPTH = 32
 
-internal enum class StudyFillPurpose(val screenIntent: FieldClassifier.ScreenIntent) {
-    SIGN_IN(FieldClassifier.ScreenIntent.LOGIN),
-    SIGN_UP(FieldClassifier.ScreenIntent.REGISTRATION),
+internal enum class StudyFillPurpose(val screenIntent: FieldClassifier.ScreenIntent, val engineForm: StudyFormV1) {
+    SIGN_IN(FieldClassifier.ScreenIntent.LOGIN, StudyFormV1.SIGN_IN),
+    SIGN_UP(FieldClassifier.ScreenIntent.REGISTRATION, StudyFormV1.SIGN_UP),
+    USERNAME_STEP(FieldClassifier.ScreenIntent.LOGIN, StudyFormV1.USERNAME_STEP),
+    PASSWORD_STEP(FieldClassifier.ScreenIntent.LOGIN, StudyFormV1.PASSWORD_STEP),
 }
 
 /** The exact enrolled HTTPS origin and operation authorized for this verified form. */
@@ -27,6 +33,7 @@ internal data class VerifiedStudyForm(
     val destination: StudyDestination,
     val classified: FieldClassifier.Result,
     val chromeIdentity: ChromeStudyIdentity? = null,
+    val stagedAccountId: String? = null,
 )
 
 internal data class StudyForm(
@@ -83,7 +90,11 @@ internal fun verifyStudyForm(
             }
             return protonMailForm(purpose, FieldClassifier.classify(structure))
         }
-        if (component.packageName != STUDY_FIXTURE_PACKAGE || component.className !in studyForms) return null
+        if (component.packageName != STUDY_FIXTURE_PACKAGE) return null
+        if (component.className == STAGED_FIXTURE) {
+            return verifyStagedFixture(packageManager, component, structure)
+        }
+        if (component.className !in studyForms) return null
         val form = packageManager.verifiedFixtureForm(component, packageManager.studyFixtureSigner()) ?: return null
         form.qualify(
             structure.windowNodeCount,
@@ -103,12 +114,7 @@ internal fun PackageManager.hasVerifiedFixtureForms(actualSigner: String?): Bool
     }
 
 private fun PackageManager.verifiedFixtureForm(component: ComponentName, actualSigner: String?): StudyForm? {
-    val activity = getActivityInfo(component, PackageManager.GET_META_DATA)
-    if (activity.name != component.className || activity.packageName != component.packageName ||
-        !activity.enabled || !activity.applicationInfo.enabled || activity.exported || activity.targetActivity != null
-    ) {
-        return null
-    }
+    val activity = verifiedFixtureActivity(component) ?: return null
     return studyFormForIdentity(
         activity.packageName,
         activity.name,
@@ -116,6 +122,69 @@ private fun PackageManager.verifiedFixtureForm(component: ComponentName, actualS
         BuildConfig.STUDY_FIXTURE_CERT_SHA256,
         actualSigner,
     )
+}
+
+private fun PackageManager.verifiedFixtureActivity(component: ComponentName): ActivityInfo? {
+    val activity = getActivityInfo(component, PackageManager.GET_META_DATA)
+    if (activity.name != component.className || activity.packageName != component.packageName ||
+        !activity.enabled || !activity.applicationInfo.enabled || activity.exported || activity.targetActivity != null
+    ) {
+        return null
+    }
+    return activity
+}
+
+private fun verifyStagedFixture(
+    packageManager: PackageManager,
+    component: ComponentName,
+    structure: AssistStructure,
+): VerifiedStudyForm? {
+    val activity = packageManager.verifiedFixtureActivity(component) ?: return null
+    if (activity.metaData?.getString(ORIGIN_METADATA) != STUDY_FIXTURE_ORIGIN ||
+        !matchesStudyFixtureSigner(BuildConfig.STUDY_FIXTURE_CERT_SHA256, packageManager.studyFixtureSigner()) ||
+        structure.windowNodeCount != 1
+    ) return null
+    val root = structure.getWindowNodeAt(0).rootViewNode
+    if (!hasOnlyNativeStudyNodes(root)) return null
+
+    val classified = FieldClassifier.classify(structure)
+    val field = classified.fields.singleOrNull() ?: return null
+    if (classified.intent != FieldClassifier.ScreenIntent.LOGIN) return null
+    val focused = fixtureNodes(root, field.debugKey).singleOrNull() ?: return null
+    if (!focused.isFocused || focused.autofillId != field.autofillId) return null
+    val evidence = fixtureNodes(root, "staged_login_account")
+    val purpose = when (field.debugKey to field.role) {
+        "staged_login_username" to FieldClassifier.Role.USERNAME -> StudyFillPurpose.USERNAME_STEP
+        "staged_login_password" to FieldClassifier.Role.PASSWORD_CURRENT -> StudyFillPurpose.PASSWORD_STEP
+        else -> return null
+    }
+    val account = if (purpose == StudyFillPurpose.PASSWORD_STEP) {
+        val display = evidence.singleOrNull() ?: return null
+        if (display.visibility != View.VISIBLE || display.isFocusable || display.isFocused ||
+            display.autofillType != View.AUTOFILL_TYPE_NONE
+        ) return null
+        // This synthetic-only display is owned by the pinned fixture. General form values remain unread.
+        display.text?.toString()?.takeIf(::isSyntheticStagedAccount) ?: return null
+    } else {
+        if (evidence.isNotEmpty()) return null
+        null
+    }
+    return VerifiedStudyForm(StudyDestination(STUDY_FIXTURE_ORIGIN, purpose), classified, stagedAccountId = account)
+}
+
+internal fun isSyntheticStagedAccount(value: String): Boolean =
+    value.length <= 320 && SYNTHETIC_STAGED_ACCOUNT.matches(value)
+
+private val SYNTHETIC_STAGED_ACCOUNT = Regex("[A-Za-z0-9._+\\-]{1,64}@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*\\.invalid")
+
+private fun fixtureNodes(root: AssistStructure.ViewNode, entry: String): List<AssistStructure.ViewNode> {
+    val matches = mutableListOf<AssistStructure.ViewNode>()
+    fun visit(node: AssistStructure.ViewNode) {
+        if (node.idPackage == STUDY_FIXTURE_PACKAGE && node.idEntry == entry) matches += node
+        repeat(node.childCount) { visit(node.getChildAt(it)) }
+    }
+    visit(root)
+    return matches
 }
 
 /** Permission and shape checks separated from Android PackageManager for regression tests. */

@@ -20,7 +20,7 @@
         </activity>
 
         <!--
-          Every scenario is exported so a reviewer can launch it directly with
+          Bootstrap scenarios are exported so a reviewer can launch one directly with
           `adb shell am start`. These screens hold nothing but synthetic, never-read input.
         -->
         <activity android:name=".LoginActivity" android:exported="true" />
@@ -39,6 +39,9 @@
             <meta-data android:name="com.upspa.mobile.fixtures.STUDY_ORIGIN" android:value="https://study-fixture.upspa.invalid" />
         </activity>
         <activity android:name=".StudySignUpActivity" android:exported="false" android:excludeFromRecents="true">
+            <meta-data android:name="com.upspa.mobile.fixtures.STUDY_ORIGIN" android:value="https://study-fixture.upspa.invalid" />
+        </activity>
+        <activity android:name=".StudyStagedSignInActivity" android:exported="false" android:excludeFromRecents="true">
             <meta-data android:name="com.upspa.mobile.fixtures.STUDY_ORIGIN" android:value="https://study-fixture.upspa.invalid" />
         </activity>
     </application>

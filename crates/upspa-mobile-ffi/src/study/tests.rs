@@ -260,6 +260,28 @@ fn verified_destination_and_record_version_gate_every_fill() {
 }
 
 #[test]
+fn username_step_returns_only_the_saved_identifier() {
+    let mut engine = TestEngine::new(false);
+    let (saved, created) = engine.activate("staged@example.invalid");
+    let pending = engine.prepare("pending@example.invalid").reference;
+
+    assert!(matches!(
+        engine.run(fill(MASTER, saved.clone(), StudyFormV1::UsernameStep)),
+        Ok(StudyOutcomeV1::Filled { account_id, value: None }) if account_id == saved.account_id
+    ));
+    assert_eq!(
+        engine.run(fill(MASTER, pending, StudyFormV1::UsernameStep)),
+        Err(Failure::InvalidState)
+    );
+    assert_eq!(
+        engine.run(fill(NEW_MASTER, saved.clone(), StudyFormV1::PasswordStep)),
+        Err(Failure::WrongMaster)
+    );
+    let derived = filled(engine.run(fill(MASTER, saved, StudyFormV1::PasswordStep)));
+    assert!(derived.bytes == created.bytes);
+}
+
+#[test]
 fn account_binding_rejects_swapped_provider_ciphertexts() {
     let mut engine = TestEngine::new(false);
     let (first, original) = engine.activate("one@example.invalid");

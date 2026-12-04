@@ -32,12 +32,17 @@ import androidx.lifecycle.lifecycleScope
 import com.upspa.mobile.BuildConfig
 import com.upspa.mobile.R
 import com.upspa.mobile.autofill.AuthRequestBinding
+import com.upspa.mobile.autofill.EXTRA_STUDY_CONTINUATION
 import com.upspa.mobile.autofill.FieldClassifier
 import com.upspa.mobile.autofill.PROTON_ACCOUNT_ORIGIN
 import com.upspa.mobile.autofill.PROTON_MAIL_PACKAGE
 import com.upspa.mobile.autofill.PROTON_MAIL_SIGNER
+import com.upspa.mobile.autofill.StudyAutofillAccount
+import com.upspa.mobile.autofill.StudyFillPurpose
+import com.upspa.mobile.autofill.StudySignInRequest
 import com.upspa.mobile.autofill.authFields
 import com.upspa.mobile.autofill.autofillAuthRequests
+import com.upspa.mobile.autofill.studyAutofillContinuations
 import com.upspa.mobile.autofill.verifyProtonMailAssociation
 import com.upspa.mobile.autofill.verifyStudyForm
 import com.upspa.mobile.engine.TemplateCredentialEngine
@@ -108,9 +113,10 @@ class CredentialAuthActivity : ComponentActivity() {
                     StudyAutofillUnlock(
                         origin = destination.origin,
                         purpose = destination.purpose,
+                        stagedAccount = (binding.step as? StudySignInRequest.Password)?.account,
                         destinationLabel = binding.chromeIdentity?.hostname ?: destination.origin,
                         mayProceed = { canDeliver(token, binding) },
-                        onFill = { username, value -> deliverStudyDataset(token, binding, username, value) },
+                        onFill = { account, value -> deliverStudyDataset(token, binding, account, value) },
                         onCancel = ::cancelAndFinish,
                     )
                 } else {
@@ -126,7 +132,7 @@ class CredentialAuthActivity : ComponentActivity() {
                                     "synthetic value only to prove the Autofill lifecycle.",
                             )
                             Button(onClick = {
-                                deliverDataset(token, binding, R.string.template_entry, TemplateCredentialEngine::valueFor)
+                                deliverDataset(token, binding, R.string.template_entry, valueFor = TemplateCredentialEngine::valueFor)
                             }) {
                                 Text("Continue with template credential")
                             }
@@ -142,8 +148,8 @@ class CredentialAuthActivity : ComponentActivity() {
 
     private fun readFrameworkBinding(): AuthRequestBinding? {
         return try {
-            requestToken = intent.getStringExtra(EXTRA_REQUEST_TOKEN)
-            if (requestToken == null) return null
+            val token = intent.getStringExtra(EXTRA_REQUEST_TOKEN) ?: return null
+            requestToken = token
             val target = callingActivity ?: return null
             val structure = IntentCompat.getParcelableExtra(
                 intent,
@@ -157,7 +163,21 @@ class CredentialAuthActivity : ComponentActivity() {
                 null
             }
             val result = verified?.classified ?: FieldClassifier.classify(structure)
-            AuthRequestBinding(target, result.fillable.authFields(), verified?.destination, verified?.chromeIdentity)
+            val step = when (verified?.destination?.purpose) {
+                StudyFillPurpose.USERNAME_STEP ->
+                    autofillAuthRequests.bindingFor(token)?.step as? StudySignInRequest.Identifier ?: return null
+                StudyFillPurpose.PASSWORD_STEP -> {
+                    val issued = autofillAuthRequests.bindingFor(token)?.step as? StudySignInRequest.Password ?: return null
+                    val state = intent.getBundleExtra(AutofillManager.EXTRA_CLIENT_STATE)
+                    val handle = state?.getString(EXTRA_STUDY_CONTINUATION) ?: return null
+                    issued.takeIf {
+                        it.handle == handle && it.account.accountId == verified.stagedAccountId &&
+                            it.account.origin == verified.destination.origin
+                    } ?: return null
+                }
+                else -> null
+            }
+            AuthRequestBinding(target, result.fillable.authFields(), verified?.destination, verified?.chromeIdentity, step)
         } catch (_: RuntimeException) {
             null
         }
@@ -174,19 +194,32 @@ class CredentialAuthActivity : ComponentActivity() {
     private fun deliverStudyDataset(
         token: String,
         binding: AuthRequestBinding,
-        username: String,
+        account: StudyAutofillAccount,
         value: ByteArray?,
     ) {
         try {
-            if (username.isEmpty() || value == null || value.isEmpty()) {
+            val purpose = binding.studyDestination?.purpose ?: return cancelAndFinish()
+            if (account.accountId.isEmpty() || account.origin != binding.studyDestination.origin) {
                 cancelAndFinish()
                 return
             }
+            if (purpose == StudyFillPurpose.USERNAME_STEP) {
+                if (value != null || binding.step !is StudySignInRequest.Identifier) return cancelAndFinish()
+                deliverDataset(token, binding, R.string.study_locked_entry, accountToContinue = account) { role ->
+                    check(role == FieldClassifier.Role.USERNAME || role == FieldClassifier.Role.EMAIL)
+                    account.accountId
+                }
+                return
+            }
+            if (purpose == StudyFillPurpose.PASSWORD_STEP &&
+                (binding.step as? StudySignInRequest.Password)?.account != account
+            ) return cancelAndFinish()
+            if (value == null || value.isEmpty()) return cancelAndFinish()
             // AutofillValue requires a CharSequence. Convert strictly and only at the OS boundary.
             val text = value.decodeToString(throwOnInvalidSequence = true)
             deliverDataset(token, binding, R.string.study_locked_entry) { role ->
                 when (role) {
-                    FieldClassifier.Role.USERNAME, FieldClassifier.Role.EMAIL -> username
+                    FieldClassifier.Role.USERNAME, FieldClassifier.Role.EMAIL -> account.accountId
                     FieldClassifier.Role.PASSWORD_CURRENT, FieldClassifier.Role.PASSWORD_NEW -> text
                     else -> error("Unqualified study field")
                 }
@@ -204,12 +237,14 @@ class CredentialAuthActivity : ComponentActivity() {
         token: String,
         binding: AuthRequestBinding,
         title: Int,
+        accountToContinue: StudyAutofillAccount? = null,
         valueFor: (FieldClassifier.Role) -> String,
     ) {
         if (!canDeliver(token, binding)) {
             cancelAndFinish()
             return
         }
+        val deadline = autofillAuthRequests.deadlineMillis(token, binding) ?: return cancelAndFinish()
         val authorized = autofillAuthRequests.consume(token, binding)
         if (authorized == null) {
             cancelAndFinish()
@@ -236,6 +271,13 @@ class CredentialAuthActivity : ComponentActivity() {
         if (binding.studyDestination != null) {
             result.putExtra(AutofillManager.EXTRA_AUTHENTICATION_RESULT, filled)
             result.putExtra(AutofillManager.EXTRA_AUTHENTICATION_RESULT_EPHEMERAL_DATASET, true)
+            if (accountToContinue != null) {
+                val first = binding.step as? StudySignInRequest.Identifier ?: return cancelAndFinish()
+                val handle = studyAutofillContinuations.issue(binding.target, first.requestId, accountToContinue, deadline)
+                    ?: return cancelAndFinish()
+                val clientState = Bundle().apply { putString(EXTRA_STUDY_CONTINUATION, handle) }
+                result.putExtra(AutofillManager.EXTRA_CLIENT_STATE, clientState)
+            }
         } else {
             val response = FillResponse.Builder().addDataset(filled).build()
             result.putExtra(AutofillManager.EXTRA_AUTHENTICATION_RESULT, response)

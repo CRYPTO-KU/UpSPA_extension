@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="staged_login_username" type="id" />
+    <item name="staged_login_account" type="id" />
+    <item name="staged_login_password" type="id" />
+</resources>

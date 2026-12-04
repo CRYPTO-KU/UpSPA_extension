@@ -8,6 +8,10 @@
 
     <string name="scenario_study_signup">Study fixture · Create account</string>
     <string name="scenario_study_signin">Study fixture · Sign in</string>
+    <string name="scenario_study_staged_signin">Study fixture · Sign in in two steps</string>
+    <string name="study_staged_signin_username">Enter a test account email ending in .invalid and tap Continue.</string>
+    <string name="study_staged_signin_invalid_account">Enter a test account email ending in .invalid.</string>
+    <string name="study_staged_signin_invalid_password">Enter a test password of up to 1,024 characters.</string>
     <string name="study_signup_instructions">Review the filled fields and tap Create fixture account yourself. After it succeeds, confirm signup in UpSPA.</string>
     <string name="study_signin_instructions">Review the filled fields and tap Sign in to fixture yourself.</string>
     <string name="study_submit_signup">Create fixture account</string>
