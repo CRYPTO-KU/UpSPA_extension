@@ -133,9 +133,20 @@ account selected in the identifier step.
 Steam, GitHub and Asana publish link-handling associations at the enrolled
 origins. The Epic Games origin rejected the anonymous association request.
 Facebook, Instagram, Spotify, Dropbox, WordPress and Jetpack publish credential-sharing
-statements at the applicable enrolled origins. Facebook, WordPress and Jetpack
-still need installed signer, version, and form evidence.
+statements at the applicable enrolled origins. WordPress and Jetpack still
+need installed signer, version, and form evidence.
 [Steam association](https://store.steampowered.com/.well-known/assetlinks.json) · [GitHub association](https://github.com/.well-known/assetlinks.json) · [Asana association](https://app.asana.com/.well-known/assetlinks.json) · [Facebook association](https://www.facebook.com/.well-known/assetlinks.json) · [Instagram association](https://www.instagram.com/.well-known/assetlinks.json) · [Spotify association](https://accounts.spotify.com/.well-known/assetlinks.json) · [Dropbox association](https://www.dropbox.com/.well-known/assetlinks.json) · [WordPress association](https://wordpress.com/.well-known/assetlinks.json)
+
+### eBay and Amazon Shopping preflight
+
+The exact enrolled origins, `https://signin.ebay.com` and `https://www.amazon.com`,
+each returned a direct HTTPS credential-sharing statement for their official Play
+package. Each statement lists two publisher fingerprints. The installed release
+would still need to match one of them and expose a verified password form.
+On the Pixel 9 API 36 emulator, Google Play reported the eBay release as
+incompatible. Google Play stopped Amazon Shopping installation at the storage
+prompt. Neither app was installed during this check.
+[eBay Play listing](https://play.google.com/store/apps/details?id=com.ebay.mobile) · [eBay association](https://signin.ebay.com/.well-known/assetlinks.json) · [Amazon Shopping Play listing](https://play.google.com/store/apps/details?id=com.amazon.mShop.android.shopping) · [Amazon association](https://www.amazon.com/.well-known/assetlinks.json)
 
 ### Spotify and Instagram Play releases
 

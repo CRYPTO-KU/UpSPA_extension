@@ -240,6 +240,20 @@ qualification. The Chrome session exposed no signup fields at GitHub's
 Neither observation qualifies a website form.
 [Proton sign-in guidance](https://proton.me/support/device-data-recovery) · [GitHub signup](https://github.com/signup) · [Discord sign-in](https://discord.com/login)
 
+Box's personal signup link redirected on the same host to
+`https://account.box.com/signup/personal`. Stock Chrome 158 rendered a blank
+form with full name, email, and a visible new password. DOM IDs changed across
+loads, and a later load added hidden challenge inputs. The Android probe did
+not capture a matching Autofill callback. Box publishes a two-digit minimum,
+an email-username restriction, and a strong rating requirement. The browser
+study's default Box policy guarantees one digit. The signup recipe still needs
+Android form evidence and a compatible password policy. In the same browser
+run, Amazon's configured registration
+route rendered the `signIn` form with a visible identifier and a hidden
+password hint. Dropbox's registration page exposed no fields during the
+blank inspection.
+[Box personal signup](https://account.box.com/signup/n/personal) · [Box password requirements](https://support.box.com/hc/en-us/articles/52271591320979-Password-requirements-for-Box-accounts) · [Amazon sign-in guidance](https://digprjsurvey.amazon.com/csad/help/node/GAM5QWMWMTFCHEQT) · [Dropbox registration](https://www.dropbox.com/register)
+
 For each candidate, record the Android version,
 Chrome version and exact form observed on the study device. Check wrong or missing
 host evidence, unexpected fields, focus loss, cancellation and expiry. Use a
