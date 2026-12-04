@@ -314,7 +314,14 @@ private fun InstalledApps(
                 VaultDescription("Saving an existing password is disabled in this study build.")
             }
         } else {
-            if (installed.launchOnly) VaultDescription("This release can be opened. Autofill qualification is pending.")
+            val opensChromeSignIn = directory.any { entry ->
+                entry.status == StudyAndroidAppStatus.CHROME_SIGN_IN &&
+                    entry.releases.any { it.id == installed.launcherPackage }
+            }
+            when {
+                opensChromeSignIn -> VaultDescription("Use UpSPA when this app opens its sign-in page in Chrome.")
+                installed.launchOnly -> VaultDescription("This release can be opened. Autofill qualification is pending.")
+            }
             VaultButton("Open ${installed.label}", { onOpenApp(installed) })
         }
         VaultTextButton("Back to Android apps", backToApps)
@@ -326,6 +333,8 @@ private fun InstalledApps(
             StudyAndroidAppStatus.PUBLISHER_LISTING -> VaultDescription("Android Autofill qualification is pending.")
             StudyAndroidAppStatus.QUALIFIED_RELEASE ->
                 VaultDescription("Open an eligible release from Verified installed apps.")
+            StudyAndroidAppStatus.CHROME_SIGN_IN ->
+                VaultDescription("Open an eligible release from Verified installed apps and use UpSPA on its Chrome sign-in page.")
             StudyAndroidAppStatus.VERIFIED_LAUNCHER ->
                 VaultDescription("Approved builds can be opened from Verified installed apps. Autofill qualification is pending.")
         }

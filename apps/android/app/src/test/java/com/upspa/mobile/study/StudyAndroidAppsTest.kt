@@ -33,6 +33,10 @@ class StudyAndroidAppsTest {
             setOf("zoom", "steam", "epicgames", "spotify", "instagram", "dropbox", "quora"),
             studyAndroidServices.filter { it.status == StudyAndroidAppStatus.VERIFIED_LAUNCHER }.map { it.id }.toSet(),
         )
+        assertEquals(
+            listOf("github"),
+            studyAndroidServices.filter { it.status == StudyAndroidAppStatus.CHROME_SIGN_IN }.map { it.id },
+        )
     }
 
     @Test

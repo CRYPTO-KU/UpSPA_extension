@@ -147,6 +147,14 @@ private val pinnedLaunchers = listOf(
         30295L,
         "a0e40ba626dd2e403e2463cc82f3caaf02bb59943b3b1f06eafabaaa8d43984c",
     ),
+    PinnedStudyLauncher(
+        StudyAppCandidate(
+            "GitHub", "https://github.com", "com.github.android",
+            "com.github.android.main.MainActivity", launchOnly = true,
+        ),
+        958L,
+        "df08c9f2d809189d9d506497c15745a7395a41536efb433e3aee1aedbe11b261",
+    ),
 ).associateBy { it.app.launcherPackage }
 
 private val launcherAliases = mapOf(

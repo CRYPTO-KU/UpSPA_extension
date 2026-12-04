@@ -108,8 +108,9 @@ Android app in the roster. e-Devlet is detection-only and has no directory actio
 | Capability | Services |
 | --- | --- |
 | Native Autofill on the approved release | Proton Mail 7.12.4 (19338) for signup and sign-in, Reddit 2026.48.1 (2648030) for sign-in, LinkedIn 4.1.1280 (218800) for sign-in, and Facebook 589.0.0.103.55 (707827228) for sign-in. See the [Proton Mail](#proton-mail-in-the-study-app), [Reddit](#reddit-play-release), [LinkedIn](#linkedin-play-release), and [Facebook](#facebook-play-release) verification notes. |
+| Autofill in a Chrome tab opened by an approved app | GitHub Mobile 1.287.0 (958) for GitHub.com sign-in. See [GitHub Mobile](#github-mobile-play-release). |
 | Verified launcher on an approved release | Zoom Workplace 7.2.5.45052 (6702050), Steam Mobile 3.10.11 (10928360), Epic Games Store 1.7.6 (50115), Spotify 9.2.4.2659 (148916405), Instagram 457.0.0.55.73 (386314341), Dropbox 501.2.2 (50120200), and Quora 3.2.47 (30295). |
-| Publisher listings | The other 13 services link to their publisher distributions. |
+| Publisher listings | The other 12 services link to their publisher distributions. |
 | Detection only | Turkey e-Devlet. |
 
 The launcher checks the exact installed package, version, current publisher
@@ -306,6 +307,28 @@ On the emulator, the Study discovery code returned the exact Quora package,
 launcher, enrolled origin and launch-only status. The focused discovery suites
 passed 17 tests. Replacing the pinned launcher with another signed activity in a
 scratch copy failed the route regression.
+
+### GitHub Mobile Play release
+
+Google Play installed GitHub Mobile `1.287.0 (958)` on the Pixel 9 API 36
+emulator. The Android SDK verified one APK signer,
+`df08c9f2d809189d9d506497c15745a7395a41536efb433e3aee1aedbe11b261`, matching
+GitHub's link-handling association. The verified launcher is
+`com.github.android.main.MainActivity`. [Google Play](https://play.google.com/store/apps/details?id=com.github.android) · [GitHub publisher association](https://github.com/.well-known/assetlinks.json)
+
+On the signed-out screen, **Sign in to GitHub.com** opened the standard
+GitHub.com login form in a Custom Tab owned by stock Chrome 158. Study used the
+existing GitHub website Autofill recipe and showed the protected sign-in prompt.
+A separate QA installation filled both fields from a synthetic GitHub record.
+Reopening the app's sign-in page produced blank fields. The test submitted no
+form and did not exercise GitHub authentication or authorization. Enterprise
+accounts and native GitHub credential fields are outside this qualification.
+[GitHub Mobile documentation](https://docs.github.com/en/get-started/using-github/github-mobile)
+
+Device instrumentation found the exact launcher through Study discovery and
+opened it through the normal launch function. Each Android app JVM suite passed
+208 tests and the qualification suite passed 13. An isolated change that accepted
+GitHub's internal sign-in activity as a launcher failed the new regression.
 
 ### Directory and launcher verification
 

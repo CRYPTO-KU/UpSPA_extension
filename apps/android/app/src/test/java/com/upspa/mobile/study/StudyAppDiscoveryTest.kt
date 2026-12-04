@@ -71,6 +71,11 @@ class StudyAppDiscoveryTest {
         "com.quora.android.components.activities.LauncherActivity", launchOnly = true,
     )
     private val quoraSigner = "a0e40ba626dd2e403e2463cc82f3caaf02bb59943b3b1f06eafabaaa8d43984c"
+    private val gitHubApp = StudyAppCandidate(
+        "GitHub", "https://github.com", "com.github.android",
+        "com.github.android.main.MainActivity", launchOnly = true,
+    )
+    private val gitHubSigner = "df08c9f2d809189d9d506497c15745a7395a41536efb433e3aee1aedbe11b261"
 
     @Test
     fun `the pinned fixture lists its verified origin and direct launcher`() {
@@ -145,6 +150,7 @@ class StudyAppDiscoveryTest {
             Triple(linkedInApp, 218800L, linkedInSigner),
             Triple(facebookApp, 707827228L, facebookSigner),
             Triple(quoraApp, 30295L, quoraSigner),
+            Triple(gitHubApp, 958L, gitHubSigner),
         )
         for ((app, version, pinnedSigner) in releases) {
             val packageName = app.launcherPackage
@@ -209,7 +215,7 @@ class StudyAppDiscoveryTest {
 
     @Test
     fun `only each direct enabled exported publisher launcher qualifies`() {
-        for (app in listOf(zoomApp, steamApp, epicStoreApp, dropboxApp, quoraApp)) {
+        for (app in listOf(zoomApp, steamApp, epicStoreApp, dropboxApp, quoraApp, gitHubApp)) {
             fun matches(
                 packageName: String = app.launcherPackage,
                 className: String = app.launcherClass,
@@ -225,6 +231,14 @@ class StudyAppDiscoveryTest {
             assertFalse(matches(enabled = false))
             assertFalse(matches(exported = false))
         }
+    }
+
+    @Test
+    fun `GitHub does not use its internal sign-in activity as a launcher`() {
+        assertFalse(matchesStudyLauncher(
+            gitHubApp, gitHubApp.launcherPackage, "com.github.android.auth.SimplifiedLoginActivity",
+            aliasTarget = null, enabled = true, exported = true,
+        ))
     }
 
     @Test

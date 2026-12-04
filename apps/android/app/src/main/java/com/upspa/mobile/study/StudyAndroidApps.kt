@@ -12,6 +12,7 @@ import com.upspa.mobile.autofill.STUDY_CHROME_PACKAGE
 internal enum class StudyAndroidAppStatus(val label: String) {
     PUBLISHER_LISTING("Publisher listing"),
     QUALIFIED_RELEASE("Autofill on qualified release"),
+    CHROME_SIGN_IN("Sign in with UpSPA in Chrome"),
     VERIFIED_LAUNCHER("Verified launcher on approved release"),
     DETECTION_ONLY("Detection only"),
 }
@@ -48,7 +49,11 @@ internal val studyAndroidServices = listOf(
         playRelease("LinkedIn", LINKEDIN_PACKAGE),
         status = StudyAndroidAppStatus.QUALIFIED_RELEASE,
     ),
-    androidService("github", playRelease("GitHub", "com.github.android")),
+    androidService(
+        "github",
+        playRelease("GitHub", "com.github.android"),
+        status = StudyAndroidAppStatus.CHROME_SIGN_IN,
+    ),
     androidService("n11", playRelease("n11", "com.dmall.mfandroid")),
     androidService("biletinial", playRelease("Biletinial", "com.DijitalSahne.Biletinial")),
     androidService(
