@@ -163,7 +163,7 @@ internal val studyWebsites = listOf(
         id = "netflix",
         label = "Netflix",
         loginUrl = "https://www.netflix.com/login",
-        signupUrl = "https://www.netflix.com/signup",
+        signupUrl = "https://www.netflix.com/signup/regform",
         passwordSettingsUrl = "https://www.netflix.com/password",
     ),
     StudyWebsite(

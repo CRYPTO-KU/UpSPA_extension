@@ -87,6 +87,12 @@ class StudyWebsitesTest {
     }
 
     @Test
+    fun `Netflix signup opens the qualified public registration sequence`() {
+        assertEquals("https://www.netflix.com/signup/regform", studyWebsiteUrl("netflix", SIGN_UP))
+        assertEquals("https://www.netflix.com/login", studyWebsiteUrl("netflix", SIGN_IN))
+    }
+
+    @Test
     fun `desktop site guidance is limited to qualified desktop routes`() {
         assertEquals(
             setOf("facebook", "instagram", "linkedin"),

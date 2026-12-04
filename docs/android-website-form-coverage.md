@@ -54,7 +54,7 @@ timeout failure from the test environment. A dash marks an unavailable action.
 | Box | Verify email and any later password field. | Review the account type and plan before proceeding. Leave name, CAPTCHA and consent alone. | Open the Box account page. | 200 / 200 / 200 |
 | Adobe | Qualify the identifier and password screens separately. The registry uses hash routes. | Verify the actual email and password screens after the sign-in method is selected. | Review `account.adobe.com` independently of the authentication origin. | 200 / 200 / 200 |
 | Spotify | Verify the email or username step and later current password. | Verify the signup stages on `www.spotify.com` separately from the login origin. | Qualify the account password form separately. | 200 / 200 / 200 |
-| Netflix | Verify the login identifier and current password. | Leave plan and payment selection to the participant. Qualify the password form independently. | Open the password settings route. | 200 / 200 / 200 |
+| Netflix | Qualify the password step separately from the initial identifier and code flow. | Use the observed email and new-password form after the plan and account setup screens. Leave subscriptions, verification, and payment to the participant. | Open the password settings route. | 200 / 200 / 200 |
 | Amazon | Verify the identifier and password from separate steps when shown. | Verify signup on the registry's configured account route. | Open the account security entry. Leave all purchasing actions to the participant. | 200 / 200 / 404 |
 | eBay | Verify the identifier-first flow on `signin.ebay.com`. | Verify email and new password on the separate signup origin. | Open the account settings origin separately. | 403 / 403 / 403 |
 | D&R | Match the sign-in form's email and `#password`. | Match the registration form's email and `#passwordNew`. Leave profile and consent controls alone. | Use `/sifredegistir`. The profile page is a separate flow. | 200 / 200 / 200 |
@@ -132,6 +132,7 @@ Overleaf can reject common passwords and passwords similar to the email address.
 | Steam | Unnamed sign-in at `store.steampowered.com`. Requires the observed Unicode identifiers Chrome uses for both the field ID and its Autofill name. | The public sign-in offered the protected entry in Chrome 158. [Steam sign-in](https://store.steampowered.com/login/) |
 | Facebook | Named `login_form` and two measured unnamed signup layouts at `www.facebook.com`. The sign-in recipe requires the exact identifier and password, including the identifier's `username` and `webauthn` hints. Signup fills only the email and new password. | Chrome 158 filled both Desktop site forms using the same disposable record. Both passwords matched the Rust derivation. [Facebook sign-in](https://www.facebook.com/login/) · [Facebook signup](https://www.facebook.com/r.php) |
 | Instagram | Unnamed sign-in and signup at `www.instagram.com`. Mobile sign-in groups the standalone `username` and `password` inputs, both with an empty HTML ID and the `on` hint. Desktop site signup matches one of two exact ordered field sets and fills only the email and new password. | Chrome 158 filled both forms using the same disposable record. Both passwords matched the Rust derivation. [Instagram sign-in](https://www.instagram.com/accounts/login/) · [Instagram signup](https://www.instagram.com/accounts/emailsignup/) |
+| Netflix | Unnamed signup form at `www.netflix.com`. Accepts the exact ordered email and password fields in two observed layouts. Both controls have absent Autofill hints. | Chrome 158 filled the synthetic email and exact Rust-derived password on the Pixel 9 API 36 emulator. [Netflix signup](https://www.netflix.com/signup/regform) · [Netflix signup guide](https://help.netflix.com/en/node/112419) |
 
 The Stack Overflow signup smoke test used a separate disposable Study profile on
 the Pixel 9 API 36 emulator with Chrome 158. After protected unlock, both fields
@@ -282,7 +283,27 @@ qualification suite passed 17, and the Study APK built. Removing the signup
 hostname check in an isolated copy failed the alias-rejection regression. All
 eight mobile security gates and their fixture controls passed.
 
-The other 15 entries have no Chrome Autofill recipe, including the detection-only
+Netflix signup opens the public registration sequence. Continue through the
+plan and introductory screens in mobile Chrome until **Create a password to
+start your membership** shows blank email and password fields. UpSPA uses the
+browser study's 16–20 character policy with uppercase and lowercase letters
+and digits. The recipe requires the complete field-ID pair from the initial
+navigation or the reloaded page. The language selector is outside the
+credential form. Account submission, verification, and payment are separate
+participant actions.
+[Netflix signup](https://www.netflix.com/signup/regform)
+
+On the Pixel 9 API 36 emulator, a disposable Study installation filled both
+layouts with a synthetic email and the exact Rust-derived password. The
+language selection stayed untouched. Both runs left a pending record at
+`https://www.netflix.com` and cleared the credential fields after reloading.
+On the regular Study build, canceling protected signup left the reloaded form
+empty. The tests stopped before account submission or payment. Both Android
+app variants passed 224 JVM tests, the qualification suite passed 17, and all
+eight mobile security gates and their fixture controls passed. Removing the
+hostname check in an isolated copy failed the alias-rejection regression.
+
+The other 14 entries have no Chrome Autofill recipe, including the detection-only
 e-Devlet entry. Account settings and password changes still need coverage. Gmail,
 Spotify, Netflix, and WordPress.com require separate qualification of each
 sign-in step. On Netflix and WordPress.com, the username screen includes a

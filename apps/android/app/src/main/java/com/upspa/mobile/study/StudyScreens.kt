@@ -47,6 +47,8 @@ import com.upspa.mobile.autofill.INSTAGRAM_ORIGIN
 import com.upspa.mobile.autofill.INSTAGRAM_SIGNUP_MAX_PASSWORD_LENGTH
 import com.upspa.mobile.autofill.LINKEDIN_ORIGIN
 import com.upspa.mobile.autofill.N11_ORIGIN
+import com.upspa.mobile.autofill.NETFLIX_ORIGIN
+import com.upspa.mobile.autofill.NETFLIX_SIGNUP_MAX_PASSWORD_LENGTH
 import com.upspa.mobile.autofill.OVERLEAF_MAX_PASSWORD_LENGTH
 import com.upspa.mobile.autofill.OVERLEAF_ORIGIN
 import com.upspa.mobile.autofill.PROTON_ACCOUNT_ORIGIN
@@ -359,7 +361,7 @@ internal fun StudyAutofillUnlock(
     val proton = origin == PROTON_ACCOUNT_ORIGIN
     val emailOnly = origin in setOf(
         OVERLEAF_ORIGIN, BILETINIAL_ORIGIN, DR_ORIGIN, N11_ORIGIN, STACK_OVERFLOW_ORIGIN, LINKEDIN_ORIGIN, EBAY_ORIGIN,
-        INSTAGRAM_ORIGIN, FACEBOOK_ORIGIN,
+        INSTAGRAM_ORIGIN, FACEBOOK_ORIGIN, NETFLIX_ORIGIN,
     )
     val signupPolicy = when (origin) {
         PROTON_ACCOUNT_ORIGIN -> alphanumericStudyPolicy(20u)
@@ -370,6 +372,7 @@ internal fun StudyAutofillUnlock(
         FACEBOOK_ORIGIN -> alphanumericStudyPolicy(FACEBOOK_SIGNUP_MAX_PASSWORD_LENGTH.toUInt())
         INSTAGRAM_ORIGIN -> alphanumericStudyPolicy(INSTAGRAM_SIGNUP_MAX_PASSWORD_LENGTH.toUInt())
         N11_ORIGIN -> n11StudySignupPolicy
+        NETFLIX_ORIGIN -> alphanumericStudyPolicy(NETFLIX_SIGNUP_MAX_PASSWORD_LENGTH.toUInt())
         STACK_OVERFLOW_ORIGIN -> stackOverflowStudySignupPolicy
         STUDY_FIXTURE_ORIGIN -> fixturePolicy
         else -> null
