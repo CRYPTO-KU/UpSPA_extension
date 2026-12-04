@@ -143,6 +143,8 @@ interpreting route access as support for a participant credential task.
 For Facebook signup and sign-in, enable **Desktop site** in Chrome's menu and
 reopen the link. Follow the same steps for Instagram and LinkedIn signup.
 For Instagram sign-in, turn **Desktop site** off again.
+For Adobe signup, open Adobe from the website chooser and select **Create a
+free account** on the Acrobat page.
 
 For publisher apps, open **Vault → Add account → Find installed apps**. The picker can
 launch the approved Proton Mail, Zoom Workplace, Steam Mobile, Epic Games Store,

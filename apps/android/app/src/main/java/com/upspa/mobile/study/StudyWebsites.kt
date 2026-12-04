@@ -149,7 +149,7 @@ internal val studyWebsites = listOf(
         id = "adobe",
         label = "Adobe",
         loginUrl = "https://auth.services.adobe.com/en_US/deeplink.html#/signin",
-        signupUrl = "https://auth.services.adobe.com/en_US/deeplink.html#/register",
+        signupUrl = "https://acrobat.adobe.com/",
         passwordSettingsUrl = "https://account.adobe.com/security",
     ),
     StudyWebsite(

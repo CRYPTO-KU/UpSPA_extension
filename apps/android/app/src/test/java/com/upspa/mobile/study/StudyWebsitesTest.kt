@@ -69,7 +69,7 @@ class StudyWebsitesTest {
 
     @Test
     fun `launch keeps route fragments and registration query parameters`() {
-        assertEquals("https://auth.services.adobe.com/en_US/deeplink.html#/register", studyWebsiteUrl("adobe", SIGN_UP))
+        assertEquals("https://auth.services.adobe.com/en_US/deeplink.html#/signin", studyWebsiteUrl("adobe", SIGN_IN))
         assertEquals("https://biletinial.com/tr-tr/WebLogin/Register?lang=tr", studyWebsiteUrl("biletinial", SIGN_UP))
         assertEquals("https://account.box.com/signup/n/personal?tc=annual", studyWebsiteUrl("box", SIGN_UP))
         val amazonSignup = URI(checkNotNull(studyWebsiteUrl("amazon", SIGN_UP)))
@@ -78,6 +78,11 @@ class StudyWebsitesTest {
                 "&openid.mode=checkid_setup&openid.ns=http%3A%2F%2Fspecs.openid.net%2Fauth%2F2.0",
             amazonSignup.rawQuery,
         )
+    }
+
+    @Test
+    fun `Adobe signup opens the publisher entry with the verified account creation action`() {
+        assertEquals("https://acrobat.adobe.com/", studyWebsiteUrl("adobe", SIGN_UP))
     }
 
     @Test

@@ -16,11 +16,13 @@ actions, 26 have account settings actions, and one is detection-only. The signed
 fixture can also be opened from this screen.
 
 The route list preserves the browser registry's primary URLs, including the
-Amazon return parameters, the Adobe fragments, and the locale or plan parameters on
+Amazon return parameters, the Adobe sign-in fragment, and the locale or plan parameters on
 Biletinial and Box. LinkedIn's sign-in action opens the qualified publisher route
 at `/uas/connect/user-signin`, and Quora's opens its qualified `/login` route.
 GitHub's signup action opens `/login`, where participants choose **Create an
 account**. Direct loads of the signup URL did not consistently render the form.
+Adobe's signup action opens Acrobat on the web. Choose **Create a free account**
+to reach the Adobe Account signup form.
 Account settings actions can lead to sign-in,
 account overview, or security settings before the user reaches a password form.
 The app passes the URL to Chrome. Chrome chooses the destination after normal
@@ -172,6 +174,7 @@ Overleaf can reject common passwords and passwords similar to the email address.
 | n11 | Unnamed signup at `www.n11.com`. Matches the five observed controls and fills only the password. Enter the same email in UpSPA and the website during enrollment. | Chrome 158 offered protected signup and filled the exact Rust-derived synthetic password. [n11 signup](https://www.n11.com/uye-ol) |
 | eBay | Named `create-personal-account-with-email` at `signup.ebay.com`. Fills the email and new password. The name inputs and the hidden email suggestion receive no values. The enrolled origin is `https://signin.ebay.com`. | Chrome 158 offered protected signup and filled a synthetic record. UpSPA declined the initial identifier-only sign-in. [eBay signup](https://signup.ebay.com/pa/crte) · [eBay sign-in](https://signin.ebay.com/signin) |
 | Box | Unnamed personal signup at `account.box.com`. Requires the exact ordered full name, email, new password, and two hidden challenge controls. Only email and new password receive values. | Chrome 158 filled the synthetic email and exact Rust-derived password. Cancellation left the form blank and staged no account. [Box personal signup](https://account.box.com/signup/n/personal) |
+| Adobe | `Form-SignupIntroduction` at `auth.services.adobe.com`. Requires the observed email, hidden current-password auxiliary field, and new-password field, in that order. Only email and new password receive values. | Chrome 158 filled the synthetic email and exact Rust-derived password after **Create a free account** on Acrobat's web landing page. [Adobe Acrobat entry and account instructions](https://helpx.adobe.com/acrobat/web/get-set-up/access-the-app/access-acrobat-on-web.html) |
 | Quora | Explicitly unnamed sign-in at `www.quora.com`. Chrome reports one synthesized form containing `email` with `username` and `password` with `current-password`. | The normal Study build offered protected sign-in and a disposable QA installation filled both fields in Chrome 158. [Quora sign-in](https://www.quora.com/login) |
 | Reddit | Unnamed sign-in at `www.reddit.com`. Chrome reports the username and password from Reddit's web components together with two hidden one-time-code fields and a hidden reCAPTCHA textarea. Only the visible sign-in pair can receive values. | Chrome 158 on the Pixel 9 API 36 emulator offered protected unlock and filled a disposable QA record. [Reddit sign-in](https://www.reddit.com/login/) |
 | Steam | Unnamed sign-in at `store.steampowered.com`. Requires the observed Unicode identifiers Chrome uses for both the field ID and its Autofill name. | Chrome 158 filled a synthetic account name and the exact Rust-derived password after protected unlock. Cancellation left both fields blank. [Steam sign-in](https://store.steampowered.com/login/) |
@@ -358,7 +361,7 @@ app variants passed 224 JVM tests, the qualification suite passed 17, and all
 eight mobile security gates and their fixture controls passed. Removing the
 hostname check in an isolated copy failed the alias-rejection regression.
 
-The other 13 entries have no Chrome Autofill recipe, including the detection-only
+The other 12 entries have no Chrome Autofill recipe, including the detection-only
 e-Devlet entry. Account settings and password changes still need coverage. Gmail,
 Spotify, Netflix, and WordPress.com require separate qualification of each
 sign-in step. On Netflix and WordPress.com, the username screen includes a
@@ -432,13 +435,25 @@ reported an `appleid.apple.com` frame and no visible credential controls in
 the top-level document. The current Study verifier excludes framed forms.
 [Apple Account creation guide](https://support.apple.com/en-us/108647)
 
-Adobe documents a signup screen with email and password. The signed-out
-`account.adobe.com` entry on Chrome 158 redirected to the enrolled
-`auth.services.adobe.com` host. Both that entry and the configured `#/register`
-link exposed an email and a hidden current-password hint. The documented
-**Create an account** action was absent in these runs. Qualify the actual
-new-password form before enabling Adobe signup.
-[Adobe signup guide](https://helpx.adobe.com/account/individual/manage-your-account/create-adobe-account-email.html)
+Both the signed-out Adobe Account entry and the browser registry's direct
+`#/register` link reached the email-first sign-in form on Chrome 158, including
+in Desktop site mode. Acrobat's **Create a free account** action opened the
+signup form on the exact enrolled host `auth.services.adobe.com`. The action was
+available in mobile and Desktop site mode. The no-fill probe observed the
+ordered fields in one HTTPS form. The browser study's policy generates 16–20
+characters with uppercase and lowercase letters and digits. Adobe evaluates
+password strength during signup. Sign-in still needs a verified password step.
+[Adobe signup guide](https://helpx.adobe.com/account/individual/manage-your-account/create-adobe-account-email.html) · [Acrobat on the web](https://helpx.adobe.com/acrobat/web/get-set-up/access-the-app/access-acrobat-on-web.html)
+
+On the Pixel 9 API 36 emulator, the Study vault's Adobe signup action opened
+Acrobat in Chrome 158. The protected flow filled a synthetic email and the
+exact Rust-derived password, left the hidden field unchanged and staged one
+confirmable record at `https://auth.services.adobe.com`. A separate cancellation
+check left the form and vault blank. Both tests ended before submission. The
+hostname regression detected a removed Adobe host check in an isolated source
+copy. The standard Study APK built, both Android app variants passed 234 JVM
+tests each, the qualification suite passed 20, and all eight mobile security
+gates passed with their fixture controls.
 
 On Chrome 158 in the Pixel 9 API 36 emulator, Quora's **Sign up with email**
 opened name and email fields. The separate `/login` form still showed the
@@ -446,9 +461,11 @@ qualified email and current-password fields. Both `www.reddit.com/register/`
 and the Old Reddit registration entry displayed email first and kept the
 verification code, username, and new-password inputs hidden. Reddit documents
 email verification before password creation. Asana's public signup page showed
-one editable email field in the signup form. These checks ended with all fields
-blank. The new-password step for each site still needs qualification.
-[Quora email signup](https://www.quora.com/) · [Reddit signup guide](https://support.reddithelp.com/hc/en-us/articles/360060420092-How-do-I-sign-up-for-a-Reddit-account) · [Asana signup](https://asana.com/create-account)
+one editable email field in the signup form. Zoom's Desktop site sign-in exposed
+the email step and kept the password hidden. Its Desktop site signup exposed the
+birth year field. These checks ended with all fields blank. The later password
+steps still need qualification.
+[Quora email signup](https://www.quora.com/) · [Reddit signup guide](https://support.reddithelp.com/hc/en-us/articles/360060420092-How-do-I-sign-up-for-a-Reddit-account) · [Asana signup](https://asana.com/create-account) · [Zoom signup guidance](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0061316)
 
 Box's personal signup link redirected on the same host to
 `https://account.box.com/signup/personal`. Stock Chrome 158 reported the three

@@ -62,6 +62,7 @@ internal fun matchChromeStudyForm(
 ): VerifiedChromeStudyRecipe? {
     if (host != OVERLEAF_HOST) {
         return matchAdditionalChromeStudySignIn(host, formName, fields)
+            ?: matchAdobeStudySignUp(host, formName, fields)
             ?: matchStackOverflowStudySignUp(host, formName, fields)
             ?: matchBiletinialStudySignUp(host, formName, fields)
             ?: matchBoxStudySignUp(host, formName, fields)
