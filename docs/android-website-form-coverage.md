@@ -93,10 +93,11 @@ uses the Android Autofill service. [Credential Manager caller origin](https://de
 
 ## Allowlisted form recipes
 
-The recipe catalog contains two Overleaf form candidates. The listed routes are
-preflight entry points. Chrome matching uses the named form and ordered fields
-from the same form node. Both forms share the exact enrolled origin
-`https://www.overleaf.com`.
+Chrome matches the named form and ordered controls from the same form node.
+The listed routes are preflight entry points. Each recipe uses the site's exact
+enrolled origin for the account record and credential derivation.
+
+### Overleaf
 
 | Preflight route | Chrome form name | First field `(id, name, type, hint)` | Second field `(id, name, type, hint)` |
 | --- | --- | --- | --- |
@@ -111,15 +112,25 @@ the website form and confirms creation in UpSPA after the site accepts it.
 Overleaf can reject common passwords and passwords similar to the email address.
 [Overleaf sign-in](https://www.overleaf.com/login) · [Overleaf signup](https://www.overleaf.com/register) · [Overleaf login options](https://docs.overleaf.com/accounts-and-security/email-address-and-login-options/login-options)
 
-The other 27 entries have no Chrome Autofill recipe. This includes the 26 entries
-with Chrome navigation links and the detection-only e-Devlet entry. Account settings
-and password changes remain outside the Chrome Autofill checkpoint for every site. D&R's public login and
-signup use different password identifiers within pages that include both forms.
-Its HTML omits the password autocomplete role. Stack Overflow's sign-in omits
-the identifier autocomplete role. Gmail and Spotify need separate qualification
-of each step, including any changes of origin. [D&R sign-in](https://www.dr.com.tr/login) · [D&R signup](https://www.dr.com.tr/uyeol) · [Stack Overflow sign-in](https://stackoverflow.com/users/login)
+### Additional study forms
 
-Device qualification is pending. For each candidate, record the Android version,
+| Site | Implemented recipes | Evidence |
+| --- | --- | --- |
+| Biletinial | `frmLogin` and `frmRegister` at `biletinial.com`. Signup requires the expected profile controls and fills only email and both new-password fields. The signup policy generates 16–20 uppercase and lowercase letters. | Both public forms offered the protected entry in Chrome 158. [Biletinial sign-in](https://biletinial.com/tr-tr/WebLogin) · [Biletinial signup](https://biletinial.com/tr-tr/WebLogin/Register?lang=tr) |
+| Stack Overflow | `login-form` at `stackoverflow.com`. Matches the exact email field and current-password field. | The public sign-in offered the protected entry in Chrome 158. Signup is still needed for local enrollment. [Stack Overflow sign-in](https://stackoverflow.com/users/login) |
+| D&R | Named `login` and explicitly unnamed signup at `www.dr.com.tr`. Matches exact ordered fields and the optional invisible auxiliary input. Signup fills only email and new password. | Public form structure observed on Chrome 158. [D&R sign-in](https://www.dr.com.tr/login) · [D&R signup](https://www.dr.com.tr/uyeol) |
+| GitHub | Explicitly unnamed sign-in at `github.com`. Matches the username and current-password selectors and allows the optional trailing challenge input only when it is explicitly hidden. | Publisher HTML and JVM checks. Signup and live form qualification are pending. [GitHub sign-in](https://github.com/login) |
+
+D&R's research configuration permits six characters. Its Android signup policy
+uses 8–16 characters with lowercase letters and digits, the subset supported by
+the maintained encoder and the site. The recorded policy and exact enrolled
+origin determine password derivation for the new Android account.
+
+The other 23 entries have no Chrome Autofill recipe, including the detection-only
+e-Devlet entry. Account settings and password changes still need coverage. Gmail and Spotify
+need separate qualification of each step, including any changes of origin.
+
+For each candidate, record the Android version,
 Chrome version and exact form observed on the study device. Check wrong or missing
 host evidence, unexpected fields, focus loss, cancellation and expiry. Use a
 disposable account and manual form submission to verify generated signup and saved
@@ -142,10 +153,26 @@ removing Chrome's signer check failed the signer regression. Removing the exact
 field comparison failed three tests covering password role, field identity, and
 input shape. The valid sign-in and signup remained accepted in the field control.
 
-The updated Study APK installed over the existing build and its main activity
-launched on the Pixel 9 emulator. Its installed Chrome was `133.0.6943.137` and
-its APK signer matched the pinned release certificate. Overleaf end-to-end
-Autofill remains unverified until a supported Chrome build is available.
+The Pixel 9 API 36 emulator was updated from Chrome `133.0.6943.137` to
+`158.0.8127.107` through Google Play. The installed APK's current signer matched
+the pinned release certificate. Chrome's third-party mode reported
+`HTTPS_HOST_ONLY` and the expected login and signup field pairs on the public
+Overleaf forms. The Study diagnostic build traced a rejection to Chrome's
+`maxlength="-1"` value. Chromium sends that value for a field without an
+explicit maximum. The provider accepts that sentinel and continues checking all
+positive limits against the recipe. [Chromium renderer](https://chromium.googlesource.com/chromium/src/+/refs/tags/158.0.8127.107/components/autofill/content/renderer/form_autofill_util.cc#1776) · [Chromium Android serialization](https://chromium.googlesource.com/chromium/src/+/refs/tags/158.0.8127.107/components/android_autofill/browser/java/src/org/chromium/components/autofill/FormData.java#132)
+
+The fixed Study build offered the protected entry on Overleaf sign-in. A separate
+Study QA installation with the same fix used a disposable profile to unlock on
+the live signup page and fill both fields. A read-only browser check confirmed
+the synthetic email and a password of the expected length. The page stayed
+unsubmitted, and both fields were reset after verification. End-to-end account
+creation and website authentication are still pending.
+
+The updated debug and Study JVM suites passed 138 tests each. The qualification
+suite passed 12 tests. Both the Study and qualification APKs built. In an
+isolated copy, removing the Chrome length-sentinel handling caused the new
+regression to fail. The mobile gates and their fixture controls passed.
 
 On the Pixel 9 API 36 emulator, a disposable UpSPA profile reached the chooser
 through the vault. Searching for e-Devlet showed the detection-only entry without
@@ -161,7 +188,7 @@ authenticated paths still need review. [Stack Overflow account settings guidance
 
 ```bash
 # Set fixture_cert_sha256 as described by the study facilitator guide.
-./apps/android/gradlew -p apps/android :app:testDebugUnitTest :app:testStudyUnitTest :app:assembleStudy "-PupspaStudyFixtureCertSha256=$fixture_cert_sha256" --offline --no-daemon
+./apps/android/gradlew -p apps/android :app:testDebugUnitTest :app:testStudyUnitTest :app:assembleStudy :fixtures:testQualificationUnitTest :fixtures:assembleQualification "-PupspaStudyFixtureCertSha256=$fixture_cert_sha256" --offline --no-daemon --console=plain
 python3 tools/security-gates/run_gates.py .
 python3 tools/security-gates/test_negative_fixtures.py
 python3 tools/security-gates/test_positive_fixtures.py

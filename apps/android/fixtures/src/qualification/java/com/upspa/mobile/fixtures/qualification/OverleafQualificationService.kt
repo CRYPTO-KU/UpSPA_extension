@@ -18,8 +18,7 @@ class OverleafQualificationService : AutofillService() {
             val structure = request.fillContexts.lastOrNull()?.structure ?: return
             val report = when (structure.activityComponent?.packageName) {
                 CHROME_PACKAGE -> inspect(structure, signal)
-                ZOOM_QUALIFICATION_PACKAGE -> inspectNativeQualification(structure, signal)
-                else -> null
+                else -> inspectNativeQualification(structure, signal, packageManager)
             }
             if (report != null && !signal.isCanceled) Log.i(TAG, report)
         } catch (_: RuntimeException) {

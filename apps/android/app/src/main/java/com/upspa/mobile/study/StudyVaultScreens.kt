@@ -159,7 +159,7 @@ private fun WebsiteDirectory(
 
     if (website == null) {
         VaultHeading("Choose a website")
-        VaultDescription("Website links open in Chrome. Overleaf sign-in and signup have UpSPA Autofill integration.")
+        VaultDescription("Website links open in Chrome. UpSPA offers Autofill on verified forms.")
         VaultSearch("Find a website", search) { search = it }
         VaultTextButton("Open study fixture", {
             launchError = if (onOpenFixture()) null else "The study fixture is unavailable."
@@ -189,11 +189,7 @@ private fun WebsiteDirectory(
         if (website.detectionOnly) {
             VaultDescription("This website is detection-only in the study.")
         } else {
-            if (website.id == "overleaf") {
-                VaultDescription("Sign-in and signup require Chrome 135 or later with UpSPA selected for Autofill.")
-            } else {
-                VaultDescription("Chrome links are available for this website. Autofill has yet to be qualified.")
-            }
+            VaultDescription("Website Autofill requires Chrome 135 or later with UpSPA selected as the provider.")
             val actions = listOf(
                 StudyWebsiteAction.SIGN_UP,
                 StudyWebsiteAction.SIGN_IN,

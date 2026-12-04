@@ -40,8 +40,8 @@ class ChromeStudyAutofillTest {
 
     @Test
     fun `ambiguous or hidden addressable fields are rejected`() {
-        assertNull(matchFocusedChromeStudyForm(root().copy(visibleAndEnabled = false)))
-        assertNull(matchFocusedChromeStudyForm(withPassword(password.copy(visibleAndEnabled = false))))
+        assertNull(matchFocusedChromeStudyForm(root().copy(visible = false)))
+        assertNull(matchFocusedChromeStudyForm(withPassword(password.copy(visible = false))))
         assertNull(matchFocusedChromeStudyForm(withPassword(password.copy(id = email.id))))
         assertNull(matchFocusedChromeStudyForm(withPassword(password.copy(focused = true))))
         assertNull(matchFocusedChromeStudyForm(ChromeStudyNode(children = listOf(login, email))))
@@ -63,6 +63,18 @@ class ChromeStudyAutofillTest {
         assertNull(matchFocusedChromeStudyForm(withPassword(short)))
         val enough = password.copy(attributes = password.attributes + ("maxlength" to "20"))
         assertNotNull(matchFocusedChromeStudyForm(withPassword(enough)))
+    }
+
+    @Test
+    fun `Chrome signed no-limit sentinel permits an otherwise exact form`() {
+        val unbounded = listOf(email, password).map { field ->
+            field.copy(attributes = field.attributes + ("maxlength" to "-1"))
+        }
+        assertNotNull(matchFocusedChromeStudyForm(root(login.copy(children = unbounded))))
+        for (invalid in listOf("-2", "0", "unknown")) {
+            val field = password.copy(attributes = password.attributes + ("maxlength" to invalid))
+            assertNull(matchFocusedChromeStudyForm(withPassword(field)))
+        }
     }
 
     @Test
@@ -95,6 +107,6 @@ class ChromeStudyAutofillTest {
         attributes = listOf("name" to key, "id" to key, "type" to key),
         hints = listOf(hint),
         id = key,
-        textInput = true,
+        autofillType = View.AUTOFILL_TYPE_TEXT,
     )
 }

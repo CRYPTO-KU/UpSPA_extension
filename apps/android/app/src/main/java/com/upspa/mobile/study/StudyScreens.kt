@@ -37,12 +37,16 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.upspa.mobile.autofill.BILETINIAL_ORIGIN
+import com.upspa.mobile.autofill.DR_ORIGIN
 import com.upspa.mobile.autofill.OVERLEAF_MAX_PASSWORD_LENGTH
 import com.upspa.mobile.autofill.OVERLEAF_ORIGIN
 import com.upspa.mobile.autofill.PROTON_ACCOUNT_ORIGIN
 import com.upspa.mobile.autofill.STUDY_FIXTURE_LABEL
 import com.upspa.mobile.autofill.STUDY_FIXTURE_ORIGIN
 import com.upspa.mobile.autofill.StudyFillPurpose
+import com.upspa.mobile.autofill.biletinialStudySignupPolicy
+import com.upspa.mobile.autofill.drStudySignupPolicy
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -340,10 +344,12 @@ internal fun StudyAutofillUnlock(
     val signup = purpose == StudyFillPurpose.SIGN_UP
     val form = if (signup) StudyFormV1.SIGN_UP else StudyFormV1.SIGN_IN
     val proton = origin == PROTON_ACCOUNT_ORIGIN
-    val overleaf = origin == OVERLEAF_ORIGIN
+    val emailOnly = origin in setOf(OVERLEAF_ORIGIN, BILETINIAL_ORIGIN, DR_ORIGIN)
     val signupPolicy = when (origin) {
         PROTON_ACCOUNT_ORIGIN -> alphanumericStudyPolicy(20u)
         OVERLEAF_ORIGIN -> alphanumericStudyPolicy(OVERLEAF_MAX_PASSWORD_LENGTH.toUInt())
+        BILETINIAL_ORIGIN -> biletinialStudySignupPolicy
+        DR_ORIGIN -> drStudySignupPolicy
         STUDY_FIXTURE_ORIGIN -> fixturePolicy
         else -> null
     }
@@ -397,7 +403,7 @@ internal fun StudyAutofillUnlock(
                 StudySheetCancel(onCancel)
                 return@content
             }
-            SignupDetails(work.busy, signupPolicy, emailOnly = overleaf) { accountId, important ->
+            SignupDetails(work.busy, signupPolicy, emailOnly = emailOnly) { accountId, important ->
                 if (!mayProceed()) {
                     onCancel()
                 } else {
@@ -482,11 +488,12 @@ private fun SignupDetails(
         Subheading("Password settings")
         Text(accountId)
         Text(if (important) "Important" else "Low Priority")
-        val characterTypes = if (policy.requireSymbol) {
-            "uppercase and lowercase letters, numbers, and symbols"
-        } else {
-            "uppercase and lowercase letters and numbers"
-        }
+        val characterTypes = listOfNotNull(
+            "uppercase letters".takeIf { policy.requireUpper },
+            "lowercase letters".takeIf { policy.requireLower },
+            "numbers".takeIf { policy.requireDigit },
+            "symbols".takeIf { policy.requireSymbol },
+        ).joinToString(", ")
         Text("${policy.minLen}–${policy.maxLen} characters using $characterTypes.")
         if (policy.requireSymbol) Text("Allowed symbols are ${policy.allowedSymbols}. Spaces are excluded.")
         Text("After UpSPA fills the form, submit it yourself. Confirm success in the UpSPA vault to save the account.")

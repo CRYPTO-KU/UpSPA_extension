@@ -1,0 +1,48 @@
+package com.upspa.mobile.autofill
+
+private data class SignInRecipe(
+    val origin: String,
+    val formName: String,
+    val fields: List<ChromeFormField>,
+    val minimumPasswordCapacity: Long,
+)
+
+private val signInRecipes = mapOf(
+    // https://stackoverflow.com/users/login uses a form id and a current-password hint.
+    "stackoverflow.com" to SignInRecipe(
+        origin = "https://stackoverflow.com",
+        formName = "login-form",
+        fields = listOf(
+            ChromeFormField("email", "email", "email", emptyList()),
+            ChromeFormField("password", "password", "password", listOf("current-password")),
+        ),
+        minimumPasswordCapacity = 20,
+    ),
+    // https://biletinial.com/tr-tr/WebLogin identifies the fields by exact names and types.
+    // Chrome emits an empty id attribute when this email input has no DOM id.
+    "biletinial.com" to SignInRecipe(
+        origin = "https://biletinial.com",
+        formName = "frmLogin",
+        fields = listOf(
+            ChromeFormField("", "UserName", "email", emptyList()),
+            ChromeFormField("inpPassword", "inpPassword", "password", emptyList()),
+        ),
+        minimumPasswordCapacity = 24,
+    ),
+)
+
+/** Matches only complete candidate sign-in forms. Browser and request checks remain in the caller. */
+internal fun matchAdditionalChromeStudySignIn(
+    host: String,
+    formName: String?,
+    fields: List<ChromeFormField>,
+): VerifiedChromeStudyRecipe? {
+    val recipe = signInRecipes[host] ?: return null
+    if (formName != recipe.formName || fields.map { it.copy(maxLength = null) } != recipe.fields) return null
+    val password = fields[1]
+    if ((password.maxLength ?: Long.MAX_VALUE) < recipe.minimumPasswordCapacity) return null
+    return VerifiedChromeStudyRecipe(
+        StudyDestination(recipe.origin, StudyFillPurpose.SIGN_IN),
+        listOf(FieldClassifier.Role.EMAIL, FieldClassifier.Role.PASSWORD_CURRENT),
+    )
+}

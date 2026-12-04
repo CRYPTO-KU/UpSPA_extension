@@ -1,11 +1,16 @@
 package com.upspa.mobile.autofill
 
+import android.view.View
+
 internal data class ChromeFormField(
     val id: String?,
     val name: String?,
     val type: String?,
     val hints: List<String>,
     val maxLength: Long? = null,
+    val platformType: Int = View.AUTOFILL_TYPE_TEXT,
+    val eligible: Boolean = true,
+    val explicitlyHidden: Boolean = false,
 )
 
 /** A structural recipe match. The caller establishes the browser and destination identity. */
@@ -55,7 +60,12 @@ internal fun matchChromeStudyForm(
     formName: String?,
     fields: List<ChromeFormField>,
 ): VerifiedChromeStudyRecipe? {
-    if (host != OVERLEAF_HOST) return null
+    if (host != OVERLEAF_HOST) {
+        return matchAdditionalChromeStudySignIn(host, formName, fields)
+            ?: matchBiletinialStudySignUp(host, formName, fields)
+            ?: matchDrStudyForm(host, formName, fields)
+            ?: matchGitHubStudySignIn(host, formName, fields)
+    }
     val recipe = overleafForms.singleOrNull { it.name == formName } ?: return null
     if (fields.map { it.copy(maxLength = null) } != recipe.fields.map { it.first }) return null
     val shortPasswordField = fields.any { field ->

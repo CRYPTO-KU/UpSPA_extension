@@ -73,9 +73,10 @@ internal data class ChromeStudyNode<Id : Any>(
     val attributes: List<Pair<String, String>> = emptyList(),
     val hints: List<String> = emptyList(),
     val id: Id? = null,
-    val textInput: Boolean = false,
+    val autofillType: Int = View.AUTOFILL_TYPE_NONE,
     val focused: Boolean = false,
-    val visibleAndEnabled: Boolean = true,
+    val visible: Boolean = true,
+    val enabled: Boolean = true,
     val importance: Int = View.IMPORTANT_FOR_AUTOFILL_AUTO,
     val children: List<ChromeStudyNode<Id>> = emptyList(),
 )
@@ -93,9 +94,10 @@ private fun AssistStructure.ViewNode.chromeStudySnapshot(): ChromeStudyNode<Auto
         },
         hints = autofillHints.orEmpty().map { it.orEmpty() },
         id = autofillId,
-        textInput = autofillType == View.AUTOFILL_TYPE_TEXT,
+        autofillType = autofillType,
         focused = isFocused,
-        visibleAndEnabled = isEnabled && visibility == View.VISIBLE,
+        visible = visibility == View.VISIBLE,
+        enabled = isEnabled,
         importance = importantForAutofill,
         children = (0 until childCount).map { getChildAt(it).chromeStudySnapshot() },
     )
@@ -113,7 +115,7 @@ internal fun <Id : Any> matchFocusedChromeStudyForm(root: ChromeStudyNode<Id>): 
     val forms = mutableListOf<FocusedChromeStudyForm<Id>>()
     var focusedHtmlInputs = 0
     fun visit(node: ChromeStudyNode<Id>, ancestors: List<ChromeStudyNode<Id>>, usable: Boolean) {
-        val nodeUsable = usable && node.visibleAndEnabled && node.tag != "frame" && node.tag != "iframe" &&
+        val nodeUsable = usable && node.visible && node.enabled && node.tag != "frame" && node.tag != "iframe" &&
             node.importance != View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS &&
             node.importance != View.IMPORTANT_FOR_AUTOFILL_YES_EXCLUDE_DESCENDANTS
         if (node.tag == "input" && node.focused) focusedHtmlInputs += 1
@@ -140,10 +142,8 @@ private fun <Id : Any> matchChromeFormNode(
     val inputs = form.children
     if (inputs.count { it.focused } != 1) return null
     val ids = inputs.map { input ->
-        if (input.tag != "input" || input.host != host || input.scheme != "https" || !input.textInput ||
-            !input.visibleAndEnabled || input.children.isNotEmpty() ||
-            input.importance == View.IMPORTANT_FOR_AUTOFILL_NO ||
-            input.importance == View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+        if (input.tag != "input" || input.host != host || input.scheme != "https" || input.children.isNotEmpty() ||
+            (input.autofillType != View.AUTOFILL_TYPE_TEXT && input.autofillType != View.AUTOFILL_TYPE_LIST)
         ) return null
         input.id ?: return null
     }
@@ -153,14 +153,31 @@ private fun <Id : Any> matchChromeFormNode(
         val byName = attributes.toMap()
         if (byName.size != attributes.size) return null
         val visibility = byName["visibility"]
-        if (visibility != null && visibility != "visible") return null
+        if (visibility != null && visibility != "visible" && visibility != "invisible") return null
         val autocomplete = byName["autocomplete"]
         if (autocomplete != null && input.hints != listOf(autocomplete)) return null
-        val maxLength = byName["maxlength"]?.let { value ->
+        // Chromium passes the renderer's unsigned no-limit sentinel through a Java int.
+        val maxLength = byName["maxlength"]?.takeUnless { it == "-1" }?.let { value ->
             value.toLongOrNull()?.takeIf { it > 0 } ?: return null
         }
-        ChromeFormField(byName["id"], byName["name"], byName["type"], input.hints, maxLength)
+        val explicitlyHidden = !input.visible && visibility != "visible"
+        val eligible = input.visible && input.enabled && visibility != "invisible" &&
+            input.importance != View.IMPORTANT_FOR_AUTOFILL_NO &&
+            input.importance != View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+        ChromeFormField(
+            byName["id"], byName["name"], byName["type"], input.hints, maxLength,
+            platformType = input.autofillType, eligible = eligible, explicitlyHidden = explicitlyHidden,
+        )
     }
     val recipe = matchChromeStudyForm(host, name, metadata) ?: return null
+    for (index in inputs.indices) {
+        val role = recipe.fieldRoles[index]
+        val field = metadata[index]
+        if (role == FieldClassifier.Role.UNKNOWN) {
+            if (inputs[index].focused) return null
+        } else if (!field.eligible || field.platformType != View.AUTOFILL_TYPE_TEXT) {
+            return null
+        }
+    }
     return FocusedChromeStudyForm(host, name, ids, recipe)
 }

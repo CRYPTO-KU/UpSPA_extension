@@ -135,7 +135,7 @@ recipes. The publisher directory lists the remaining app channels for qualificat
 | Surface | Build scope | Physical phone result |
 | --- | --- | --- |
 | Signed native signup and sign-in fixtures | Two exact native activities with a pinned signing certificate, signed metadata for `https://study-fixture.upspa.invalid`, and an exact field allowlist. The fixture simulates site verification with salted PBKDF2 verifiers. The alias is a local test identity. | Pending |
-| Chrome single-step forms | Overleaf sign-in and signup recipes are implemented. Select UpSPA in Android Autofill, then choose **Autofill using another service** in stock Chrome 135 or later. The Study path checks Chrome's signer, HTTPS hostname and exact fields. Android leaves port and URL path unavailable. | Pending on Chrome 135 or later |
+| Chrome single-step forms | Select UpSPA in Android Autofill, then choose **Autofill using another service** in stock Chrome 135 or later. The Study path checks Chrome's signer, HTTPS hostname and form fields. See the [website coverage](android-website-form-coverage.md#allowlisted-form-recipes) for the current recipes and emulator checks. | Pending |
 | Chrome two-step forms | Disabled. Google/Gmail is a browser-study candidate. A qualifying implementation must bind both steps independently to fresh requests, preserve the enrolled identity and recover account selection safely. | Pending |
 | Exact import and refresh | Disabled by the Rust participant-build gate. Review the boundary below before enabling either task. | Pending review and device verification |
 

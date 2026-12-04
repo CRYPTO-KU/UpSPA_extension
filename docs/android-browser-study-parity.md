@@ -12,7 +12,7 @@ and the live pilot in `docs/USER_STUDY.md`.
 | --- | --- |
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
-| Study websites | The Study vault opens the configured routes in Chrome. Overleaf sign-in and signup have exact form recipes under the approved HTTPS hostname policy. Device qualification requires Chrome 135 or later. [Website form coverage and verification](android-website-form-coverage.md) |
+| Study websites | The Study vault opens the configured routes in Chrome. Overleaf, Biletinial, and D&R have sign-in and signup recipes. Stack Overflow and GitHub have sign-in recipes. Device checks use Chrome 135 or later. [Website form coverage and verification](android-website-form-coverage.md) |
 | Official Android apps | One app has native Autofill recipes. The Study vault can open four verified app releases, including Proton Mail, and lists publisher distribution channels for 25 services. See [native app coverage](#native-app-coverage). |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
@@ -254,11 +254,14 @@ or a matching field hint is also diagnostic evidence and must go through an inde
 qualified identity path before credential release. Keep callback absence separate from
 missing form or origin fields in a received callback.
 
-For Zoom native preflight, use the same metadata probe with the verified Zoom APK.
-Open Zoom's signed-out sign-in without a real email or password and focus the relevant
-field. The probe reports allowlisted activity and resource names, structural input
-types, and whether any node carries web metadata. It reads no field values and returns
-an empty Autofill response. Restore the previous Android Autofill service after the check.
+For native preflight, use the same metadata probe with the official Zoom, Spotify,
+or Instagram APK. Open signed-out sign-in and focus the relevant blank field.
+The probe reports structural input metadata and whether the activity contains web
+nodes. For Spotify and Instagram, it checks the current installed signer against
+the publisher's credential-sharing statement and validates identifiers against
+the installed APK's resources. Every request returns an empty Autofill response.
+Restore the previous Android Autofill service after the check.
+[Spotify association](https://accounts.spotify.com/.well-known/assetlinks.json) · [Instagram association](https://www.instagram.com/.well-known/assetlinks.json)
 
 The connected Pixel 9 API 36 emulator still had Chrome `133.0.6943.137` on 2026-12-03.
 The public page check used that emulator. Probe delivery on a supported Chrome build
