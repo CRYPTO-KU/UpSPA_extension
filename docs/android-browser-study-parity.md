@@ -137,6 +137,18 @@ statements at the applicable enrolled origins. WordPress and Jetpack still
 need installed signer, version, and form evidence.
 [Steam association](https://store.steampowered.com/.well-known/assetlinks.json) · [GitHub association](https://github.com/.well-known/assetlinks.json) · [Asana association](https://app.asana.com/.well-known/assetlinks.json) · [Facebook association](https://www.facebook.com/.well-known/assetlinks.json) · [Instagram association](https://www.instagram.com/.well-known/assetlinks.json) · [Spotify association](https://accounts.spotify.com/.well-known/assetlinks.json) · [Dropbox association](https://www.dropbox.com/.well-known/assetlinks.json) · [WordPress association](https://wordpress.com/.well-known/assetlinks.json)
 
+### Epic Games Store browser handoff
+
+On the Pixel 9 API 36 emulator, **Get started** in the pinned Epic Games Store
+release `1.7.6 (50115)` opened a Custom Tab owned by stock Chrome 158. It
+rendered `https://www.epicgames.com/id/login` with an editable email input and
+an offscreen password input. The password input was outside the viewport and
+could not be selected. Epic documents a separate password step after the
+participant enters their email. The test stopped on the blank initial screen.
+Epic Games Store remains launch-only in UpSPA until the later password request
+can be verified against the selected account.
+[Epic Android sign-in guidance](https://www.epicgames.com/help/c-32735058/c-34235392/how-do-i-troubleshoot-android-login-issues-a23245414) · [Epic account sign-in](https://www.epicgames.com/help/c-45487929/c-40721840/a26578797)
+
 ### eBay and Amazon Shopping preflight
 
 The exact enrolled origins, `https://signin.ebay.com` and `https://www.amazon.com`,
