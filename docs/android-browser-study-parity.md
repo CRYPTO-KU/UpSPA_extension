@@ -106,6 +106,14 @@ services. It has 29 publisher links because some services have multiple products
 distribution channels. Apple Account, Overleaf, and Stack Overflow have no current
 Android app in the roster. e-Devlet is detection-only and has no directory actions.
 
+Apple documents Apple Account sign-in in the Android versions of Apple Music
+and Apple TV. The Study roster covers iCloud through its website. Direct
+HTTPS requests found no verified credential-sharing relation for them. The
+Account and former Apple ID endpoints returned HTTP 403, the `idmsa.apple.com`
+and iCloud endpoints returned HTTP 404, and the Apple Music and TV endpoints
+published link handling only.
+[Apple Account sign-in guidance](https://support.apple.com/en-us/111001) · [Apple Music association](https://music.apple.com/.well-known/assetlinks.json) · [Apple TV association](https://tv.apple.com/.well-known/assetlinks.json)
+
 | Capability | Services |
 | --- | --- |
 | Native Autofill on the approved release | Proton Mail 7.12.4 (19338) for signup and sign-in, Reddit 2026.48.1 (2648030) for sign-in, LinkedIn 4.1.1280 (218800) for sign-in, and Facebook 589.0.0.103.55 (707827228) for sign-in. See the [Proton Mail](#proton-mail-in-the-study-app), [Reddit](#reddit-play-release), [LinkedIn](#linkedin-play-release), and [Facebook](#facebook-play-release) verification notes. |

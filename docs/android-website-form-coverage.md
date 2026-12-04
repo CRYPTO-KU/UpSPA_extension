@@ -445,6 +445,20 @@ The **Sign In** action on iCloud opened an `idmsa.apple.com` frame. The Apple
 TV activation page exposed only an activation code field.
 [Apple Account creation guide](https://support.apple.com/en-us/108647) · [iCloud](https://www.icloud.com/) · [Apple TV activation](https://activate.apple.com/)
 
+On the Pixel 9 API 36 emulator, tapping the blank signup email field gave the
+no-fill probe one Chrome form node with HTTPS host `account.apple.com` and
+12 direct field nodes with HTTPS host `appleid.apple.com`. The embedded form
+contains email, new password and confirmation alongside name, date of birth,
+country, phone and CAPTCHA controls. Chrome reported the controls in the same
+order as the browser's `create` form, with generated IDs on the text inputs
+and dropdowns. Chromium serializes the form URL's origin and the individual
+field origins separately. The regular Study provider declined the Apple
+request under its same-host check and offered Autofill on the Overleaf
+control. The no-fill probe also observed Overleaf before and after the Apple
+checks. Apple sign-in still needs a confirmed focus and Autofill callback on
+its own form.
+[Chromium form origin serialization](https://chromium.googlesource.com/chromium/src/+/main/components/android_autofill/browser/form_data_android_bridge_impl.cc) · [Chromium field origin serialization](https://chromium.googlesource.com/chromium/src/+/main/components/android_autofill/browser/form_field_data_android_bridge_impl.cc)
+
 Both the signed-out Adobe Account entry and the browser registry's direct
 `#/register` link reached the email-first sign-in form on Chrome 158, including
 in Desktop site mode. Acrobat's **Create a free account** action opened the
