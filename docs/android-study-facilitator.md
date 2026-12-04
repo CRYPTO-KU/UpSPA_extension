@@ -140,6 +140,8 @@ account evidence. [Android Autofill client state](https://developer.android.com/
 The website chooser opens the browser-study routes in Chrome. See the
 [website form coverage and verification](android-website-form-coverage.md) before
 interpreting route access as support for a participant credential task.
+For Instagram and LinkedIn signup, enable **Desktop site** in Chrome's menu and
+reopen the signup link. For Instagram sign-in, turn **Desktop site** off again.
 
 For publisher apps, open **Vault → Add account → Find installed apps**. The picker can
 launch the approved Proton Mail, Zoom Workplace, Steam Mobile, Epic Games Store,

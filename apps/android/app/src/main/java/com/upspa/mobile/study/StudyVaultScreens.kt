@@ -205,8 +205,11 @@ private fun WebsiteDirectory(
                         }
                     })
                     Uri.parse(url).host?.let { VaultDescription(it) }
-                    if (website.id == "linkedin" && action == StudyWebsiteAction.SIGN_UP) {
-                        VaultDescription("Turn on Desktop site in Chrome to show the email and password together.")
+                    if (website.signupRequiresDesktop && action == StudyWebsiteAction.SIGN_UP) {
+                        VaultDescription("Turn on Desktop site in Chrome, then open signup again.")
+                    }
+                    if (website.id == "instagram" && action == StudyWebsiteAction.SIGN_IN) {
+                        VaultDescription("Turn off Desktop site in Chrome for Instagram sign-in.")
                     }
                 }
             }

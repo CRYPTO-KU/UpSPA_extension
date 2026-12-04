@@ -19,6 +19,7 @@ internal data class StudyWebsite(
     val signupUrl: String? = null,
     val passwordSettingsUrl: String? = null,
     val detectionOnly: Boolean = false,
+    val signupRequiresDesktop: Boolean = false,
 ) {
     fun urlFor(action: StudyWebsiteAction): String? {
         if (detectionOnly) return null
@@ -62,6 +63,7 @@ internal val studyWebsites = listOf(
         loginUrl = "https://www.instagram.com/accounts/login/",
         signupUrl = "https://www.instagram.com/accounts/emailsignup/",
         passwordSettingsUrl = "https://www.instagram.com/accounts/password/change/",
+        signupRequiresDesktop = true,
     ),
     StudyWebsite(
         id = "overleaf",
@@ -76,6 +78,7 @@ internal val studyWebsites = listOf(
         loginUrl = "https://www.linkedin.com/uas/connect/user-signin",
         signupUrl = "https://www.linkedin.com/signup",
         passwordSettingsUrl = "https://www.linkedin.com/psettings/change-password",
+        signupRequiresDesktop = true,
     ),
     StudyWebsite(
         id = "github",

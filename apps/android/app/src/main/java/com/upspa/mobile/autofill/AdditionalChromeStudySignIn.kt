@@ -42,7 +42,7 @@ private val signInRecipes = mapOf(
     ),
     // Chrome groups Instagram's two standalone login controls into one unnamed form.
     "www.instagram.com" to SignInRecipe(
-        origin = "https://www.instagram.com",
+        origin = INSTAGRAM_ORIGIN,
         formName = "",
         fields = listOf(
             ChromeFormField("", "username", "text", listOf("on")),

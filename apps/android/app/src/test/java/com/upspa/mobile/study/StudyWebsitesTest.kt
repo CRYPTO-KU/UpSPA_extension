@@ -85,4 +85,12 @@ class StudyWebsitesTest {
         assertEquals("https://www.linkedin.com/uas/connect/user-signin", studyWebsiteUrl("linkedin", SIGN_IN))
         assertEquals("https://www.linkedin.com/signup", studyWebsiteUrl("linkedin", SIGN_UP))
     }
+
+    @Test
+    fun `desktop signup guidance is limited to qualified desktop routes`() {
+        assertEquals(
+            setOf("instagram", "linkedin"),
+            studyWebsites.filter { it.signupRequiresDesktop }.map { it.id }.toSet(),
+        )
+    }
 }

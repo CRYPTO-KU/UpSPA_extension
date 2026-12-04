@@ -130,7 +130,7 @@ Overleaf can reject common passwords and passwords similar to the email address.
 | Quora | Explicitly unnamed sign-in at `www.quora.com`. Chrome reports one synthesized form containing `email` with `username` and `password` with `current-password`. | The normal Study build offered protected sign-in and a disposable QA installation filled both fields in Chrome 158. [Quora sign-in](https://www.quora.com/login) |
 | Reddit | Unnamed sign-in at `www.reddit.com`. Chrome reports the username and password from Reddit's web components together with two hidden one-time-code fields and a hidden reCAPTCHA textarea. Only the visible sign-in pair can receive values. | Chrome 158 on the Pixel 9 API 36 emulator offered protected unlock and filled a disposable QA record. [Reddit sign-in](https://www.reddit.com/login/) |
 | Steam | Unnamed sign-in at `store.steampowered.com`. Requires the observed Unicode identifiers Chrome uses for both the field ID and its Autofill name. | The public sign-in offered the protected entry in Chrome 158. [Steam sign-in](https://store.steampowered.com/login/) |
-| Instagram | Unnamed sign-in at `www.instagram.com`. Chrome groups the standalone `username` and `password` inputs into one form. Both controls have an empty HTML ID and the `on` Autofill hint. | Chrome 158 opened protected sign-in and filled a disposable saved record. [Instagram sign-in](https://www.instagram.com/accounts/login/) |
+| Instagram | Unnamed sign-in and signup at `www.instagram.com`. Mobile sign-in groups the standalone `username` and `password` inputs, both with an empty HTML ID and the `on` hint. Desktop site signup matches one of two exact ordered field sets and fills only the email and new password. | Chrome 158 filled both forms using the same disposable record. Both passwords matched the Rust derivation. [Instagram sign-in](https://www.instagram.com/accounts/login/) · [Instagram signup](https://www.instagram.com/accounts/emailsignup/) |
 
 The Stack Overflow signup smoke test used a separate disposable Study profile on
 the Pixel 9 API 36 emulator with Chrome 158. After protected unlock, both fields
@@ -238,10 +238,29 @@ fields in a synthesized Chrome 158 form. The regular Study build offered
 protected sign-in for `www.instagram.com`. A separate QA profile filled the
 synthetic account identifier and the exact Rust-derived password. Reloading
 cleared both controls. The test submitted no form and used a locally seeded
-record. Instagram signup and authentication with a live account still need
-verification. Both Android app suites passed 211 tests. A scratch change
+record. Both Android app suites passed 211 tests at this checkpoint. A scratch change
 that ignored the hidden-password check failed the new regression.
 [Instagram sign-in](https://www.instagram.com/accounts/login/)
+
+Instagram opens an identifier-only signup step in mobile Chrome. On the signup
+site, turn on **Desktop site** in Chrome and reopen the signup link. Chrome groups
+email, new password, full name, username and the language selector in one unnamed
+form. The recipe requires the complete ordered group and recognizes two observed
+sets of field IDs. UpSPA fills the email and generated password and stages a
+record at `https://www.instagram.com` for confirmation after signup. The
+participant supplies their full name and username and can change the language.
+Turn **Desktop site** off before using the mobile sign-in recipe.
+[Instagram signup](https://www.instagram.com/accounts/emailsignup/)
+
+On the Pixel 9 API 36 emulator, a disposable Study build filled the synthetic
+email and exact Rust-derived password in Chrome 158. Name, username and the
+language selection stayed untouched. After confirming the pending record
+locally, the same record filled the mobile sign-in. Reloading cleared each
+form. The test submitted neither form. Website account creation and live
+authentication still need verification. The debug and Study suites passed 215
+JVM tests each, the qualification suite passed 17, and the Study APK built.
+Removing the exact-host check in an isolated copy failed the alias-rejection
+test. All eight mobile security gates passed with their fixture controls.
 
 The other 16 entries have no Chrome Autofill recipe, including the detection-only
 e-Devlet entry. Account settings and password changes still need coverage. Gmail,
