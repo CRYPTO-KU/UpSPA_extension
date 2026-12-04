@@ -158,6 +158,17 @@ request returned no HTTP response. These results refer to the exact enrolled
 origins and do not establish the behavior of another origin or release.
 [Netflix statement](https://www.netflix.com/.well-known/assetlinks.json) · [Google Accounts statement](https://accounts.google.com/.well-known/assetlinks.json) · [Biletinial statement](https://biletinial.com/.well-known/assetlinks.json)
 
+### Android Credential Manager check
+
+On the Pixel 9 API 36 emulator, an enabled disposable password provider received
+and answered the control app's framework request before and after the device
+checks. Quora's signed-out path opened Google Play services' assisted sign-in
+activity. Dropbox opened its Google credential chooser and then its **Log in**
+tab. The probe received no third-party password callback on either tested path.
+The checks stopped before entering an identifier or choosing a Google account.
+The original provider selections were restored and the probe was removed.
+[Android credential-provider guide](https://developer.android.com/identity/sign-in/credential-provider) · [Android migration from Smart Lock for Passwords](https://developer.android.com/identity/sign-in/smart-lock-migration)
+
 ### Epic Games Store browser handoff
 
 On the Pixel 9 API 36 emulator, **Get started** in the pinned Epic Games Store
@@ -198,7 +209,9 @@ credential-sharing and link-handling statements for `com.box.android`.
 The statement names signer
 `5e6e4b828299ca01d7a492211fcc88fa68050baaa25a50ea69596fd2a3e6b366`.
 Google Play stopped the attempted installation on the Pixel 9 emulator at
-the storage prompt. The installed signer, release, and blank sign-in
+the storage prompt. A later attempt with about 510 MB free on the 6 GiB data
+partition reached the same prompt and stopped before cleanup. The installed
+signer, release, and blank sign-in
 structure still need qualification. Box documents Chrome Custom Tabs
 for mobile sign-in, so the runtime check must establish which activity
 actually owns the password fields and which origin it reports.

@@ -368,14 +368,19 @@ UpSPA declines both initial forms. [Netflix sign-in guide](https://help.netflix.
 
 The alternate WordPress.com `/wp-login.php` redirected to the same identifier
 step at `/log-in`. The `/start` link in the publisher's signup guide opened a
-form with only a visible email field in stock Chrome 158. Both password steps
+form with only a visible email field in stock Chrome 158. The browser study's
+alternate `/setup/onboarding/user` also showed only an editable email field.
+Both password steps
 still need device evidence. [WordPress.com signup guide](https://wordpress.com/support/create-multiple-websites/#sign-up-to-wordpress-com)
 
 On the Pixel 9 API 36 emulator, stock Chrome 158 redirected Proton's documented
 `/signin` entry to `/login`. The blank `loginForm` exposed one editable
 username in mobile and Desktop site modes. The later password step still needs
 qualification. The Chrome session exposed no signup fields at GitHub's `/signup`
-route and showed a browser error document at Discord's `/login`.
+route and showed a browser error document at Discord's `/login`. A later check
+on the same emulator reached Chrome's certificate error page for both the
+Discord homepage and `/app`. A host-side HTTPS check also failed certificate
+validation. The device checks stopped at those errors.
 [Proton sign-in guidance](https://proton.me/support/device-data-recovery) · [GitHub signup](https://github.com/signup) · [Discord sign-in](https://discord.com/login)
 
 Stock Chrome 158 reported one `account-form` when the blank Proton signup
@@ -455,13 +460,18 @@ qualification suite passed 20, and the 45 Rust mobile FFI tests passed. The
 Study APK built. Removing the host check or weakening the digit requirement
 in isolated copies caused the corresponding regression tests to fail.
 
-Amazon's configured registration
-route rendered the `signIn` form with a visible identifier and a hidden
-password hint. After hydration, Dropbox's registration page showed one email
+Amazon's configured registration route rendered the `signIn` form with a
+visible identifier and a hidden password hint. Direct loads of `/ap/signin`
+and `/ap/register` exposed no editable credential fields in the same emulator.
+eBay's `/signin` and the legacy `/ws/eBayISAPI.dll?SignIn` both used `signin-form`
+with a visible `userid` control and a hidden `pass` control. The genuine password
+step still needs qualification. [Amazon sign-in guidance](https://digprjsurvey.amazon.com/csad/help/node/GAM5QWMWMTFCHEQT) · [eBay sign-in guide](https://www.ebay.com/help/account/signing-account/signing-account?id=4189) · [eBay legacy sign-in guidance](https://www.edp.ebay.com/support/knowledge-base/1350)
+
+After hydration, Dropbox's registration page showed one email
 input in mobile and Desktop site modes, with a generated field ID, the name
 `susi_email`, and the `username webauthn` hints. The blank check stopped at
 that step.
-[Amazon sign-in guidance](https://digprjsurvey.amazon.com/csad/help/node/GAM5QWMWMTFCHEQT) · [Dropbox registration](https://www.dropbox.com/register) · [Dropbox signup guide](https://help.dropbox.com/account-access/create-account)
+[Dropbox registration](https://www.dropbox.com/register) · [Dropbox signup guide](https://help.dropbox.com/account-access/create-account)
 
 For each candidate, record the Android version,
 Chrome version and exact form observed on the study device. Check wrong or missing
