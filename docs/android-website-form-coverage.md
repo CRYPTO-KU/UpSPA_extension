@@ -95,6 +95,40 @@ caller. The Chromium password option inspected in this stage explicitly selects
 Google Password Manager. Third-party Autofill for the HTML forms in this study
 uses the Android Autofill service. [Credential Manager caller origin](https://developer.android.com/reference/androidx/credentials/provider/CallingAppInfo#getOrigin(java.lang.String)) · [Chromium provider selection](https://chromium.googlesource.com/chromium/src/+/9111d58693afac79a99b87a92387c11a56bb47b0/components/webauthn/android/java/src/org/chromium/components/webauthn/CredManHelper.java)
 
+### Staged sign-in evidence in Chrome
+
+On the Pixel 9 API 36 emulator with stock Chrome 158, a disposable loopback
+fixture compared the password-step `FillRequest` with a fixed synthetic
+account marker. Android reported the visible and hidden text inputs, but
+their returned values did not match the page-provided marker. A text label
+and an `input` of type `hidden` were omitted from the form structure.
+[Android Autofill service guidance](https://developer.android.com/reference/android/service/autofill/AutofillService)
+
+A separate loopback test Autofilled a synthetic identifier on the first step
+and moved to the password field on the same page. All second requests carried
+the first response's client state.
+
+| What the page did to the identifier | Same Autofill field ID | Exact Autofilled value returned |
+| --- | --- | --- |
+| Retained the input | Yes | Yes |
+| Made the same input read-only | Yes | Yes |
+| Hid the same text input | Yes | Yes |
+| Replaced the input with a new one containing the same value | No | No |
+| Edited the value in the same input | Yes | No |
+
+The protected Android handoff returned the same two field IDs and the same
+identifier value in the first three cases. The disposable activity canceled
+each handoff without returning a dataset. The fixture withheld the protected
+offer when the identifier was replaced or edited.
+
+This isolates Android's account evidence from website identity. The fixture
+used HTTP loopback and the Android Study website rules still require HTTPS.
+Each live staged form needs its own two-request capture. Qualify the exact
+host, form, and fields, and verify the same account at the password request
+and protected handoff. Check an edited or replaced account field as a
+rejection case. Keep the opaque continuation bound to the first request and
+the saved account version.
+
 ## Allowlisted form recipes
 
 Chrome matches the named form and ordered controls from the same form node.
