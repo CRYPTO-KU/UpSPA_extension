@@ -37,6 +37,16 @@ class StudyAppDiscoveryTest {
         "com.epicgames.portal.ui.MainActivity", launchOnly = true,
     )
     private val epicStoreSigner = "67699a6b3d315dee51536a67b4f1c6e7e2175f984b096bc2976e512d22940871"
+    private val spotifyApp = StudyAppCandidate(
+        "Spotify", "https://accounts.spotify.com", "com.spotify.music", "com.spotify.music.MainActivity",
+        launchOnly = true,
+    )
+    private val spotifySigner = "6505b181933344f93893d586e399b94616183f04349cb572a9e81a3335e28ffd"
+    private val instagramApp = StudyAppCandidate(
+        "Instagram", "https://www.instagram.com", "com.instagram.android", "com.instagram.android.activity.MainTabActivity",
+        launchOnly = true,
+    )
+    private val instagramSigner = "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014"
 
     @Test
     fun `the pinned fixture lists its verified origin and direct launcher`() {
@@ -104,6 +114,8 @@ class StudyAppDiscoveryTest {
             Triple(zoomApp, 6702050L, zoomSigner),
             Triple(steamApp, 10928360L, steamSigner),
             Triple(epicStoreApp, 50115L, epicStoreSigner),
+            Triple(spotifyApp, 148916405L, spotifySigner),
+            Triple(instagramApp, 386314341L, instagramSigner),
         )
         for ((app, version, pinnedSigner) in releases) {
             val packageName = app.launcherPackage
@@ -113,6 +125,37 @@ class StudyAppDiscoveryTest {
             assertNull(installedPinnedStudyLauncher(packageName, version, signer) { true })
             assertNull(installedPinnedStudyLauncher(packageName, version, pinnedSigner) { false })
         }
+    }
+
+    @Test
+    fun `Spotify and Instagram require the examined exported alias and its exact target`() {
+        val targets = mapOf(
+            spotifyApp to "com.spotify.music.SpotifyMainActivity",
+            instagramApp to "com.instagram.mainactivity.InstagramMainActivity",
+        )
+        for ((app, expectedTarget) in targets) {
+            fun matches(
+                className: String = app.launcherClass,
+                alias: String? = expectedTarget,
+                enabled: Boolean = true,
+                exported: Boolean = true,
+            ) = matchesStudyLauncher(app, app.launcherPackage, className, alias, enabled, exported)
+
+            assertTrue(matches())
+            assertFalse(matches(className = expectedTarget))
+            assertFalse(matches(alias = null))
+            assertFalse(matches(alias = "${app.launcherPackage}.OtherActivity"))
+            assertFalse(matches(enabled = false))
+            assertFalse(matches(exported = false))
+        }
+    }
+
+    @Test
+    fun `Instagram launcher discovery rejects the legacy signer`() {
+        val legacy = "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+        assertNull(installedPinnedStudyLauncher(instagramApp.launcherPackage, 386314341L, legacy) {
+            error("The legacy signing identity must skip launch lookup")
+        })
     }
 
     @Test

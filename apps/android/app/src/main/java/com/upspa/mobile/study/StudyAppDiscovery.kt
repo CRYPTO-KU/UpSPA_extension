@@ -44,6 +44,7 @@ private data class PinnedStudyLauncher(
     val app: StudyAppCandidate,
     val version: Long,
     val signer: String,
+    val aliasTarget: String? = null,
 )
 
 // These identities authorize opening the publisher launchers. Autofill verifies its own destinations.
@@ -72,12 +73,30 @@ private val pinnedLaunchers = listOf(
         50115L,
         "67699a6b3d315dee51536a67b4f1c6e7e2175f984b096bc2976e512d22940871",
     ),
+    PinnedStudyLauncher(
+        StudyAppCandidate(
+            "Spotify", "https://accounts.spotify.com", "com.spotify.music",
+            "com.spotify.music.MainActivity", launchOnly = true,
+        ),
+        148916405L,
+        "6505b181933344f93893d586e399b94616183f04349cb572a9e81a3335e28ffd",
+        aliasTarget = "com.spotify.music.SpotifyMainActivity",
+    ),
+    PinnedStudyLauncher(
+        StudyAppCandidate(
+            "Instagram", "https://www.instagram.com", "com.instagram.android",
+            "com.instagram.android.activity.MainTabActivity", launchOnly = true,
+        ),
+        386314341L,
+        "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+        aliasTarget = "com.instagram.mainactivity.InstagramMainActivity",
+    ),
 ).associateBy { it.app.launcherPackage }
 
 private val launcherAliases = mapOf(
     fixture to null,
     protonMail to "$PROTON_MAIL_PACKAGE.MainActivity",
-) + pinnedLaunchers.values.associate { it.app to null }
+) + pinnedLaunchers.values.associate { it.app to it.aliasTarget }
 
 /** Checks only explicitly approved packages and leaves the profile untouched. */
 @Suppress("DEPRECATION")

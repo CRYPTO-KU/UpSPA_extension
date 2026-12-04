@@ -31,7 +31,11 @@ internal data class StudyAndroidService(
 internal val studyAndroidServices = listOf(
     androidService("google", playRelease("Gmail", "com.google.android.gm")),
     androidService("facebook", playRelease("Facebook", "com.facebook.katana")),
-    androidService("instagram", playRelease("Instagram", "com.instagram.android")),
+    androidService(
+        "instagram",
+        playRelease("Instagram", "com.instagram.android"),
+        status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
+    ),
     androidService("linkedin", playRelease("LinkedIn", "com.linkedin.android")),
     androidService("github", playRelease("GitHub", "com.github.android")),
     androidService("n11", playRelease("n11", "com.dmall.mfandroid")),
@@ -56,7 +60,11 @@ internal val studyAndroidServices = listOf(
         playRelease("Adobe Acrobat Reader", "com.adobe.reader"),
         playRelease("Adobe Express", "com.adobe.spark.post"),
     ),
-    androidService("spotify", playRelease("Spotify", "com.spotify.music")),
+    androidService(
+        "spotify",
+        playRelease("Spotify", "com.spotify.music"),
+        status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
+    ),
     androidService("netflix", playRelease("Netflix", "com.netflix.mediaclient")),
     androidService("amazon", playRelease("Amazon Shopping", "com.amazon.mShop.android.shopping")),
     androidService("ebay", playRelease("eBay", "com.ebay.mobile")),

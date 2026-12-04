@@ -88,7 +88,7 @@ qualification. The installed APK signer and delivery surfaces still need device 
 
 | Origin | Published result | Consequence |
 | --- | --- | --- |
-| `https://accounts.spotify.com` and `https://www.spotify.com` | Both list `get_login_creds` for `com.spotify.music` with the same certificate digest. | First native candidate for installed-signer and form checks. Review the origin relationship before mapping signup and login. [Login origin statement](https://accounts.spotify.com/.well-known/assetlinks.json) · [Signup origin statement](https://www.spotify.com/.well-known/assetlinks.json) |
+| `https://accounts.spotify.com` and `https://www.spotify.com` | Both list `get_login_creds` for `com.spotify.music` with the same certificate digest. | The tested Play APK matches the published signer. A staged native sign-in recipe still needs account binding and password-step evidence. [Login origin statement](https://accounts.spotify.com/.well-known/assetlinks.json) · [Signup origin statement](https://www.spotify.com/.well-known/assetlinks.json) |
 | `https://www.dr.com.tr` | Lists `handle_all_urls` for `tr.com.dr.android`. | Browser pilot candidate. The published relation permits link handling. [D&R statement](https://www.dr.com.tr/.well-known/assetlinks.json) |
 | `https://accounts.google.com` | Returns no direct password-sharing statement for the Gmail Android package. | Qualify the surface Android actually uses for Google account sign-in. [Google Accounts statement](https://accounts.google.com/.well-known/assetlinks.json) |
 | `https://www.overleaf.com` | The DAL endpoint returned HTTP 404. | Start with the website. [Overleaf mobile guidance](https://www.overleaf.com/learn/how-to/Can_I_use_Overleaf_on_an_iPad_or_other_mobile_devices%3F) |
@@ -105,13 +105,13 @@ Android app in the roster. e-Devlet is detection-only and has no directory actio
 | Capability | Services |
 | --- | --- |
 | Native Autofill on the approved release | Proton Mail 7.12.4 (19338). See [Proton Mail in the Study app](#proton-mail-in-the-study-app). |
-| Verified launcher on an approved release | Zoom Workplace 7.2.5.45052 (6702050), Steam Mobile 3.10.11 (10928360), and Epic Games Store 1.7.6 (50115). |
-| Publisher listings | The other 20 services link to their publisher distributions. |
+| Verified launcher on an approved release | Zoom Workplace 7.2.5.45052 (6702050), Steam Mobile 3.10.11 (10928360), Epic Games Store 1.7.6 (50115), Spotify 9.2.4.2659 (148916405), and Instagram 457.0.0.55.73 (386314341). |
+| Publisher listings | The other 18 services link to their publisher distributions. |
 | Detection only | Turkey e-Devlet. |
 
 The launcher checks the exact installed package, version, current publisher
 certificate, and enabled exported component before opening and sends no account
-data. Each pinned APK was obtained from its first-party download and checked
+data. The APKs came from first-party downloads or Google Play and were checked
 with the Android SDK. Epic Games Store uses `com.epicgames.portal`, which is a
 separate distribution from the Epic Games Play package.
 [Zoom installers](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0060407) · [Steam Mobile](https://store.steampowered.com/mobile/?show=steamapp) · [Epic Games Store on Android](https://store.epicgames.com/mobile/android)
@@ -127,10 +127,41 @@ account selected in the identifier step.
 
 Steam, GitHub and Asana publish link-handling associations at the enrolled
 origins. The Epic Games origin rejected the anonymous association request.
-Facebook, Instagram, Spotify, Dropbox, WordPress and Jetpack publish
-credential-sharing statements at the applicable enrolled origins. These apps
+Facebook, Instagram, Spotify, Dropbox, WordPress and Jetpack publish credential-sharing
+statements at the applicable enrolled origins. Facebook, Dropbox, WordPress and Jetpack
 still need installed signer, version, and form evidence.
 [Steam association](https://store.steampowered.com/.well-known/assetlinks.json) · [GitHub association](https://github.com/.well-known/assetlinks.json) · [Asana association](https://app.asana.com/.well-known/assetlinks.json) · [Facebook association](https://www.facebook.com/.well-known/assetlinks.json) · [Instagram association](https://www.instagram.com/.well-known/assetlinks.json) · [Spotify association](https://accounts.spotify.com/.well-known/assetlinks.json) · [Dropbox association](https://www.dropbox.com/.well-known/assetlinks.json) · [WordPress association](https://wordpress.com/.well-known/assetlinks.json)
+
+### Spotify and Instagram Play releases
+
+On 2026-12-04, Google Play installed both releases on the Pixel 9 API 36 emulator.
+The Android SDK verified both base APKs and their exported launcher aliases. Android
+resolved both aliases and opened their publisher screens. The launcher pins below
+use the single current signer on the tested Android version.
+
+A temporary instrumentation harness also ran the Study app's discovery code
+on that emulator and returned both Play releases as launch-only.
+
+| App | Package | Launcher alias → target | SHA-256 of current signer |
+| --- | --- | --- | --- |
+| Spotify | `com.spotify.music` | `com.spotify.music.MainActivity` → `com.spotify.music.SpotifyMainActivity` | `6505b181933344f93893d586e399b94616183f04349cb572a9e81a3335e28ffd` |
+| Instagram | `com.instagram.android` | `com.instagram.android.activity.MainTabActivity` → `com.instagram.mainactivity.InstagramMainActivity` | `3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014` |
+
+- Spotify's `com.spotify.login.loginflowimpl.LoginActivity` exposed a single blank,
+  focused field with the `emailAddress` hint and no web metadata. The accessibility
+  tree reported `username_text`, which the probe could not match to an installed
+  compiled resource identifier. The password step requires a separate observation
+  and evidence tying it to the selected account. [Spotify Play listing](https://play.google.com/store/apps/details?id=com.spotify.music) · [Spotify credential association](https://accounts.spotify.com/.well-known/assetlinks.json)
+- Instagram's blank login exposed a text input with `emailAddress` and one focused
+  password input with a `password` hint and one other hint category. Android's
+  Autofill callback identified `com.instagram.modal.ModalActivity`, with no web
+  metadata or compiled field IDs. Both Instagram and Facebook publish credential
+  associations for the Instagram package and signer. The generic modal and fields
+  leave the account origin unresolved. The APK's legacy signer for
+  Android API 32 and earlier was outside this device check. [Instagram Play listing](https://play.google.com/store/apps/details?id=com.instagram.android) · [Instagram credential association](https://www.instagram.com/.well-known/assetlinks.json) · [Facebook credential association](https://www.facebook.com/.well-known/assetlinks.json) · [Meta Account rollout](https://about.fb.com/news/2026/04/meta-account/)
+
+The probe received these callbacks with empty inputs and returned empty responses.
+The emulator's Study Autofill provider was restored afterward.
 
 ### Directory and launcher verification
 
@@ -142,13 +173,19 @@ python3 tools/security-gates/test_negative_fixtures.py
 python3 tools/security-gates/test_positive_fixtures.py
 ```
 
-Both Android app suites passed 118 tests and the qualification suite passed nine.
+The previous directory checkpoint passed 118 tests per Android app suite and nine
+tests in the qualification suite.
 The Study and qualification APKs built. All eight mobile gates and fixture controls
 passed on a tracked-source copy. On the emulator, a temporary instrumentation
 harness ran the Study discovery code and found all four verified packages.
 Android opened the Zoom, Steam and Epic launcher activities. Isolated mutations
 of the pinned signer and the directory's service-to-publisher check each caused the
 expected regression to fail. The emulator's previous Autofill provider was restored.
+
+The Spotify and Instagram launcher update passed 140 tests in each Android app
+suite. The Study APK built with visibility limited to the two added package names.
+Removing the alias-target check in an isolated copy caused the expected regression
+failure. All eight mobile security gates and their fixture controls passed.
 
 ## Proton Mail in the Study app
 
@@ -157,7 +194,6 @@ In the Study vault, open **Add account → Find installed apps** to launch the a
 Discovery checks the installed certificate and exact exported launcher alias again when the
 participant taps **Open Proton Mail**. The launcher stays available after a Proton account is
 saved. The installed `7.12.4` package and launcher were confirmed on the Pixel 9 emulator.
-Spotify was absent, so its installed signer and native form remain unverified.
 The Proton integration applies to the official version `7.12.4 (19338)`. It checks the
 Android-reported package, current APK signer and exact native activity. The login form
 must expose an identifier and a current password. The separate signup password screen

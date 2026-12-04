@@ -30,7 +30,7 @@ class StudyAndroidAppsTest {
             studyAndroidServices.filter { it.status == StudyAndroidAppStatus.DETECTION_ONLY }.map { it.id },
         )
         assertEquals(
-            setOf("zoom", "steam", "epicgames"),
+            setOf("zoom", "steam", "epicgames", "spotify", "instagram"),
             studyAndroidServices.filter { it.status == StudyAndroidAppStatus.VERIFIED_LAUNCHER }.map { it.id }.toSet(),
         )
     }

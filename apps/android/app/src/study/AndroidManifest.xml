@@ -9,6 +9,8 @@
         <package android:name="us.zoom.videomeetings" />
         <package android:name="com.valvesoftware.android.steam.community" />
         <package android:name="com.epicgames.portal" />
+        <package android:name="com.spotify.music" />
+        <package android:name="com.instagram.android" />
         <package android:name="com.android.chrome" />
     </queries>
     <application

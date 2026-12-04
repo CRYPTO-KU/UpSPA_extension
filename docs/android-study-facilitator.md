@@ -127,8 +127,8 @@ The website chooser opens the browser-study routes in Chrome. See the
 interpreting route access as support for a participant credential task.
 
 For publisher apps, open **Vault → Add account → Find installed apps**. The picker can
-launch the approved Proton Mail, Zoom Workplace, Steam Mobile, and Epic Games Store
-releases when installed. Proton Mail is the only official app with native Autofill
+launch the approved Proton Mail, Zoom Workplace, Steam Mobile, Epic Games Store,
+Spotify, and Instagram releases when installed. Proton Mail is the only official app with native Autofill
 recipes. The publisher directory lists the remaining app channels for qualification.
 [Native app coverage](android-browser-study-parity.md#native-app-coverage)
 
