@@ -222,6 +222,14 @@ password input even though the user enters a password later. Chrome 158 reported
 the WordPress.com password as invisible and the Netflix password as eligible.
 UpSPA declines both initial forms. [Netflix sign-in guide](https://help.netflix.com/en/node/311830241325668) · [WordPress.com sign-in guide](https://wordpress.com/support/log-in-to-wordpress-com/)
 
+On the Pixel 9 API 36 emulator, stock Chrome 158 redirected Proton's documented
+`/signin` entry to `/login`. The blank `loginForm` exposed one editable
+username and no password field. The later password step still needs
+qualification. The Chrome session exposed no signup fields at GitHub's
+`/signup` route and showed a browser error document at Discord's `/login`.
+Neither observation qualifies a website form.
+[Proton sign-in guidance](https://proton.me/support/device-data-recovery) · [GitHub signup](https://github.com/signup) · [Discord sign-in](https://discord.com/login)
+
 For each candidate, record the Android version,
 Chrome version and exact form observed on the study device. Check wrong or missing
 host evidence, unexpected fields, focus loss, cancellation and expiry. Use a
