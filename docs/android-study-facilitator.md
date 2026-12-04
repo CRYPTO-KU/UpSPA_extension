@@ -148,7 +148,10 @@ For publisher apps, open **Vault → Add account → Find installed apps**. The 
 launch the approved Proton Mail, Zoom Workplace, Steam Mobile, Epic Games Store,
 Spotify, Instagram, Dropbox, Reddit, LinkedIn, Facebook, Quora, GitHub, n11,
 D&R, and Biletinial releases when installed. GitHub.com sign-in from GitHub
-Mobile uses a Chrome Custom Tab.
+Mobile uses a Chrome Custom Tab. To create an account, select GitHub under
+**Verified installed apps**, choose **Open signup in Chrome**, then choose
+**Create an account** on GitHub's sign-in page. After signup, reopen GitHub
+Mobile and choose **Sign in to GitHub.com**.
 Proton Mail has native signup and sign-in recipes. Reddit, LinkedIn, and Facebook
 have native password sign-in recipes for enrolled records. The publisher directory
 lists the remaining app channels for qualification.

@@ -435,6 +435,22 @@ form and did not exercise GitHub authentication or authorization. Enterprise
 accounts and native GitHub credential fields are outside this qualification.
 [GitHub Mobile documentation](https://docs.github.com/en/get-started/using-github/github-mobile)
 
+The app's signed-out Custom Tab did not expose GitHub's public signup link.
+The verified installed GitHub card in UpSPA Study now offers **Open signup in
+Chrome**. It opens the standard GitHub sign-in page, where **Create an account**
+leads to the qualified signup form. After creating and confirming the account,
+return to GitHub Mobile and sign in through its Chrome tab.
+[GitHub's public sign-in page](https://github.com/login)
+
+On the Pixel 9 API 36 emulator with Chrome 158, that directory action reached
+signup. Canceling left the form blank and the disposable vault empty. A fresh
+request filled the synthetic email and exact Rust-derived password and staged
+one confirmable account at `https://github.com`. The test ended before form
+submission. The standard Study APK built, 231 JVM tests passed in each app
+variant, and 20 qualification tests passed. The new directory regression
+failed when the signup action was disabled in an isolated copy. All eight
+mobile security gates and their controls passed.
+
 Device instrumentation found the exact launcher through Study discovery and
 opened it through the normal launch function. Each Android app JVM suite passed
 208 tests and the qualification suite passed 13. An isolated change that accepted
@@ -633,7 +649,8 @@ candidate form. [GitHub signup route](https://github.com/signup?source=login)
 The qualification APK preserved the Overleaf `LOGIN_SAME_FORM` observation
 on the Pixel 9 API 36 emulator with Chrome 158. Its 17 JVM tests passed.
 Removing the Chrome signer requirement in a scratch copy failed the GitHub
-probe regression. A live GitHub signup callback remains pending.
+probe regression. A follow-up captured the live GitHub signup callback and
+verified a protected synthetic fill. [GitHub signup device results](android-website-form-coverage.md#additional-study-forms)
 
 For [Proton sign-in](https://account.proton.me/login), use the same probe and
 filtered log. Confirm the `candidate=proton-sign-in` entry when you focus the

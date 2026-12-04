@@ -82,7 +82,7 @@ internal fun StudyVaultScreen(
             onFindApps = { page = VaultPage.Apps },
             onBack = dismissPage,
         )
-        VaultPage.Apps -> InstalledApps(apps, exactRecordsEnabled, onOpenApp, onImport, dismissPage)
+        VaultPage.Apps -> InstalledApps(apps, exactRecordsEnabled, onOpenApp, onOpenWebsite, onImport, dismissPage)
         VaultPage.Websites -> WebsiteDirectory(onOpenWebsite, onOpenFixture, dismissPage)
         VaultPage.Vault -> {
             Row(
@@ -299,6 +299,7 @@ private fun InstalledApps(
     apps: List<StudyAppCandidate>,
     exactRecordsEnabled: Boolean,
     onOpenApp: (StudyAppCandidate) -> Unit,
+    onOpenWebsite: (String, StudyWebsiteAction) -> Boolean,
     onImport: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -324,15 +325,23 @@ private fun InstalledApps(
                 VaultDescription("Saving an existing password is disabled in this study build.")
             }
         } else {
-            val opensChromeSignIn = directory.any { entry ->
-                entry.status == StudyAndroidAppStatus.CHROME_SIGN_IN &&
-                    entry.releases.any { it.id == installed.launcherPackage }
+            val installedService = directory.singleOrNull { entry ->
+                entry.releases.any { it.id == installed.launcherPackage }
             }
             when {
-                opensChromeSignIn -> VaultDescription("Use UpSPA when this app opens its sign-in page in Chrome.")
+                installedService?.status == StudyAndroidAppStatus.CHROME_SIGN_IN ->
+                    VaultDescription("Use UpSPA when this app opens its sign-in page in Chrome.")
                 installed.launchOnly -> VaultDescription("This release can be opened. Autofill qualification is pending.")
             }
             VaultButton("Open ${installed.label}", { onOpenApp(installed) })
+            if (installedService?.offerWebsiteSignup == true) {
+                var signupLaunchFailed by remember(installed) { mutableStateOf(false) }
+                VaultDescription("Choose Create an account when Chrome opens ${installed.label}.")
+                VaultTextButton("Open signup in Chrome", {
+                    signupLaunchFailed = !onOpenWebsite(installedService.id, StudyWebsiteAction.SIGN_UP)
+                })
+                if (signupLaunchFailed) VaultLaunchError("Chrome could not open the signup page.")
+            }
         }
         VaultTextButton("Back to Android apps", backToApps)
     } else if (service != null) {

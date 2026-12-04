@@ -40,6 +40,15 @@ class StudyAndroidAppsTest {
     }
 
     @Test
+    fun `GitHub offers its qualified Chrome signup from the installed app directory`() {
+        val service = studyAndroidServices.single { it.offerWebsiteSignup }
+        assertEquals("github", service.id)
+        assertEquals(StudyAndroidAppStatus.CHROME_SIGN_IN, service.status)
+        assertEquals("com.github.android", service.releases.single().id)
+        assertEquals("https://github.com/login", studyWebsiteUrl(service.id, StudyWebsiteAction.SIGN_UP))
+    }
+
+    @Test
     fun `services with multiple products or channels keep their separate publisher links`() {
         val multiReleaseServices = studyAndroidServices.filter { it.releases.size > 1 }
         val expectedReleases = mapOf(

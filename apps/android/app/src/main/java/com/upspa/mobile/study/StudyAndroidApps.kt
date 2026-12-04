@@ -29,6 +29,7 @@ internal data class StudyAndroidService(
     val label: String,
     val status: StudyAndroidAppStatus,
     val releases: List<StudyAndroidAppRelease>,
+    val offerWebsiteSignup: Boolean,
 )
 
 /** Public distribution links. Installed Autofill eligibility is checked by StudyAppDiscovery. */
@@ -53,6 +54,7 @@ internal val studyAndroidServices = listOf(
         "github",
         playRelease("GitHub", "com.github.android"),
         status = StudyAndroidAppStatus.CHROME_SIGN_IN,
+        offerWebsiteSignup = true,
     ),
     androidService(
         "n11",
@@ -150,11 +152,13 @@ private fun androidService(
     id: String,
     vararg releases: StudyAndroidAppRelease,
     status: StudyAndroidAppStatus = StudyAndroidAppStatus.PUBLISHER_LISTING,
+    offerWebsiteSignup: Boolean = false,
 ): StudyAndroidService = StudyAndroidService(
     id = id,
     label = studyWebsites.single { it.id == id }.label,
     status = status,
     releases = releases.toList(),
+    offerWebsiteSignup = offerWebsiteSignup,
 )
 
 private fun playRelease(label: String, packageName: String): StudyAndroidAppRelease = StudyAndroidAppRelease(
