@@ -137,6 +137,27 @@ statements at the applicable enrolled origins. WordPress and Jetpack still
 need installed signer, version, and form evidence.
 [Steam association](https://store.steampowered.com/.well-known/assetlinks.json) · [GitHub association](https://github.com/.well-known/assetlinks.json) · [Asana association](https://app.asana.com/.well-known/assetlinks.json) · [Facebook association](https://www.facebook.com/.well-known/assetlinks.json) · [Instagram association](https://www.instagram.com/.well-known/assetlinks.json) · [Spotify association](https://accounts.spotify.com/.well-known/assetlinks.json) · [Dropbox association](https://www.dropbox.com/.well-known/assetlinks.json) · [WordPress association](https://wordpress.com/.well-known/assetlinks.json)
 
+### Current publisher evidence for the remaining apps
+
+On 2026-12-05, direct HTTPS requests to the 24 enrolled origins returned a
+`get_login_creds` statement for the listed Android package for 13 services.
+Four of those services have qualified native recipes. The remaining nine still
+need the following evidence on an official release.
+
+| Apps | Evidence still needed |
+| --- | --- |
+| Instagram and Quora | Identify the exact password surface. Instagram’s generic activity is shared across account experiences. Quora opens an embedded WebView. |
+| Zoom, Dropbox and Spotify | Capture the later password screen and verify that it belongs to the account selected on the identifier screen. |
+| Box, Amazon Shopping, eBay, WordPress and Jetpack | Verify the Play release on a compatible device and inspect its blank sign-in flow. WordPress and Jetpack share one service entry and need independent checks. |
+
+The statements for D&R, Steam, Netflix and Asana gave their official packages
+link-handling permission only. GitHub Mobile uses its separately verified Chrome
+tab. The Google Accounts response had no password-sharing relation for Gmail.
+Biletinial returned HTTP 404. n11, Adobe and Epic returned HTTP 403. The Discord
+request returned no HTTP response. These results refer to the exact enrolled
+origins and do not establish the behavior of another origin or release.
+[Netflix statement](https://www.netflix.com/.well-known/assetlinks.json) · [Google Accounts statement](https://accounts.google.com/.well-known/assetlinks.json) · [Biletinial statement](https://biletinial.com/.well-known/assetlinks.json)
+
 ### Epic Games Store browser handoff
 
 On the Pixel 9 API 36 emulator, **Get started** in the pinned Epic Games Store
@@ -353,9 +374,18 @@ launcher. [Quora Play listing](https://play.google.com/store/apps/details?id=com
 
 Quora's **Login** action puts the email and password controls in WebViews owned
 by `com.quora.android.components.activities.FullScreenActivity`. Focusing the
-blank email produced an unverified-target refusal on the Study build. The
-installed-app picker offers the verified Quora launcher. Its embedded login
-needs separate qualification.
+blank email produced an unverified-target refusal on the Study build. A later
+no-fill probe on the same installed release captured separate requests focused
+on email and password. Both controls belonged to the same form in the same
+inner WebView and inherited `https` and `www.quora.com`. The framework supplied
+no port in either request. The direct HTTPS credential statement still matched
+the installed signer. Overleaf's known Chrome form produced its expected
+result before and after the Quora checks.
+
+The installed-app picker offers the verified Quora launcher. Quora's embedded
+browser still needs an approved way to verify the full destination before
+Autofill can release credentials. The test used blank fields and restored the
+regular Study Autofill service. [Android WebView Autofill guidance](https://developer.android.com/reference/android/service/autofill/AutofillService#web-security)
 
 On the emulator, the Study discovery code returned the exact Quora package,
 launcher, enrolled origin and launch-only status. The focused discovery suites
