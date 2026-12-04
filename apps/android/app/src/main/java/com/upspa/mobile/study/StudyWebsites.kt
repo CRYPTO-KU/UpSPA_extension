@@ -20,6 +20,7 @@ internal data class StudyWebsite(
     val passwordSettingsUrl: String? = null,
     val detectionOnly: Boolean = false,
     val signupRequiresDesktop: Boolean = false,
+    val signInRequiresDesktop: Boolean = false,
 ) {
     fun urlFor(action: StudyWebsiteAction): String? {
         if (detectionOnly) return null
@@ -56,6 +57,8 @@ internal val studyWebsites = listOf(
         loginUrl = "https://www.facebook.com/login/",
         signupUrl = "https://www.facebook.com/r.php",
         passwordSettingsUrl = "https://www.facebook.com/settings?tab=security",
+        signupRequiresDesktop = true,
+        signInRequiresDesktop = true,
     ),
     StudyWebsite(
         id = "instagram",

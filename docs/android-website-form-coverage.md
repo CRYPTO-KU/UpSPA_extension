@@ -39,7 +39,7 @@ timeout failure from the test environment. A dash marks an unavailable action.
 | --- | --- | --- | --- | --- |
 | Google / Gmail | Identifier, then current password on a fresh step. | Name and birth date can precede the identifier and password. | Establish the account and complete reauthentication first. The settings page uses `myaccount.google.com`. | 200 / 200 / 200 |
 | Apple Account / iCloud | Identifier and password may be in an Apple authentication frame. Verify its origin independently. | Email, new password and confirmation. | Open the Apple Account management page. | 200 / 200 / 200 |
-| Facebook | Identify the email or phone and current password on the login form. | Separate the signup username or email and new password from profile fields. | Open the security settings entry. | 400 / 400 / 400 |
+| Facebook | Match the email or phone and current password on the Desktop site login form at `www.facebook.com`. | Match the email or phone and new password in the four-control Desktop site form. UpSPA enrolls an email address. | Open the security settings entry. | 400 / 400 / 400 |
 | Instagram | Verify username or email and current password. | Identify email, username and new password. Leave full name and any verification controls to the participant. | Review the password change form separately. | 200 / 200 / 404 |
 | Overleaf | Match the account email and current password on `/login`. | Match the email and new password on `/register`. | Open user settings. Exclude the support email form on either page. | 200 / 200 / 200 |
 | LinkedIn | Match the login username and current password. | Match email and new password with Chrome's Desktop site mode enabled. | Verify the password change form and current-password field separately. | 200 / 200 / 200 |
@@ -130,6 +130,7 @@ Overleaf can reject common passwords and passwords similar to the email address.
 | Quora | Explicitly unnamed sign-in at `www.quora.com`. Chrome reports one synthesized form containing `email` with `username` and `password` with `current-password`. | The normal Study build offered protected sign-in and a disposable QA installation filled both fields in Chrome 158. [Quora sign-in](https://www.quora.com/login) |
 | Reddit | Unnamed sign-in at `www.reddit.com`. Chrome reports the username and password from Reddit's web components together with two hidden one-time-code fields and a hidden reCAPTCHA textarea. Only the visible sign-in pair can receive values. | Chrome 158 on the Pixel 9 API 36 emulator offered protected unlock and filled a disposable QA record. [Reddit sign-in](https://www.reddit.com/login/) |
 | Steam | Unnamed sign-in at `store.steampowered.com`. Requires the observed Unicode identifiers Chrome uses for both the field ID and its Autofill name. | The public sign-in offered the protected entry in Chrome 158. [Steam sign-in](https://store.steampowered.com/login/) |
+| Facebook | Named `login_form` and two measured unnamed signup layouts at `www.facebook.com`. The sign-in recipe requires the exact identifier and password, including the identifier's `username` and `webauthn` hints. Signup fills only the email and new password. | Chrome 158 filled both Desktop site forms using the same disposable record. Both passwords matched the Rust derivation. [Facebook sign-in](https://www.facebook.com/login/) · [Facebook signup](https://www.facebook.com/r.php) |
 | Instagram | Unnamed sign-in and signup at `www.instagram.com`. Mobile sign-in groups the standalone `username` and `password` inputs, both with an empty HTML ID and the `on` hint. Desktop site signup matches one of two exact ordered field sets and fills only the email and new password. | Chrome 158 filled both forms using the same disposable record. Both passwords matched the Rust derivation. [Instagram sign-in](https://www.instagram.com/accounts/login/) · [Instagram signup](https://www.instagram.com/accounts/emailsignup/) |
 
 The Stack Overflow signup smoke test used a separate disposable Study profile on
@@ -262,7 +263,26 @@ JVM tests each, the qualification suite passed 17, and the Study APK built.
 Removing the exact-host check in an isolated copy failed the alias-rejection
 test. All eight mobile security gates passed with their fixture controls.
 
-The other 16 entries have no Chrome Autofill recipe, including the detection-only
+For Facebook on the web, turn on **Desktop site** in Chrome and reopen the
+signup or sign-in link. In mobile mode, these links redirected to
+`m.facebook.com`, which is outside the qualified recipe. In Desktop site
+mode, Chrome reported the four signup text and password controls in one
+unnamed form. The recipe requires one complete observed layout, preserves the
+enrolled origin `https://www.facebook.com`, and leaves the first and last name,
+birthday, gender, and consent controls to the participant.
+[Facebook signup](https://www.facebook.com/r.php) · [Facebook sign-in](https://www.facebook.com/login/)
+
+On the Pixel 9 API 36 emulator, Chrome 158 filled synthetic signup, left the
+other controls untouched, and cleared both credential fields after reloading.
+After local confirmation of the disposable record, Desktop site sign-in filled
+the same email and exact Rust-derived password. Reloading cleared both inputs.
+The test submitted neither form. Website account creation and live authentication
+still need verification. Both Android app variants passed 220 JVM tests, the
+qualification suite passed 17, and the Study APK built. Removing the signup
+hostname check in an isolated copy failed the alias-rejection regression. All
+eight mobile security gates and their fixture controls passed.
+
+The other 15 entries have no Chrome Autofill recipe, including the detection-only
 e-Devlet entry. Account settings and password changes still need coverage. Gmail,
 Spotify, Netflix, and WordPress.com require separate qualification of each
 sign-in step. On Netflix and WordPress.com, the username screen includes a

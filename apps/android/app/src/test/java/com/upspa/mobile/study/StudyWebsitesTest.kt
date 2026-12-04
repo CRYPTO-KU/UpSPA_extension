@@ -87,10 +87,14 @@ class StudyWebsitesTest {
     }
 
     @Test
-    fun `desktop signup guidance is limited to qualified desktop routes`() {
+    fun `desktop site guidance is limited to qualified desktop routes`() {
         assertEquals(
-            setOf("instagram", "linkedin"),
+            setOf("facebook", "instagram", "linkedin"),
             studyWebsites.filter { it.signupRequiresDesktop }.map { it.id }.toSet(),
+        )
+        assertEquals(
+            setOf("facebook"),
+            studyWebsites.filter { it.signInRequiresDesktop }.map { it.id }.toSet(),
         )
     }
 }

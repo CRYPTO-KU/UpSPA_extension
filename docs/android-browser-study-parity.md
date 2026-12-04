@@ -12,7 +12,7 @@ and the live pilot in `docs/USER_STUDY.md`.
 | --- | --- |
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
-| Study websites | The Study vault opens the configured routes in Chrome. Overleaf, Biletinial, D&R, Stack Overflow, LinkedIn, and Instagram have sign-in and signup recipes. LinkedIn and Instagram signup use Chrome's Desktop site mode. GitHub, Steam, Reddit, and Quora have sign-in recipes. n11 and eBay have signup recipes. See device results for each form. [Website form coverage and verification](android-website-form-coverage.md) |
+| Study websites | The Study vault opens the configured routes in Chrome. Overleaf, Biletinial, D&R, Stack Overflow, LinkedIn, Instagram, and Facebook have sign-in and signup recipes. Facebook uses Chrome's Desktop site mode for both forms. LinkedIn and Instagram signup also use it. GitHub, Steam, Reddit, and Quora have sign-in recipes. n11 and eBay have signup recipes. See device results for each form. [Website form coverage and verification](android-website-form-coverage.md) |
 | Official Android apps | Proton Mail has native signup and sign-in recipes. Facebook, LinkedIn, and Reddit have native password sign-in recipes. GitHub Mobile uses Chrome Autofill for its GitHub.com sign-in. The Study vault can open fifteen verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
@@ -307,6 +307,13 @@ The installed Study APK opened protected unlock with the verified Facebook
 origin, and a separate QA build filled a synthetic identifier and masked
 password. Restarting Facebook cleared both inputs. The test submitted no form
 data. An earlier request stopped at publisher verification and released nothing.
+
+The website follow-up used one disposable Facebook record created through
+Chrome signup and confirmed locally. The same record filled the official
+Facebook Android sign-in after the fresh publisher check. The app showed the
+expected synthetic email and a masked 20-character password, and restarting
+cleared the form. The test submitted no form data.
+[Facebook website results](android-website-form-coverage.md#additional-study-forms)
 
 Both Android app variants passed 201 JVM tests and the qualification suite
 passed 13. The Study APK built, and all eight mobile security gates and their

@@ -51,6 +51,16 @@ private val signInRecipes = mapOf(
         minimumPasswordCapacity = 20,
         identifierRole = FieldClassifier.Role.USERNAME,
     ),
+    FACEBOOK_WEB_HOST to SignInRecipe(
+        origin = FACEBOOK_ORIGIN,
+        formName = "login_form",
+        fields = listOf(
+            ChromeFormField("_R_1h6kqtmappb6amH1_", "email", "text", listOf("username", "webauthn")),
+            ChromeFormField("_R_1hmkqtmappb6amH1_", "pass", "password", emptyList()),
+        ),
+        minimumPasswordCapacity = FACEBOOK_SIGNUP_MAX_PASSWORD_LENGTH.toLong(),
+        identifierRole = FieldClassifier.Role.USERNAME,
+    ),
 )
 
 /** Matches only complete candidate sign-in forms. Browser and request checks remain in the caller. */
