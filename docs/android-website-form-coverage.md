@@ -163,7 +163,7 @@ Overleaf can reject common passwords and passwords similar to the email address.
 | Site | Implemented recipes | Evidence |
 | --- | --- | --- |
 | Biletinial | `frmLogin` and `frmRegister` at `biletinial.com`. Signup requires the expected profile controls and fills only email and both new-password fields. The signup policy generates 16–20 uppercase and lowercase letters. | Chrome 158 filled signup and saved sign-in from a disposable QA profile. Each password field matched the same Rust derivation. [Biletinial sign-in](https://biletinial.com/tr-tr/WebLogin) · [Biletinial signup](https://biletinial.com/tr-tr/WebLogin/Register?lang=tr) |
-| Stack Overflow | Both `login-form` variants at `stackoverflow.com`. The `current-password` and `new-password` hints distinguish sign-in from signup. Signup uses an email of up to 100 characters and the browser study's 16–20 character policy. | Both public forms offered the protected entry in Chrome 158. [Stack Overflow sign-in](https://stackoverflow.com/users/login) · [Stack Overflow signup](https://stackoverflow.com/users/signup) |
+| Stack Overflow | Both `login-form` variants at `stackoverflow.com`. The `current-password` and `new-password` hints distinguish sign-in from signup. Signup uses an email of up to 100 characters and the browser study's 16–20 character policy. | Chrome 158 filled both forms with synthetic values. The sign-in password matched the local Rust derivation. [Stack Overflow sign-in](https://stackoverflow.com/users/login) · [Stack Overflow signup](https://stackoverflow.com/users/signup) |
 | D&R | Named `login` and explicitly unnamed signup at `www.dr.com.tr`. The optional anonymous hidden text and observed reCAPTCHA controls receive no field values. Signup fills only email and new password. | Chrome 158 filled both forms from a disposable QA profile. Both passwords matched the same Rust derivation. [D&R sign-in](https://www.dr.com.tr/login) · [D&R signup](https://www.dr.com.tr/uyeol) |
 | GitHub | Explicitly unnamed sign-in at `github.com`. Matches the username and current-password selectors and allows the optional trailing challenge input only when it is explicitly hidden. | The public sign-in offered the protected entry in Chrome 158. Signup is pending. [GitHub sign-in](https://github.com/login) |
 | LinkedIn | Two explicitly unnamed forms at `www.linkedin.com`. Sign-in requires the identifier with `username` and `webauthn` hints and the paired current-password field. Signup requires the visible email and new-password fields shown together in Desktop site mode. The hidden first- and last-name fields receive no values. | The alternate sign-in offered the protected entry in Chrome 158. Desktop site signup passed a synthetic fill. [LinkedIn sign-in](https://www.linkedin.com/uas/connect/user-signin) · [LinkedIn signup](https://www.linkedin.com/signup) |
@@ -171,7 +171,7 @@ Overleaf can reject common passwords and passwords similar to the email address.
 | eBay | Named `create-personal-account-with-email` at `signup.ebay.com`. Fills the email and new password. The name inputs and the hidden email suggestion receive no values. The enrolled origin is `https://signin.ebay.com`. | Chrome 158 offered protected signup and filled a synthetic record. UpSPA declined the initial identifier-only sign-in. [eBay signup](https://signup.ebay.com/pa/crte) · [eBay sign-in](https://signin.ebay.com/signin) |
 | Quora | Explicitly unnamed sign-in at `www.quora.com`. Chrome reports one synthesized form containing `email` with `username` and `password` with `current-password`. | The normal Study build offered protected sign-in and a disposable QA installation filled both fields in Chrome 158. [Quora sign-in](https://www.quora.com/login) |
 | Reddit | Unnamed sign-in at `www.reddit.com`. Chrome reports the username and password from Reddit's web components together with two hidden one-time-code fields and a hidden reCAPTCHA textarea. Only the visible sign-in pair can receive values. | Chrome 158 on the Pixel 9 API 36 emulator offered protected unlock and filled a disposable QA record. [Reddit sign-in](https://www.reddit.com/login/) |
-| Steam | Unnamed sign-in at `store.steampowered.com`. Requires the observed Unicode identifiers Chrome uses for both the field ID and its Autofill name. | The public sign-in offered the protected entry in Chrome 158. [Steam sign-in](https://store.steampowered.com/login/) |
+| Steam | Unnamed sign-in at `store.steampowered.com`. Requires the observed Unicode identifiers Chrome uses for both the field ID and its Autofill name. | Chrome 158 filled a synthetic account name and the exact Rust-derived password after protected unlock. Cancellation left both fields blank. [Steam sign-in](https://store.steampowered.com/login/) |
 | Facebook | Named `login_form` and two measured unnamed signup layouts at `www.facebook.com`. The sign-in recipe requires the exact identifier and password, including the identifier's `username` and `webauthn` hints. Signup fills only the email and new password. | Chrome 158 filled both Desktop site forms using the same disposable record. Both passwords matched the Rust derivation. [Facebook sign-in](https://www.facebook.com/login/) · [Facebook signup](https://www.facebook.com/r.php) |
 | Instagram | Unnamed sign-in and signup at `www.instagram.com`. Mobile sign-in groups the standalone `username` and `password` inputs, both with an empty HTML ID and the `on` hint. Desktop site signup matches one of two exact ordered field sets and fills only the email and new password. | Chrome 158 filled both forms using the same disposable record. Both passwords matched the Rust derivation. [Instagram sign-in](https://www.instagram.com/accounts/login/) · [Instagram signup](https://www.instagram.com/accounts/emailsignup/) |
 | Netflix | Unnamed signup form at `www.netflix.com`. Accepts the exact ordered email and password fields in two observed layouts. Both controls have absent Autofill hints. | Chrome 158 filled the synthetic email and exact Rust-derived password on the Pixel 9 API 36 emulator. [Netflix signup](https://www.netflix.com/signup/regform) · [Netflix signup guide](https://help.netflix.com/en/node/112419) |
@@ -180,7 +180,10 @@ The Stack Overflow signup smoke test used a separate disposable Study profile on
 the Pixel 9 API 36 emulator with Chrome 158. After protected unlock, both fields
 filled. The test compared the email with the synthetic input and checked that the
 password followed the configured policy. It then cleared both fields without
-submitting the form. Website account creation and sign-in remain unverified.
+submitting the form. A separate synthetic saved record also went through the
+public sign-in form on the same emulator and Chrome version. Protected unlock
+filled the expected email and exact Rust-derived password. Reopening sign-in
+cleared both fields. The tests stopped before account creation or authentication.
 
 On the Pixel 9 API 36 emulator, Biletinial signup filled the synthetic email
 and the same Rust-derived password in both password fields. Name, phone, birth
@@ -240,6 +243,13 @@ On Steam's blank signup page, the named `create_account` form contained email,
 email confirmation, country and challenge controls. Chrome rendered no password
 field in this step. Account-name and password entry after email verification
 still need qualification. [Steam signup](https://store.steampowered.com/join/) · [Steam Support](https://help.steampowered.com/en/faqs/view/1DED-79C6-0568-A72C)
+
+On the Pixel 9 API 36 emulator, a disposable Study build opened protected
+sign-in at the Steam Store's exact enrolled host. Canceling the first request
+left both fields blank. A fresh request filled the synthetic account name
+and a password that matched the local Rust derivation in a one-use comparison.
+Reopening the form cleared both fields. The test stopped before submission.
+[Steam Store sign-in](https://store.steampowered.com/login/)
 
 eBay's help links its personal signup and sign-in hosts to the same account
 flow. The Digital Asset Links statement at `www.ebay.com` names both exact HTTPS
@@ -352,6 +362,11 @@ sign-in step. On Netflix and WordPress.com, the username screen includes a
 password input even though the user enters a password later. Chrome 158 reported
 the WordPress.com password as invisible and the Netflix password as eligible.
 UpSPA declines both initial forms. [Netflix sign-in guide](https://help.netflix.com/en/node/311830241325668) · [WordPress.com sign-in guide](https://wordpress.com/support/log-in-to-wordpress-com/)
+
+The alternate WordPress.com `/wp-login.php` redirected to the same identifier
+step at `/log-in`. The `/start` link in the publisher's signup guide opened a
+form with only a visible email field in stock Chrome 158. Both password steps
+still need device evidence. [WordPress.com signup guide](https://wordpress.com/support/create-multiple-websites/#sign-up-to-wordpress-com)
 
 On the Pixel 9 API 36 emulator, stock Chrome 158 redirected Proton's documented
 `/signin` entry to `/login`. The blank `loginForm` exposed one editable
