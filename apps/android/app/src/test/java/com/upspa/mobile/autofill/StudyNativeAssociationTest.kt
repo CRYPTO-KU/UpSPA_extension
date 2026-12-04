@@ -144,6 +144,32 @@ class StudyNativeAssociationTest {
         }
     }
 
+    @Test
+    fun `LinkedIn verifies its production package within a multi app association`() {
+        val origin = Origin("https", "www.linkedin.com", 443)
+        val production = statement(LINKEDIN_SIGNER, "com.linkedin.android")
+        val learning = statement(LINKEDIN_SIGNER, "com.linkedin.android.learning")
+        val combined = "[" + listOf(production, learning).joinToString(",") { it.trim().removeSurrounding("[", "]") } + "]"
+        val fetcher = FakeAssetLinkFetcher.withJson(origin, combined)
+
+        assertTrue(verifyStudyNativeAssociation(StudyNativeAssociation.LINKEDIN, fetcher))
+        assertEquals(listOf(origin), fetcher.recordedRequests)
+    }
+
+    @Test
+    fun `LinkedIn sibling packages and link handling cannot authorize credentials`() {
+        val origin = Origin("https", "www.linkedin.com", 443)
+        for (evidence in listOf(
+            statement(LINKEDIN_SIGNER, "com.linkedin.android.learning"),
+            statement(LINKEDIN_SIGNER, "com.linkedin.android", "delegate_permission/common.handle_all_urls"),
+            statement(otherSigner, "com.linkedin.android"),
+        )) {
+            val fetcher = FakeAssetLinkFetcher.withJson(origin, evidence)
+            assertFalse(verifyStudyNativeAssociation(StudyNativeAssociation.LINKEDIN, fetcher))
+            assertEquals(listOf(origin), fetcher.recordedRequests)
+        }
+    }
+
     private fun redditStatement(
         signer: String? = redditSigner,
         targetPackage: String = "com.reddit.frontpage",

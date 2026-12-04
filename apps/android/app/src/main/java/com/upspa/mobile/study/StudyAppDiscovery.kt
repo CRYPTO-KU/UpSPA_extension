@@ -7,6 +7,11 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import com.upspa.mobile.BuildConfig
+import com.upspa.mobile.autofill.LINKEDIN_LOGIN_ACTIVITY
+import com.upspa.mobile.autofill.LINKEDIN_ORIGIN
+import com.upspa.mobile.autofill.LINKEDIN_PACKAGE
+import com.upspa.mobile.autofill.LINKEDIN_SIGNER
+import com.upspa.mobile.autofill.LINKEDIN_VERSION
 import com.upspa.mobile.autofill.PROTON_ACCOUNT_ORIGIN
 import com.upspa.mobile.autofill.PROTON_MAIL_PACKAGE
 import com.upspa.mobile.autofill.REDDIT_ORIGIN
@@ -111,6 +116,15 @@ private val pinnedLaunchers = listOf(
         REDDIT_VERSION,
         REDDIT_SIGNER,
         aliasTarget = "com.reddit.launch.main.MainActivity",
+    ),
+    PinnedStudyLauncher(
+        StudyAppCandidate(
+            "LinkedIn", LINKEDIN_ORIGIN, LINKEDIN_PACKAGE,
+            "com.linkedin.android.authenticator.LaunchActivityDefault", launchOnly = false,
+        ),
+        LINKEDIN_VERSION,
+        LINKEDIN_SIGNER,
+        aliasTarget = LINKEDIN_LOGIN_ACTIVITY,
     ),
 ).associateBy { it.app.launcherPackage }
 

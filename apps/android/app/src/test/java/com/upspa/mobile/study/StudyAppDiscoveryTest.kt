@@ -56,6 +56,11 @@ class StudyAppDiscoveryTest {
         "Reddit", "https://www.reddit.com", "com.reddit.frontpage", "launcher.default", launchOnly = false,
     )
     private val redditSigner = "970b91143813b4c9d5f3634f672c9fcaa5621b4efaaedafd6c235cbbb869736f"
+    private val linkedInApp = StudyAppCandidate(
+        "LinkedIn", "https://www.linkedin.com", "com.linkedin.android",
+        "com.linkedin.android.authenticator.LaunchActivityDefault", launchOnly = false,
+    )
+    private val linkedInSigner = "3b6a403ca91d56ab854517720203176640816d3f923f92cca16138f5cc3d0727"
 
     @Test
     fun `the pinned fixture lists its verified origin and direct launcher`() {
@@ -127,6 +132,7 @@ class StudyAppDiscoveryTest {
             Triple(instagramApp, 386314341L, instagramSigner),
             Triple(dropboxApp, 50120200L, dropboxSigner),
             Triple(redditApp, 2648030L, redditSigner),
+            Triple(linkedInApp, 218800L, linkedInSigner),
         )
         for ((app, version, pinnedSigner) in releases) {
             val packageName = app.launcherPackage
@@ -144,6 +150,7 @@ class StudyAppDiscoveryTest {
             spotifyApp to "com.spotify.music.SpotifyMainActivity",
             instagramApp to "com.instagram.mainactivity.InstagramMainActivity",
             redditApp to "com.reddit.launch.main.MainActivity",
+            linkedInApp to "com.linkedin.android.infra.navigation.MainActivity",
         )
         for ((app, expectedTarget) in targets) {
             fun matches(
@@ -206,6 +213,9 @@ class StudyAppDiscoveryTest {
         })
         assertNull(installedPinnedStudyLauncher("com.valvesoftware.steamlink", 10928360L, steamSigner) {
             error("Steam Link has no pinned route")
+        })
+        assertNull(installedPinnedStudyLauncher("com.linkedin.android.learning", 218800L, linkedInSigner) {
+            error("LinkedIn Learning has no pinned route")
         })
     }
 

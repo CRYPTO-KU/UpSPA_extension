@@ -13,7 +13,7 @@ and the live pilot in `docs/USER_STUDY.md`.
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
 | Study websites | The Study vault opens the configured routes in Chrome. Overleaf, Biletinial, D&R, Stack Overflow, and LinkedIn have sign-in and signup recipes. LinkedIn signup requires Chrome's Desktop site mode. GitHub and Steam have sign-in recipes. n11 has a signup recipe. See device results for each form. [Website form coverage and verification](android-website-form-coverage.md) |
-| Official Android apps | Proton Mail has native signup and sign-in recipes. Reddit has a native password sign-in recipe. The Study vault can open eight verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
+| Official Android apps | Proton Mail has native signup and sign-in recipes. LinkedIn and Reddit have native password sign-in recipes. The Study vault can open nine verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
 [Study facilitator guide](android-study-facilitator.md) · [Overleaf supported browsers](https://docs.overleaf.com/troubleshooting-and-support/supported-browsers)
@@ -104,9 +104,9 @@ Android app in the roster. e-Devlet is detection-only and has no directory actio
 
 | Capability | Services |
 | --- | --- |
-| Native Autofill on the approved release | Proton Mail 7.12.4 (19338) for signup and sign-in. Reddit 2026.48.1 (2648030) for sign-in. See [Proton Mail in the Study app](#proton-mail-in-the-study-app) and [Reddit Play release](#reddit-play-release). |
+| Native Autofill on the approved release | Proton Mail 7.12.4 (19338) for signup and sign-in, Reddit 2026.48.1 (2648030) for sign-in, and LinkedIn 4.1.1280 (218800) for sign-in. See the [Proton Mail](#proton-mail-in-the-study-app), [Reddit](#reddit-play-release), and [LinkedIn](#linkedin-play-release) verification notes. |
 | Verified launcher on an approved release | Zoom Workplace 7.2.5.45052 (6702050), Steam Mobile 3.10.11 (10928360), Epic Games Store 1.7.6 (50115), Spotify 9.2.4.2659 (148916405), Instagram 457.0.0.55.73 (386314341), and Dropbox 501.2.2 (50120200). |
-| Publisher listings | The other 16 services link to their publisher distributions. |
+| Publisher listings | The other 15 services link to their publisher distributions. |
 | Detection only | Turkey e-Devlet. |
 
 The launcher checks the exact installed package, version, current publisher
@@ -213,6 +213,44 @@ the qualification suite. The Study APK built and all eight security gates and
 their fixture controls passed. Changing the credential relation to the
 link-handling relation in a scratch copy failed four association tests.
 Prefixing `launcher.default` with the package name failed the exact-alias test.
+
+### LinkedIn Play release
+
+Google Play installed LinkedIn `4.1.1280 (218800)` on the Pixel 9 API 36 emulator.
+The Android SDK verified `com.linkedin.android` with one current APK signer,
+`3b6a403ca91d56ab854517720203176640816d3f923f92cca16138f5cc3d0727`.
+Android opened the enabled `com.linkedin.android.authenticator.LaunchActivityDefault`
+alias, which targets `com.linkedin.android.infra.navigation.MainActivity`.
+[LinkedIn Play listing](https://play.google.com/store/apps/details?id=com.linkedin.android)
+
+Select **Sign in with Email** on the signed-out screen. The native Autofill request
+has a compiled login container, a sign-in button, and exactly the two observed
+editable controls. The email field reports no Autofill hints. The
+password field reports `passwordAuto`. The recipe checks the compiled resource
+identities, eligible fields, and focus. The online native signup starts with
+name fields and needs separate stage qualification. The protected activity
+fetches a fresh `get_login_creds` association for `https://www.linkedin.com`
+and requires the exact consumer app package, since LinkedIn's sibling apps use
+the same signer.
+[LinkedIn credential association](https://www.linkedin.com/.well-known/assetlinks.json)
+
+After a cold boot restored the emulator's DNS, the normal Study APK opened the
+protected sheet with the verified `https://www.linkedin.com` origin. A separate
+QA build used a disposable local record and filled the expected synthetic email
+and a masked password in the official app. The test restarted LinkedIn and
+confirmed both fields were blank. Live LinkedIn account creation and sign-in
+were outside this test.
+
+During an emulator DNS outage, the original protected sheet stayed in
+verification for over 20 seconds. The updated Study build rejected the request
+at the six-second lookup deadline, within 9.4 seconds including UI observation.
+The test then canceled the request. A late resolver result cannot authorize
+the expired lookup.
+
+The LinkedIn checkpoint passed 188 JVM tests in each Android app variant and 13
+in the qualification suite. The Study APK built and all eight security gates
+and their fixture controls passed. Removing the sign-in layout requirement in
+a scratch copy failed the new rejection test.
 
 ### Directory and launcher verification
 

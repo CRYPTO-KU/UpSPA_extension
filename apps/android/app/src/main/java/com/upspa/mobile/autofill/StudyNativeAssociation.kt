@@ -26,6 +26,7 @@ internal enum class StudyNativeAssociation(
 ) {
     PROTON_MAIL(PROTON_ACCOUNT_ORIGIN, PROTON_MAIL_PACKAGE, PROTON_MAIL_SIGNER, "Proton Mail"),
     REDDIT(REDDIT_ORIGIN, REDDIT_PACKAGE, REDDIT_SIGNER, "Reddit"),
+    LINKEDIN(LINKEDIN_ORIGIN, LINKEDIN_PACKAGE, LINKEDIN_SIGNER, "LinkedIn"),
 }
 
 /** The caller qualifies the installed package and current signer before selecting an association. */

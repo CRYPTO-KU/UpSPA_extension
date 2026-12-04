@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import com.upspa.mobile.autofill.LINKEDIN_PACKAGE
 import com.upspa.mobile.autofill.REDDIT_PACKAGE
 import com.upspa.mobile.autofill.STUDY_CHROME_PACKAGE
 
@@ -37,7 +38,11 @@ internal val studyAndroidServices = listOf(
         playRelease("Instagram", "com.instagram.android"),
         status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
     ),
-    androidService("linkedin", playRelease("LinkedIn", "com.linkedin.android")),
+    androidService(
+        "linkedin",
+        playRelease("LinkedIn", LINKEDIN_PACKAGE),
+        status = StudyAndroidAppStatus.QUALIFIED_RELEASE,
+    ),
     androidService("github", playRelease("GitHub", "com.github.android")),
     androidService("n11", playRelease("n11", "com.dmall.mfandroid")),
     androidService("biletinial", playRelease("Biletinial", "com.DijitalSahne.Biletinial")),

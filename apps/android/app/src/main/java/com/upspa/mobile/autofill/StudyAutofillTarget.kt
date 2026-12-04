@@ -86,13 +86,22 @@ internal fun verifyStudyForm(
         if (component.packageName == STUDY_CHROME_PACKAGE) return verifyChromeStudyForm(packageManager, structure)
         if (component.packageName == PROTON_MAIL_PACKAGE) {
             val purpose = packageManager.protonMailPurpose(component) ?: return null
-            return verifyAssociatedNativeForm(structure, StudyNativeAssociation.PROTON_MAIL) { result ->
+            return verifyAssociatedNativeForm(structure, StudyNativeAssociation.PROTON_MAIL) { _, result ->
                 protonMailForm(purpose, result)
             }
         }
         if (component.packageName == REDDIT_PACKAGE) {
             if (!packageManager.hasQualifiedRedditLogin(component)) return null
-            return verifyAssociatedNativeForm(structure, StudyNativeAssociation.REDDIT, ::redditSignInForm)
+            return verifyAssociatedNativeForm(structure, StudyNativeAssociation.REDDIT) { _, result ->
+                redditSignInForm(result)
+            }
+        }
+        if (component.packageName == LINKEDIN_PACKAGE) {
+            if (!packageManager.hasQualifiedLinkedInLogin(component)) return null
+            return verifyAssociatedNativeForm(structure, StudyNativeAssociation.LINKEDIN) { root, result ->
+                val resources = packageManager.getResourcesForApplication(LINKEDIN_PACKAGE)
+                linkedInSignInForm(result, hasLinkedInLoginLayout(root, resources, result.fields))
+            }
         }
         if (component.packageName != STUDY_FIXTURE_PACKAGE) return null
         if (component.className == STAGED_FIXTURE) {
@@ -115,12 +124,12 @@ internal fun verifyStudyForm(
 private fun verifyAssociatedNativeForm(
     structure: AssistStructure,
     association: StudyNativeAssociation,
-    match: (FieldClassifier.Result) -> VerifiedStudyForm?,
+    match: (AssistStructure.ViewNode, FieldClassifier.Result) -> VerifiedStudyForm?,
 ): VerifiedStudyForm? {
-    if (structure.activityComponent?.packageName != association.packageName || structure.windowNodeCount != 1 ||
-        !hasOnlyNativeStudyNodes(structure.getWindowNodeAt(0).rootViewNode)
-    ) return null
-    val form = match(FieldClassifier.classify(structure)) ?: return null
+    if (structure.activityComponent?.packageName != association.packageName || structure.windowNodeCount != 1) return null
+    val root = structure.getWindowNodeAt(0).rootViewNode ?: return null
+    if (!hasOnlyNativeStudyNodes(root)) return null
+    val form = match(root, FieldClassifier.classify(structure)) ?: return null
     return form.takeIf { it.destination.origin == association.origin }?.copy(nativeAssociation = association)
 }
 

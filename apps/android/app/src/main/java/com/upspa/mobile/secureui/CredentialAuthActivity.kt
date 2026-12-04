@@ -46,6 +46,7 @@ import com.upspa.mobile.engine.TemplateCredentialEngine
 import com.upspa.mobile.study.StudyAutofillUnlock
 import java.nio.charset.CharacterCodingException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withTimeoutOrNull
@@ -79,10 +80,17 @@ class CredentialAuthActivity : ComponentActivity() {
         onBackPressedDispatcher.addCallback(this) { cancelAndFinish() }
         val nativeAssociation = binding.nativeAssociation
         if (nativeAssociation != null) {
+            // A platform DNS call can outlive interruption. The protected request times out
+            // independently, and an eventual network result cannot authorize it afterward.
+            val lookup = lifecycleScope.async(Dispatchers.IO) {
+                runInterruptible { verifyStudyNativeAssociation(nativeAssociation) }
+            }
             lifecycleScope.launch {
-                val verified = withTimeoutOrNull(6_000L) {
-                    runInterruptible(Dispatchers.IO) { verifyStudyNativeAssociation(nativeAssociation) }
-                } == true
+                val verified = try {
+                    withTimeoutOrNull(6_000L) { lookup.await() } == true
+                } finally {
+                    lookup.cancel()
+                }
                 if (isFinishing || readFrameworkBinding() != binding || !autofillAuthRequests.isPending(token, binding)) {
                     cancelAndFinish()
                 } else {
