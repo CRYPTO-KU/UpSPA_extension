@@ -129,6 +129,14 @@ and protected handoff. Check an edited or replaced account field as a
 rejection case. Keep the opaque continuation bound to the first request and
 the saved account version.
 
+The [metadata probe](android-browser-study-parity.md#overleaf-metadata-preflight)
+reported `IDENTIFIER_ONLY` on Proton's public `loginForm` with Chrome 158 on
+the Pixel 9 API 36 emulator. The subsequent Overleaf control still reported
+`LOGIN_SAME_FORM`. The 20 qualification JVM tests passed and the qualification
+APK built. Removing the iframe exclusion in an isolated copy failed the Proton
+regression. The Proton password screen still requires a live capture with a
+disposable account. No form was submitted during this device check.
+
 ## Allowlisted form recipes
 
 Chrome matches the named form and ordered controls from the same form node.

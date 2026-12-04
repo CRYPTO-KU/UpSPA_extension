@@ -15,14 +15,14 @@ class GitHubSignupEvidenceTest {
     private val login = listOf("id" to "login", "name" to "user[login]", "type" to "text", "autocomplete" to "off")
 
     @Test
-    fun `the GitHub probe requires the current stock Chrome signer and supported version`() {
+    fun `the Chrome qualification probes require the current stock signer and supported version`() {
         val signer = "f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83"
-        assertTrue(isGitHubQualificationBrowser("com.android.chrome", signer, 158))
-        assertFalse(isGitHubQualificationBrowser("com.chrome.beta", signer, 158))
-        assertFalse(isGitHubQualificationBrowser("com.android.chrome", "ab".repeat(32), 158))
-        assertFalse(isGitHubQualificationBrowser("com.android.chrome", null, 158))
-        assertFalse(isGitHubQualificationBrowser("com.android.chrome", signer, null))
-        assertFalse(isGitHubQualificationBrowser("com.android.chrome", signer, 134))
+        assertTrue(isQualificationChrome("com.android.chrome", signer, 158))
+        assertFalse(isQualificationChrome("com.chrome.beta", signer, 158))
+        assertFalse(isQualificationChrome("com.android.chrome", "ab".repeat(32), 158))
+        assertFalse(isQualificationChrome("com.android.chrome", null, 158))
+        assertFalse(isQualificationChrome("com.android.chrome", signer, null))
+        assertFalse(isQualificationChrome("com.android.chrome", signer, 134))
     }
 
     @Test

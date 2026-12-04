@@ -528,8 +528,9 @@ passed on an isolated tracked-source copy with this checkpoint applied.
 The fixtures module provides a separate opt-in APK with the **UpSPA Study Metadata
 Probe** service. It inspects metadata in the latest Chrome Autofill structure and
 reports a closed vocabulary for origin representation, field selectors, hints and form
-shape. The service supplies an empty response and reads no field values. Use a dedicated
-test emulator or phone and public forms with empty inputs.
+shape. The service supplies an empty response and reads no field contents. Use a dedicated
+test emulator or phone. Leave credentials blank unless the specific check calls for a
+disposable study account.
 
 Chrome reports form and field origins through Android's domain API and sends HTML
 autocomplete tokens as Autofill hints. The probe records structural evidence categories
@@ -577,6 +578,16 @@ The qualification APK preserved the Overleaf `LOGIN_SAME_FORM` observation
 on the Pixel 9 API 36 emulator with Chrome 158. Its 17 JVM tests passed.
 Removing the Chrome signer requirement in a scratch copy failed the GitHub
 probe regression. A live GitHub signup callback remains pending.
+
+For [Proton sign-in](https://account.proton.me/login), use the same probe and
+filtered log. Confirm the `candidate=proton-sign-in` entry when you focus the
+account field. On a dedicated test device, advance manually with a disposable
+Proton account and stop at the password screen. Focus the empty password field.
+Record whether the report says `PASSWORD_ONLY` or `PASSWORD_WITH_IDENTIFIER`.
+The latter can show whether Android reported an identifier value of type text.
+The probe never reads that text or the password. It does not compare field IDs
+across requests. Before enabling fill, qualify account continuity separately
+with the [staged sign-in checks](android-website-form-coverage.md#staged-sign-in-evidence-in-chrome).
 
 For native preflight, use the same metadata probe with the official Zoom, Spotify,
 or Instagram APK. Open signed-out sign-in and focus the relevant blank field.

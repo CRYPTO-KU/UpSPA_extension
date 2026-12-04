@@ -56,6 +56,7 @@ internal enum class PlatformHint(val autocomplete: String? = null) {
 }
 
 internal enum class AttributeEvidence { ABSENT, MATCH, OTHER, DUPLICATE }
+internal typealias AttributeLookup = (name: String, matches: (String) -> Boolean) -> AttributeEvidence
 
 internal fun htmlField(
     attributes: (key: String, expected: String) -> AttributeEvidence,

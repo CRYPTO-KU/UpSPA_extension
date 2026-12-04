@@ -38,18 +38,20 @@ class OverleafQualificationService : AutofillService() {
         val windows = structure.windowNodeCount
         if (windows !in 1..MAX_WINDOWS) return "result=TRAVERSAL_LIMIT"
         val evidence = ProbeEvidence()
-        val github = structure.activityComponent
-            ?.takeIf { windows == 1 && hasGitHubQualificationBrowser(packageManager, it) }
-            ?.let { GitHubSignupEvidence() }
+        val verifiedChrome = windows == 1 && structure.activityComponent?.let {
+            hasQualificationChrome(packageManager, it)
+        } == true
+        val github = if (verifiedChrome) GitHubSignupEvidence() else null
+        val proton = if (verifiedChrome) ProtonSignInEvidence() else null
         val pending = ArrayDeque<Node>()
         for (index in 0 until windows) {
-            pending.addLast(Node(structure.getWindowNodeAt(index).rootViewNode, 0, null, GitHubDocumentScope()))
+            pending.addLast(Node(structure.getWindowNodeAt(index).rootViewNode, 0))
         }
         var visited = 0
 
         while (pending.isNotEmpty()) {
             if (signal.isCanceled) return null
-            val (view, depth, inheritedScope, inheritedGitHub) = pending.removeLast()
+            val (view, depth, inheritedScope, inheritedGitHub, inheritedProton) = pending.removeLast()
             visited += 1
             val children = view.childCount
             if (children > MAX_NODES - visited - pending.size || (children != 0 && depth == MAX_DEPTH)) {
@@ -63,8 +65,10 @@ class OverleafQualificationService : AutofillService() {
 
             val githubOrigin = github?.let { githubOriginEvidence(scheme, domain) }
             val inspectGitHubTag = githubOrigin != null && inheritedGitHub.inspectTag(githubOrigin)
+            val protonOrigin = proton?.let { protonOriginEvidence(scheme, domain) }
+            val inspectProtonTag = protonOrigin != null && inheritedProton.inspectTag(protonOrigin)
             val inspectOverleaf = origin.inspectFields || (origin == OriginEvidence.ABSENT && inheritedScope != null)
-            val html = if (inspectOverleaf || inspectGitHubTag) view.htmlInfo else null
+            val html = if (inspectOverleaf || inspectGitHubTag || inspectProtonTag) view.htmlInfo else null
             val tag = html?.tag
             val scope = evidence.scope(inheritedScope, origin, tag)
 
@@ -82,8 +86,16 @@ class OverleafQualificationService : AutofillService() {
                 }
             } else inheritedGitHub
 
+            val protonScope = if (proton != null && protonOrigin != null) {
+                val formAttributes = if (inspectProtonTag && tag == "form") html?.attributes.orEmpty() else emptyList()
+                if (formAttributes.size > MAX_ATTRIBUTES) return "result=METADATA_LIMIT"
+                proton.scope(inheritedProton, protonOrigin, tag) {
+                    attributeEvidence(formAttributes, "name") { it == "loginForm" } == AttributeEvidence.MATCH
+                }
+            } else inheritedProton
             val githubInput = tag == "input" && githubScope.form != null
-            if (scope != null || githubInput) {
+            val protonInput = tag == "input" && protonScope.form != null
+            if (scope != null || githubInput || protonInput) {
                 val hints = view.autofillHints.orEmpty()
                 if (hints.size > MAX_HINTS) return "result=METADATA_LIMIT"
                 val recognizedHints = hints.mapNotNull(::platformHint)
@@ -110,14 +122,23 @@ class OverleafQualificationService : AutofillService() {
                             hasHints = hints.isNotEmpty(),
                         )
                     }
+                    if (protonInput) {
+                        val visibility = lookup("visibility") { it == "visible" }
+                        val visible = view.visibility == View.VISIBLE &&
+                            lookup("hidden") { true } == AttributeEvidence.ABSENT &&
+                            (visibility == AttributeEvidence.ABSENT || visibility == AttributeEvidence.MATCH)
+                        protonScope.form?.include(lookup, visible, view.isFocused, recognizedHints) {
+                            view.autofillValue?.isText == true
+                        }
+                    }
                 }
             }
 
             for (index in children - 1 downTo 0) {
-                pending.addLast(Node(view.getChildAt(index), depth + 1, scope, githubScope))
+                pending.addLast(Node(view.getChildAt(index), depth + 1, scope, githubScope, protonScope))
             }
         }
-        return github?.report() ?: evidence.report()
+        return github?.report() ?: proton?.report() ?: evidence.report()
     }
 
     private fun attributeEvidence(
@@ -137,8 +158,9 @@ class OverleafQualificationService : AutofillService() {
     private data class Node(
         val view: AssistStructure.ViewNode,
         val depth: Int,
-        val scope: DocumentScope?,
-        val githubScope: GitHubDocumentScope,
+        val scope: DocumentScope? = null,
+        val githubScope: GitHubDocumentScope = GitHubDocumentScope(),
+        val protonScope: ProtonDocumentScope = ProtonDocumentScope(),
     )
 
     private companion object {
