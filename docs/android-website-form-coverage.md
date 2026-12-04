@@ -460,6 +460,14 @@ qualification suite passed 20, and the 45 Rust mobile FFI tests passed. The
 Study APK built. Removing the host check or weakening the digit requirement
 in isolated copies caused the corresponding regression tests to fail.
 
+A follow-up opened signup from the Study vault's Box directory entry. Chrome
+retained `tc=annual` through the redirect and exposed the same five-control form
+as the link without the plan parameter. The first run declined the Autofill
+request. A repeat from the directory offered protected signup and filled the
+synthetic email and exact Rust-derived password, leaving the name and challenge
+fields alone. The record stayed pending and confirmable in the disposable vault.
+The test ended before submission and restored the regular Study provider.
+
 Amazon's configured registration route rendered the `signIn` form with a
 visible identifier and a hidden password hint. Direct loads of `/ap/signin`
 and `/ap/register` exposed no editable credential fields in the same emulator.

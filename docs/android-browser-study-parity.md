@@ -12,8 +12,8 @@ and the live pilot in `docs/USER_STUDY.md`.
 | --- | --- |
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
-| Study websites | The Study vault opens the configured routes in Chrome. Overleaf, Biletinial, D&R, Stack Overflow, LinkedIn, Instagram, and Facebook have sign-in and signup recipes. Facebook uses Chrome's Desktop site mode for both forms. LinkedIn and Instagram signup also use it. GitHub, Steam, Reddit, and Quora have sign-in recipes. n11, eBay, and Netflix have signup recipes. See device results for each form. [Website form coverage and verification](android-website-form-coverage.md) |
-| Official Android apps | Proton Mail has native signup and sign-in recipes. Facebook, LinkedIn, and Reddit have native password sign-in recipes. GitHub Mobile uses Chrome Autofill for its GitHub.com sign-in. The Study vault can open fifteen verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
+| Study websites | 23 of 54 signup and sign-in flows are implemented across 15 websites. Overleaf, Biletinial, D&R, Stack Overflow, LinkedIn, Instagram, Facebook, and GitHub have recipes for both flows. Facebook uses Chrome's Desktop site mode for both forms. LinkedIn and Instagram signup also use it. Steam, Reddit, and Quora have sign-in recipes. n11, eBay, Netflix, and Box have signup recipes. See device results for each form and route. [Website form coverage and verification](android-website-form-coverage.md) |
+| Official Android apps | 5 of 24 app integrations have verified Autofill. Proton Mail has native signup and sign-in recipes. Facebook, LinkedIn, and Reddit have native password sign-in recipes. GitHub Mobile uses Chrome Autofill for its GitHub.com sign-in. The Study vault can open fifteen verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
 [Study facilitator guide](android-study-facilitator.md) · [Overleaf supported browsers](https://docs.overleaf.com/troubleshooting-and-support/supported-browsers)
@@ -168,6 +168,19 @@ tab. The probe received no third-party password callback on either tested path.
 The checks stopped before entering an identifier or choosing a Google account.
 The original provider selections were restored and the probe was removed.
 [Android credential-provider guide](https://developer.android.com/identity/sign-in/credential-provider) · [Android migration from Smart Lock for Passwords](https://developer.android.com/identity/sign-in/smart-lock-migration)
+
+### Google account setup on Android
+
+Gmail directs users to **Add another account → Google**. To inspect the Android
+account setup surface, the emulator test opened Settings' add-account intent
+filtered to Google and focused the blank identifier field. Google Play services'
+`com.google.android.gms/.auth.uiflows.minutemaid.MinuteMaidActivity` sent an
+Android Autofill request to the no-fill probe. Overleaf produced its known
+request before and after the check. The test stopped at the identifier and
+restored the Study provider. The exact enrolled origin `https://accounts.google.com`
+published no credential-sharing relation for Gmail or Google Play services.
+Gmail remains unsupported for Android Autofill.
+[Gmail account setup](https://support.google.com/mail/answer/8494?co=GENIE.Platform%3DAndroid&hl=en-3) · [Android add-account intent](https://developer.android.com/reference/android/provider/Settings.html#ACTION_ADD_ACCOUNT) · [Google Accounts statement](https://accounts.google.com/.well-known/assetlinks.json)
 
 ### Epic Games Store browser handoff
 
