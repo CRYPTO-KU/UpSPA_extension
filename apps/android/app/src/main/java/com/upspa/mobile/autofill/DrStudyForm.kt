@@ -46,6 +46,11 @@ private val drSignUp = DrFormRecipe(
 )
 
 private val drHiddenTail = ChromeFormField("", "", "text", emptyList(), eligible = false, explicitlyHidden = true)
+private val drHiddenCaptcha = ChromeFormField(
+    "g-recaptcha-response", "g-recaptcha-response", "textarea", emptyList(),
+    eligible = false, explicitlyHidden = true,
+)
+private val drCaptchaIds = setOf("g-recaptcha-response", "g-recaptcha-response-1", "g-recaptcha-response-2")
 
 internal fun matchDrStudyForm(
     host: String,
@@ -58,12 +63,16 @@ internal fun matchDrStudyForm(
         "" -> drSignUp
         else -> return null
     }
-    val hasHiddenTail = fields.lastOrNull() == drHiddenTail
-    val visibleFields = if (hasHiddenTail) fields.dropLast(1) else fields
-    if (visibleFields != recipe.fields.map { it.first }) return null
-    val roles = recipe.fields.map { it.second }
+    val required = recipe.fields.map { it.first }
+    if (fields.take(required.size) != required) return null
+    val trailing = fields.drop(required.size)
+    val remaining = if (trailing.firstOrNull() == drHiddenTail) trailing.drop(1) else trailing
+    if (remaining.isNotEmpty()) {
+        val captcha = remaining.singleOrNull() ?: return null
+        if (captcha.id !in drCaptchaIds || captcha.copy(id = drHiddenCaptcha.id) != drHiddenCaptcha) return null
+    }
     return VerifiedChromeStudyRecipe(
         StudyDestination(DR_ORIGIN, recipe.purpose),
-        if (hasHiddenTail) roles + FieldClassifier.Role.UNKNOWN else roles,
+        recipe.fields.map { it.second } + List(trailing.size) { FieldClassifier.Role.UNKNOWN },
     )
 }

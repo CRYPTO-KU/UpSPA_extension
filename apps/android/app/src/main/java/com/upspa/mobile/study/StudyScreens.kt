@@ -39,6 +39,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.upspa.mobile.autofill.BILETINIAL_ORIGIN
 import com.upspa.mobile.autofill.DR_ORIGIN
+import com.upspa.mobile.autofill.N11_ORIGIN
 import com.upspa.mobile.autofill.OVERLEAF_MAX_PASSWORD_LENGTH
 import com.upspa.mobile.autofill.OVERLEAF_ORIGIN
 import com.upspa.mobile.autofill.PROTON_ACCOUNT_ORIGIN
@@ -47,6 +48,7 @@ import com.upspa.mobile.autofill.STUDY_FIXTURE_ORIGIN
 import com.upspa.mobile.autofill.StudyFillPurpose
 import com.upspa.mobile.autofill.biletinialStudySignupPolicy
 import com.upspa.mobile.autofill.drStudySignupPolicy
+import com.upspa.mobile.autofill.n11StudySignupPolicy
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -344,12 +346,13 @@ internal fun StudyAutofillUnlock(
     val signup = purpose == StudyFillPurpose.SIGN_UP
     val form = if (signup) StudyFormV1.SIGN_UP else StudyFormV1.SIGN_IN
     val proton = origin == PROTON_ACCOUNT_ORIGIN
-    val emailOnly = origin in setOf(OVERLEAF_ORIGIN, BILETINIAL_ORIGIN, DR_ORIGIN)
+    val emailOnly = origin in setOf(OVERLEAF_ORIGIN, BILETINIAL_ORIGIN, DR_ORIGIN, N11_ORIGIN)
     val signupPolicy = when (origin) {
         PROTON_ACCOUNT_ORIGIN -> alphanumericStudyPolicy(20u)
         OVERLEAF_ORIGIN -> alphanumericStudyPolicy(OVERLEAF_MAX_PASSWORD_LENGTH.toUInt())
         BILETINIAL_ORIGIN -> biletinialStudySignupPolicy
         DR_ORIGIN -> drStudySignupPolicy
+        N11_ORIGIN -> n11StudySignupPolicy
         STUDY_FIXTURE_ORIGIN -> fixturePolicy
         else -> null
     }
@@ -398,6 +401,7 @@ internal fun StudyAutofillUnlock(
         Text(destinationLabel, style = StudyAccessTheme.labelStyle)
         if (signup && enteringNewAccount) {
             if (proton) Text("Enter the same username or email you chose in Proton Mail.")
+            if (origin == N11_ORIGIN) Text("Enter the same email address you use on n11.")
             if (signupPolicy == null) {
                 Text("Signup is unavailable for this form.")
                 StudySheetCancel(onCancel)

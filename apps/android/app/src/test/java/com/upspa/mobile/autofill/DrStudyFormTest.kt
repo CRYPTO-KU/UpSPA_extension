@@ -3,6 +3,7 @@ package com.upspa.mobile.autofill
 import android.view.View
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -20,6 +21,10 @@ class DrStudyFormTest {
         ChromeFormField("passwordNew", "password", "password", emptyList(), maxLength = 16),
     )
     private val hidden = ChromeFormField("", "", "text", emptyList(), eligible = false, explicitlyHidden = true)
+    private val captcha = ChromeFormField(
+        "g-recaptcha-response-1", "g-recaptcha-response", "textarea", emptyList(),
+        eligible = false, explicitlyHidden = true,
+    )
 
     @Test
     fun `exact sign in and sign up accept the optional trailing empty text control`() {
@@ -87,6 +92,23 @@ class DrStudyFormTest {
     }
 
     @Test
+    fun `the observed optional invisible captcha receives no role`() {
+        val accepted = checkNotNull(matchDrStudyForm(host, "", signUp + listOf(hidden, captcha)))
+        assertEquals(listOf(FieldClassifier.Role.UNKNOWN, FieldClassifier.Role.UNKNOWN), accepted.fieldRoles.takeLast(2))
+        assertNotNull(matchDrStudyForm(host, "login", signIn + captcha))
+
+        for (extra in listOf(
+            listOf(captcha.copy(explicitlyHidden = false)),
+            listOf(captcha.copy(id = "any-other-id")),
+            listOf(captcha.copy(name = "password")),
+            listOf(captcha, captcha),
+            listOf(captcha, hidden),
+        )) {
+            assertNull(matchDrStudyForm(host, "", signUp + extra))
+        }
+    }
+
+    @Test
     fun `forms require the observed capacities and signup uses the normalized D and R policy`() {
         for (maxLength in listOf(null, 39L, 41L)) {
             assertNull(matchDrStudyForm(host, "login", signIn.dropLast(1) + signIn.last().copy(maxLength = maxLength)))
@@ -110,15 +132,16 @@ class DrStudyFormTest {
         val credentialIds = matched.ids.zip(matched.recipe.fieldRoles).filter { it.second != FieldClassifier.Role.UNKNOWN }
         assertEquals(listOf(2, 3), credentialIds.map { it.first })
         assertNull(matchFocusedChromeStudyForm(focusedSignup.copy(attributes = emptyList())))
-        val hidden = focusedSignup.children.last()
+        val hidden = focusedSignup.children[4]
         val inconsistent = listOf(
             hidden.copy(enabled = false, visible = true),
             hidden.copy(attributes = hidden.attributes + ("visibility" to "visible")),
         )
         for (tail in inconsistent) {
-            assertNull(matchFocusedChromeStudyForm(focusedSignup.copy(children = focusedSignup.children.dropLast(1) + tail)))
+            val changed = focusedSignup.children.toMutableList().also { it[4] = tail }
+            assertNull(matchFocusedChromeStudyForm(focusedSignup.copy(children = changed)))
         }
-        for (index in listOf(0, 1, 4)) assertNull(matchFocusedChromeStudyForm(chromeSignup(focusedIndex = index)))
+        for (index in listOf(0, 1, 4, 5)) assertNull(matchFocusedChromeStudyForm(chromeSignup(focusedIndex = index)))
     }
 
     private fun verified(purpose: StudyFillPurpose, roles: List<FieldClassifier.Role>) =
@@ -129,7 +152,7 @@ class DrStudyFormTest {
         scheme = "https",
         tag = "form",
         attributes = listOf("name" to ""),
-        children = (signUp + hidden).mapIndexed { index, field ->
+        children = (signUp + listOf(hidden, captcha)).mapIndexed { index, field ->
             ChromeStudyNode(
                 host = host,
                 scheme = "https",

@@ -118,17 +118,23 @@ Overleaf can reject common passwords and passwords similar to the email address.
 | --- | --- | --- |
 | Biletinial | `frmLogin` and `frmRegister` at `biletinial.com`. Signup requires the expected profile controls and fills only email and both new-password fields. The signup policy generates 16–20 uppercase and lowercase letters. | Both public forms offered the protected entry in Chrome 158. [Biletinial sign-in](https://biletinial.com/tr-tr/WebLogin) · [Biletinial signup](https://biletinial.com/tr-tr/WebLogin/Register?lang=tr) |
 | Stack Overflow | `login-form` at `stackoverflow.com`. Matches the exact email field and current-password field. | The public sign-in offered the protected entry in Chrome 158. Signup is still needed for local enrollment. [Stack Overflow sign-in](https://stackoverflow.com/users/login) |
-| D&R | Named `login` and explicitly unnamed signup at `www.dr.com.tr`. Matches exact ordered fields and the optional invisible auxiliary input. Signup fills only email and new password. | Public form structure observed on Chrome 158. [D&R sign-in](https://www.dr.com.tr/login) · [D&R signup](https://www.dr.com.tr/uyeol) |
-| GitHub | Explicitly unnamed sign-in at `github.com`. Matches the username and current-password selectors and allows the optional trailing challenge input only when it is explicitly hidden. | Publisher HTML and JVM checks. Signup and live form qualification are pending. [GitHub sign-in](https://github.com/login) |
+| D&R | Named `login` and explicitly unnamed signup at `www.dr.com.tr`. The optional invisible empty text and observed reCAPTCHA controls receive no field values. Signup fills only email and new password. | Both public forms offered the protected entry in Chrome 158. [D&R sign-in](https://www.dr.com.tr/login) · [D&R signup](https://www.dr.com.tr/uyeol) |
+| GitHub | Explicitly unnamed sign-in at `github.com`. Matches the username and current-password selectors and allows the optional trailing challenge input only when it is explicitly hidden. | The public sign-in offered the protected entry in Chrome 158. Signup is pending. [GitHub sign-in](https://github.com/login) |
+| n11 | Unnamed signup at `www.n11.com`. Matches the five observed controls and fills only the password. Enter the same email in UpSPA and the website during enrollment. | The public signup offered the protected entry in Chrome 158. [n11 signup](https://www.n11.com/uye-ol) |
+| Steam | Unnamed sign-in at `store.steampowered.com`. Requires the observed Unicode identifiers Chrome uses for both the field ID and its Autofill name. | The public sign-in offered the protected entry in Chrome 158. [Steam sign-in](https://store.steampowered.com/login/) |
 
 D&R's research configuration permits six characters. Its Android signup policy
 uses 8–16 characters with lowercase letters and digits, the subset supported by
 the maintained encoder and the site. The recorded policy and exact enrolled
 origin determine password derivation for the new Android account.
 
-The other 23 entries have no Chrome Autofill recipe, including the detection-only
-e-Devlet entry. Account settings and password changes still need coverage. Gmail and Spotify
-need separate qualification of each step, including any changes of origin.
+The other 21 entries have no Chrome Autofill recipe, including the detection-only
+e-Devlet entry. Account settings and password changes still need coverage. Gmail,
+Spotify, Netflix, and WordPress.com require separate qualification of each
+sign-in step. On Netflix and WordPress.com, the username screen includes a
+password input even though the user enters a password later. Chrome 158 reported
+the WordPress.com password as invisible and the Netflix password as eligible.
+UpSPA declines both initial forms. [Netflix sign-in guide](https://help.netflix.com/en/node/311830241325668) · [WordPress.com sign-in guide](https://wordpress.com/support/log-in-to-wordpress-com/)
 
 For each candidate, record the Android version,
 Chrome version and exact form observed on the study device. Check wrong or missing
@@ -173,6 +179,16 @@ The updated debug and Study JVM suites passed 138 tests each. The qualification
 suite passed 12 tests. Both the Study and qualification APKs built. In an
 isolated copy, removing the Chrome length-sentinel handling caused the new
 regression to fail. The mobile gates and their fixture controls passed.
+
+The follow-up recipe checkpoint passed 151 JVM tests in each app variant and
+12 in the qualification suite. Both APKs built and the eight mobile security
+gates passed with their positive and negative fixtures. In an isolated copy,
+accepting a visible D&R reCAPTCHA control failed the new regression test. The
+identifier-first regression failed after restoring the unsafe Netflix
+candidate. The focused n11 and Steam tests also caught deliberately weakened
+field or form requirements in isolated copies. The final Study build was
+installed on the Pixel 9 API 36 emulator and declined the initial Netflix and
+WordPress.com requests. These checks did not submit signup or sign-in forms.
 
 On the Pixel 9 API 36 emulator, a disposable UpSPA profile reached the chooser
 through the vault. Searching for e-Devlet showed the detection-only entry without

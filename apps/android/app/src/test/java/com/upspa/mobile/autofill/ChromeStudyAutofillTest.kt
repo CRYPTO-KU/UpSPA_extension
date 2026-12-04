@@ -86,6 +86,21 @@ class ChromeStudyAutofillTest {
         assertNull(matchFocusedChromeStudyForm(withPassword(conflictingRole)))
     }
 
+    @Test
+    fun `identifier first screens cannot qualify for paired password fill`() {
+        // Netflix reports both controls in the first-stage request even though its real password entry is later.
+        val netflix = listOf(
+            ChromeFormField("_R_2lakqlakqlaklallaqlamlemim_", "userLoginId", "text", listOf("email")),
+            ChromeFormField("_R_2kqlalakqlaklallaqlamlemim_", "password", "password", listOf("password")),
+        )
+        val wordPress = listOf(
+            ChromeFormField("usernameOrEmail", "usernameOrEmail", "text", listOf("username")),
+            ChromeFormField("password", "password", "password", listOf("current-password"), eligible = false),
+        )
+        assertNull(matchChromeStudyForm("www.netflix.com", "", netflix))
+        assertNull(matchChromeStudyForm("wordpress.com", "", wordPress))
+    }
+
     private val email = input("email", "username").copy(focused = true)
     private val password = input("password", "current-password")
     private val login = ChromeStudyNode(
