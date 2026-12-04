@@ -402,6 +402,13 @@ positive control and declined the mixed-origin Proton signup form. The
 native Proton Mail recipes are independently qualified.
 [Proton account signup](https://account.proton.me/signup) · [Proton signup guide](https://proton.me/support/create-a-free-email-account-address) · [Native Proton Mail verification](android-browser-study-parity.md#proton-mail-in-the-study-app)
 
+Proton documents signup with an existing email address. On Chrome 158, `/start`
+showed a framed account control and did not show **Use your current email**.
+The Proton Drive and Pass signup routes showed a top-level new-password field,
+a hidden email input and visible frames from `account-api.proton.me`. These
+routes did not establish a same-origin email and new-password form.
+[Proton accounts with an existing email](https://proton.me/support/external-accounts) · [Proton Drive signup](https://account.proton.me/drive/signup) · [Proton Pass signup](https://account.proton.me/pass/signup)
+
 Following GitHub's published **Create an account** link from sign-in opened
 `/signup?source=login` in stock Chrome 158. Android reported the three visible
 credential fields and three explicitly hidden ancillary fields. The last field
@@ -433,7 +440,10 @@ keeps the derivation inputs stable for each saved account.
 On Apple's public `https://account.apple.com/account` page, Chrome 158
 reported an `appleid.apple.com` frame and no visible credential controls in
 the top-level document. The current Study verifier excludes framed forms.
-[Apple Account creation guide](https://support.apple.com/en-us/108647)
+The legacy Apple Account creation link redirected to that same framed page.
+The **Sign In** action on iCloud opened an `idmsa.apple.com` frame. The Apple
+TV activation page exposed only an activation code field.
+[Apple Account creation guide](https://support.apple.com/en-us/108647) · [iCloud](https://www.icloud.com/) · [Apple TV activation](https://activate.apple.com/)
 
 Both the signed-out Adobe Account entry and the browser registry's direct
 `#/register` link reached the email-first sign-in form on Chrome 158, including
@@ -503,10 +513,18 @@ The test ended before submission and restored the regular Study provider.
 
 Amazon's configured registration route rendered the `signIn` form with a
 visible identifier and a hidden password hint. Direct loads of `/ap/signin`
-and `/ap/register` exposed no editable credential fields in the same emulator.
+and `/ap/register` exposed no editable credential fields in that initial test.
+On a follow-up with Chrome 158, **Sign in securely** on the retail home page
+and the published Kindle **Create an Amazon Account** link each reached the
+identifier step with the password hidden. Amazon Developer and Payment
+Services initially included hidden registration controls. Selecting **Create
+an account** from the developer entry opened the developer site and showed
+no editable password field. The checks ended before any identifier was entered.
+[Amazon sign-in guidance](https://digprjsurvey.amazon.com/csad/help/node/GAM5QWMWMTFCHEQT) · [Kindle account setup](https://digprjsurvey.amazon.com/csad/help/node/TsL8upN90bk0D62a9E) · [Amazon developer account guide](https://www.developer.amazon.com/docs/app-submission/manage-account-and-permissions) · [Amazon Payment Services](https://paymentservices.amazon.com/support-center/faq?kw=payment-method)
+
 eBay's `/signin` and the legacy `/ws/eBayISAPI.dll?SignIn` both used `signin-form`
 with a visible `userid` control and a hidden `pass` control. The genuine password
-step still needs qualification. [Amazon sign-in guidance](https://digprjsurvey.amazon.com/csad/help/node/GAM5QWMWMTFCHEQT) · [eBay sign-in guide](https://www.ebay.com/help/account/signing-account/signing-account?id=4189) · [eBay legacy sign-in guidance](https://www.edp.ebay.com/support/knowledge-base/1350)
+step still needs qualification. [eBay sign-in guide](https://www.ebay.com/help/account/signing-account/signing-account?id=4189) · [eBay legacy sign-in guidance](https://www.edp.ebay.com/support/knowledge-base/1350)
 
 After hydration, Dropbox's registration page showed one email
 input in mobile and Desktop site modes, with a generated field ID, the name
