@@ -227,8 +227,10 @@ Select **Sign in with Email** on the signed-out screen. The native Autofill requ
 has a compiled login container, a sign-in button, and exactly the two observed
 editable controls. The email field reports no Autofill hints. The
 password field reports `passwordAuto`. The recipe checks the compiled resource
-identities, eligible fields, and focus. The online native signup starts with
-name fields and needs separate stage qualification. The protected activity
+identities, eligible fields, and focus. The online native signup advances from
+name fields to a separate email-only screen. The emulator used fictional names
+and stopped at the blank email field. Later signup stages still need
+qualification. The protected activity
 fetches a fresh `get_login_creds` association for `https://www.linkedin.com`
 and requires the exact consumer app package, since LinkedIn's sibling apps use
 the same signer.

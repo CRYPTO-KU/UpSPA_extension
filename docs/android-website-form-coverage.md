@@ -155,8 +155,15 @@ On the Pixel 9 API 36 emulator, Chrome 158 rendered n11's initial sign-in with
 a visible email-or-phone input and a password input under a container with
 `display: none`. Both controls were outside an HTML form on that screen. The
 initial structure was the same in mobile and Desktop site modes. The original
-setting was restored. The password step and its current-account evidence still
-need qualification. [n11 sign-in](https://www.n11.com/giris-yap)
+setting was restored. Entering a synthetic identifier and leaving the field
+without submitting kept the password hidden. A reload cleared the identifier.
+The password step and its current-account evidence still need qualification.
+[n11 sign-in](https://www.n11.com/giris-yap)
+
+On Steam's blank signup page, the named `create_account` form contained email,
+email confirmation, country and challenge controls. Chrome rendered no password
+field in this step. Account-name and password entry after email verification
+still need qualification. [Steam signup](https://store.steampowered.com/join/) · [Steam Support](https://help.steampowered.com/en/faqs/view/1DED-79C6-0568-A72C)
 
 For Reddit, the normal Study APK opened the protected sign-in sheet on the blank
 page. A separate QA installation filled the expected synthetic identifier and a
