@@ -13,7 +13,7 @@ and the live pilot in `docs/USER_STUDY.md`.
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
 | Study websites | The Study vault opens the configured routes in Chrome. Overleaf, Biletinial, and D&R have sign-in and signup recipes. Stack Overflow, GitHub, and Steam have sign-in recipes. n11 has a signup recipe. See device results for each form. [Website form coverage and verification](android-website-form-coverage.md) |
-| Official Android apps | Proton Mail has native Autofill recipes. The Study vault can open six verified app releases, including Proton Mail, and lists publisher distribution channels for 25 services. See [native app coverage](#native-app-coverage). |
+| Official Android apps | Proton Mail has native Autofill recipes. The Study vault can open seven verified app releases, including Proton Mail, and lists publisher distribution channels for 25 services. See [native app coverage](#native-app-coverage). |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
 [Study facilitator guide](android-study-facilitator.md) · [Overleaf supported browsers](https://docs.overleaf.com/troubleshooting-and-support/supported-browsers)
@@ -105,8 +105,8 @@ Android app in the roster. e-Devlet is detection-only and has no directory actio
 | Capability | Services |
 | --- | --- |
 | Native Autofill on the approved release | Proton Mail 7.12.4 (19338). See [Proton Mail in the Study app](#proton-mail-in-the-study-app). |
-| Verified launcher on an approved release | Zoom Workplace 7.2.5.45052 (6702050), Steam Mobile 3.10.11 (10928360), Epic Games Store 1.7.6 (50115), Spotify 9.2.4.2659 (148916405), and Instagram 457.0.0.55.73 (386314341). |
-| Publisher listings | The other 18 services link to their publisher distributions. |
+| Verified launcher on an approved release | Zoom Workplace 7.2.5.45052 (6702050), Steam Mobile 3.10.11 (10928360), Epic Games Store 1.7.6 (50115), Spotify 9.2.4.2659 (148916405), Instagram 457.0.0.55.73 (386314341), and Dropbox 501.2.2 (50120200). |
+| Publisher listings | The other 17 services link to their publisher distributions. |
 | Detection only | Turkey e-Devlet. |
 
 The launcher checks the exact installed package, version, current publisher
@@ -128,7 +128,7 @@ account selected in the identifier step.
 Steam, GitHub and Asana publish link-handling associations at the enrolled
 origins. The Epic Games origin rejected the anonymous association request.
 Facebook, Instagram, Spotify, Dropbox, WordPress and Jetpack publish credential-sharing
-statements at the applicable enrolled origins. Facebook, Dropbox, WordPress and Jetpack
+statements at the applicable enrolled origins. Facebook, WordPress and Jetpack
 still need installed signer, version, and form evidence.
 [Steam association](https://store.steampowered.com/.well-known/assetlinks.json) · [GitHub association](https://github.com/.well-known/assetlinks.json) · [Asana association](https://app.asana.com/.well-known/assetlinks.json) · [Facebook association](https://www.facebook.com/.well-known/assetlinks.json) · [Instagram association](https://www.instagram.com/.well-known/assetlinks.json) · [Spotify association](https://accounts.spotify.com/.well-known/assetlinks.json) · [Dropbox association](https://www.dropbox.com/.well-known/assetlinks.json) · [WordPress association](https://wordpress.com/.well-known/assetlinks.json)
 
@@ -162,6 +162,27 @@ on that emulator and returned both Play releases as launch-only.
 
 The probe received these callbacks with empty inputs and returned empty responses.
 The emulator's Study Autofill provider was restored afterward.
+
+### Dropbox Play release
+
+Google Play installed Dropbox `501.2.2 (50120200)` on the Pixel 9 API 36 emulator.
+The SDK verified its base APK, `com.dropbox.android`, with the single current signer
+`3467b909be2a577043bb77406388320df882276c937d09689c4d894193984c01`. This signer
+matches the Dropbox credential association. Android resolved the exported
+`com.dropbox.android.activity.DropboxBrowser` launcher using `ACTION_MAIN` and
+`CATEGORY_LAUNCHER` and opened the signed-out app. The Study directory uses this
+exact package, version, signer, and direct launcher. [Dropbox Play listing](https://play.google.com/store/apps/details?id=com.dropbox.android) · [Dropbox credential association](https://www.dropbox.com/.well-known/assetlinks.json)
+
+After the Google Play Services account chooser was dismissed, the blank Dropbox
+sign-in produced one native `emailAddress` field in
+`com.dropbox.dbapp.auth.login.DbappLoginActivity`. The probe found no compiled
+field ID or web metadata. The APK contains a separate password layout. Its live
+Autofill structure and the link to the selected email remain unverified, so Study
+offers launch only. The probe returned an empty response and the Study Autofill
+provider was restored. [Dropbox sign-in guidance](https://help.dropbox.com/account-access/sign-in-out)
+
+The launcher change passed 16 directory and discovery tests. Substituting another
+signer from the Dropbox association in an isolated copy failed the expected test.
 
 ### Directory and launcher verification
 

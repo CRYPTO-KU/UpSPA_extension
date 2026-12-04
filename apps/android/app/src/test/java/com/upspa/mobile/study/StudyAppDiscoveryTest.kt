@@ -47,6 +47,11 @@ class StudyAppDiscoveryTest {
         launchOnly = true,
     )
     private val instagramSigner = "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014"
+    private val dropboxApp = StudyAppCandidate(
+        "Dropbox", "https://www.dropbox.com", "com.dropbox.android", "com.dropbox.android.activity.DropboxBrowser",
+        launchOnly = true,
+    )
+    private val dropboxSigner = "3467b909be2a577043bb77406388320df882276c937d09689c4d894193984c01"
 
     @Test
     fun `the pinned fixture lists its verified origin and direct launcher`() {
@@ -116,6 +121,7 @@ class StudyAppDiscoveryTest {
             Triple(epicStoreApp, 50115L, epicStoreSigner),
             Triple(spotifyApp, 148916405L, spotifySigner),
             Triple(instagramApp, 386314341L, instagramSigner),
+            Triple(dropboxApp, 50120200L, dropboxSigner),
         )
         for ((app, version, pinnedSigner) in releases) {
             val packageName = app.launcherPackage
@@ -159,8 +165,16 @@ class StudyAppDiscoveryTest {
     }
 
     @Test
+    fun `Dropbox requires the signer observed on the approved Play release`() {
+        val otherPublishedSigner = "66687ef69a75a274626399fdf5ff0ab28c40bd110a8b00472a8440c1052e982a"
+        assertNull(installedPinnedStudyLauncher(dropboxApp.launcherPackage, 50120200L, otherPublishedSigner) {
+            error("A different published signer must skip launch lookup")
+        })
+    }
+
+    @Test
     fun `only each direct enabled exported publisher launcher qualifies`() {
-        for (app in listOf(zoomApp, steamApp, epicStoreApp)) {
+        for (app in listOf(zoomApp, steamApp, epicStoreApp, dropboxApp)) {
             fun matches(
                 packageName: String = app.launcherPackage,
                 className: String = app.launcherClass,

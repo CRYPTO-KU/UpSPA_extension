@@ -53,7 +53,11 @@ internal val studyAndroidServices = listOf(
         ),
         status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
     ),
-    androidService("dropbox", playRelease("Dropbox", "com.dropbox.android")),
+    androidService(
+        "dropbox",
+        playRelease("Dropbox", "com.dropbox.android"),
+        status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
+    ),
     androidService("box", playRelease("Box", "com.box.android")),
     androidService(
         "adobe",

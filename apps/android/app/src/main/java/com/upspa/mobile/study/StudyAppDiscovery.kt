@@ -91,6 +91,14 @@ private val pinnedLaunchers = listOf(
         "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
         aliasTarget = "com.instagram.mainactivity.InstagramMainActivity",
     ),
+    PinnedStudyLauncher(
+        StudyAppCandidate(
+            "Dropbox", "https://www.dropbox.com", "com.dropbox.android",
+            "com.dropbox.android.activity.DropboxBrowser", launchOnly = true,
+        ),
+        50120200L,
+        "3467b909be2a577043bb77406388320df882276c937d09689c4d894193984c01",
+    ),
 ).associateBy { it.app.launcherPackage }
 
 private val launcherAliases = mapOf(
