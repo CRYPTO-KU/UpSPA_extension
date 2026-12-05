@@ -974,12 +974,26 @@ decimal digits. The email was editable and the password reported `new-password`.
 UpSPA matches the complete second form and authorizes the email and password.
 The shared initial email form has no recipe.
 
-The disposable Study build unlocked and resumed the prepared pending signup.
-Chrome contained the expected synthetic email and the exact Rust-derived
-password, and the name and consent fields stayed unchanged. The local record
-was confirmable and tied to `https://www.dropbox.com`. The test closed the form
-without submission. Creating a fresh record through the account details screen
-still needs a separate device check.
+An earlier device test resumed a prepared pending signup and verified its
+email and exact Rust-derived password. On 2026-12-05, the standard Study APK
+on a disposable Pixel 9 API 36 also exercised a fresh signup from
+**Add account → Create a website account → Dropbox → Open signup in Chrome**.
+The cancellation and fresh-signup checks began with a blank email form in
+Chrome 158.0.8127.107. Each
+allowed one request to each of the same three Dropbox address and routing
+checks for a reserved test address. The tab went offline before UpSPA offered
+protected signup.
+
+Canceling left the checked email, blank password, names and consent unchanged,
+and the vault had no Dropbox record. In a fresh tab, protected unlock reached
+the account details and password settings. Entering the same checked email and
+choosing **Fill out the form** filled the signup form with the exact
+Rust-derived password and preserved the other controls. UpSPA held one new
+pending, confirmable record at `https://www.dropbox.com`. The seven existing
+synthetic records matched their pretest fingerprint. The test compared the
+browser password against the shared engine using a per-run HMAC, then closed
+the tab before submitting registration.
+[Dropbox account creation guide](https://help.dropbox.com/account-access/create-account)
 
 The Dropbox signup checkpoint passed 258 JVM tests in each app variant and 23
 fixture qualification tests. `:app:assembleStudy` succeeded. All eight mobile
