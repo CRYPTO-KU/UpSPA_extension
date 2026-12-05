@@ -32,7 +32,7 @@ class StudyAndroidAppsTest {
         assertEquals(
             setOf(
                 "google", "zoom", "steam", "epicgames", "spotify", "instagram", "quora",
-                "n11", "dr", "biletinial", "wordpress", "adobe", "box", "amazon",
+                "n11", "dr", "biletinial", "wordpress", "adobe", "box", "amazon", "ebay",
             ),
             studyAndroidServices.filter { it.status == StudyAndroidAppStatus.VERIFIED_LAUNCHER }.map { it.id }.toSet(),
         )
@@ -58,6 +58,7 @@ class StudyAndroidAppsTest {
                 "dropbox" to "https://www.dropbox.com/register",
                 "box" to "https://account.box.com/signup/n/personal?tc=annual",
                 "amazon" to "https://kdp.amazon.com/signup",
+                "ebay" to "https://signup.ebay.com/pa/crte",
                 "adobe" to "https://acrobat.adobe.com/",
             ),
             offered.associate { it.id to studyWebsiteUrl(it.id, StudyWebsiteAction.SIGN_UP) },

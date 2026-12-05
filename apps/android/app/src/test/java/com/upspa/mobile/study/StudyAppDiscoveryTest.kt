@@ -71,6 +71,11 @@ class StudyAppDiscoveryTest {
         "com.amazon.mShop.home.HomeActivity", launchOnly = true,
     )
     private val amazonShoppingSigner = "2f19adeb284eb36f7f07786152b9a1d14b21653203ad0b04ebbf9c73ab6d7625"
+    private val ebayApp = StudyAppCandidate(
+        "eBay", "https://signin.ebay.com", "com.ebay.mobile", "com.ebay.mobile.home.impl.main.MainActivity",
+        launchOnly = true,
+    )
+    private val ebaySigner = "85b4015497154dfa89de308771a9fc61a64b19af1a3fb03256e8cc3a795567e5"
     private val acrobatApp = StudyAppCandidate(
         "Adobe Acrobat Reader", "https://auth.services.adobe.com", "com.adobe.reader", "com.adobe.reader.AdobeReader",
         launchOnly = true,
@@ -199,6 +204,7 @@ class StudyAppDiscoveryTest {
             Triple(dropboxApp, 50120200L, dropboxSigner),
             Triple(boxApp, 7070687L, boxSigner),
             Triple(amazonShoppingApp, 1243262206L, amazonShoppingSigner),
+            Triple(ebayApp, 6284002L, ebaySigner),
             Triple(acrobatApp, 1931242780L, acrobatSigner),
             Triple(redditApp, 2648030L, redditSigner),
             Triple(linkedInApp, 218800L, linkedInSigner),
@@ -283,7 +289,7 @@ class StudyAppDiscoveryTest {
     @Test
     fun `only each direct enabled exported publisher launcher qualifies`() {
         val apps = listOf(
-            zoomApp, steamApp, epicStoreApp, instagramLiteApp, dropboxApp, boxApp, acrobatApp, quoraApp,
+            zoomApp, steamApp, epicStoreApp, instagramLiteApp, dropboxApp, boxApp, ebayApp, acrobatApp, quoraApp,
             gitHubApp, drApp, biletinialApp, wordPressApp, jetpackApp,
         )
         for (app in apps) {
@@ -305,9 +311,13 @@ class StudyAppDiscoveryTest {
     }
 
     @Test
-    fun `GitHub does not use its internal sign-in activity as a launcher`() {
+    fun `internal sign-in activities do not qualify as publisher launchers`() {
         assertFalse(matchesStudyLauncher(
             gitHubApp, gitHubApp.launcherPackage, "com.github.android.auth.SimplifiedLoginActivity",
+            aliasTarget = null, enabled = true, exported = true,
+        ))
+        assertFalse(matchesStudyLauncher(
+            ebayApp, ebayApp.launcherPackage, "com.ebay.mobile.identity.user.signin.easy.EasySignInActivity",
             aliasTarget = null, enabled = true, exported = true,
         ))
     }

@@ -19,6 +19,7 @@ internal const val GMAIL_PACKAGE = "com.google.android.gm"
 internal const val JETPACK_PACKAGE = "com.jetpack.android"
 internal const val BOX_PACKAGE = "com.box.android"
 internal const val AMAZON_SHOPPING_PACKAGE = "com.amazon.mShop.android.shopping"
+internal const val EBAY_PACKAGE = "com.ebay.mobile"
 
 internal enum class StudyAndroidAppStatus(val label: String) {
     PUBLISHER_LISTING("Publisher listing"),
@@ -142,7 +143,12 @@ internal val studyAndroidServices = listOf(
         status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
         websiteActions = listOf(SIGN_UP),
     ),
-    androidService("ebay", playRelease("eBay", "com.ebay.mobile")),
+    androidService(
+        "ebay",
+        playRelease("eBay", EBAY_PACKAGE),
+        status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
+        websiteActions = listOf(SIGN_UP),
+    ),
     androidService(
         "dr",
         playRelease("D&R", "tr.com.dr.android"),

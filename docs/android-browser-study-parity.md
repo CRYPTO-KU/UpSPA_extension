@@ -13,7 +13,7 @@ and the live pilot in `docs/USER_STUDY.md`.
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
 | Study websites | The coverage count is 30 of 54 signup and sign-in flows across 20 websites. Overleaf, Biletinial, D&R, Stack Overflow, LinkedIn, Instagram, Facebook, GitHub, n11, and Box have recipes for both flows. Facebook uses Chrome's Desktop site mode for both forms. LinkedIn and Instagram signup also use it. Apple Account, Steam, Reddit, and Quora have sign-in recipes. Apple Account sign-in was verified with a seeded Study record. eBay, Netflix, Adobe, Epic Games, Dropbox, and Amazon have signup recipes. Amazon, Proton, Adobe, Asana, Dropbox, eBay, Epic Games, Google Account, Netflix, Spotify, WordPress.com, and Zoom have identifier Autofill on the first sign-in step. See device results for each form and route. [Website form coverage and verification](android-website-form-coverage.md) |
-| Official Android apps | 7 of 24 app integrations have verified password Autofill. Proton Mail has native signup and sign-in recipes. Dropbox has a native signup recipe. Facebook, LinkedIn, and Reddit have native password sign-in recipes. GitHub Mobile sign-in and Epic Games Store signup use Chrome Autofill. The Study vault can open 22 verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
+| Official Android apps | 7 of 24 app integrations have verified password Autofill. Proton Mail has native signup and sign-in recipes. Dropbox has a native signup recipe. Facebook, LinkedIn, and Reddit have native password sign-in recipes. GitHub Mobile sign-in and Epic Games Store signup use Chrome Autofill. The Study vault can open 23 verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
 [Study facilitator guide](android-study-facilitator.md) · [Overleaf supported browsers](https://docs.overleaf.com/troubleshooting-and-support/supported-browsers)
@@ -129,8 +129,8 @@ checks still need an available release from an Apple-linked store.
 | Password Autofill in a Chrome tab opened by an approved app | GitHub Mobile 1.287.0 (958) for GitHub.com sign-in and Epic Games Store 1.7.6 (50115) for Epic Games signup. See [GitHub Mobile](#github-mobile-play-release) and [Epic Games Store](#epic-games-store-browser-handoff). |
 | First-step identifier Autofill in a Chrome tab opened by an approved app | Epic Games Store 1.7.6 (50115), WordPress 28.0 (280030284), and Jetpack 28.1 (281030402). See [Epic Games Store](#epic-games-store-browser-handoff), [WordPress](#wordpress-play-release), and [Jetpack](#jetpack-direct-release). |
 | First-step native identifier Autofill on the approved release | Dropbox 501.2.2 (50120200), Spotify 9.2.4.2659 (148916405), and Zoom Workplace 7.2.5.45052 (6702050). Their sign-in password steps still need qualification. |
-| Verified launcher on an approved release | Gmail 2025.03.02.732962214.Release (65012164), Steam Mobile 3.10.11 (10928360), Instagram 457.0.0.55.73 (386314341), Instagram Lite 540.0.0.10.104 (1123078070), Adobe Acrobat Reader 25.12.1.42780 (1931242780), Box 7.7.687 (7070687), Amazon Shopping 32.20.2.100 (1243262206), Quora 3.2.47 (30295), n11 19.11.2 (363), D&R 4.4.2 (4420), and Biletinial 3.2.2 (534). |
-| Publisher listings | The other 4 services link to their publisher distributions. |
+| Verified launcher on an approved release | Gmail 2025.03.02.732962214.Release (65012164), Steam Mobile 3.10.11 (10928360), Instagram 457.0.0.55.73 (386314341), Instagram Lite 540.0.0.10.104 (1123078070), Adobe Acrobat Reader 25.12.1.42780 (1931242780), Box 7.7.687 (7070687), Amazon Shopping 32.20.2.100 (1243262206), eBay 6.284.0.2 (6284002), Quora 3.2.47 (30295), n11 19.11.2 (363), D&R 4.4.2 (4420), and Biletinial 3.2.2 (534). |
+| Publisher listings | The other 3 services link to their publisher distributions. |
 | Detection only | Turkey e-Devlet. |
 
 The verified Facebook and LinkedIn app cards open their qualified signup forms
@@ -370,17 +370,30 @@ matched all 11 APKs against the current credential-sharing signer published at
 installed the base, ARM64, English and density APKs and opened the exported
 `com.ebay.mobile.home.impl.main.MainActivity`.
 
-**Sign in** opened the native `EasySignInActivity`. The blank first screen
-showed one editable identifier. Focusing it reached Android Autofill, but the
-metadata-only test received two windows and could not identify an eligible
-eBay form. The disposable Credential Manager provider received its password
-control request before and after the check, with no eBay password request in
-between. **Create an account** opened the native `SignInActivity` with three
-initial editable fields and no observed password field. These checks entered
-no values, restored the original provider configuration and removed the test
-APKs. Password Autofill for the eBay app still needs a device check that
-identifies the intended form and binds it to the selected account.
+**Sign in** opened the native `EasySignInActivity`. On the blank first screen,
+Android Autofill reported two windows. One had no editable fields. The other
+had one focused native field with `username` and `emailAddress` hints and no
+compiled resource ID. It matched Android's triggering field. The disposable
+Credential Manager provider received its password control request before and
+after the check, with no eBay password request in between. **Create an account**
+opened the native `SignInActivity` with three initial editable fields. In the
+signed release, the **Continue with email** action validates the address with
+eBay before it opens the password screen. These checks entered no values,
+restored the original provider configuration and removed the test APKs. Native
+password Autofill still needs a verified password request and account binding.
 [eBay sign-in association](https://signin.ebay.com/.well-known/assetlinks.json) · [eBay website association](https://www.ebay.com/.well-known/assetlinks.json)
+
+In the Study vault, **Add an account → Find installed apps → eBay** opens the
+verified eBay release. **Open signup in Chrome** opens the qualified personal
+registration form at `signup.ebay.com`. On the disposable emulator, the
+regular Study build rejected the absent app and the private sign-in activity
+as a launcher. It opened the exported `MainActivity` and reached the blank
+name, email, and password fields through the Chrome action. Both app JVM
+suites passed 283 tests each, the qualification suite passed 24, and the Study
+APK built. All eight mobile security gates passed with their controls. In an
+isolated build, replacing the launcher with the private sign-in activity
+failed both launcher regressions.
+[eBay website form coverage](android-website-form-coverage.md#form-requirements-by-service)
 
 Amazon Shopping 32.20.2.100 (1243262206) passed signature verification for its
 base, ARM64, and density APKs. Android opened the exported
