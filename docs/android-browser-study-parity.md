@@ -401,6 +401,17 @@ signup attempt. The field-validation request returned HTTP 403, and a fresh
 eBay sign-in tab displayed an error in place of the form. Account creation
 remained unconfirmed. The two temporary Chrome tabs were closed.
 
+On 2026-12-05, the pinned eBay release on a fresh Pixel 9 API 36 emulator
+opened its native **EasySignInActivity** through **My eBay → Sign in**. The
+emulator reported a validated Internet connection. The test continued once
+with an authorized study email. eBay displayed **No network found** and
+stayed on the identifier screen. The Android probe observed the focused
+identifier and no password request. Anonymous HTTPS checks on the host
+returned HTTP 200 for eBay sign-in and both publisher association files, and
+HTTP 403 for personal registration. The test submitted no password and did
+not establish whether an eBay account exists for the address.
+[eBay sign-in guide](https://www.ebay.com/help/account/signing-account/signing-account?id=4189)
+
 Amazon Shopping 32.20.2.100 (1243262206) passed signature verification for its
 base, ARM64, and density APKs. Android opened the exported
 `com.amazon.mShop.home.HomeActivity` launcher alias. On the disposable Pixel 9
