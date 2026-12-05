@@ -12,7 +12,7 @@ and the live pilot in `docs/USER_STUDY.md`.
 | --- | --- |
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
-| Study websites | The coverage count is 26 of 54 signup and sign-in flows across 17 websites. Overleaf, Biletinial, D&R, Stack Overflow, LinkedIn, Instagram, Facebook, GitHub, and n11 have recipes for both flows. Facebook uses Chrome's Desktop site mode for both forms. LinkedIn and Instagram signup also use it. Steam, Reddit, and Quora have sign-in recipes. eBay, Netflix, Box, Adobe, and Epic Games have signup recipes. Proton, Box, Adobe, Asana, eBay, Epic Games, Spotify, and WordPress.com have identifier Autofill on the first sign-in step. Zoom's identifier recipe matches the Android metadata and still needs a live Study offer. See device results for each form and route. [Website form coverage and verification](android-website-form-coverage.md) |
+| Study websites | The coverage count is 27 of 54 signup and sign-in flows across 18 websites. Overleaf, Biletinial, D&R, Stack Overflow, LinkedIn, Instagram, Facebook, GitHub, and n11 have recipes for both flows. Facebook uses Chrome's Desktop site mode for both forms. LinkedIn and Instagram signup also use it. Steam, Reddit, and Quora have sign-in recipes. eBay, Netflix, Box, Adobe, Epic Games, and Dropbox have signup recipes. Proton, Box, Adobe, Asana, eBay, Epic Games, Spotify, and WordPress.com have identifier Autofill on the first sign-in step. Zoom's identifier recipe matches the Android metadata and still needs a live Study offer. See device results for each form and route. [Website form coverage and verification](android-website-form-coverage.md) |
 | Official Android apps | 6 of 24 app integrations have verified password Autofill. Proton Mail has native signup and sign-in recipes. Facebook, LinkedIn, and Reddit have native password sign-in recipes. GitHub Mobile sign-in and Epic Games Store signup use Chrome Autofill. The Study vault can open sixteen verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
@@ -417,8 +417,15 @@ three compiled parent resource IDs for each input. In the signed APK,
 the `password` hint under `enter_password_input`. The repeated checks with the
 built probe did not produce a fresh Dropbox callback or reach a distinct signup
 screen. The live password layout and its link to the selected email still need
-verification. Study offers launch only. The tests sent empty Autofill responses
-and restored the regular Study provider.
+verification. The tests sent empty Autofill responses and restored the regular
+Study provider.
+
+The verified installed Dropbox card also offers **Open signup in Chrome**.
+On the Pixel 9 API 36 emulator, the app card action opened
+`https://www.dropbox.com/register` in stock Chrome. Protected password
+Autofill was verified on that website after Dropbox checked the synthetic
+email. The native app still needs a password-form check.
+[Dropbox website form coverage](android-website-form-coverage.md#form-requirements-by-service)
 
 `testQualificationUnitTest` passed all 23 tests. `assembleQualification` and
 `assembleDebug` succeeded. Only the qualification APK includes the Dropbox

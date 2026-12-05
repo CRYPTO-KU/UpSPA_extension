@@ -54,7 +54,7 @@ timeout failure from the test environment. A dash marks an unavailable action.
 | Reddit | Match the paired username and current password in Chrome's reported form. Leave verification controls alone. | Verify the email, username and new-password stages. | Open account settings. | 200 / 200 / 200 |
 | Discord | Verify email or username and current password. | Verify email, username and new password. Leave display name and birth date to the participant. | Open Discord's account area. | No reply / No reply / No reply |
 | Zoom | Match the first email form at `zoom.us`. Live Study email delivery and the password step still need verification. | Leave birth-year and account verification stages to the participant. | Open the profile page. | 200 / 200 / 200 |
-| Dropbox | Verify the email-first flow and the separate current-password screen. | Verify email and the actual new-password step. | Open account security settings. | 200 / 200 / 200 |
+| Dropbox | Qualify the current-password screen after Dropbox accepts the account email. | Match the editable email and new password on the registration form after Dropbox checks the address. | Open account security settings. | 200 / 200 / 200 |
 | Box | Fill the saved identifier at `account.box.com`. Verify the later password step separately. | Review the account type and plan before proceeding. Leave name, CAPTCHA and consent alone. | Open the Box account page. | 200 / 200 / 200 |
 | Adobe | Fill the saved email on `EmailForm`. Verify the later password step separately. | Match the qualified signup form reached through Acrobat. | Review `account.adobe.com` independently of the authentication origin. | 200 / 200 / 200 |
 | Spotify | Fill the saved email or username at `accounts.spotify.com`. Verify the later current-password field separately. | Verify the signup stages on `www.spotify.com` separately from the login origin. | Qualify the account password form separately. | 200 / 200 / 200 |
@@ -505,9 +505,14 @@ blocked. Entering a brand-new email through the protected account details UI
 still needs a separate device check.
 
 Spotify's public signup entry showed only an email field. The signup client
-posts the entered email to its account validation endpoint before continuing
-to the password step. The preflight stopped at the blank identifier. Spotify's
-native sign-in qualification covers a separate form in the Android app.
+posts the entered email to its account validation and address reachability
+endpoints before continuing to the password step. Both checks returned HTTP
+400 for a reserved synthetic address on the Pixel 9 API 36 emulator. Chrome
+stayed on the email step, with outbound account submissions blocked. The later
+password form still needs device evidence from a disposable study address.
+The browser study policy also uses any letter and either a digit or a symbol.
+The maintained encoder represents required character classes individually.
+Spotify's native sign-in qualification covers a separate form in the Android app.
 [Spotify signup](https://www.spotify.com/signup) · [Spotify signup client](https://www-growth.scdn.co/_next/static/chunks/pages/%5Blocale%5D/signup-7b736c00ee8cbd20.js) · [Native app coverage](android-browser-study-parity.md#native-app-coverage)
 
 Chrome 158.0.8127.107 on the Pixel 9 API 36 emulator showed the same editable
@@ -786,9 +791,29 @@ Both pages generated a `susi_email` ID and included the hidden
 `/m/login` URL redirected to `/login`. Since Android's Chrome form evidence
 omits the path, the shared initial form cannot establish whether the
 participant is signing in or signing up. Dropbox's published client uses the
-distinct `login_password` and `password` inputs at the later steps. Those
-steps still need device confirmation and account binding.
+distinct `login_password` and `password` inputs at the later steps. The
+current-password step still needs device confirmation and account binding.
 [Dropbox login](https://www.dropbox.com/login) · [Dropbox registration](https://www.dropbox.com/register) · [Dropbox public sign-in client](https://cfl.dropboxstatic.com/static/atlas/signup_signin/login_page_edison_rspb_fallback/e_atlas__signup_signin__static__login_page_edison-vflliS9Bl.js)
+
+On the Pixel 9 API 36 emulator, all three public checks for the reserved
+synthetic email succeeded. Signed Chrome 158.0.8127.107 then reported a new
+unnamed HTTPS form at `www.dropbox.com` with `email`, `fname`, `lname`, and
+`password` in that order. Each input ID had its field name followed by generated
+decimal digits. The email was editable and the password reported `new-password`.
+UpSPA matches the complete second form and authorizes the email and password.
+The shared initial email form has no recipe.
+
+The disposable Study build unlocked and resumed the prepared pending signup.
+Chrome contained the expected synthetic email and the exact Rust-derived
+password, and the name and consent fields stayed unchanged. The local record
+was confirmable and tied to `https://www.dropbox.com`. The test closed the form
+without submission. Creating a fresh record through the account details screen
+still needs a separate device check.
+
+The Dropbox signup checkpoint passed 258 JVM tests in each app variant and 23
+fixture qualification tests. `:app:assembleStudy` succeeded. All eight mobile
+security gates passed with their controls. Allowing a lookalike host in an
+isolated copy failed the new Dropbox signup regression.
 
 For each candidate, record the Android version,
 Chrome version and exact form observed on the study device. Check wrong or missing

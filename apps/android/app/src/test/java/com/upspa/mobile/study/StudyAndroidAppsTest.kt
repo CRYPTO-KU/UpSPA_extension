@@ -52,6 +52,7 @@ class StudyAndroidAppsTest {
                 "biletinial" to "https://biletinial.com/tr-tr/WebLogin/Register?lang=tr",
                 "dr" to "https://www.dr.com.tr/uyeol",
                 "epicgames" to "https://www.epicgames.com/id/login",
+                "dropbox" to "https://www.dropbox.com/register",
             ),
             offered.associate { it.id to studyWebsiteUrl(it.id, StudyWebsiteAction.SIGN_UP) },
         )

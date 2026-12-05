@@ -9,6 +9,7 @@ import android.os.Build
 import com.upspa.mobile.BuildConfig
 import com.upspa.mobile.autofill.BILETINIAL_ORIGIN
 import com.upspa.mobile.autofill.DR_ORIGIN
+import com.upspa.mobile.autofill.DROPBOX_ORIGIN
 import com.upspa.mobile.autofill.EPIC_GAMES_ORIGIN
 import com.upspa.mobile.autofill.FACEBOOK_ORIGIN
 import com.upspa.mobile.autofill.FACEBOOK_PACKAGE
@@ -118,7 +119,7 @@ private val pinnedLaunchers = listOf(
     ),
     PinnedStudyLauncher(
         StudyAppCandidate(
-            "Dropbox", "https://www.dropbox.com", "com.dropbox.android",
+            "Dropbox", DROPBOX_ORIGIN, "com.dropbox.android",
             "com.dropbox.android.activity.DropboxBrowser", launchOnly = true,
         ),
         50120200L,
