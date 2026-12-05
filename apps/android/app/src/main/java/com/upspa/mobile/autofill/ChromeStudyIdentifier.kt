@@ -27,6 +27,17 @@ private val identifierForms = mapOf(
             adobeHiddenPassword to Role.UNKNOWN,
         ),
     ),
+    "signin.ebay.com" to IdentifierForm(
+        EBAY_ORIGIN,
+        "signin-form",
+        listOf(
+            ChromeFormField("userid", "userid", "text", listOf("username", "webauthn"), maxLength = 64) to Role.USERNAME,
+            ChromeFormField(
+                "pass", "pass", "password", listOf("current-password"),
+                maxLength = 64, eligible = false, explicitlyHidden = true,
+            ) to Role.UNKNOWN,
+        ),
+    ),
 )
 
 /** Independently verified first steps that deliver an identifier without authorizing a later password fill. */

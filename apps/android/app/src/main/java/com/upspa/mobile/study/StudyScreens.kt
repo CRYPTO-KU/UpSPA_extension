@@ -65,6 +65,7 @@ import com.upspa.mobile.autofill.StudyFillPurpose
 import com.upspa.mobile.autofill.biletinialStudySignupPolicy
 import com.upspa.mobile.autofill.drStudySignupPolicy
 import com.upspa.mobile.autofill.githubStudySignupPolicy
+import com.upspa.mobile.autofill.isN11StudySignInEmail
 import com.upspa.mobile.autofill.isSyntheticStagedAccount
 import com.upspa.mobile.autofill.n11StudySignupPolicy
 import com.upspa.mobile.autofill.stackOverflowStudySignupPolicy
@@ -366,6 +367,8 @@ internal fun StudyAutofillUnlock(
     val unlockTitle = when (purpose) {
         StudyFillPurpose.SIGN_UP -> "Unlock UpSPA"
         StudyFillPurpose.IDENTIFIER_ONLY -> "Fill username or email"
+        StudyFillPurpose.USERNAME_STEP -> if (origin == N11_ORIGIN) "Fill email" else "Sign in"
+        StudyFillPurpose.PASSWORD_STEP -> if (origin == N11_ORIGIN) "Fill password" else "Sign in"
         else -> "Sign in"
     }
     val proton = origin == PROTON_ACCOUNT_ORIGIN
@@ -419,7 +422,11 @@ internal fun StudyAutofillUnlock(
                     work.expectAccounts(result) { listed ->
                         val matching = listed.filter { record ->
                             record.reference.enrolledOrigin == origin && record.pending == signup && when (purpose) {
-                                StudyFillPurpose.USERNAME_STEP -> isSyntheticStagedAccount(record.reference.accountId)
+                                StudyFillPurpose.USERNAME_STEP -> when (origin) {
+                                    N11_ORIGIN -> isN11StudySignInEmail(record.reference.accountId)
+                                    STUDY_FIXTURE_ORIGIN -> isSyntheticStagedAccount(record.reference.accountId)
+                                    else -> false
+                                }
                                 StudyFillPurpose.PASSWORD_STEP -> StudyAutofillAccount(record.reference) == stagedAccount
                                 else -> true
                             }

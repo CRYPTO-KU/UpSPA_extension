@@ -3,7 +3,7 @@ package com.upspa.mobile.autofill
 import uniffi.upspa_mobile_ffi.NormalizedPasswordPolicy
 
 internal const val N11_ORIGIN = "https://www.n11.com"
-private const val N11_HOST = "www.n11.com"
+internal const val N11_HOST = "www.n11.com"
 private const val N11_SIGNUP_MAX_LENGTH = 15L
 
 internal val n11StudySignupPolicy: NormalizedPasswordPolicy

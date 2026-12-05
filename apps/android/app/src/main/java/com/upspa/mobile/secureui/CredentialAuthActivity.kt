@@ -35,6 +35,7 @@ import com.upspa.mobile.autofill.AuthRequestBinding
 import com.upspa.mobile.autofill.EXTRA_STUDY_CONTINUATION
 import com.upspa.mobile.autofill.FieldClassifier
 import com.upspa.mobile.autofill.StudyAutofillAccount
+import com.upspa.mobile.autofill.StudyContinuationTarget
 import com.upspa.mobile.autofill.StudyFillPurpose
 import com.upspa.mobile.autofill.StudySignInRequest
 import com.upspa.mobile.autofill.authFields
@@ -289,7 +290,8 @@ class CredentialAuthActivity : ComponentActivity() {
             result.putExtra(AutofillManager.EXTRA_AUTHENTICATION_RESULT_EPHEMERAL_DATASET, true)
             if (accountToContinue != null) {
                 val first = binding.step as? StudySignInRequest.Identifier ?: return cancelAndFinish()
-                val handle = studyAutofillContinuations.issue(binding.target, first.requestId, accountToContinue, deadline)
+                val target = StudyContinuationTarget(binding.target, binding.chromeIdentity)
+                val handle = studyAutofillContinuations.issue(target, first.requestId, accountToContinue, deadline)
                     ?: return cancelAndFinish()
                 val clientState = Bundle().apply { putString(EXTRA_STUDY_CONTINUATION, handle) }
                 result.putExtra(AutofillManager.EXTRA_CLIENT_STATE, clientState)

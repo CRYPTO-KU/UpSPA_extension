@@ -14,7 +14,12 @@ private const val MAX_AUTOFILL_HINTS = 8
 private val recipeAttributes = setOf("name", "id", "type", "autocomplete", "visibility", "maxlength")
 
 /** Android provides this identity for a form without asserting its origin's port or URL path. */
-internal data class ChromeStudyIdentity(val hostname: String, val formName: String, val browserVersion: Long)
+internal data class ChromeStudyIdentity(
+    val hostname: String,
+    val formName: String,
+    val browserVersion: Long,
+    val stagedFieldIds: List<AutofillId>? = null,
+)
 
 internal fun isStudyChrome(packageName: String, signer: String?, majorVersion: Int?): Boolean =
     packageName == STUDY_CHROME_PACKAGE && signer == STUDY_CHROME_SIGNER &&
@@ -59,11 +64,41 @@ internal fun verifyChromeStudyForm(packageManager: PackageManager, structure: As
         )
     }
     val destination = match.recipe.destination
+    val identifierId = match.stagedIdentifierId
+    val stagedAccount = if (destination.purpose == StudyFillPurpose.PASSWORD_STEP) {
+        root.readChromeStagedAccount(identifierId ?: return null) ?: return null
+    } else {
+        null
+    }
     return VerifiedStudyForm(
         destination,
         FieldClassifier.Result(fields, destination.purpose.screenIntent),
-        ChromeStudyIdentity(match.hostname, match.formName, info.longVersionCode),
+        ChromeStudyIdentity(match.hostname, match.formName, info.longVersionCode, match.ids.takeIf { identifierId != null }),
+        stagedAccountId = stagedAccount,
     )
+}
+
+// Read only the matched identifier's framework value, after verifying the signed browser and exact form.
+private fun AssistStructure.ViewNode.readChromeStagedAccount(identifierId: AutofillId): String? {
+    var identifier: AssistStructure.ViewNode? = null
+    val unique = hasBoundedStudyTree(
+        this,
+        acceptsNode = { node ->
+            when {
+                node.autofillId != identifierId -> true
+                identifier != null -> false
+                else -> {
+                    identifier = node
+                    true
+                }
+            }
+        },
+        childCount = { it.childCount },
+        childAt = { node, index -> node.getChildAt(index) },
+    )
+    if (!unique) return null
+    val value = identifier?.autofillValue?.takeIf { it.isText } ?: return null
+    return value.textValue?.takeIf(::isN11StudySignInEmail)?.toString()
 }
 
 internal data class ChromeStudyNode<Id : Any>(
@@ -108,7 +143,9 @@ internal data class FocusedChromeStudyForm<Id : Any>(
     val formName: String,
     val ids: List<Id>,
     val recipe: VerifiedChromeStudyRecipe,
-)
+) {
+    val stagedIdentifierId: Id? get() = recipe.stagedIdentifierIndex?.let(ids::get)
+}
 
 /** Select a single focused form from Chrome's reported form and direct field nodes. */
 internal fun <Id : Any> matchFocusedChromeStudyForm(root: ChromeStudyNode<Id>): FocusedChromeStudyForm<Id>? {
@@ -161,12 +198,15 @@ private fun <Id : Any> matchChromeFormNode(
             value.toLongOrNull()?.takeIf { it > 0 } ?: return null
         }
         val explicitlyHidden = !input.visible && visibility != "visible"
-        val eligible = input.visible && input.enabled && visibility != "invisible" &&
+        val frameworkEligible = input.visible && input.enabled &&
             input.importance != View.IMPORTANT_FOR_AUTOFILL_NO &&
             input.importance != View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
         ChromeFormField(
             byName["id"], byName["name"], byName["type"], input.hints, maxLength,
-            platformType = input.autofillType, eligible = eligible, explicitlyHidden = explicitlyHidden,
+            platformType = input.autofillType,
+            eligible = frameworkEligible && visibility != "invisible",
+            explicitlyHidden = explicitlyHidden,
+            revealedAfterSnapshot = frameworkEligible && visibility == "invisible",
         )
     }
     val recipe = matchChromeStudyForm(host, name, metadata) ?: return null
@@ -175,8 +215,10 @@ private fun <Id : Any> matchChromeFormNode(
         val field = metadata[index]
         if (role == FieldClassifier.Role.UNKNOWN) {
             if (inputs[index].focused) return null
-        } else if (!field.eligible || field.platformType != View.AUTOFILL_TYPE_TEXT) {
-            return null
+        } else {
+            val focusedRevealedField = index == recipe.revealedFieldIndex &&
+                inputs[index].focused && field.revealedAfterSnapshot
+            if ((!field.eligible && !focusedRevealedField) || field.platformType != View.AUTOFILL_TYPE_TEXT) return null
         }
     }
     return FocusedChromeStudyForm(host, name, ids, recipe)

@@ -18,7 +18,9 @@ internal data class StudyAutofillAccount(
 }
 
 internal const val EXTRA_STUDY_CONTINUATION = "com.upspa.mobile.extra.STUDY_CONTINUATION"
-internal val studyAutofillContinuations = StudyAutofillContinuations<ComponentName>(SystemClock::elapsedRealtime)
+internal val studyAutofillContinuations = StudyAutofillContinuations<StudyContinuationTarget>(SystemClock::elapsedRealtime)
+
+internal data class StudyContinuationTarget(val activity: ComponentName, val chromeIdentity: ChromeStudyIdentity?)
 
 internal data class StudyPasswordContinuation(val account: StudyAutofillAccount, val deadline: Long)
 

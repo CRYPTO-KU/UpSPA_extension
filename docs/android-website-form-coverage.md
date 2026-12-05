@@ -48,7 +48,7 @@ timeout failure from the test environment. A dash marks an unavailable action.
 | Overleaf | Match the account email and current password on `/login`. | Match the email and new password on `/register`. | Open user settings. Exclude the support email form on either page. | 200 / 200 / 200 |
 | LinkedIn | Match the login username and current password. | Match email and new password with Chrome's Desktop site mode enabled. | Verify the password change form and current-password field separately. | 200 / 200 / 200 |
 | GitHub | Match the account login and current password. | Distinguish the email, username and new password inputs. | Open account security settings. | 200 / 403 / 200 |
-| n11 | Qualify the identifier and password stages on `/giris-yap`. The initial page hides the password. | Require email and new password in the observed `/uye-ol` form and fill only the password. | The registry has no reviewed account settings route for password changes. | 403 / 403 / — |
+| n11 | Fill the saved email and the password in consecutive protected Autofill requests on `/giris-yap`. | Require email and new password in the observed `/uye-ol` form and fill only the password. | The registry has no reviewed account settings route for password changes. | 403 / 403 / — |
 | Biletinial | Verify the email and current-password pair. | Verify email, new password and confirmation. Leave birth date, phone and CAPTCHA alone. | Open the site's password change route. | 200 / 200 / 200 |
 | Stack Overflow | Verify the email and current-password pair. | Verify the separate signup email and new password. | Open account information. Exclude site search. | 200 / 403 / 404 |
 | Reddit | Match the paired username and current password in Chrome's reported form. Leave verification controls alone. | Verify the email, username and new-password stages. | Open account settings. | 200 / 200 / 200 |
@@ -60,7 +60,7 @@ timeout failure from the test environment. A dash marks an unavailable action.
 | Spotify | Verify the email or username step and later current password. | Verify the signup stages on `www.spotify.com` separately from the login origin. | Qualify the account password form separately. | 200 / 200 / 200 |
 | Netflix | Qualify the password step separately from the initial identifier and code flow. | Use the observed email and new-password form after the plan and account setup screens. Leave subscriptions, verification, and payment to the participant. | Open the password settings route. | 200 / 200 / 200 |
 | Amazon | Verify the identifier and password from separate steps when shown. | Verify signup on the registry's configured account route. | Open the account security entry. Leave all purchasing actions to the participant. | 200 / 200 / 404 |
-| eBay | Verify the identifier-first flow on `signin.ebay.com`. | Verify email and new password on the separate signup origin. | Open the account settings origin separately. | 403 / 403 / 403 |
+| eBay | Fill the saved identifier on `signin.ebay.com`. Qualify the later password step separately. | Match email and new password on the separate signup origin. | Open the account settings origin separately. | 403 / 403 / 403 |
 | D&R | Match the sign-in form's email and `#password`. | Match the registration form's email and `#passwordNew`. Leave profile and consent controls alone. | Use `/sifredegistir`. The profile page is a separate flow. | 200 / 200 / 200 |
 | Proton Mail | Chrome can fill the saved username or email on the first step. The current-password step needs separate qualification. | Verify username, password and recovery stages separately from the native app. | Open the account security page. | 200 / 200 / 200 |
 | WordPress.com | Match username or email and current password. | Review the onboarding flow to identify email, username and any password stage. | Open WordPress.com security settings. | 403 / 200 / 200 |
@@ -132,6 +132,22 @@ Qualify the exact host, form, and fields, and verify the same account at the
 password request and protected handoff. Check an edited or replaced account field as a
 rejection case. Keep the opaque continuation bound to the first request and
 the saved account version.
+
+n11's `/giris-yap` groups `email` and `password` into one unnamed Chrome
+form. The first request fills the email while the password is hidden. The site
+reveals the password locally for an email address and retains the same input
+element. A fresh Android request must carry the first protected response's
+one-use continuation and report both original Autofill field IDs and the selected email.
+The continuation also binds the signed Chrome activity, exact HTTPS hostname,
+form name, browser version, and saved record version. UpSPA checks the protected
+handoff again before filling only the password. The phone and one-time-code
+paths have no recipe. [n11 sign-in](https://www.n11.com/giris-yap)
+
+Chrome's Android form entry retains the password's initial `visibility` flag
+when the page reveals it. Chrome separately reports current focusability in
+the Android view structure. The n11 password recipe requires the exact
+combination observed after the transition, including the focused, newly
+focusable password field. [Chromium form serialization](https://github.com/chromium/chromium/blob/main/components/android_autofill/browser/java/src/org/chromium/components/autofill/FormData.java#L85-L104) · [Chromium field state](https://github.com/chromium/chromium/blob/main/components/android_autofill/browser/java/src/org/chromium/components/autofill/FormFieldData.java#L57-L62)
 
 The [metadata probe](android-browser-study-parity.md#overleaf-metadata-preflight)
 reported `IDENTIFIER_ONLY` on Proton's public `loginForm` with Chrome 158 on
@@ -215,8 +231,8 @@ Overleaf can reject common passwords and passwords similar to the email address.
 | D&R | Named `login` and explicitly unnamed signup at `www.dr.com.tr`. The optional anonymous hidden text and observed reCAPTCHA controls receive no field values. Signup fills only email and new password. | Chrome 158 filled both forms from a disposable QA profile. Both passwords matched the same Rust derivation. [D&R sign-in](https://www.dr.com.tr/login) · [D&R signup](https://www.dr.com.tr/uyeol) |
 | GitHub | Unnamed sign-in and signup at `github.com`. The signup form has three credential controls followed by a hidden country filter and two hidden verification fields. Signup fills email and new password. The participant chooses the username. | Chrome 158 filled the synthetic email and exact Rust-derived password. Cancellation left the form blank and staged no account. [GitHub sign-in](https://github.com/login) · [GitHub signup](https://github.com/signup?source=login) |
 | LinkedIn | Two explicitly unnamed forms at `www.linkedin.com`. Sign-in requires the identifier with `username` and `webauthn` hints and the paired current-password field. Signup requires the visible email and new-password fields shown together in Desktop site mode. The hidden first- and last-name fields receive no values. | The alternate sign-in offered the protected entry in Chrome 158. Desktop site signup passed a synthetic fill. [LinkedIn sign-in](https://www.linkedin.com/uas/connect/user-signin) · [LinkedIn signup](https://www.linkedin.com/signup) |
-| n11 | Unnamed signup at `www.n11.com`. Matches the five observed controls and fills only the password. Enter the same email in UpSPA and the website during enrollment. | Chrome 158 offered protected signup and filled the exact Rust-derived synthetic password. [n11 signup](https://www.n11.com/uye-ol) |
-| eBay | Named `create-personal-account-with-email` at `signup.ebay.com`. Fills the email and new password. The name inputs and the hidden email suggestion receive no values. The enrolled origin is `https://signin.ebay.com`. | Chrome 158 offered protected signup and filled a synthetic record. UpSPA declined the initial identifier-only sign-in. [eBay signup](https://signup.ebay.com/pa/crte) · [eBay sign-in](https://signin.ebay.com/signin) |
+| n11 | Unnamed signup and two-step sign-in at `www.n11.com`. Signup matches the five observed controls and fills only the password. Enter the same email in UpSPA and the website during enrollment. Sign-in fills the saved email and password in separate requests. | Chrome 158 filled the exact Rust-derived synthetic password on signup. See the staged sign-in evidence below. [n11 signup](https://www.n11.com/uye-ol) · [n11 sign-in](https://www.n11.com/giris-yap) |
+| eBay | Named `create-personal-account-with-email` at `signup.ebay.com` fills the email and new password. The name inputs and hidden email suggestion receive no values. Named `signin-form` at `signin.ebay.com` fills only the identifier. Both recipes use the enrolled origin `https://signin.ebay.com`. | Chrome 158 filled a synthetic signup record and the saved identifier on the first sign-in step. The later password screen still needs qualification. [eBay signup](https://signup.ebay.com/pa/crte) · [eBay sign-in](https://signin.ebay.com/signin) |
 | Box | Unnamed personal signup at `account.box.com`. Requires the exact ordered full name, email, new password, and two hidden challenge controls. Only email and new password receive values. | Chrome 158 filled the synthetic email and exact Rust-derived password. Cancellation left the form blank and staged no account. [Box personal signup](https://account.box.com/signup/n/personal) |
 | Adobe | `Form-SignupIntroduction` at `auth.services.adobe.com`. Requires the observed email, hidden current-password auxiliary field, and new-password field, in that order. Only email and new password receive values. | Chrome 158 filled the synthetic email and exact Rust-derived password after **Create a free account** on Acrobat's web landing page. [Adobe Acrobat entry and account instructions](https://helpx.adobe.com/acrobat/web/get-set-up/access-the-app/access-acrobat-on-web.html) |
 | Quora | Explicitly unnamed sign-in at `www.quora.com`. Chrome reports one synthesized form containing `email` with `username` and `password` with `current-password`. | The normal Study build offered protected sign-in and a disposable QA installation filled both fields in Chrome 158. [Quora sign-in](https://www.quora.com/login) |
@@ -280,13 +296,21 @@ record for the synthetic account at `https://www.n11.com`. A reload cleared
 the password. The test submitted no form data and left enrollment unconfirmed.
 [n11 signup](https://www.n11.com/uye-ol)
 
-On the Pixel 9 API 36 emulator, Chrome 158 rendered n11's initial sign-in with
-a visible email-or-phone input and a password input under a container with
-`display: none`. Both controls were outside an HTML form on that screen. The
-initial structure was the same in mobile and Desktop site modes. The original
-setting was restored. Entering a synthetic identifier and leaving the field
-without submitting kept the password hidden. A reload cleared the identifier.
-The password step and its current-account evidence still need qualification.
+On the Pixel 9 API 36 emulator, Chrome 158 reported the same n11 two-control
+form in the first and second requests, with the password becoming visible
+only in the second. A temporary protected probe verified that Android carried
+the continuation, the same email field ID, and the exact autofilled synthetic
+email into the password request and its protected handoff. With tab requests
+blocked, the email transition made zero requests. The check stopped at the
+blank password field and reloaded the page.
+
+The disposable Study APK then filled the saved n11 email and exact Rust-derived
+password on the public form in two protected requests. A one-use comparison
+verified the password without printing it. Canceling the second unlock left
+the password blank. UpSPA refused the password request when the email was
+entered without a protected first step and when it changed after the first fill.
+Reloading cleared both fields. The test ended before the website's final
+sign-in action.
 [n11 sign-in](https://www.n11.com/giris-yap)
 
 On Steam's blank signup page, the named `create_account` form contained email,
@@ -589,8 +613,12 @@ no editable password field. The checks ended before any identifier was entered.
 [Amazon sign-in guidance](https://digprjsurvey.amazon.com/csad/help/node/GAM5QWMWMTFCHEQT) · [Kindle account setup](https://digprjsurvey.amazon.com/csad/help/node/TsL8upN90bk0D62a9E) · [Amazon developer account guide](https://www.developer.amazon.com/docs/app-submission/manage-account-and-permissions) · [Amazon Payment Services](https://paymentservices.amazon.com/support-center/faq?kw=payment-method)
 
 eBay's `/signin` and the legacy `/ws/eBayISAPI.dll?SignIn` both used `signin-form`
-with a visible `userid` control and a hidden `pass` control. The genuine password
-step still needs qualification. [eBay sign-in guide](https://www.ebay.com/help/account/signing-account/signing-account?id=4189) · [eBay legacy sign-in guidance](https://www.edp.ebay.com/support/knowledge-base/1350)
+with a visible `userid` control and a hidden `pass` control. On the Pixel 9 API 36
+emulator, a disposable Study APK filled the exact saved synthetic identifier
+on the website directory's configured route and left the hidden password blank.
+Canceling left both fields empty. Reloading cleared the filled identifier. The
+test stopped before **Continue**. The later password step still needs qualification.
+[eBay sign-in guide](https://www.ebay.com/help/account/signing-account/signing-account?id=4189) · [eBay legacy sign-in guidance](https://www.edp.ebay.com/support/knowledge-base/1350)
 
 After hydration, Dropbox's registration page showed one email
 input in mobile and Desktop site modes, with a generated field ID, the name
@@ -652,6 +680,14 @@ candidate. The focused n11 and Steam tests also caught deliberately weakened
 field or form requirements in isolated copies. The final Study build was
 installed on the Pixel 9 API 36 emulator and declined the initial Netflix and
 WordPress.com requests. These checks did not submit signup or sign-in forms.
+
+The n11 and eBay checkpoint passed 241 JVM tests in each Android app variant,
+20 qualification tests, the Study build, and all eight mobile security gates
+with their positive and negative controls. An isolated mutation that selected
+the password field as the second-step identifier failed the field continuity
+regression. On the emulator, Overleaf still offered its paired sign-in and the
+signed fixture filled both steps. The regular Study APK was installed again and
+remained selected as the Autofill provider. Physical-phone qualification is pending.
 
 On the Pixel 9 API 36 emulator, a disposable UpSPA profile reached the chooser
 through the vault. Searching for e-Devlet showed the detection-only entry without

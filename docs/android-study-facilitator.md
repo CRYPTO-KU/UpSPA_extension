@@ -146,6 +146,14 @@ For Instagram sign-in, turn **Desktop site** off again.
 For Adobe signup, open Adobe from the website chooser and select **Create a
 free account** on the Acrobat page.
 
+For n11 sign-in, choose the n11 sign-in route from the website chooser and
+focus the email field. Select UpSPA and choose **Fill email** to use a saved
+n11 record. Tap **Giriş Yap** on the website to reveal its password field.
+Focus the password field, select UpSPA again, and choose **Fill password**.
+If UpSPA offers no password fill, reopen the sign-in page and repeat from the
+email step. Keep the same email throughout both steps. Continue with the
+website's own sign-in button after reviewing the fields.
+
 For publisher apps, open **Vault → Add account → Find installed apps**. The picker can
 launch the approved Proton Mail, Zoom Workplace, Steam Mobile, Epic Games Store,
 Spotify, Instagram, Dropbox, Reddit, LinkedIn, Facebook, Quora, GitHub, n11,
@@ -165,7 +173,7 @@ Android app. Its WordPress.com sign-in opens a Chrome tab and still needs passwo
 verification. The publisher directory includes Jetpack as a separate distribution.
 [Native app coverage](android-browser-study-parity.md#native-app-coverage)
 
-For the first step of Proton, Box or Adobe website sign-in, open the service
+For the first step of Proton, Box, Adobe or eBay website sign-in, open the service
 from the website chooser and use **Fill username or email** in the UpSPA unlock
 sheet. This fills the identifier from a saved record for that service. Use the
 native Proton Mail app for the complete Proton Autofill sign-in task.
@@ -174,7 +182,7 @@ native Proton Mail app for the complete Proton Autofill sign-in task.
 | --- | --- | --- |
 | Signed native signup and sign-in fixtures | Exact native activities with a pinned signing certificate, signed metadata for `https://study-fixture.upspa.invalid`, and exact field allowlists. The fixture simulates site verification with salted PBKDF2 verifiers. The two-step activity uses the same Android Autofill session and a read-only selected account. | Pending |
 | Chrome single-step forms | Select UpSPA in Android Autofill, then choose **Autofill using another service** in stock Chrome 135 or later. The Study path checks Chrome's signer, HTTPS hostname and form fields. See the [website coverage](android-website-form-coverage.md#allowlisted-form-recipes) for the current recipes and emulator checks. | Pending |
-| Chrome two-step forms | Proton, Box, and Adobe can fill the saved identifier on the first step. Password delivery requires both steps to be bound independently to fresh requests and verified against the same enrolled account. | Pending |
+| Chrome two-step forms | n11 fills email and password in separate protected requests. Proton, Box, Adobe, and eBay fill the saved identifier on the first step. Password delivery requires both steps to be bound independently to fresh requests and verified against the same enrolled account. | Pending |
 | Exact import and refresh | Disabled by the Rust participant-build gate. Review the boundary below before enabling either task. | Pending review and device verification |
 
 Record model, OS, browser build and tested forms in the study record when the dedicated phone

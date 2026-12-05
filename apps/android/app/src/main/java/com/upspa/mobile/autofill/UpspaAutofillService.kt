@@ -85,7 +85,8 @@ class UpspaAutofillService : AutofillService() {
                     val handle = request.clientState?.getString(EXTRA_STUDY_CONTINUATION)
                     val continuation = if (accountId != null && handle != null) {
                         studyAutofillContinuations.take(
-                            handle, target, request.id, verified.destination.origin, accountId,
+                            handle, StudyContinuationTarget(target, verified.chromeIdentity),
+                            request.id, verified.destination.origin, accountId,
                         )
                     } else null
                     if (handle == null || continuation == null) {

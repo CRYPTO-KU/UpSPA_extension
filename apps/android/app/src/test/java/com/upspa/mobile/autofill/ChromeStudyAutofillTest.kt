@@ -179,6 +179,24 @@ class ChromeStudyAutofillTest {
         assertNull(matchFocusedChromeStudyForm(root(form.copy(children = listOf(email)))))
     }
 
+    @Test
+    fun `eBay identifier requires the enrolled host and invisible password`() {
+        val fields = listOf(
+            ChromeFormField("userid", "userid", "text", listOf("username", "webauthn"), maxLength = 64),
+            ChromeFormField(
+                "pass", "pass", "password", listOf("current-password"), maxLength = 64,
+                eligible = false, explicitlyHidden = true,
+            ),
+        )
+        val match = matchChromeStudyForm("signin.ebay.com", "signin-form", fields)
+            ?: error("Expected the eBay identifier form")
+        assertEquals(StudyDestination(EBAY_ORIGIN, StudyFillPurpose.IDENTIFIER_ONLY), match.destination)
+        assertEquals(listOf(FieldClassifier.Role.USERNAME, FieldClassifier.Role.UNKNOWN), match.fieldRoles)
+        assertNull(matchChromeStudyForm("signup.ebay.com", "signin-form", fields))
+        val visible = fields.last().copy(eligible = true, explicitlyHidden = false)
+        assertNull(matchChromeStudyForm("signin.ebay.com", "signin-form", listOf(fields.first(), visible)))
+    }
+
     private val email = input("email", "username").copy(focused = true)
     private val password = input("password", "current-password")
     private val login = ChromeStudyNode(

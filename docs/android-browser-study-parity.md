@@ -12,7 +12,7 @@ and the live pilot in `docs/USER_STUDY.md`.
 | --- | --- |
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
-| Study websites | 24 of 54 signup and sign-in flows are implemented across 16 websites. Overleaf, Biletinial, D&R, Stack Overflow, LinkedIn, Instagram, Facebook, and GitHub have recipes for both flows. Facebook uses Chrome's Desktop site mode for both forms. LinkedIn and Instagram signup also use it. Steam, Reddit, and Quora have sign-in recipes. n11, eBay, Netflix, Box, and Adobe have signup recipes. Proton, Box, and Adobe have identifier Autofill on the first sign-in step. See device results for each form and route. [Website form coverage and verification](android-website-form-coverage.md) |
+| Study websites | 25 of 54 signup and sign-in flows are implemented across 16 websites. Overleaf, Biletinial, D&R, Stack Overflow, LinkedIn, Instagram, Facebook, GitHub, and n11 have recipes for both flows. Facebook uses Chrome's Desktop site mode for both forms. LinkedIn and Instagram signup also use it. Steam, Reddit, and Quora have sign-in recipes. eBay, Netflix, Box, and Adobe have signup recipes. Proton, Box, Adobe, and eBay have identifier Autofill on the first sign-in step. See device results for each form and route. [Website form coverage and verification](android-website-form-coverage.md) |
 | Official Android apps | 5 of 24 app integrations have verified Autofill. Proton Mail has native signup and sign-in recipes. Facebook, LinkedIn, and Reddit have native password sign-in recipes. GitHub Mobile uses Chrome Autofill for its GitHub.com sign-in. The Study vault can open sixteen verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
@@ -75,8 +75,8 @@ preflight and convey no Autofill eligibility.
   system UI, which requires qualification separate from the Gmail app listing.
 - For **Spotify**, qualify its staged flows, `www.spotify.com` signup and the official app
   separately. Each needs evidence for its relationship to the login origin.
-- For **n11**, signup Autofill is verified. Qualify the later sign-in password step and its
-  current-account evidence. The registry has no validated password-change route.
+- For **n11**, signup Autofill and the email-to-password sign-in path are verified in Chrome
+  on the emulator. The registry has no validated password-change route.
 - **eBay** uses an approved signup host for the exact personal-account form. Its
   pending records use the sign-in origin. The later sign-in password step and
   account settings need qualification.

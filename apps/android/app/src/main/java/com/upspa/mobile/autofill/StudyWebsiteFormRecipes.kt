@@ -11,6 +11,8 @@ internal data class ChromeFormField(
     val platformType: Int = View.AUTOFILL_TYPE_TEXT,
     val eligible: Boolean = true,
     val explicitlyHidden: Boolean = false,
+    /** Chrome made the field focusable after recording its initial visibility. */
+    val revealedAfterSnapshot: Boolean = false,
 )
 
 /** A structural recipe match. The caller establishes the browser and destination identity. */
@@ -18,6 +20,10 @@ internal data class VerifiedChromeStudyRecipe(
     val destination: StudyDestination,
     /** One role per input, in the order supplied by the caller. */
     val fieldRoles: List<FieldClassifier.Role>,
+    /** For a staged sign-in, the same identifier field must survive both requests. */
+    val stagedIdentifierIndex: Int? = null,
+    /** Index of the one initially hidden field that the verified second step can reveal. */
+    val revealedFieldIndex: Int? = null,
 )
 
 private data class ChromeStudyFormRecipe(
@@ -75,6 +81,7 @@ internal fun matchChromeStudyForm(
             ?: matchInstagramStudySignUp(host, formName, fields)
             ?: matchLinkedInStudySignIn(host, formName, fields)
             ?: matchLinkedInStudySignUp(host, formName, fields)
+            ?: matchN11StudySignIn(host, formName, fields)
             ?: matchN11StudySignUp(host, formName, fields)
             ?: matchNetflixStudySignUp(host, formName, fields)
             ?: matchRedditStudySignIn(host, formName, fields)
