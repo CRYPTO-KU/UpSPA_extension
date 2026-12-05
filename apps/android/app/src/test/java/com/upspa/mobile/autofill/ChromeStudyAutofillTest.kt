@@ -229,6 +229,43 @@ class ChromeStudyAutofillTest {
     }
 
     @Test
+    fun `Zoom Chrome fills the identifier without authorizing the password step`() {
+        val host = "zoom.us"
+        val identifier = input("email", "off").copy(
+            host = host,
+            focused = true,
+            attributes = listOf(
+                "id" to "email", "name" to "account", "type" to "text",
+                "autocomplete" to "off", "visibility" to "visible", "maxlength" to "128",
+            ),
+        )
+        val hidden = input("password", "off").copy(
+            host = host,
+            visible = false,
+            attributes = listOf(
+                "id" to "", "name" to "password", "type" to "password",
+                "autocomplete" to "off", "visibility" to "invisible", "maxlength" to "-1",
+            ),
+        )
+        val form = login.copy(host = host, attributes = listOf("name" to ""), children = listOf(identifier, hidden))
+        val match = checkNotNull(matchFocusedChromeStudyForm(root(form)))
+        assertEquals(StudyDestination(ZOOM_ORIGIN, StudyFillPurpose.IDENTIFIER_ONLY), match.recipe.destination)
+        assertEquals(listOf(FieldClassifier.Role.EMAIL, FieldClassifier.Role.UNKNOWN), match.recipe.fieldRoles)
+        assertEquals(listOf("email", "password"), match.ids)
+        assertNull(match.stagedIdentifierId)
+
+        val revealed = hidden.copy(visible = true, focused = true)
+        val passwordStep = form.copy(children = listOf(identifier.copy(focused = false), revealed))
+        assertNull(matchFocusedChromeStudyForm(root(passwordStep)))
+        val birthYear = input("year", "bday-year").copy(host = host, focused = true)
+        assertNull(matchFocusedChromeStudyForm(root(form.copy(children = listOf(birthYear)))))
+        val otherHost = "account.zoom.us"
+        assertNull(matchFocusedChromeStudyForm(root(form.copy(
+            host = otherHost, children = listOf(identifier.copy(host = otherHost), hidden.copy(host = otherHost)),
+        ))))
+    }
+
+    @Test
     fun `eBay identifier requires the enrolled host and invisible password`() {
         val fields = listOf(
             ChromeFormField("userid", "userid", "text", listOf("username", "webauthn"), maxLength = 64),

@@ -53,7 +53,7 @@ timeout failure from the test environment. A dash marks an unavailable action.
 | Stack Overflow | Verify the email and current-password pair. | Verify the separate signup email and new password. | Open account information. Exclude site search. | 200 / 403 / 404 |
 | Reddit | Match the paired username and current password in Chrome's reported form. Leave verification controls alone. | Verify the email, username and new-password stages. | Open account settings. | 200 / 200 / 200 |
 | Discord | Verify email or username and current password. | Verify email, username and new password. Leave display name and birth date to the participant. | Open Discord's account area. | No reply / No reply / No reply |
-| Zoom | Check the email or account identifier first and qualify the password step separately. | Leave birth-year and account verification stages to the participant. | Open the profile page. | 200 / 200 / 200 |
+| Zoom | Match the first email form at `zoom.us`. Live Study email delivery and the password step still need verification. | Leave birth-year and account verification stages to the participant. | Open the profile page. | 200 / 200 / 200 |
 | Dropbox | Verify the email-first flow and the separate current-password screen. | Verify email and the actual new-password step. | Open account security settings. | 200 / 200 / 200 |
 | Box | Fill the saved identifier at `account.box.com`. Verify the later password step separately. | Review the account type and plan before proceeding. Leave name, CAPTCHA and consent alone. | Open the Box account page. | 200 / 200 / 200 |
 | Adobe | Fill the saved email on `EmailForm`. Verify the later password step separately. | Match the qualified signup form reached through Acrobat. | Review `account.adobe.com` independently of the authentication origin. | 200 / 200 / 200 |
@@ -656,6 +656,31 @@ the email step and kept the password hidden. Its Desktop site signup exposed the
 birth year field. These checks ended with all fields blank. The later password
 steps still need qualification.
 [Quora email signup](https://www.quora.com/) · [Reddit signup guide](https://support.reddithelp.com/hc/en-us/articles/360060420092-How-do-I-sign-up-for-a-Reddit-account) · [Asana signup](https://asana.com/create-account) · [Zoom signup guidance](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0061316)
+
+On the Pixel 9 API 36 emulator, Chrome 158 reported an unnamed HTTPS form at
+`zoom.us` with the focused `email` text input named `account` and the hidden
+`password` control. Both fields reported the `off` hint. The recipe targets
+the saved email from the same enrolled origin used by Zoom Workplace. The
+hidden control receives no value and the request issues no password
+continuation. The signup birth-year field has no recipe. On the temporary
+secondary display, Overleaf showed the locked entry in the disposable Study
+build. Zoom's live Study offer and email delivery remain unverified.
+[Zoom sign-in](https://zoom.us/signin) · [Zoom Workplace coverage](android-browser-study-parity.md#native-app-coverage)
+
+In separate Chrome tabs, the test blocked outbound requests before entering
+a reserved synthetic identifier and activating **Next** or **Continue**.
+Zoom, eBay, and Dropbox retained the original identifier field without
+revealing a visible password. The test observed blocked requests in all
+three tabs. The Overleaf control produced Android Autofill callbacks before
+and after the inspection. Password qualification still needs a callback
+after each service accepts a disposable account identifier.
+
+`testDebugUnitTest` and `testStudyUnitTest` passed 250 tests each.
+`testQualificationUnitTest` passed 22 and `assembleStudy` succeeded. All eight
+mobile security gates and their positive and negative controls passed.
+Moving the Zoom recipe to a different host in an isolated copy failed the
+regression. The device test restored the regular Study provider after using
+disposable packages.
 
 Box's personal signup link redirected on the same host to
 `https://account.box.com/signup/personal`. Stock Chrome 158 reported the three

@@ -37,6 +37,16 @@ private val identifierForms = mapOf(
         "",
         listOf(ChromeFormField("username", "username", "text", listOf("username")) to Role.USERNAME),
     ),
+    "zoom.us" to IdentifierForm(
+        ZOOM_ORIGIN,
+        "",
+        listOf(
+            ChromeFormField("email", "account", "text", listOf("off"), maxLength = 128) to Role.EMAIL,
+            ChromeFormField(
+                "", "password", "password", listOf("off"), eligible = false, explicitlyHidden = true,
+            ) to Role.UNKNOWN,
+        ),
+    ),
     "signin.ebay.com" to IdentifierForm(
         EBAY_ORIGIN,
         "signin-form",
