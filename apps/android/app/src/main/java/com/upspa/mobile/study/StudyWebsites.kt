@@ -6,6 +6,8 @@ import android.content.Intent
 import android.net.Uri
 import com.upspa.mobile.autofill.STUDY_CHROME_PACKAGE
 
+internal const val GOOGLE_ACCOUNT_ORIGIN = "https://accounts.google.com"
+
 internal enum class StudyWebsiteAction(val label: String) {
     SIGN_IN("Open sign-in in Chrome"),
     SIGN_UP("Open signup in Chrome"),
@@ -48,8 +50,8 @@ internal val studyWebsites = listOf(
     StudyWebsite(
         id = "google",
         label = "Google / Gmail",
-        loginUrl = "https://accounts.google.com/signin",
-        signupUrl = "https://accounts.google.com/signup",
+        loginUrl = "$GOOGLE_ACCOUNT_ORIGIN/signin",
+        signupUrl = "$GOOGLE_ACCOUNT_ORIGIN/signup",
         passwordSettingsUrl = "https://myaccount.google.com/signinoptions/password",
     ),
     StudyWebsite(

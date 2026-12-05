@@ -434,6 +434,60 @@ fn exact_refresh_preserves_the_committed_value_across_restart() {
 }
 
 #[test]
+fn gmail_exact_record_survives_master_rotation_and_restart() {
+    const ACCOUNT: &str = "import@example.invalid";
+    const GOOGLE_ORIGIN: &str = "https://accounts.google.com";
+    const ENTERED: &[u8] = "  imported fixture λ  ".as_bytes();
+
+    let mut engine = TestEngine::new(true);
+    let mut account = input(ACCOUNT);
+    account.enrolled_origin = GOOGLE_ORIGIN.to_owned();
+    assert_eq!(
+        engine.run(StudyCommandV1::ImportExact {
+            master: secret(MASTER),
+            account,
+            entered: secret(ENTERED),
+        }),
+        Ok(StudyOutcomeV1::Updated)
+    );
+    let reference = engine.accounts(MASTER).pop().unwrap().reference;
+    assert_eq!(reference.enrolled_origin, GOOGLE_ORIGIN);
+    let fill_google = |master: &[u8], account| StudyCommandV1::Fill {
+        master: secret(master),
+        requested_origin: GOOGLE_ORIGIN.to_owned(),
+        account,
+        form: StudyFormV1::SignIn,
+    };
+    assert_eq!(
+        engine.run(fill(MASTER, reference.clone(), StudyFormV1::SignIn)),
+        Err(Failure::WrongTarget)
+    );
+    assert!(filled(engine.run(fill_google(MASTER, reference.clone()))).bytes == ENTERED);
+
+    let rotate = || StudyCommandV1::RotateMaster {
+        master: secret(MASTER),
+        replacement: secret(NEW_MASTER),
+        confirmation: secret(NEW_MASTER),
+    };
+    *engine.storage.reject_commit.lock().unwrap() = Some(CommitRejection::Unavailable);
+    assert_eq!(engine.run(rotate()), Err(Failure::StorageUnavailable));
+    assert!(filled(engine.run(fill_google(MASTER, reference.clone()))).bytes == ENTERED);
+    *engine.storage.reject_commit.lock().unwrap() = None;
+    assert_eq!(engine.run(rotate()), Ok(StudyOutcomeV1::Updated));
+
+    let mut restarted = TestEngine {
+        storage: engine.storage,
+        rng: ChaCha20Rng::seed_from_u64(23),
+        exact: true,
+    };
+    assert_eq!(
+        restarted.run(fill_google(MASTER, reference.clone())),
+        Err(Failure::WrongMaster)
+    );
+    assert!(filled(restarted.run(fill_google(NEW_MASTER, reference))).bytes == ENTERED);
+}
+
+#[test]
 fn malformed_utf8_cannot_create_or_replace_an_exact_record() {
     const ACCOUNT: &str = "import@example.invalid";
     const ORIGINAL: &[u8] = "fixture password λ".as_bytes();

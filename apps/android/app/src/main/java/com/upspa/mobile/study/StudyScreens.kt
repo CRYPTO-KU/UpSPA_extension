@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -19,6 +21,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -84,6 +87,15 @@ import uniffi.upspa_mobile_ffi.StudyOutcomeV1
 
 private val fixturePolicy
     get() = NormalizedPasswordPolicy(20u, 32u, true, true, true, true, "!@#\$%^&*", true, emptyList())
+
+internal enum class StudyImportDestination(val label: String, val origin: String) {
+    FIXTURE(STUDY_FIXTURE_LABEL, STUDY_FIXTURE_ORIGIN),
+    GOOGLE_ACCOUNT("Google / Gmail", GOOGLE_ACCOUNT_ORIGIN),
+    ;
+
+    fun account(accountId: String, important: Boolean): StudyAccountInputV1 =
+        StudyAccountInputV1(origin, accountId, important, fixturePolicy)
+}
 
 private fun alphanumericStudyPolicy(maxLength: UInt) =
     NormalizedPasswordPolicy(16u, maxLength, true, true, true, false, "!@#\$%^&*", true, emptyList())
@@ -276,6 +288,7 @@ private fun VaultActionScreen(
     var important by remember(action) { mutableStateOf(true) }
     var submitted by remember(action) { mutableStateOf(false) }
     var exactInputError by remember(action) { mutableStateOf(false) }
+    var importDestination by remember(action) { mutableStateOf(StudyImportDestination.FIXTURE) }
     val exactEdit = action == VaultAction.Import || action == VaultAction.Refresh
     Subheading(action.title)
     account?.let { Text(it.reference.accountId) }
@@ -288,7 +301,13 @@ private fun VaultActionScreen(
         )
         VaultAction.Rotate -> Text("Your saved website accounts will stay usable with the new master password.")
         VaultAction.Import -> {
-            Text(STUDY_FIXTURE_ORIGIN)
+            ImportDestinationPicker(importDestination, !busy) { destination ->
+                importDestination = destination
+                accountId = ""
+                extra = ""
+                exactInputError = false
+            }
+            Text(importDestination.origin)
             AccountFields(accountId, important, !busy, { accountId = it }, { important = it })
             Text("Enter the disposable account’s current website password.")
         }
@@ -333,7 +352,7 @@ private fun VaultActionScreen(
             val first = master.secretBytes()
             val third = confirmation.takeIf(String::isNotEmpty)?.secretBytes()
             val details = if (action == VaultAction.Import) {
-                StudyAccountInputV1(STUDY_FIXTURE_ORIGIN, accountId, important, fixturePolicy)
+                importDestination.account(accountId, important)
             } else null
             master = ""
             extra = ""
@@ -342,6 +361,31 @@ private fun VaultActionScreen(
         },
     ) { Text(action.button) }
     TextButton(enabled = !busy, onClick = onBack) { Text("Back to vault") }
+}
+
+@Composable
+private fun ImportDestinationPicker(
+    selected: StudyImportDestination,
+    enabled: Boolean,
+    onSelect: (StudyImportDestination) -> Unit,
+) {
+    Column(Modifier.selectableGroup()) {
+        StudyImportDestination.entries.forEach { destination ->
+            val isSelected = destination == selected
+            Row(
+                modifier = Modifier.fillMaxWidth()
+                    .selectable(selected = isSelected, enabled = enabled, role = Role.RadioButton) {
+                        if (!isSelected) onSelect(destination)
+                    }
+                    .heightIn(min = 48.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                RadioButton(selected = isSelected, enabled = enabled, onClick = null)
+                Text(destination.label)
+            }
+        }
+    }
 }
 
 @Composable

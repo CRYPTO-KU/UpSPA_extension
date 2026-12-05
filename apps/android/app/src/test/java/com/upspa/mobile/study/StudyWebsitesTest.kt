@@ -68,6 +68,23 @@ class StudyWebsitesTest {
     }
 
     @Test
+    fun `Gmail exact import keeps the Google sign-in origin and entered account identity`() {
+        val entered = "Study.Participant@example.invalid"
+        val imported = StudyImportDestination.GOOGLE_ACCOUNT.account(entered, important = false)
+        assertEquals("https://accounts.google.com", imported.enrolledOrigin)
+        assertEquals(entered, imported.accountId)
+        assertFalse(imported.important)
+        assertEquals(
+            URI(checkNotNull(studyWebsiteUrl("google", SIGN_IN))).host,
+            URI(imported.enrolledOrigin).host,
+        )
+        assertEquals(
+            "https://study-fixture.upspa.invalid",
+            StudyImportDestination.FIXTURE.account(entered, important = true).enrolledOrigin,
+        )
+    }
+
+    @Test
     fun `launch keeps route fragments and registration query parameters`() {
         assertEquals("https://auth.services.adobe.com/en_US/deeplink.html#/signin", studyWebsiteUrl("adobe", SIGN_IN))
         assertEquals("https://biletinial.com/tr-tr/WebLogin/Register?lang=tr", studyWebsiteUrl("biletinial", SIGN_UP))
