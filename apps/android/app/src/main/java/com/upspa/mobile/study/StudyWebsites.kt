@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import com.upspa.mobile.autofill.BOX_ORIGIN
 import com.upspa.mobile.autofill.DROPBOX_ORIGIN
 import com.upspa.mobile.autofill.EPIC_GAMES_ORIGIN
 import com.upspa.mobile.autofill.STUDY_CHROME_PACKAGE
@@ -154,7 +155,7 @@ internal val studyWebsites = listOf(
     StudyWebsite(
         id = "box",
         label = "Box",
-        loginUrl = "https://account.box.com/login",
+        loginUrl = "$BOX_ORIGIN/login/popup",
         signupUrl = "https://account.box.com/signup/n/personal?tc=annual",
         passwordSettingsUrl = "https://account.box.com/account",
     ),

@@ -18,7 +18,7 @@ fixture can also be opened from this screen.
 The route list preserves the browser registry's primary URLs, including the
 Amazon return parameters, the Adobe sign-in fragment, and the locale or plan parameters on
 Biletinial and Box. LinkedIn's sign-in action opens the qualified publisher route
-at `/uas/connect/user-signin`, and Quora's opens its qualified `/login` route.
+at `/uas/connect/user-signin`. Quora opens `/login` and Box opens `/login/popup`.
 GitHub's signup action opens `/login`, where participants choose **Create an
 account**. Direct loads of the signup URL did not consistently render the form.
 Adobe's signup action opens Acrobat on the web. Choose **Create a free account**
@@ -55,7 +55,7 @@ timeout failure from the test environment. A dash marks an unavailable action.
 | Discord | Verify email or username and current password. | Verify email, username and new password. Leave display name and birth date to the participant. | Open Discord's account area. | No reply / No reply / No reply |
 | Zoom | Match the first email form at `zoom.us`. Live Study email delivery and the password step still need verification. | Leave birth-year and account verification stages to the participant. | Open the profile page. | 200 / 200 / 200 |
 | Dropbox | Qualify the current-password screen after Dropbox accepts the account email. | Match the editable email and new password on the registration form after Dropbox checks the address. | Open account security settings. | 200 / 200 / 200 |
-| Box | Fill the saved identifier at `account.box.com`. Verify the later password step separately. | Review the account type and plan before proceeding. Leave name, CAPTCHA and consent alone. | Open the Box account page. | 200 / 200 / 200 |
+| Box | Fill the saved email and current password on `/login/popup` at `account.box.com`. Standard `/login` supports the email step. | Fill email and new password on the personal signup form. Leave the name and verification controls to the participant. | Open the Box account page. | 200 / 200 / 200 |
 | Adobe | Fill the saved email on `EmailForm`. Verify the later password step separately. | Match the qualified signup form reached through Acrobat. | Review `account.adobe.com` independently of the authentication origin. | 200 / 200 / 200 |
 | Spotify | Fill the saved email or username at `accounts.spotify.com`. Verify the later current-password field separately. | Verify the signup stages on `www.spotify.com` separately from the login origin. | Qualify the account password form separately. | 200 / 200 / 200 |
 | Netflix | Qualify the password step separately from the initial identifier and code flow. | Use the observed email and new-password form after the plan and account setup screens. Leave subscriptions, verification, and payment to the participant. | Open the password settings route. | 200 / 200 / 200 |
@@ -209,15 +209,15 @@ change allowing an identifier offer on the observed two-field password form
 failed the new regression. The emulator returned to the regular Study provider
 after the device checks.
 
-Box and Adobe use the same identifier-only delivery. On the Pixel 9 API 36
-emulator, Chrome 158 showed `login-form` at `account.box.com` with the single
+The standard Box sign-in and Adobe sign-in use identifier-only delivery. On the
+Pixel 9 API 36 emulator, Chrome 158 showed `login-form` at `account.box.com` with the single
 `login-email` field. Box's published `app.box.com/login` link produced the same
 first-step form at that separate host. The enabled recipe uses the enrolled
 `account.box.com` origin. For Adobe, the Study URL and Acrobat's **Sign in**
 action both reported `EmailForm` at `auth.services.adobe.com`, with the visible
 `EmailPage-EmailField` and an explicitly hidden `passwd` control. Only the email
-field is fillable in the Adobe recipe. Box and Adobe password delivery both
-require a separate two-request capture.
+field is fillable in the Adobe recipe. Its password step still needs a separate
+two-request capture.
 [Box sign-in guide](https://support.box.com/hc/en-us/articles/20727423579155-Getting-Started-Box-User-Basics) · [Adobe Acrobat sign-in guide](https://helpx.adobe.com/acrobat/web/get-set-up/access-the-app/access-acrobat-on-web.html)
 
 Device checks filled the exact saved synthetic identifier for each service and
@@ -260,7 +260,7 @@ Overleaf can reject common passwords and passwords similar to the email address.
 | LinkedIn | Two explicitly unnamed forms at `www.linkedin.com`. Sign-in requires the identifier with `username` and `webauthn` hints and the paired current-password field. Signup requires the visible email and new-password fields shown together in Desktop site mode. The hidden first- and last-name fields receive no values. | The alternate sign-in offered the protected entry in Chrome 158. Desktop site signup passed a synthetic fill. [LinkedIn sign-in](https://www.linkedin.com/uas/connect/user-signin) · [LinkedIn signup](https://www.linkedin.com/signup) |
 | n11 | Unnamed signup and two-step sign-in at `www.n11.com`. Signup matches the five observed controls and fills only the password. Enter the same email in UpSPA and the website during enrollment. Sign-in fills the saved email and password in separate requests. | Chrome 158 filled the exact Rust-derived synthetic password on signup. See the staged sign-in evidence below. [n11 signup](https://www.n11.com/uye-ol) · [n11 sign-in](https://www.n11.com/giris-yap) |
 | eBay | Named `create-personal-account-with-email` at `signup.ebay.com` fills the email and new password. The name inputs and hidden email suggestion receive no values. Named `signin-form` at `signin.ebay.com` fills only the identifier. Both recipes use the enrolled origin `https://signin.ebay.com`. | Chrome 158 filled a synthetic signup record and the saved identifier on the first sign-in step. The later password screen still needs qualification. [eBay signup](https://signup.ebay.com/pa/crte) · [eBay sign-in](https://signin.ebay.com/signin) |
-| Box | Unnamed personal signup at `account.box.com`. Requires the exact ordered full name, email, new password, and two hidden challenge controls. Only email and new password receive values. | Chrome 158 filled the synthetic email and exact Rust-derived password. Cancellation left the form blank and staged no account. [Box personal signup](https://account.box.com/signup/n/personal) |
+| Box | `login-form` on `/login/popup` at `account.box.com` requires the visible `login` and `password` controls and the hidden `_pw_sql` control. Personal signup requires the exact ordered full name, email, new password, and two hidden challenge controls. Only the email and appropriate password receive values. | Chrome 158 filled the synthetic email and exact Rust-derived password on both routes. Cancellation left both forms blank. [Box sign-in](https://account.box.com/login/popup) · [Box personal signup](https://account.box.com/signup/n/personal) |
 | Adobe | `Form-SignupIntroduction` at `auth.services.adobe.com`. Requires the observed email, hidden current-password auxiliary field, and new-password field, in that order. Only email and new password receive values. | Chrome 158 filled the synthetic email and exact Rust-derived password after **Create a free account** on Acrobat's web landing page. [Adobe Acrobat entry and account instructions](https://helpx.adobe.com/acrobat/web/get-set-up/access-the-app/access-acrobat-on-web.html) |
 | Quora | Explicitly unnamed sign-in at `www.quora.com`. Chrome reports one synthesized form containing `email` with `username` and `password` with `current-password`. | The normal Study build offered protected sign-in and a disposable QA installation filled both fields in Chrome 158. [Quora sign-in](https://www.quora.com/login) |
 | Reddit | Unnamed sign-in at `www.reddit.com`. Chrome reports the username and password from Reddit's web components together with two hidden one-time-code fields and a hidden reCAPTCHA textarea. Only the visible sign-in pair can receive values. | Chrome 158 on the Pixel 9 API 36 emulator offered protected unlock and filled a disposable QA record. [Reddit sign-in](https://www.reddit.com/login/) |
@@ -734,8 +734,7 @@ Box's personal signup link redirected on the same host to
 `https://account.box.com/signup/personal`. Stock Chrome 158 reported the three
 visible controls and two explicitly hidden challenge textareas in the same
 HTTPS form. Their generated IDs changed on reload, while their names, roles and
-order stayed constant. The initial Box sign-in request exposed only the
-account field. The later password request still needs qualification.
+order stayed constant.
 
 The study provider uses the browser-compatible policy and encoder. For new
 Box accounts it checks each candidate for at least two digits, at least eight
@@ -763,6 +762,23 @@ request. A repeat from the directory offered protected signup and filled the
 synthetic email and exact Rust-derived password, leaving the name and challenge
 fields alone. The record stayed pending and confirmable in the disposable vault.
 The test ended before submission and restored the regular Study provider.
+
+The Study website directory opens Box's public `/login/popup` page in Chrome.
+It shows both credential controls together and posts to `/login` on the same
+Box host. The matcher checks all three reported inputs and excludes the hidden
+control from the dataset. Saved accounts from Box signup keep the enrolled
+origin `https://account.box.com`. [Box paired sign-in form](https://account.box.com/login/popup)
+
+On the Pixel 9 API 36 emulator, protected unlock in Chrome 158 filled the
+saved synthetic email and the exact Rust-derived password. The hidden control
+stayed blank. A separate cancellation left all three controls blank. The test
+ended before submission and restored the regular Study provider. It used a
+compact disposable APK to fit the emulator's available storage.
+
+The standard Study APK built. Both Android app variants passed 262 unit tests
+each, and the qualification suite passed 23. All eight mobile security gates
+and their fixture controls passed. An isolated change accepting `app.box.com`
+failed the new host rejection test.
 
 Amazon's configured registration route rendered the `signIn` form with a
 visible identifier and a hidden password hint. Direct loads of `/ap/signin`

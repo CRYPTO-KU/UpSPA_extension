@@ -109,6 +109,12 @@ class StudyWebsitesTest {
     }
 
     @Test
+    fun `Box sign in opens its qualified paired form`() {
+        assertEquals("https://account.box.com/login/popup", studyWebsiteUrl("box", SIGN_IN))
+        assertEquals("https://account.box.com/signup/n/personal?tc=annual", studyWebsiteUrl("box", SIGN_UP))
+    }
+
+    @Test
     fun `Netflix signup opens the qualified public registration sequence`() {
         assertEquals("https://www.netflix.com/signup/regform", studyWebsiteUrl("netflix", SIGN_UP))
         assertEquals("https://www.netflix.com/login", studyWebsiteUrl("netflix", SIGN_IN))

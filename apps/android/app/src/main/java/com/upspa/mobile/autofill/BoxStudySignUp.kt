@@ -3,7 +3,7 @@ package com.upspa.mobile.autofill
 import com.upspa.mobile.autofill.FieldClassifier.Role
 
 internal const val BOX_ORIGIN = "https://account.box.com"
-private const val BOX_HOST = "account.box.com"
+internal const val BOX_HOST = "account.box.com"
 internal const val BOX_SIGNUP_MAX_PASSWORD_LENGTH = 20u
 
 private val boxInputId = Regex("input-[0-9a-f]{4}")
