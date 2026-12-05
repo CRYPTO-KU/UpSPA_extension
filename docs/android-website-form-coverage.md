@@ -709,6 +709,15 @@ account links redirected to `secure9.store.apple.com` and loaded an
 no separate signup form. The check stopped before entering any data.
 [Apple Store account help](https://www.apple.com/shop/help/your_account)
 
+The documented signup entry loaded its password fields from
+`appleid.apple.com/widget/account/`. Opening the exact frame URL as a
+top-level page in a temporary desktop Chrome profile redirected to
+`account.apple.com/widget/account/` with no credential fields. The old
+`setup.icloud.com/setup/create_account_ui` page exposed legacy account
+markup but no visible credential controls in that profile. This leaves
+the documented signup entry dependent on the mixed-host frame.
+[Apple Account creation guide](https://support.apple.com/en-us/108647)
+
 On the Pixel 9 API 36 emulator, tapping the blank signup email field gave the
 no-fill probe one Chrome form node with HTTPS host `account.apple.com` and
 12 direct field nodes with HTTPS host `appleid.apple.com`. The embedded form
