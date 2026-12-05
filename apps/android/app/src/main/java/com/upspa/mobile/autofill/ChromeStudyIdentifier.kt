@@ -58,8 +58,8 @@ private val identifierForms = mapOf(
             ) to Role.UNKNOWN,
         ),
     ),
-    "www.epicgames.com" to IdentifierForm(
-        "https://www.epicgames.com",
+    EPIC_GAMES_HOST to IdentifierForm(
+        EPIC_GAMES_ORIGIN,
         "",
         listOf(
             ChromeFormField("email", "email", "email", listOf("username"), maxLength = 1000) to Role.EMAIL,

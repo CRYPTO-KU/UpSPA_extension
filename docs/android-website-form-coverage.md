@@ -67,7 +67,7 @@ timeout failure from the test environment. A dash marks an unavailable action.
 | Turkey e-Devlet | Structural study reference only. | Registration is unavailable for this study. | The Android directory exposes no credential or navigation actions for this entry. | 200 / — / — (public login URL inspected) |
 | Quora | Identify the login form on the shared entry page. | Identify the signup form separately, even if the URL matches the login entry. | Open account settings. | 403 / 403 / 403 |
 | Steam | Verify the account-name and current-password form. Leave QR and Steam Guard alone. | Verify the email verification stage and later account-name and password stage independently. | Open Steam account settings. | 200 / 200 / 200 |
-| Epic Games | Fill the saved email at `/id/login`. Qualify the later password step separately. | Leave birth date and display name to the participant. Check the actual credential fields after these screens. | Open Epic's password settings. | 403 / 403 / 403 |
+| Epic Games | Fill the saved email at `/id/login`. Qualify the later password step separately. | Open `/id/login`, choose **Sign Up**, complete Epic's onboarding and age check, then choose **Continue with email**. Match the email and new-password fields on the resulting form. | Open Epic's password settings. | 403 / 403 / 403 |
 | Asana | Fill the saved email in `loginEmailForm`. Verify the later current-password field separately. | Review the email-first signup on `asana.com` separately from `app.asana.com`. | Open profile settings. | 200 / 200 / 200 |
 
 ## Chrome Autofill policy for this study
@@ -482,12 +482,25 @@ Store and WordPress apps each opened the corresponding Chrome Custom Tab and
 filled the exact saved synthetic identifier. Both password fields stayed blank.
 The tests closed the tabs before continuing to the account checks.
 
-Epic's registration route first showed month, day, and year controls. A guarded
-emulator check operated the birth-date screen and stopped before entering any
-email. The tab requested additional resources after the age transition and
-showed no credential form with those requests blocked. The registration recipe
-still requires exact Chrome evidence from the real password screen.
+Epic's guided signup begins at `https://www.epicgames.com/id/login`. The test
+selected **Sign Up**, answered **No** when asked about previous play, completed
+the age screen, and selected **Continue with email**. In stock Chrome
+158.0.8127.107 on Pixel 9 API 36, Android reported an unnamed form at
+`www.epicgames.com` with the ordered `email`, `name`, `lastName`, `password`, and
+`displayName` inputs. The recipe authorizes the email and new password only.
+The other fields help identify the form. The participant supplies profile
+details, reviews the terms and submits the form. UpSPA uses the browser study's
+16–20 character policy and keeps the saved record bound to
+`https://www.epicgames.com`. The form capture used a synthetic age and blocked
+outbound form submissions.
 [Epic signup guide](https://www.epicgames.com/help/c-45487929/a22838604)
+
+The disposable Study build offered the protected UpSPA entry on this live form.
+Both credential fields stayed blank while the entry was displayed. Focusing the
+email field and selecting the entry opened the protected sheet with the verified
+`www.epicgames.com` hostname. The automated run on the temporary emulator display
+stopped at the unlock action, so generated password delivery still needs a
+device check. The test closed the tab without submitting the form.
 
 Spotify's public signup entry showed only an email field. The signup client
 posts the entered email to its account validation endpoint before continuing
@@ -842,6 +855,13 @@ app variant, 20 qualification tests, the Study and qualification builds, and all
 eight mobile security gates with their controls. An isolated mutation allowing
 an unapproved login subdomain failed the origin rejection regression. Overleaf's
 paired sign-in remained a positive device control.
+
+The Epic Games signup checkpoint passed 254 JVM tests in each Android app
+variant and 23 fixture qualification tests. The standard Study APK built, and
+all eight mobile security gates passed with their controls. Allowing an
+unapproved hostname in an isolated copy failed the Epic signup regression.
+The Gradle invocation ran `:app:testDebugUnitTest`, `:app:testStudyUnitTest`,
+`:app:assembleStudy`, and `:fixtures:testQualificationUnitTest` offline.
 
 On the Pixel 9 API 36 emulator, a disposable UpSPA profile reached the chooser
 through the vault. Searching for e-Devlet showed the detection-only entry without

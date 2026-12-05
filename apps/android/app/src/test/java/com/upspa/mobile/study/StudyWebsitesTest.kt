@@ -120,6 +120,16 @@ class StudyWebsitesTest {
     }
 
     @Test
+    fun `Epic Games signup starts from the guided registration entry`() {
+        val epicGames = studyWebsites.single { it.id == "epicgames" }
+        assertEquals("https://www.epicgames.com/id/login", studyWebsiteUrl(epicGames.id, SIGN_UP))
+        assertEquals(
+            "Choose Sign Up, complete the age check, then choose Continue with email.",
+            epicGames.signupInstructions,
+        )
+    }
+
+    @Test
     fun `desktop site guidance is limited to qualified desktop routes`() {
         assertEquals(
             setOf("facebook", "instagram", "linkedin"),

@@ -307,6 +307,47 @@ class ChromeStudyAutofillTest {
         }
     }
 
+    @Test
+    fun `Epic signup authorizes only the email and new password on its verified form`() {
+        val match = checkNotNull(matchFocusedChromeStudyForm(root(epicSignup)))
+        assertEquals(StudyDestination("https://www.epicgames.com", StudyFillPurpose.SIGN_UP), match.recipe.destination)
+        assertEquals(listOf("email", "name", "lastName", "password", "displayName"), match.ids)
+        assertEquals(
+            listOf(
+                FieldClassifier.Role.EMAIL,
+                FieldClassifier.Role.UNKNOWN,
+                FieldClassifier.Role.UNKNOWN,
+                FieldClassifier.Role.PASSWORD_NEW,
+                FieldClassifier.Role.UNKNOWN,
+            ),
+            match.recipe.fieldRoles,
+        )
+        val emailFocused = epicSignup.children.map { it.copy(focused = it.id == "email") }
+        assertNotNull(matchFocusedChromeStudyForm(root(epicSignup.copy(children = emailFocused))))
+    }
+
+    @Test
+    fun `Epic signup rejects a different host or shape and focus on profile fields`() {
+        val fields = epicSignup.children
+        val otherHost = "www.epicgames.com.example.invalid"
+        val password = fields[3]
+        val currentPasswordFields = fields.toMutableList().apply {
+            this[3] = password.copy(hints = listOf("current-password"))
+        }
+        val displayNameFocused = fields.map { it.copy(focused = it.id == "displayName") }
+        val rejected = listOf(
+            epicSignup.copy(host = otherHost, children = fields.map { it.copy(host = otherHost) }),
+            epicSignup.copy(attributes = emptyList()),
+            epicSignup.copy(attributes = listOf("name" to "login")),
+            epicSignup.copy(children = fields.reversed()),
+            epicSignup.copy(children = fields.dropLast(1)),
+            epicSignup.copy(children = fields + fields.first().copy(id = "extra", visible = false)),
+            epicSignup.copy(children = currentPasswordFields),
+            epicSignup.copy(children = displayNameFocused),
+        )
+        rejected.forEach { assertNull(matchFocusedChromeStudyForm(root(it))) }
+    }
+
     private val email = input("email", "username").copy(focused = true)
     private val password = input("password", "current-password")
     private val login = ChromeStudyNode(
@@ -324,6 +365,24 @@ class ChromeStudyAutofillTest {
                 focused = true,
                 attributes = listOf("name" to "username", "id" to "username", "type" to "text"),
             ),
+        ),
+    )
+    private val epicSignup = login.copy(
+        host = "www.epicgames.com",
+        attributes = listOf("name" to ""),
+        children = listOf(
+            epicSignupInput("email", "email", "email", 1000),
+            epicSignupInput("name", "text", "given-name", 1000),
+            epicSignupInput("lastName", "text", "family-name", 1000),
+            epicSignupInput("password", "password", "new-password", 1000).copy(focused = true),
+            epicSignupInput("displayName", "text", "nickname", 16),
+        ),
+    )
+
+    private fun epicSignupInput(key: String, type: String, hint: String, maxLength: Int) = input(key, hint).copy(
+        host = "www.epicgames.com",
+        attributes = listOf(
+            "name" to key, "id" to key, "type" to type, "visibility" to "visible", "maxlength" to maxLength.toString(),
         ),
     )
 

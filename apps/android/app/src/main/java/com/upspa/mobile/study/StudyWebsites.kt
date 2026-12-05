@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import com.upspa.mobile.autofill.EPIC_GAMES_ORIGIN
 import com.upspa.mobile.autofill.STUDY_CHROME_PACKAGE
 
 internal const val GOOGLE_ACCOUNT_ORIGIN = "https://accounts.google.com"
@@ -29,6 +30,7 @@ internal data class StudyWebsite(
             signupRequiresDesktop -> "Turn on Desktop site in Chrome, then open signup again."
             id == "github" -> "Choose Create an account on the GitHub sign-in page."
             id == "adobe" -> "Choose Create a free account on Adobe Acrobat's page."
+            id == "epicgames" -> "Choose Sign Up, complete the age check, then choose Continue with email."
             else -> null
         }
 
@@ -234,9 +236,9 @@ internal val studyWebsites = listOf(
     StudyWebsite(
         id = "epicgames",
         label = "Epic Games",
-        loginUrl = "https://www.epicgames.com/id/login",
-        signupUrl = "https://www.epicgames.com/id/register",
-        passwordSettingsUrl = "https://www.epicgames.com/account/password",
+        loginUrl = "$EPIC_GAMES_ORIGIN/id/login",
+        signupUrl = "$EPIC_GAMES_ORIGIN/id/login",
+        passwordSettingsUrl = "$EPIC_GAMES_ORIGIN/account/password",
     ),
     StudyWebsite(
         id = "asana",

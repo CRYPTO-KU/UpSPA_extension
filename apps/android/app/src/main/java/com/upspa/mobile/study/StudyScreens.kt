@@ -47,6 +47,7 @@ import com.upspa.mobile.autofill.BOX_SIGNUP_MAX_PASSWORD_LENGTH
 import com.upspa.mobile.autofill.DR_ORIGIN
 import com.upspa.mobile.autofill.EBAY_ORIGIN
 import com.upspa.mobile.autofill.EBAY_SIGNUP_EMAIL_MAX_LENGTH
+import com.upspa.mobile.autofill.EPIC_GAMES_ORIGIN
 import com.upspa.mobile.autofill.FACEBOOK_ORIGIN
 import com.upspa.mobile.autofill.FACEBOOK_SIGNUP_MAX_PASSWORD_LENGTH
 import com.upspa.mobile.autofill.GITHUB_ORIGIN
@@ -419,7 +420,7 @@ internal fun StudyAutofillUnlock(
     val emailOnly = origin in setOf(
         OVERLEAF_ORIGIN, BILETINIAL_ORIGIN, DR_ORIGIN, N11_ORIGIN, STACK_OVERFLOW_ORIGIN, LINKEDIN_ORIGIN, EBAY_ORIGIN,
         INSTAGRAM_ORIGIN, FACEBOOK_ORIGIN, NETFLIX_ORIGIN, BOX_ORIGIN, GITHUB_ORIGIN,
-        ADOBE_ORIGIN,
+        ADOBE_ORIGIN, EPIC_GAMES_ORIGIN,
     )
     val signupPolicy = when (origin) {
         PROTON_ACCOUNT_ORIGIN -> alphanumericStudyPolicy(20u)
@@ -428,7 +429,7 @@ internal fun StudyAutofillUnlock(
         BOX_ORIGIN -> alphanumericStudyPolicy(BOX_SIGNUP_MAX_PASSWORD_LENGTH)
         DR_ORIGIN -> drStudySignupPolicy
         GITHUB_ORIGIN -> githubStudySignupPolicy
-        LINKEDIN_ORIGIN, EBAY_ORIGIN, ADOBE_ORIGIN -> alphanumericStudyPolicy(20u)
+        LINKEDIN_ORIGIN, EBAY_ORIGIN, ADOBE_ORIGIN, EPIC_GAMES_ORIGIN -> alphanumericStudyPolicy(20u)
         FACEBOOK_ORIGIN -> alphanumericStudyPolicy(FACEBOOK_SIGNUP_MAX_PASSWORD_LENGTH.toUInt())
         INSTAGRAM_ORIGIN -> alphanumericStudyPolicy(INSTAGRAM_SIGNUP_MAX_PASSWORD_LENGTH.toUInt())
         N11_ORIGIN -> n11StudySignupPolicy
