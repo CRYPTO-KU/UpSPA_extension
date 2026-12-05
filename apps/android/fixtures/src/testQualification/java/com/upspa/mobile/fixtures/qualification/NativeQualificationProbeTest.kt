@@ -61,6 +61,21 @@ class NativeQualificationProbeTest {
     }
 
     @Test
+    fun checksTheZoomPublisherSignerAndNamedActivitiesBeforeInspectingTheForm() {
+        val candidate = NativeQualificationCandidate.ZOOM
+        val signer = "60b75724b34686e52bde944969de120f16bd6d959788d54384494caedd4e445d"
+        val otherSigner = "6505b181933344f93893d586e399b94616183f04349cb572a9e81a3335e28ffd"
+
+        assertTrue(candidate.acceptsActivity("com.zipow.videobox.LoginActivity"))
+        assertTrue(candidate.acceptsActivity("com.zipow.videobox.SignupActivity"))
+        assertFalse(candidate.acceptsActivity("com.zipow.videobox.LauncherActivity"))
+        assertTrue(candidate.acceptsSigners(listOf(signer)))
+        assertFalse(candidate.acceptsSigners(listOf(otherSigner)))
+        assertFalse(candidate.acceptsSigners(listOf(signer, otherSigner)))
+        assertFalse(candidate.acceptsSigners(emptyList()))
+    }
+
+    @Test
     fun reportsOnlyShortIdentifiersMatchingTheInstalledResource() {
         assertEquals("password_input", safeCompiledNativeId("password_input", "password_input"))
         assertEquals("other", safeCompiledNativeId("runtime_id", "password_input"))

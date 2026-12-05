@@ -16,7 +16,6 @@ private const val MAX_TEXT_FIELDS = 16
 private const val MAX_HINTS = 8
 private const val MAX_REPORTED_PARENTS = 3
 
-private val zoomFieldIds = setOf("inputView", "txtPassword")
 private val compiledActivityName = Regex("[A-Za-z_][A-Za-z0-9_.$]{0,159}")
 private val compiledResourceName = Regex("[A-Za-z_][A-Za-z0-9_]{0,63}")
 
@@ -28,7 +27,8 @@ internal enum class NativeQualificationCandidate(
     private val activities: Set<String> = emptySet(),
 ) {
     ZOOM(
-        "us.zoom.videomeetings", "zoom", emptySet(),
+        "us.zoom.videomeetings", "zoom",
+        setOf("60b75724b34686e52bde944969de120f16bd6d959788d54384494caedd4e445d"),
         setOf("com.zipow.videobox.LoginActivity", "com.zipow.videobox.SignupActivity"),
     ),
     DROPBOX(
@@ -69,14 +69,11 @@ internal fun inspectNativeQualification(
     val candidate = nativeQualificationCandidate(component.packageName) ?: return null
     val prefix = "native candidate=${candidate.label}"
     if (!candidate.acceptsActivity(component.className)) return "$prefix result=OTHER_ACTIVITY"
-    val resources = if (candidate == NativeQualificationCandidate.ZOOM) {
-        null
-    } else {
-        verifiedQualificationResources(packages, component, candidate) ?: return "$prefix result=UNVERIFIED_APP"
-    }
+    val resources = verifiedQualificationResources(packages, component, candidate)
+        ?: return "$prefix result=UNVERIFIED_APP"
     if (structure.windowNodeCount != 1) return "$prefix result=WINDOW_COUNT"
     val fields = mutableListOf<String>()
-    val reportParents = candidate == NativeQualificationCandidate.DROPBOX
+    val reportParents = candidate == NativeQualificationCandidate.ZOOM || candidate == NativeQualificationCandidate.DROPBOX
     var visited = 0
     var web = false
     fun visit(node: AssistStructure.ViewNode, depth: Int, parents: List<String> = emptyList()): Boolean {
@@ -135,9 +132,8 @@ private fun verifiedQualificationResources(
     }
 }
 
-private fun nativeResourceId(node: AssistStructure.ViewNode, packageName: String, resources: Resources?): String {
+private fun nativeResourceId(node: AssistStructure.ViewNode, packageName: String, resources: Resources): String {
     if (node.idPackage != packageName) return "other"
-    if (resources == null) return node.idEntry?.takeIf { it in zoomFieldIds } ?: "other"
     return try {
         if (resources.getResourcePackageName(node.id) != packageName || resources.getResourceTypeName(node.id) != "id") {
             return "other"

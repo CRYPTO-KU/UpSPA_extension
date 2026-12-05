@@ -178,8 +178,10 @@ metadata probe observed `LoginActivity` with one native identifier field
 (`inputView`) and no explicit Autofill hints. The recipe checks that the focused
 field and its `viewLogin` and `edtUserName` containers match the signed app's
 compiled resources. Zoom documents a separate identifier and password sequence.
-The password step needs evidence that it belongs to the account selected in the
-first step.
+The signed APK contains a `txtPassword` field, a `zm_sign_password_layout`
+container and a `topNamePanel` identifier panel. Those are compiled resources.
+The password step needs a live callback and evidence that it belongs to the
+account selected in the first step.
 [Zoom credential association](https://zoom.us/.well-known/assetlinks.json) · [Zoom sign-in guidance](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0083521)
 
 Steam, GitHub and Asana publish link-handling associations at the enrolled
@@ -957,13 +959,25 @@ with the [staged sign-in checks](android-website-form-coverage.md#staged-sign-in
 
 For native preflight, use the same metadata probe with the official Zoom, Spotify,
 Instagram, or Dropbox APK. Open signed-out sign-in and focus the relevant blank
-field. The probe reports structural input metadata and whether the activity
-contains web nodes. For Spotify, Instagram, and Dropbox, it checks the installed
-signer against the pinned publisher certificate and validates identifiers against
-the installed APK's resources. The Dropbox report includes the nearest compiled
-parent IDs at its two named sign-in activities. Every request returns an empty
-Autofill response. Restore the previous Android Autofill service after the check.
+field. The probe checks the installed signer against the pinned publisher
+certificate and validates resource identifiers against the installed APK.
+The Zoom and Dropbox reports include the nearest compiled parent IDs at their
+named activities. The probe reports field types, focus and the presence of web
+nodes. It reads no field values and returns an empty Autofill response. Restore
+the previous Android Autofill service after the check.
 [Spotify association](https://accounts.spotify.com/.well-known/assetlinks.json) · [Instagram association](https://www.instagram.com/.well-known/assetlinks.json) · [Dropbox association](https://www.dropbox.com/.well-known/assetlinks.json)
+
+On the disposable Pixel 9 API 36 emulator, Zoom Workplace 7.2.5.45052 returned
+one focused `inputView` field at `LoginActivity`. The probe reported the compiled
+parents `fragment_container`, `viewLogin` and `edtUserName` with no web nodes.
+To capture the next step, advance with an existing disposable Zoom account and
+focus the blank password. Record the filtered metadata and check on the device
+whether the account shown is the same sign-in identifier. The test reached
+the initial blank step. An isolated build with the wrong signer pin reported
+`UNVERIFIED_APP` for the same screen and failed the signer regression. The
+verified probe and Study Autofill provider were restored after the check.
+`testQualificationUnitTest` passed 24 tests and `assembleQualification`
+succeeded. All eight mobile security gates passed with their fixture controls.
 
 The connected Pixel 9 API 36 emulator still had Chrome `133.0.6943.137` on 2026-12-03.
 The public page check used that emulator. Probe delivery on a supported Chrome build
