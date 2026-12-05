@@ -964,6 +964,15 @@ step after **Next** with synthetic names and no network. The password screen's
 form and account evidence still need a live capture. Both signup checks used
 the metadata-only probe and cleared the disposable app state before reconnecting.
 
+On 2026-12-05, a fresh Pixel 9 API 36 emulator ran the same signed release
+with a network connection. **Get started** led from the name step to the mobile
+number step, where **Sign up with email** exposed one focused native email
+field with `emailAddress`. The authorized study email advanced to the birthday
+form. The form asks participants to enter their own birthday. A local test with
+a synthetic adult date on the disconnected emulator stayed at the birthday
+step after **Next**. The signup test ended there, and the app's data was cleared
+before the emulator reconnected. The live password form still needs qualification.
+
 The installed Study APK opened protected unlock with the verified Facebook
 origin, and a separate QA build filled a synthetic identifier and masked
 password. Restarting Facebook cleared both inputs. The test submitted no form
