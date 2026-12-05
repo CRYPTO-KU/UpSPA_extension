@@ -13,7 +13,7 @@ import uniffi.upspa_mobile_ffi.NormalizedPasswordPolicy
 internal const val DROPBOX_PACKAGE = "com.dropbox.android"
 internal const val DROPBOX_VERSION = 50120200L
 internal const val DROPBOX_SIGNER = "3467b909be2a577043bb77406388320df882276c937d09689c4d894193984c01"
-internal const val DROPBOX_SIGNUP_ACTIVITY = "com.dropbox.dbapp.auth.login.DbappLoginActivity"
+internal const val DROPBOX_AUTH_ACTIVITY = "com.dropbox.dbapp.auth.login.DbappLoginActivity"
 
 internal fun dropboxSignupPolicy(association: StudyNativeAssociation?): NormalizedPasswordPolicy? {
     val requiresSymbol = when (association) {
@@ -38,19 +38,16 @@ private val signupFields = listOf(
 
 @RequiresApi(Build.VERSION_CODES.P)
 @Suppress("DEPRECATION")
-internal fun PackageManager.hasQualifiedDropboxSignup(component: ComponentName): Boolean {
-    if (component.packageName != DROPBOX_PACKAGE || component.className != DROPBOX_SIGNUP_ACTIVITY) return false
+internal fun PackageManager.hasQualifiedDropboxAuthActivity(component: ComponentName): Boolean {
+    if (component.packageName != DROPBOX_PACKAGE || component.className != DROPBOX_AUTH_ACTIVITY) return false
     val activity = getActivityInfo(component, 0)
-    if (activity.packageName != DROPBOX_PACKAGE || activity.name != DROPBOX_SIGNUP_ACTIVITY ||
+    if (activity.packageName != DROPBOX_PACKAGE || activity.name != DROPBOX_AUTH_ACTIVITY ||
         !activity.enabled || !activity.applicationInfo.enabled || !activity.exported || activity.targetActivity != null
     ) return false
     val app = getPackageInfo(DROPBOX_PACKAGE, PackageManager.GET_SIGNING_CERTIFICATES)
     val signer = app.signingInfo?.apkContentsSigners?.singleOrNull()?.toByteArray()?.sha256Fingerprint()
-    return matchesDropboxSignupInstallation(app.packageName, app.longVersionCode, signer)
+    return NativeStudyIdentifier.DROPBOX.matchesInstallation(app.packageName, app.longVersionCode, signer)
 }
-
-internal fun matchesDropboxSignupInstallation(packageName: String, version: Long, signer: String?): Boolean =
-    packageName == DROPBOX_PACKAGE && version == DROPBOX_VERSION && signer == DROPBOX_SIGNER
 
 /** The caller has already bounded the tree and verified that all nodes are native. */
 internal fun hasDropboxSignupLayout(

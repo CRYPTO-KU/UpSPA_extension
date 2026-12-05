@@ -122,10 +122,11 @@ internal fun verifyStudyForm(
             }
         }
         if (component.packageName == DROPBOX_PACKAGE) {
-            if (!packageManager.hasQualifiedDropboxSignup(component)) return null
+            if (!packageManager.hasQualifiedDropboxAuthActivity(component)) return null
             return verifyAssociatedNativeForm(structure, StudyNativeAssociation.DROPBOX) { root, result ->
                 val resources = packageManager.getResourcesForApplication(DROPBOX_PACKAGE)
-                dropboxNativeSignupForm(result, hasDropboxSignupLayout(root, resources, result.fields))
+                NativeStudyIdentifier.DROPBOX.matchForm(root, resources, result)
+                    ?: dropboxNativeSignupForm(result, hasDropboxSignupLayout(root, resources, result.fields))
             }
         }
         if (component.packageName == SPOTIFY_PACKAGE || component.packageName == ZOOM_PACKAGE) {

@@ -17,10 +17,11 @@ class DropboxNativeSignUpTest {
 
     @Test
     fun `pins the qualified Play release and signer`() {
-        assertTrue(matchesDropboxSignupInstallation(DROPBOX_PACKAGE, DROPBOX_VERSION, DROPBOX_SIGNER))
-        assertFalse(matchesDropboxSignupInstallation("com.dropbox.android.beta", DROPBOX_VERSION, DROPBOX_SIGNER))
-        assertFalse(matchesDropboxSignupInstallation(DROPBOX_PACKAGE, DROPBOX_VERSION + 1, DROPBOX_SIGNER))
-        assertFalse(matchesDropboxSignupInstallation(DROPBOX_PACKAGE, DROPBOX_VERSION, FACEBOOK_SIGNER))
+        val release = NativeStudyIdentifier.DROPBOX
+        assertTrue(release.matchesInstallation(DROPBOX_PACKAGE, DROPBOX_VERSION, DROPBOX_SIGNER))
+        assertFalse(release.matchesInstallation("com.dropbox.android.beta", DROPBOX_VERSION, DROPBOX_SIGNER))
+        assertFalse(release.matchesInstallation(DROPBOX_PACKAGE, DROPBOX_VERSION + 1, DROPBOX_SIGNER))
+        assertFalse(release.matchesInstallation(DROPBOX_PACKAGE, DROPBOX_VERSION, FACEBOOK_SIGNER))
     }
 
     @Test

@@ -128,7 +128,7 @@ checks still need an available release from an Apple-linked store.
 | Native Autofill on the approved release | Proton Mail 7.12.4 (19338) for signup and sign-in, Dropbox 501.2.2 (50120200) for signup, Reddit 2026.48.1 (2648030) for sign-in, LinkedIn 4.1.1280 (218800) for sign-in, and Facebook 589.0.0.103.55 (707827228) for sign-in. See the [Proton Mail](#proton-mail-in-the-study-app), [Dropbox](#dropbox-play-release), [Reddit](#reddit-play-release), [LinkedIn](#linkedin-play-release), and [Facebook](#facebook-play-release) verification notes. |
 | Password Autofill in a Chrome tab opened by an approved app | GitHub Mobile 1.287.0 (958) for GitHub.com sign-in and Epic Games Store 1.7.6 (50115) for Epic Games signup. See [GitHub Mobile](#github-mobile-play-release) and [Epic Games Store](#epic-games-store-browser-handoff). |
 | First-step identifier Autofill in a Chrome tab opened by an approved app | Epic Games Store 1.7.6 (50115), WordPress 28.0 (280030284), and Jetpack 28.1 (281030402). See [Epic Games Store](#epic-games-store-browser-handoff), [WordPress](#wordpress-play-release), and [Jetpack](#jetpack-direct-release). |
-| First-step native identifier Autofill on the approved release | Spotify 9.2.4.2659 (148916405) and Zoom Workplace 7.2.5.45052 (6702050). The password step in each app still needs qualification. |
+| First-step native identifier Autofill on the approved release | Dropbox 501.2.2 (50120200), Spotify 9.2.4.2659 (148916405), and Zoom Workplace 7.2.5.45052 (6702050). Their sign-in password steps still need qualification. |
 | Verified launcher on an approved release | Gmail 2025.03.02.732962214.Release (65012164), Steam Mobile 3.10.11 (10928360), Instagram 457.0.0.55.73 (386314341), Instagram Lite 540.0.0.10.104 (1123078070), Adobe Acrobat Reader 25.12.1.42780 (1931242780), Quora 3.2.47 (30295), n11 19.11.2 (363), D&R 4.4.2 (4420), and Biletinial 3.2.2 (534). |
 | Publisher listings | The other 6 services link to their publisher distributions. |
 | Detection only | Turkey e-Devlet. |
@@ -202,7 +202,7 @@ sign-in.
 | Apps | Evidence still needed |
 | --- | --- |
 | Instagram and Quora | Identify the exact password surface. Instagram’s generic activity is shared across account experiences. Quora opens an embedded WebView. |
-| Zoom, Dropbox, Spotify, WordPress and Jetpack | Capture the later password screen and verify that it belongs to the account selected on the identifier screen. Zoom and Spotify support the native identifier step. WordPress and Jetpack support the WordPress.com identifier step in their Chrome Custom Tabs. |
+| Zoom, Dropbox, Spotify, WordPress and Jetpack | Capture the later password screen and verify that it belongs to the account selected on the identifier screen. Zoom, Dropbox, and Spotify support the native identifier step. WordPress and Jetpack support the WordPress.com identifier step in their Chrome Custom Tabs. |
 | Box, Amazon Shopping and eBay | Verify each Play release on a compatible device and inspect its blank sign-in flow. |
 
 The statements for D&R, Steam, Netflix and Asana gave their official packages
@@ -568,6 +568,29 @@ field ID or web metadata. The same callback was reproduced on a temporary
 secondary display. The Overleaf control passed before and after the Dropbox
 check. The direct credential-sharing statement still matched the installed
 signer. [Dropbox sign-in guidance](https://help.dropbox.com/account-access/sign-in-out) · [Dropbox credential association](https://www.dropbox.com/.well-known/assetlinks.json)
+
+On 2026-12-05, a metadata-only probe on the same signed release captured the
+blank native email field after both **Log in** and **Sign up** on a disposable
+Pixel 9 API 36. Each request had one native window with seven nodes, one
+focused `android.widget.EditText` with the `emailAddress` hint and no
+compiled field ID, and the compiled `action_bar_root`, `rootView` and
+`fragment_container` ancestors. The identifier recipe verifies the pinned
+activity, signer, release, native tree and publisher association before
+offering **Fill saved email** for a finalized `https://www.dropbox.com`
+record. It issues no password continuation.
+
+On the same disposable emulator, protected cancellation left the email
+blank on both native routes. For each fill, UpSPA first verified the Dropbox
+credential association and displayed `https://www.dropbox.com`. The
+emulator then went offline. Unlock filled the exact saved synthetic email.
+The test stopped before **Continue** and cleared the disposable Dropbox
+app data before restoring connectivity.
+
+The Study APK built. Both app variants passed 283 unit tests each and the
+fixture qualification suite passed 24. All eight mobile security gates
+and their controls passed. Removing the native tree-size check in an
+isolated build failed the new regression. The focused test passed after
+restoring the check.
 
 The qualification APK recognizes the exact Dropbox Play signer and the named
 `DbappLoginActivity` and `DbappLoginModalActivity` screens. It can report up to
