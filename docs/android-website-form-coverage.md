@@ -66,7 +66,7 @@ timeout failure from the test environment. A dash marks an unavailable action.
 | Amazon | Fill the saved email on the first step. The later password step still needs qualification. | Open KDP's signup link and fill the email and new password on `www.amazon.com/ap/register`. The participant enters their name and handles verification. | Open the account security entry. Leave all purchasing actions to the participant. | 200 / 200 / 404 |
 | eBay | Fill the saved identifier on `signin.ebay.com`. Qualify the later password step separately. | Match email and new password on the separate signup origin. | Open the account settings origin separately. | 403 / 403 / 403 |
 | D&R | Match the sign-in form's email and `#password`. | Match the registration form's email and `#passwordNew`. Leave profile and consent controls alone. | Use `/sifredegistir`. The profile page is a separate flow. | 200 / 200 / 200 |
-| Proton Mail | Chrome can fill the saved username or email on the first step. The current-password step needs separate qualification. | Verify username, password and recovery stages separately from the native app. | Open the account security page. | 200 / 200 / 200 |
+| Proton Mail | Fill the saved username or email on the first step. Select and confirm that account in UpSPA on the later password screen. | Verify username, password and recovery stages separately from the native app. | Open the account security page. | 200 / 200 / 200 |
 | WordPress.com | Fill the saved username or email at `/log-in`. Qualify the later password step separately. | Review the onboarding flow to identify email, username and any password stage. | Open WordPress.com security settings. | 403 / 200 / 200 |
 | Turkey e-Devlet | Structural study reference only. | Registration is unavailable for this study. | The Android directory exposes no credential or navigation actions for this entry. | 200 / — / — (public login URL inspected) |
 | Quora | Identify the login form on the shared entry page. | Identify the signup form separately, even if the URL matches the login entry. | Open account settings. | 403 / 403 / 403 |
@@ -247,8 +247,8 @@ allowed one publisher account-type lookup, which returned HTTP 200. The blank
 password step appeared in a new `loginForm` request at the same HTTPS host.
 Android reported a hidden username, a focused `current-password` field, and a
 new username Autofill ID. It returned neither the first response's client state
-nor the exact synthetic identifier. UpSPA keeps the Chrome recipe limited to
-the username step. The test ended before password entry or submission.
+nor the exact synthetic identifier. At that checkpoint UpSPA offered only
+username fill. The test ended before password entry or submission.
 Overleaf produced its expected form request before and after the check.
 [Proton account-type check](https://raw.githubusercontent.com/ProtonMail/WebClients/2c6b60879b9819e4cf20f9e2faab52d12ed1e5d0/applications/account/src/app/public-app/sign-in/steps/credentials/state-machine/credentialsActors.ts) · [Proton password screen](https://raw.githubusercontent.com/ProtonMail/WebClients/2c6b60879b9819e4cf20f9e2faab52d12ed1e5d0/applications/account/src/app/public-app/sign-in/steps/credentials/screens/AutoPasswordScreen.tsx)
 
@@ -259,6 +259,20 @@ signed Chrome request on Pixel 9 API 36 contained one window and one
 helper followed by the visible, focused `password` field with the
 `current-password` hint. Android supplied no Autofill value for the
 hidden username. No password was entered or submitted during this check.
+
+On the same Android and Chrome versions, the regular Study APK opened the
+protected sheet for the exact Proton password form. Canceling at unlock or
+after selecting the only saved Proton account left the current-password field
+blank. Selecting the account and then confirming it in a fresh request filled
+only the current-password field. A per-run HMAC verified the exact Rust-derived
+password. The username helper and other inputs in the verified form stayed
+unchanged. The QA tab was offline during delivery, and the test cleared the
+password before reconnecting.
+
+Both Android app variants passed 314 unit tests each, 27 fixture tests passed,
+and the Study APK assembled with both native ABIs. All eight security gates
+passed on tracked sources. Removing the exact Proton hostname requirement in
+an isolated source copy failed the form rejection test.
 
 The Pixel 9 API 36 device check in Chrome 158 filled the exact saved synthetic
 identifier on the public first step. Cancellation left the form blank. A

@@ -69,6 +69,7 @@ internal fun matchChromeStudyForm(
     if (host != OVERLEAF_HOST) {
         return matchAdditionalChromeStudySignIn(host, formName, fields)
             ?: matchChromeStudyIdentifier(host, formName, fields)
+            ?: matchProtonStudyConfirmedPassword(host, formName, fields)
             ?: matchAmazonStudyIdentifier(host, formName, fields)
             ?: matchAdobeStudySignUp(host, formName, fields)
             ?: matchAmazonStudySignUp(host, formName, fields)

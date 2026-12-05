@@ -421,6 +421,9 @@ internal fun StudyAutofillUnlock(
 
     val signup = purpose == StudyFillPurpose.SIGN_UP
     val confirmPassword = purpose == StudyFillPurpose.CONFIRM_PASSWORD
+    val proton = origin == PROTON_ACCOUNT_ORIGIN
+    val confirmationIdentifier = if (proton) "username or email" else "email"
+    val confirmationService = if (proton) "Proton Mail" else "Dropbox"
     val destination = StudyDestination(origin, purpose)
     val unlockTitle = when (purpose) {
         StudyFillPurpose.SIGN_UP -> "Unlock UpSPA"
@@ -432,10 +435,9 @@ internal fun StudyAutofillUnlock(
         }
         StudyFillPurpose.USERNAME_STEP -> if (origin == N11_ORIGIN) "Fill email" else "Sign in"
         StudyFillPurpose.PASSWORD_STEP -> if (origin == N11_ORIGIN) "Fill password" else "Sign in"
-        StudyFillPurpose.CONFIRM_PASSWORD -> "Fill Dropbox password"
+        StudyFillPurpose.CONFIRM_PASSWORD -> if (proton) "Fill Proton password" else "Fill Dropbox password"
         else -> "Sign in"
     }
-    val proton = origin == PROTON_ACCOUNT_ORIGIN
     val emailOnly = origin in setOf(
         OVERLEAF_ORIGIN, BILETINIAL_ORIGIN, DR_ORIGIN, N11_ORIGIN, STACK_OVERFLOW_ORIGIN, LINKEDIN_ORIGIN, EBAY_ORIGIN,
         INSTAGRAM_ORIGIN, FACEBOOK_ORIGIN, NETFLIX_ORIGIN, BOX_ORIGIN, GITHUB_ORIGIN,
@@ -580,11 +582,11 @@ internal fun StudyAutofillUnlock(
             }
         } else if (confirmPassword && accountToConfirm != null) {
             val selected = checkNotNull(accountToConfirm)
-            Subheading("Confirm the email you entered in Dropbox")
+            Subheading("Confirm the $confirmationIdentifier you entered in $confirmationService")
             Text(selected.reference.accountId)
             Button(enabled = !work.busy, onClick = { fill(selected) }) { Text("Fill this password") }
             if (available.size > 1) {
-                TextButton(enabled = !work.busy, onClick = { accountToConfirm = null }) { Text("Choose another email") }
+                TextButton(enabled = !work.busy, onClick = { accountToConfirm = null }) { Text("Choose another $confirmationIdentifier") }
             }
         } else {
             if (!signup && available.isEmpty()) {
@@ -601,7 +603,7 @@ internal fun StudyAutofillUnlock(
                 Subheading(
                     when {
                         signup -> "Resume a pending signup"
-                        confirmPassword -> "Choose the email you entered in Dropbox"
+                        confirmPassword -> "Choose the $confirmationIdentifier you entered in $confirmationService"
                         else -> "Choose an account"
                     },
                 )

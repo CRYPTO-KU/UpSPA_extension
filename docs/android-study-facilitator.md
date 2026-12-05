@@ -206,15 +206,17 @@ website sign-in, use **Fill username or email** in the UpSPA unlock sheet when
 you have a saved record for that service. Epic Games Store and WordPress also
 offer this action in the Chrome tabs opened by their sign-in screens. Android
 enrollment and the later password steps for those two services still need
-qualification. Use the native Proton Mail app for the complete Proton
-Autofill sign-in task.
+qualification. On the Proton Mail website, open the UpSPA entry again at the
+password step. Select and confirm the same saved username or email before
+filling the password. The qualified native Proton Mail sign-in form remains
+available from the Study vault.
 
 | Surface | Build scope | Physical phone result |
 | --- | --- | --- |
 | Signed native signup and sign-in fixtures | Exact native activities with a pinned signing certificate, signed metadata for `https://study-fixture.upspa.invalid`, and exact field allowlists. The fixture simulates site verification with salted PBKDF2 verifiers. The two-step activity uses the same Android Autofill session and a read-only selected account. | Pending |
 | Native first-step Autofill | Spotify and Zoom Workplace verify their installed release, native email form, and direct publisher credential association before filling the identifier from a saved record. | Pending |
 | Chrome single-step forms | Select UpSPA in Android Autofill, then choose **Autofill using another service** in stock Chrome 135 or later. The Study path checks Chrome's signer, HTTPS hostname and form fields. See the [website coverage](android-website-form-coverage.md#allowlisted-form-recipes) for the current recipes and emulator checks. | Pending |
-| Chrome two-step forms | n11 fills email and password in separate protected requests tied to the same verified account. Dropbox fills the email first, then asks the participant to select and confirm the saved email on a fresh password request. Amazon, Proton, Box, Adobe, eBay, Epic Games, and WordPress.com fill the saved identifier on the first step. | Pending |
+| Chrome two-step forms | n11 fills email and password in separate protected requests tied to the same verified account. Dropbox and Proton Mail fill the identifier first, then ask the participant to select and confirm the saved account on a fresh password request. Amazon, Box, Adobe, eBay, Epic Games, and WordPress.com fill the saved identifier on the first step. | Pending |
 | Exact import and refresh | Disabled by the Rust participant-build gate. Review the boundary below before enabling either task. | Pending review and device verification |
 
 In Chrome 158, open **Settings → Autofill and passwords → Autofill settings**,

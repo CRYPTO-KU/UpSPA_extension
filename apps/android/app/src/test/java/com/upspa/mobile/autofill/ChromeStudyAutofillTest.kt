@@ -244,7 +244,7 @@ class ChromeStudyAutofillTest {
     }
 
     @Test
-    fun `Proton Chrome declines the password form with a replaced hidden username`() {
+    fun `Proton Chrome requires explicit confirmation when the password form replaces the username`() {
         val initialUsername = protonLogin.children.single()
         val replacementUsername = initialUsername.copy(
             id = "replacement-username",
@@ -260,7 +260,26 @@ class ChromeStudyAutofillTest {
         )
         val passwordForm = protonLogin.copy(children = listOf(replacementUsername, focusedPassword))
 
-        assertNull(matchFocusedChromeStudyForm(root(passwordForm)))
+        val match = checkNotNull(matchFocusedChromeStudyForm(root(passwordForm)))
+        assertEquals(StudyDestination(PROTON_ACCOUNT_ORIGIN, StudyFillPurpose.CONFIRM_PASSWORD), match.recipe.destination)
+        assertEquals(listOf(FieldClassifier.Role.UNKNOWN, FieldClassifier.Role.PASSWORD_CURRENT), match.recipe.fieldRoles)
+        assertEquals("replacement-username", match.stagedIdentifierId)
+
+        val shortPassword = focusedPassword.copy(
+            attributes = focusedPassword.attributes.filterNot { it.first == "maxlength" } + ("maxlength" to "19"),
+        )
+        val otherHost = "mail.proton.me"
+        val rejected = listOf(
+            passwordForm.copy(host = otherHost, children = passwordForm.children.map { it.copy(host = otherHost) }),
+            passwordForm.copy(attributes = listOf("name" to "signupForm")),
+            passwordForm.copy(children = listOf(replacementUsername.copy(visible = true), focusedPassword)),
+            passwordForm.copy(children = listOf(replacementUsername.copy(hints = listOf("username")), focusedPassword)),
+            passwordForm.copy(children = listOf(replacementUsername.copy(host = otherHost), focusedPassword)),
+            passwordForm.copy(children = listOf(replacementUsername.copy(focused = true), focusedPassword.copy(focused = false))),
+            passwordForm.copy(children = listOf(replacementUsername, focusedPassword.copy(hints = listOf("new-password")))),
+            passwordForm.copy(children = listOf(replacementUsername, shortPassword)),
+        )
+        rejected.forEach { assertNull(matchFocusedChromeStudyForm(root(it))) }
     }
 
     @Test
