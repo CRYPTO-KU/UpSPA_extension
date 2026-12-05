@@ -13,7 +13,7 @@ and the live pilot in `docs/USER_STUDY.md`.
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
 | Study websites | The coverage count is 30 of 54 signup and sign-in flows across 20 websites. Overleaf, Biletinial, D&R, Stack Overflow, LinkedIn, Instagram, Facebook, GitHub, n11, and Box have recipes for both flows. Facebook uses Chrome's Desktop site mode for both forms. LinkedIn and Instagram signup also use it. Apple Account, Steam, Reddit, and Quora have sign-in recipes. Apple Account sign-in was verified with a seeded Study record. eBay, Netflix, Adobe, Epic Games, Dropbox, and Amazon have signup recipes. Amazon, Proton, Adobe, Asana, Dropbox, eBay, Epic Games, Google Account, Netflix, Spotify, WordPress.com, and Zoom have identifier Autofill on the first sign-in step. See device results for each form and route. [Website form coverage and verification](android-website-form-coverage.md) |
-| Official Android apps | 7 of 24 app integrations have verified password Autofill. Proton Mail and Dropbox have native signup and sign-in recipes. Facebook, LinkedIn, and Reddit have native password sign-in recipes. GitHub Mobile sign-in and Epic Games Store signup use Chrome Autofill. The Study vault can open 23 verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
+| Official Android apps | 7 of 24 app integrations have verified password Autofill. Proton Mail, Dropbox, and LinkedIn have native signup and sign-in recipes. Facebook and Reddit have native password sign-in recipes. GitHub Mobile sign-in and Epic Games Store signup use Chrome Autofill. The Study vault can open 23 verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
 [Study facilitator guide](android-study-facilitator.md) · [Overleaf supported browsers](https://docs.overleaf.com/troubleshooting-and-support/supported-browsers)
@@ -125,7 +125,7 @@ checks still need an available release from an Apple-linked store.
 
 | Capability | Services |
 | --- | --- |
-| Native Autofill on the approved release | Proton Mail 7.12.4 (19338) and Dropbox 501.2.2 (50120200) for signup and sign-in, Reddit 2026.48.1 (2648030) for sign-in, LinkedIn 4.1.1280 (218800) for sign-in, and Facebook 589.0.0.103.55 (707827228) for sign-in. See the [Proton Mail](#proton-mail-in-the-study-app), [Dropbox](#dropbox-play-release), [Reddit](#reddit-play-release), [LinkedIn](#linkedin-play-release), and [Facebook](#facebook-play-release) verification notes. |
+| Native Autofill on the approved release | Proton Mail 7.12.4 (19338), Dropbox 501.2.2 (50120200), and LinkedIn 4.1.1280 (218800) for signup and sign-in. Reddit 2026.48.1 (2648030) and Facebook 589.0.0.103.55 (707827228) for sign-in. See the [Proton Mail](#proton-mail-in-the-study-app), [Dropbox](#dropbox-play-release), [Reddit](#reddit-play-release), [LinkedIn](#linkedin-play-release), and [Facebook](#facebook-play-release) verification notes. |
 | Password Autofill in a Chrome tab opened by an approved app | GitHub Mobile 1.287.0 (958) for GitHub.com sign-in and Epic Games Store 1.7.6 (50115) for Epic Games signup. See [GitHub Mobile](#github-mobile-play-release) and [Epic Games Store](#epic-games-store-browser-handoff). |
 | First-step identifier Autofill in a Chrome tab opened by an approved app | Epic Games Store 1.7.6 (50115), WordPress 28.0 (280030284), and Jetpack 28.1 (281030402). See [Epic Games Store](#epic-games-store-browser-handoff), [WordPress](#wordpress-play-release), and [Jetpack](#jetpack-direct-release). |
 | First-step native identifier Autofill on the approved release | Dropbox 501.2.2 (50120200), Spotify 9.2.4.2659 (148916405), and Zoom Workplace 7.2.5.45052 (6702050). The Spotify and Zoom password steps still need qualification. |
@@ -889,8 +889,7 @@ The signed-out **Join now** action opened first- and last-name controls in
 and `growth_join_split_form_password` while the device still showed only the two
 name fields. After the disposable emulator disconnected, synthetic names
 advanced to an email-only screen. Continuing with a reserved synthetic email
-left that screen open with **No Internet connection**. A live password-stage
-callback and evidence tying it to the email are required for native signup.
+left that screen open with **No Internet connection**.
 
 On 2026-12-05, a fresh Pixel 9 API 36 emulator ran the same signed LinkedIn
 release. The offline names screen exposed the compiled email and password
@@ -898,11 +897,27 @@ nodes to the metadata probe, but both were hidden and had no size under their
 parent containers. After entering a reserved synthetic email and reconnecting,
 the ordinary **Continue** action reached **Set your password** in `MainActivity`.
 The screen showed the synthetic email, a blank password field, and a separate
-**Remember me** checkbox. No signup was submitted. Moving focus between the
-email and password did not produce a new request. The password context menu's
-**Autofill** action did produce a framework request, which the no-fill probe
-rejected because it contained more than one window. Native signup still needs
-verification of the form and the additional windows in that request.
+**Remember me** checkbox. Long-press the password field and choose Android's
+**Autofill** action if tapping the field does not show the UpSPA suggestion.
+In the observed request, the signed activity had the two visible editors and
+the only focused Autofill ID. Android also reported its floating toolbar and
+selection handle as separate windows. The signup recipe recognizes those two
+compact framework popups on API 36 only and rejects additional windows with
+editable fields, Autofill metadata, focus, or web content. The app still
+matches the exact signed release and compiled signup fields and verifies
+LinkedIn's credential association before protected unlock.
+
+The regular Study APK offered **Unlock UpSPA** on the native signup form.
+Canceling left the original email and blank password in place. With the protected
+origin verified online, a second run disconnected the emulator, then filled the
+synthetic email and a masked derived password. **Remember me** stayed unchanged.
+The local vault held one confirmable pending signup for the exact synthetic
+account and `https://www.linkedin.com`. The test ended before LinkedIn
+submission or vault confirmation.
+Both Android app unit suites passed 297 tests each, and the qualification
+suite passed 24. The Study APK built. All eight security gates and their fixture
+controls passed in the isolated source checkout. Removing the popup input veto
+in a scratch copy failed the inert-window rejection test.
 
 After a cold boot restored the emulator's DNS, the normal Study APK opened the
 protected sheet with the verified `https://www.linkedin.com` origin. A separate

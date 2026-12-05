@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.content.res.Resources
 import android.os.Build
 import android.view.View
+import android.view.autofill.AutofillId
 import com.upspa.mobile.BuildConfig
 import java.security.MessageDigest
 import uniffi.upspa_mobile_ffi.StudyFormV1
@@ -51,6 +52,7 @@ internal data class VerifiedStudyForm(
     val chromeIdentity: ChromeStudyIdentity? = null,
     val stagedAccountId: String? = null,
     val nativeAssociation: StudyNativeAssociation? = null,
+    val requiredRequestFocus: AutofillId? = null,
 )
 
 internal data class StudyForm(
@@ -113,11 +115,8 @@ internal fun verifyStudyForm(
             }
         }
         if (component.packageName == LINKEDIN_PACKAGE) {
-            if (!packageManager.hasQualifiedLinkedInLogin(component)) return null
-            return verifyAssociatedNativeForm(structure, StudyNativeAssociation.LINKEDIN) { root, result ->
-                val resources = packageManager.getResourcesForApplication(LINKEDIN_PACKAGE)
-                linkedInSignInForm(result, hasLinkedInLoginLayout(root, resources, result.fields))
-            }
+            if (!packageManager.hasQualifiedLinkedInAuthActivity(component)) return null
+            return verifyLinkedInNativeForm(structure, packageManager.getResourcesForApplication(LINKEDIN_PACKAGE))
         }
         if (component.packageName == FACEBOOK_PACKAGE) {
             if (!packageManager.hasQualifiedFacebookLogin(component)) return null
@@ -156,6 +155,21 @@ internal fun verifyStudyForm(
     } catch (_: RuntimeException) {
         null
     }
+}
+
+private fun verifyLinkedInNativeForm(structure: AssistStructure, resources: Resources): VerifiedStudyForm? {
+    val association = StudyNativeAssociation.LINKEDIN
+    val signIn = verifyAssociatedNativeForm(structure, association) { root, result ->
+        linkedInSignInForm(result, hasLinkedInLoginLayout(root, resources, result.fields))
+    }
+    if (signIn != null) return signIn
+
+    val signupRoot = linkedInSignupFormRoot(structure) ?: return null
+    if (!hasOnlyNativeStudyNodes(signupRoot)) return null
+    val result = FieldClassifier.classify(signupRoot)
+    val focus = linkedInSignupFocusedField(signupRoot, resources, result.fields)
+    return linkedInSignupForm(result, hasSignupLayout = focus != null)
+        ?.copy(nativeAssociation = association, requiredRequestFocus = focus)
 }
 
 private fun verifyAssociatedNativeForm(

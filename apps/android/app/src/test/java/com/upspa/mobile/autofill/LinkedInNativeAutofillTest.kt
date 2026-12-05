@@ -12,6 +12,8 @@ class LinkedInNativeAutofillTest {
     private val classifier = FieldClassifier(FieldClassifier.Policy.DEFAULT)
     private val email = TestNodes.field("growth_login_join_fragment_email_address")
     private val password = TestNodes.password("growth_login_join_fragment_password", hints = listOf("passwordAuto"))
+    private val signupEmail = TestNodes.field("growth_join_split_form_email_address")
+    private val signupPassword = TestNodes.password("growth_join_split_form_password", hints = listOf("passwordAuto"))
 
     @Test
     fun `pins the exact LinkedIn installation`() {
@@ -84,6 +86,70 @@ class LinkedInNativeAutofillTest {
             listOf(classifiedEmail, classifiedPassword.copy(htmlAutocomplete = "current-password")),
         )) {
             assertNull(linkedInSignInForm(login.copy(fields = fields), hasLoginLayout = true))
+        }
+    }
+
+    @Test
+    fun `qualifies the exact LinkedIn signup pair as a registration`() {
+        val signup = classifier.classifyScreen(signupEmail, signupPassword)
+        assertEquals(ScreenIntent.LOGIN, signup.intent)
+        assertEquals(listOf(Role.EMAIL, Role.PASSWORD_CURRENT), signup.fields.map { it.role })
+
+        val form = checkNotNull(linkedInSignupForm(signup, hasSignupLayout = true))
+
+        assertEquals(StudyDestination("https://www.linkedin.com", StudyFillPurpose.SIGN_UP), form.destination)
+        assertEquals(ScreenIntent.REGISTRATION, form.classified.intent)
+        assertEquals(listOf(signupEmail.debugKey, signupPassword.debugKey), form.classified.fillableKeys())
+        assertEquals(listOf(Role.EMAIL, Role.PASSWORD_NEW), form.classified.fields.map { it.role })
+        assertEquals(listOf(2, 2), form.classified.fields.map { it.tier })
+    }
+
+    @Test
+    fun `requires the exact LinkedIn signup layout`() {
+        val signup = classifier.classifyScreen(signupEmail, signupPassword)
+        assertNull(linkedInSignupForm(signup, hasSignupLayout = false))
+    }
+
+    @Test
+    fun `requires exactly the ordered signup fields and keeps sign-in separate`() {
+        val signup = classifier.classifyScreen(signupEmail, signupPassword)
+        val login = classifier.classifyScreen(email, password)
+        val (emailField, passwordField) = signup.fields
+
+        assertNull(linkedInSignupForm(login, hasSignupLayout = true))
+        assertNull(linkedInSignInForm(signup, hasLoginLayout = true))
+        for (fields in listOf(
+            listOf(emailField),
+            listOf(passwordField),
+            listOf(passwordField, emailField),
+            signup.fields + login.fields.first(),
+            listOf(login.fields.first(), passwordField),
+            listOf(emailField, login.fields.last()),
+        )) {
+            assertNull(linkedInSignupForm(signup.copy(fields = fields), hasSignupLayout = true))
+        }
+    }
+
+    @Test
+    fun `requires the observed native signup field metadata`() {
+        val signup = classifier.classifyScreen(signupEmail, signupPassword)
+        val (emailField, passwordField) = signup.fields
+        assertNull(linkedInSignupForm(signup.copy(intent = ScreenIntent.PASSWORD_CHANGE), hasSignupLayout = true))
+        for (fields in listOf(
+            listOf(emailField.copy(hints = listOf("emailAddress")), passwordField),
+            listOf(emailField, passwordField.copy(hints = emptyList())),
+            listOf(emailField, passwordField.copy(hints = listOf("newPassword"))),
+            listOf(emailField, passwordField.copy(hints = listOf("passwordAuto", "passwordAuto"))),
+            listOf(emailField.copy(tier = 1), passwordField),
+            listOf(emailField, passwordField.copy(tier = 3)),
+            listOf(emailField.copy(htmlAutocomplete = "email"), passwordField),
+            listOf(emailField, passwordField.copy(htmlAutocomplete = "new-password")),
+            listOf(emailField.copy(passwordInput = true), passwordField),
+            listOf(emailField, passwordField.copy(passwordInput = false)),
+            listOf(emailField.copy(role = Role.USERNAME), passwordField),
+            listOf(emailField, passwordField.copy(role = Role.PASSWORD_NEW)),
+        )) {
+            assertNull(linkedInSignupForm(signup.copy(fields = fields), hasSignupLayout = true))
         }
     }
 

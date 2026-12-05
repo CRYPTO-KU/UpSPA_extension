@@ -34,7 +34,8 @@ class UpspaAutofillService : AutofillService() {
         }
 
         try {
-            val structure = request.fillContexts.lastOrNull()?.structure
+            val fillContext = request.fillContexts.lastOrNull()
+            val structure = fillContext?.structure
             if (structure == null) {
                 refuse(callback, "no-structure", null)
                 return
@@ -58,6 +59,11 @@ class UpspaAutofillService : AutofillService() {
                 }
             } else {
                 null
+            }
+            val requiredFocus = verified?.requiredRequestFocus
+            if (requiredFocus != null && requiredFocus != fillContext.focusedId) {
+                refuse(callback, "unverified-study-focus", targetPackage)
+                return
             }
             val result = verified?.classified ?: FieldClassifier.classify(structure)
             val decision = LockedResponsePolicy.DEFAULT.decide(result, targetPackage)
