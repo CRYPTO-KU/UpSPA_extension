@@ -32,9 +32,10 @@ class StudyAutofillTargetTest {
     }
 
     @Test
-    fun `Spotify and Dropbox email forms require a saved email-shaped value`() {
+    fun `Spotify and Dropbox email forms require an email-shaped account identifier`() {
         for (destination in listOf(
             StudyDestination(SPOTIFY_ORIGIN, StudyFillPurpose.IDENTIFIER_ONLY),
+            StudyDestination(SPOTIFY_ORIGIN, StudyFillPurpose.SIGN_UP),
             StudyDestination(DROPBOX_ORIGIN, StudyFillPurpose.IDENTIFIER_ONLY),
             StudyDestination(DROPBOX_ORIGIN, StudyFillPurpose.SIGN_IN),
         )) {

@@ -62,7 +62,7 @@ timeout failure from the test environment. A dash marks an unavailable action.
 | Dropbox | Fill a saved Dropbox email on the initial screen. On the password screen, choose and confirm that email in UpSPA to fill the password. | Match the editable email and new password after Dropbox checks the address. The initial screen can fill a saved Dropbox email. | Open account security settings. | 200 / 200 / 200 |
 | Box | Fill the saved email and current password on `/login/popup` at `account.box.com`. Standard `/login` supports the email step. | Fill email and new password on the personal signup form. Leave the name and verification controls to the participant. | Open the Box account page. | 200 / 200 / 200 |
 | Adobe | Fill the saved email on `EmailForm`. Verify the later password step separately. | Match the qualified signup form reached through Acrobat. | Review `account.adobe.com` independently of the authentication origin. | 200 / 200 / 200 |
-| Spotify | Fill the saved account email at `accounts.spotify.com`. Verify the later current-password field separately. | Verify the signup stages on `www.spotify.com` separately from the login origin. | Qualify the account password form separately. | 200 / 200 / 200 |
+| Spotify | Fill the saved account email at `accounts.spotify.com`. Verify the later current-password field separately. | Enter the same email on `www.spotify.com` and in the protected UpSPA sheet. UpSPA fills the visible new password. | Qualify the account password form separately. | 200 / 200 / 200 |
 | Netflix | Fill the saved identifier on the initial sign-in form at `www.netflix.com`. Qualify the later password step separately. | Use the observed email and new-password form after the plan and account setup screens. Leave subscriptions, verification, and payment to the participant. | Open the password settings route. | 200 / 200 / 200 |
 | Amazon | Fill the saved email on the first step. The later password step still needs qualification. | Open KDP's signup link and fill the email and new password on `www.amazon.com/ap/register`. The participant enters their name and handles verification. | Open the account security entry. Leave all purchasing actions to the participant. | 200 / 200 / 404 |
 | eBay | Fill the saved identifier on `signin.ebay.com`. Qualify the later password step separately. | Match email and new password on the separate signup origin. | Open the account settings origin separately. | 403 / 403 / 403 |
@@ -695,10 +695,30 @@ authorized email only. The page accepted that exact email and opened the same
 blank password step. The new Android request still identified the same signed
 Chrome activity and HTTPS host. Both the form and email Autofill IDs changed.
 The request did not carry the previous client state, and the hidden field did not
-provide the exact nonempty email through Android Autofill. Password Autofill for
-this Spotify signup flow stays disabled. Both checks ended before account
-creation.
+provide the exact nonempty email through Android Autofill. Both checks ended
+before account creation.
 [Spotify signup](https://www.spotify.com/signup)
+
+The standalone password recipe uses the exact `www.spotify.com` form and fills
+only the visible new password. The participant re-enters the same email in
+UpSPA because Android withholds the email from the earlier step. The vault
+record uses `https://accounts.spotify.com` for sign-in and derivation. Spotify's
+publisher statements identify these two exact sites for credential sharing.
+Spotify's browser-study policy accepts any letter and either a digit or a symbol.
+The maintained Rust encoder has separate required character classes. New Android
+records use an allowed 10–20-character lowercase-and-digit policy. These records
+carry that policy for later derivation.
+[Signup-host statement](https://www.spotify.com/.well-known/assetlinks.json) · [Sign-in-host statement](https://accounts.spotify.com/.well-known/assetlinks.json)
+
+On the Pixel 9 API 36 emulator with signed Chrome 158.0.8127.107, the regular
+Study APK offered UpSPA on the live blank Spotify password form. Canceling
+left the password blank and the vault empty. In a fresh tab, the test entered
+the same authorized study email on Spotify and in the protected UpSPA sheet.
+Only the new password was filled, the hidden email was unchanged, and a one-run
+HMAC matched the canonical Rust password. The vault contained one confirmable
+pending record for that email with the exact policy. The test closed the tab
+with outgoing requests still paused. Spotify account submission and sign-in
+password delivery remain outside this check.
 
 Chrome 158.0.8127.107 on the Pixel 9 API 36 emulator showed the same editable
 `username` field with `autocomplete=username` at both Spotify's `/login` and
@@ -1282,6 +1302,12 @@ sign-in. The signed fixture remains available for the full study flow during
 qualification. [Android study parity and device evidence](android-browser-study-parity.md)
 
 ## Verification
+
+The Spotify signup checkpoint passed 327 tests in each Android app variant and
+27 qualification fixture tests. The Study APK signature verified and both native
+ABIs were present. All eight source gates and their controls passed on a
+tracked-source snapshot. Removing the exact signup hostname in an isolated copy
+failed the origin regression while the valid form control still passed.
 
 The Apple and Proton mixed-host signup checkpoint passed 324 app unit tests in
 each Android variant and 27 qualification fixture tests. APK verification

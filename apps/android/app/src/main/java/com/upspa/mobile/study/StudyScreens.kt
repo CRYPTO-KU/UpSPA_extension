@@ -65,6 +65,7 @@ import com.upspa.mobile.autofill.NETFLIX_SIGNUP_MAX_PASSWORD_LENGTH
 import com.upspa.mobile.autofill.OVERLEAF_MAX_PASSWORD_LENGTH
 import com.upspa.mobile.autofill.OVERLEAF_ORIGIN
 import com.upspa.mobile.autofill.PROTON_ACCOUNT_ORIGIN
+import com.upspa.mobile.autofill.SPOTIFY_ORIGIN
 import com.upspa.mobile.autofill.STACK_OVERFLOW_ORIGIN
 import com.upspa.mobile.autofill.STACK_OVERFLOW_SIGNUP_EMAIL_MAX_LENGTH
 import com.upspa.mobile.autofill.STUDY_FIXTURE_LABEL
@@ -83,6 +84,7 @@ import com.upspa.mobile.autofill.isN11StudySignInEmail
 import com.upspa.mobile.autofill.isSyntheticStagedAccount
 import com.upspa.mobile.autofill.matchesDropboxPendingSignupPolicy
 import com.upspa.mobile.autofill.n11StudySignupPolicy
+import com.upspa.mobile.autofill.spotifyStudySignupPolicy
 import com.upspa.mobile.autofill.stackOverflowStudySignupPolicy
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -440,7 +442,7 @@ internal fun StudyAutofillUnlock(
         StudyFillPurpose.CONFIRM_PASSWORD -> if (proton) "Fill Proton password" else "Fill Dropbox password"
         else -> "Sign in"
     }
-    val emailOnly = origin in setOf(
+    val emailOnly = destination.requiresEmailIdentifier || origin in setOf(
         OVERLEAF_ORIGIN, BILETINIAL_ORIGIN, DR_ORIGIN, N11_ORIGIN, STACK_OVERFLOW_ORIGIN, LINKEDIN_ORIGIN, EBAY_ORIGIN,
         INSTAGRAM_ORIGIN, FACEBOOK_ORIGIN, NETFLIX_ORIGIN, BOX_ORIGIN, GITHUB_ORIGIN,
         ADOBE_ORIGIN, AMAZON_ORIGIN, APPLE_ACCOUNT_ORIGIN, DROPBOX_ORIGIN, EPIC_GAMES_ORIGIN, GOOGLE_ACCOUNT_ORIGIN,
@@ -454,6 +456,7 @@ internal fun StudyAutofillUnlock(
         DR_ORIGIN -> drStudySignupPolicy
         GITHUB_ORIGIN -> githubStudySignupPolicy
         GOOGLE_ACCOUNT_ORIGIN -> googleStudySignupPolicy
+        SPOTIFY_ORIGIN -> spotifyStudySignupPolicy
         DROPBOX_ORIGIN -> dropboxSignupPolicy(nativeAssociation)
         LINKEDIN_ORIGIN, EBAY_ORIGIN, ADOBE_ORIGIN, AMAZON_ORIGIN, EPIC_GAMES_ORIGIN ->
             alphanumericStudyPolicy(20u)
@@ -471,6 +474,7 @@ internal fun StudyAutofillUnlock(
             APPLE_ACCOUNT_ORIGIN -> record.policy == appleStudySignupPolicy
             DROPBOX_ORIGIN -> matchesDropboxPendingSignupPolicy(nativeAssociation, record.policy)
             GOOGLE_ACCOUNT_ORIGIN -> record.policy == googleStudySignupPolicy
+            SPOTIFY_ORIGIN -> record.policy == spotifyStudySignupPolicy
             else -> true
         }
 
@@ -540,6 +544,7 @@ internal fun StudyAutofillUnlock(
             if (origin == INSTAGRAM_ORIGIN) Text("Choose your Instagram username on the website.")
             if (origin == GITHUB_ORIGIN) Text("Choose your GitHub username on the website.")
             if (origin == GOOGLE_ACCOUNT_ORIGIN) Text("Enter the same full email address you chose on Google.")
+            if (origin == SPOTIFY_ORIGIN) Text("Enter the same email address you entered on Spotify.")
             if (signupPolicy == null) {
                 Text("Signup is unavailable for this form.")
                 StudySheetCancel(onCancel)
@@ -614,6 +619,9 @@ internal fun StudyAutofillUnlock(
                 )
                 if (signup && origin == GOOGLE_ACCOUNT_ORIGIN) {
                     Text("Choose the same email address you selected on Google.")
+                }
+                if (signup && origin == SPOTIFY_ORIGIN) {
+                    Text("Choose the same email address you entered on Spotify.")
                 }
             }
             available.forEach { account ->

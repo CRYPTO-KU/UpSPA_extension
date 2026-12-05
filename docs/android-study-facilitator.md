@@ -209,6 +209,12 @@ Apple and the single password field for Proton. Complete the site's profile and
 verification steps yourself. Confirm the pending record after the site accepts
 the registration.
 
+For Spotify signup, enter your email on the website and tap **Next**. On
+**Create a password**, focus the new password and open the UpSPA entry. Use the
+same Spotify email in the protected sheet. UpSPA generates and fills the new
+password. After completing Spotify signup, confirm the pending record in the
+vault. The signup recipe covers Chrome.
+
 For the first step of Amazon, Proton, Box, Adobe, eBay, Epic Games, or WordPress.com
 website sign-in, use **Fill username or email** in the UpSPA unlock sheet when
 you have a saved record for that service. Epic Games Store and WordPress also
