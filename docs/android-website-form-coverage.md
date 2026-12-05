@@ -612,10 +612,16 @@ Android Autofill reported `username` as an invisible email field and
 `new-password` as a visible, focused password field. Desktop Chrome showed
 that the hidden email control retained the validated address in the DOM.
 The Android probe recorded field metadata and issued no dataset. The Overleaf
-control produced the expected login callback before and after Spotify. The next
-qualification check is whether Android exposes the exact current email and
-retains its Autofill identity after an authenticated email fill. The test stopped
-at the blank password field before account creation.
+control produced the expected login callback before and after Spotify.
+
+A second device run approved a one-use Android Autofill dataset for the
+authorized email only. The page accepted that exact email and opened the same
+blank password step. The new Android request still identified the same signed
+Chrome activity and HTTPS host. Both the form and email Autofill IDs changed.
+The request did not carry the previous client state, and the hidden field did not
+provide the exact nonempty email through Android Autofill. Password Autofill for
+this Spotify signup flow stays disabled. Both checks ended before account
+creation.
 [Spotify signup](https://www.spotify.com/signup)
 
 Chrome 158.0.8127.107 on the Pixel 9 API 36 emulator showed the same editable
