@@ -131,6 +131,26 @@ class ChromeStudyAutofillTest {
     }
 
     @Test
+    fun `Proton Chrome declines the password form with a replaced hidden username`() {
+        val initialUsername = protonLogin.children.single()
+        val replacementUsername = initialUsername.copy(
+            id = "replacement-username",
+            visible = false,
+            focused = false,
+            hints = emptyList(),
+            attributes = initialUsername.attributes + listOf("visibility" to "invisible", "maxlength" to "-1"),
+        )
+        val focusedPassword = password.copy(
+            host = protonLogin.host,
+            focused = true,
+            attributes = password.attributes + listOf("visibility" to "visible", "maxlength" to "-1"),
+        )
+        val passwordForm = protonLogin.copy(children = listOf(replacementUsername, focusedPassword))
+
+        assertNull(matchFocusedChromeStudyForm(root(passwordForm)))
+    }
+
+    @Test
     fun `Box identifier fill is tied to the enrolled account host and exact login form`() {
         val boxHost = "account.box.com"
         val field = input("login-email", "username").copy(

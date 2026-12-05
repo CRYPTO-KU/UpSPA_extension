@@ -176,14 +176,19 @@ The first step on `account.proton.me` has one visible `username` field with
 the `username` hint in `loginForm`. UpSPA can unlock and fill the username or
 email from a saved Proton Account record, such as one enrolled through the
 native Proton Mail app. Rust returns the identifier alone and Android receives
-no continuation for a password request. This is partial coverage of Proton's
-sign-in. The later password step still needs the two-request capture.
+no continuation for a password request.
 
 Proton's published web client sends the identifier to its account-type check
 to select password or SSO sign-in. Its password screen creates a separate
-hidden username input. The loopback control above shows why a replacement
-input needs fresh live Android evidence before a password release can be bound
-to the original Autofill selection.
+hidden username input. On the Pixel 9 API 36 emulator, a temporary probe filled a
+reserved synthetic identifier through Android Autofill in Chrome 158. The test
+allowed one publisher account-type lookup, which returned HTTP 200. The blank
+password step appeared in a new `loginForm` request at the same HTTPS host.
+Android reported a hidden username, a focused `current-password` field, and a
+new username Autofill ID. It returned neither the first response's client state
+nor the exact synthetic identifier. UpSPA keeps the Chrome recipe limited to
+the username step. The test ended before password entry or submission.
+Overleaf produced its expected form request before and after the check.
 [Proton account-type check](https://raw.githubusercontent.com/ProtonMail/WebClients/2c6b60879b9819e4cf20f9e2faab52d12ed1e5d0/applications/account/src/app/public-app/sign-in/steps/credentials/state-machine/credentialsActors.ts) · [Proton password screen](https://raw.githubusercontent.com/ProtonMail/WebClients/2c6b60879b9819e4cf20f9e2faab52d12ed1e5d0/applications/account/src/app/public-app/sign-in/steps/credentials/screens/AutoPasswordScreen.tsx)
 
 The Pixel 9 API 36 device check in Chrome 158 filled the exact saved synthetic
@@ -196,6 +201,13 @@ Android app variants passed 236 JVM tests each, the qualification suite passed
 eight mobile security gates and their fixture controls. Removing the hostname
 check in an isolated copy failed the new rejection test. The signed native
 fixture also filled both steps after separate protected unlocks on the emulator.
+
+The later Proton password-form regression passed with 259 tests in each Android
+app variant and 23 fixture qualification tests. The Study APK built, and all
+eight mobile security gates and their fixture controls passed. An isolated
+change allowing an identifier offer on the observed two-field password form
+failed the new regression. The emulator returned to the regular Study provider
+after the device checks.
 
 Box and Adobe use the same identifier-only delivery. On the Pixel 9 API 36
 emulator, Chrome 158 showed `login-form` at `account.box.com` with the single
@@ -444,9 +456,9 @@ app variants passed 224 JVM tests, the qualification suite passed 17, and all
 eight mobile security gates and their fixture controls passed. Removing the
 hostname check in an isolated copy failed the alias-rejection regression.
 
-The other 12 entries have no complete Chrome signup or sign-in recipe, including
-the detection-only e-Devlet entry. Account settings and password changes still need coverage. Gmail,
-Spotify, Netflix, and WordPress.com require separate qualification of each
+Ten entries still lack a complete Chrome signup or sign-in recipe, including
+the detection-only e-Devlet entry. Account settings and password changes still
+need coverage. Gmail, Spotify, Netflix, and WordPress.com require separate qualification of each
 sign-in step. On Netflix and WordPress.com, the username screen includes a
 password input even though the user enters a password later. Chrome 158 reported
 the WordPress.com password's initial visibility as invisible and the Netflix
@@ -461,8 +473,10 @@ The alternate WordPress.com `/wp-login.php` redirected to the same identifier
 step at `/log-in`. The `/start` link in the publisher's signup guide opened a
 form with only a visible email field in stock Chrome 158. The browser study's
 alternate `/setup/onboarding/user` also showed only an editable email field.
-Both password steps
-still need device evidence. [WordPress.com signup guide](https://wordpress.com/support/create-multiple-websites/#sign-up-to-wordpress-com)
+The publisher's source selects passwordless registration for the user step.
+Submitting this form can create an account and send an activation email. Any
+later password creation and the existing-account password sign-in step require
+separate qualification. [WordPress.com signup guide](https://wordpress.com/support/create-multiple-websites/#sign-up-to-wordpress-com) · [WordPress.com user step](https://github.com/Automattic/wp-calypso/blob/trunk/client/signup/steps/user/index.jsx#L507) · [Passwordless account creation](https://github.com/Automattic/wp-calypso/blob/trunk/client/blocks/signup-form/passwordless.jsx#L97)
 
 The Epic Games and WordPress.com identifier steps each appear as an unnamed
 Chrome form with the identifier and a password control. The password still
@@ -561,9 +575,11 @@ failed the form-recipe regression.
 
 On the Pixel 9 API 36 emulator, stock Chrome 158 redirected Proton's documented
 `/signin` entry to `/login`. The blank `loginForm` exposed one editable
-username in mobile and Desktop site modes. The later password step still needs
-qualification. The Chrome session exposed no signup fields at GitHub's `/signup`
-route and showed a browser error document at Discord's `/login`. A later check
+username in mobile and Desktop site modes. Opening `account.proton.me/account`,
+`account.proton.me/mail`, and `mail.proton.me` from a signed-out browser also
+reached the username step at the enrolled host. The Chrome session exposed no
+signup fields at GitHub's `/signup` route and showed a browser error document
+at Discord's `/login`. A later check
 on the same emulator reached Chrome's certificate error page for both the
 Discord homepage and `/app`. A host-side HTTPS check also failed certificate
 validation. The device checks stopped at those errors.
@@ -676,7 +692,9 @@ tests each, the qualification suite passed 20, and all eight mobile security
 gates passed with their fixture controls.
 
 On Chrome 158 in the Pixel 9 API 36 emulator, Quora's **Sign up with email**
-opened name and email fields. The separate `/login` form still showed the
+opened name and email fields. Android reported those two fields in a single
+unnamed HTTPS form. A repeat with outbound requests blocked stayed on the same
+step after synthetic input. The separate `/login` form still showed the
 qualified email and current-password fields. Both `www.reddit.com/register/`
 and the Old Reddit registration entry displayed email first and kept the
 verification code, username, and new-password inputs hidden. Reddit documents
