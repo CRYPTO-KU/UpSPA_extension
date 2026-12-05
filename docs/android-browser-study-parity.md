@@ -523,6 +523,13 @@ identifier screen. Box documents Custom Tabs separately for organizations
 whose enterprise SSO configuration has that option enabled.
 [Box enterprise SSO guidance](https://support.box.com/hc/en-us/articles/360043694534-Safari-View-Controller-and-Chrome-Custom-Tabs-Support)
 
+A follow-up on Android 16 reproduced the blank form twice. The SDK verified
+the four signed splits against Box's direct HTTPS credential-sharing statement.
+`CustomOAuthActivity` is unexported. Each request had one window and one focused
+email control in the HTTPS `account.box.com` WebView, alongside the two hidden
+helpers. Android reported the scheme and host of the WebView. The port and a
+later password step are still needed for destination and form qualification.
+
 In the Study vault, **Add an account → Find installed apps → Box** opens the
 verified Box release. Its **Open signup in Chrome** and **Open sign-in in
 Chrome** actions use the qualified Box web forms at the same enrolled origin.
@@ -1120,6 +1127,12 @@ The installed-app picker offers the verified Quora launcher. Quora's embedded
 browser still needs an approved way to verify the full destination before
 Autofill can release credentials. The test used blank fields and restored the
 regular Study Autofill service. [Android WebView Autofill guidance](https://developer.android.com/reference/android/service/autofill/AutofillService#web-security)
+
+A follow-up used Android 16's default HTTPS stack to fetch Quora's direct
+credential-sharing statement. Its sole exact `com.quora.android` signer matched
+the verified Play base APK for 3.2.47. The base APK requires a matching density
+split. A fresh device replay is pending installation of the complete official
+release on a test emulator.
 
 On the emulator, the Study discovery code returned the exact Quora package,
 launcher, enrolled origin and launch-only status. The focused discovery suites

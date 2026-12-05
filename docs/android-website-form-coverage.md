@@ -572,6 +572,12 @@ even when the user later chooses password sign-in. The password step needs
 its own live form and account-binding checks.
 [Netflix sign-in guide](https://help.netflix.com/en/node/311830241325668)
 
+A follow-up Chrome 158 test at `/tr-en/login` advanced once with an authorized
+study address. Netflix opened **Review to continue** with a marketing opt-out
+and no editable password field. **Get Help** offered support links. The test
+stopped at the review page. A later test needs a registered study account and
+the documented password sign-in route.
+
 Both app variants passed 281 unit tests each and the fixture qualification
 suite passed 24. The Study APK built. All eight mobile security gates and
 their fixture controls passed. Assigning a password role to the initial
@@ -586,6 +592,11 @@ The publisher's source selects passwordless registration for the user step.
 Submitting this form can create an account and send an activation email. Any
 later password creation and the existing-account password sign-in step require
 separate qualification. [WordPress.com signup guide](https://wordpress.com/support/create-multiple-websites/#sign-up-to-wordpress-com) · [WordPress.com user step](https://github.com/Automattic/wp-calypso/blob/trunk/client/signup/steps/user/index.jsx#L507) · [Passwordless account creation](https://github.com/Automattic/wp-calypso/blob/trunk/client/blocks/signup-form/passwordless.jsx#L97)
+
+A follow-up on the official `/log-in` form advanced once with an authorized
+study address. WordPress.com reported **User does not exist** and kept the
+password hidden and blank. The test stopped at that message. A registered
+WordPress.com study account is needed to reach its password step.
 
 The Epic Games and WordPress.com identifier steps each appear as an unnamed
 Chrome form with the identifier and a password control. The password still
