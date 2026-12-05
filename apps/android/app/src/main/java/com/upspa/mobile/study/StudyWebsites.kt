@@ -35,6 +35,7 @@ internal data class StudyWebsite(
             id == "github" -> "Choose Create an account on the GitHub sign-in page."
             id == "adobe" -> "Choose Create a free account on Adobe Acrobat's page."
             id == "epicgames" -> "Choose Sign Up, complete the age check, then choose Continue with email."
+            id == "spotify" -> "Enter your email and tap Next. Open UpSPA on the Create a password screen."
             else -> null
         }
 

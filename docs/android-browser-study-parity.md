@@ -717,6 +717,25 @@ request provides no account binding for native signup Autofill. The test
 left the password blank and stopped before account creation.
 [Spotify signup guidance](https://support.spotify.com/dm/article/getting-started/)
 
+On a fresh API 36 replay, the same signed Spotify release marked its compiled
+`input_password` editor `IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS`.
+The ordinary show-password control preserved that exclusion on the blank
+editor. With the regular Study provider restored, a fresh request declined
+the editor and left the password field blank. The verified Spotify card offers
+**Open signup in Chrome**, which opens Spotify's own signup and supports the
+qualified browser password step. **Open Spotify** opens the signed native app.
+[Spotify website form evidence](android-website-form-coverage.md#additional-study-forms)
+
+The regular Study APK displayed both buttons and the signup instructions on its
+verified Spotify card in a disposable Pixel 9 API 36 emulator. The signup button
+sent `https://www.spotify.com/signup` to signed Chrome 158. Spotify redirected to
+the localized `/tr-tr/signup` page with the email field blank. The app button
+foregrounded the pinned `com.spotify.music/.MainActivity` route. Both Android app
+unit suites passed 327 tests each and the qualification suite passed 27. The
+Study APK built with both native ABIs, and all eight security gates passed with
+their controls on tracked sources. Removing the new route in an isolated source
+copy failed the installed-app signup regression.
+
 A separate sign-in attempt with a study email reached Spotify's message that
 the address had no account. The ordinary **Create account** action led to
 email and password entry, then to the date-of-birth screen. The disposable

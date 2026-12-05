@@ -213,7 +213,8 @@ For Spotify signup, enter your email on the website and tap **Next**. On
 **Create a password**, focus the new password and open the UpSPA entry. Use the
 same Spotify email in the protected sheet. UpSPA generates and fills the new
 password. After completing Spotify signup, confirm the pending record in the
-vault. The signup recipe covers Chrome.
+vault. The verified Spotify card in **Find installed apps** also offers
+**Open signup in Chrome**. The native Spotify password editor excludes Autofill.
 
 For the first step of Amazon, Proton, Box, Adobe, eBay, Epic Games, or WordPress.com
 website sign-in, use **Fill username or email** in the UpSPA unlock sheet when

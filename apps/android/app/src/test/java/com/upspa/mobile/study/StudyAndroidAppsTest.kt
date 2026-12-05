@@ -60,6 +60,7 @@ class StudyAndroidAppsTest {
                 "amazon" to "https://kdp.amazon.com/signup",
                 "ebay" to "https://signup.ebay.com/pa/crte",
                 "adobe" to "https://acrobat.adobe.com/",
+                "spotify" to "https://www.spotify.com/signup",
             ),
             offered.associate { it.id to studyWebsiteUrl(it.id, StudyWebsiteAction.SIGN_UP) },
         )
@@ -69,7 +70,7 @@ class StudyAndroidAppsTest {
             websites.filter { it.signupRequiresDesktop }.map { it.id }.toSet(),
         )
         assertEquals(
-            setOf("epicgames", "facebook", "github", "instagram", "linkedin", "adobe"),
+            setOf("epicgames", "facebook", "github", "instagram", "linkedin", "adobe", "spotify"),
             websites.filter { !it.signupInstructions.isNullOrBlank() }.map { it.id }.toSet(),
         )
     }
