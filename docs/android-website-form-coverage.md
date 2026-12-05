@@ -495,12 +495,14 @@ details, reviews the terms and submits the form. UpSPA uses the browser study's
 outbound form submissions.
 [Epic signup guide](https://www.epicgames.com/help/c-45487929/a22838604)
 
-The disposable Study build offered the protected UpSPA entry on this live form.
-Both credential fields stayed blank while the entry was displayed. Focusing the
-email field and selecting the entry opened the protected sheet with the verified
-`www.epicgames.com` hostname. The automated run on the temporary emulator display
-stopped at the unlock action, so generated password delivery still needs a
-device check. The test closed the tab without submitting the form.
+The disposable Study build opened the protected sheet with the verified
+`www.epicgames.com` hostname. After unlocking and selecting a prepared pending
+signup, Android filled the synthetic email and the exact Rust-derived password
+in Chrome. The browser check confirmed that the profile and consent fields
+stayed unchanged. The local record was confirmable and remained tied to
+`https://www.epicgames.com`. The test closed the tab with outbound submissions
+blocked. Entering a brand-new email through the protected account details UI
+still needs a separate device check.
 
 Spotify's public signup entry showed only an email field. The signup client
 posts the entered email to its account validation endpoint before continuing
