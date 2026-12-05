@@ -413,12 +413,14 @@ internal fun StudyAutofillUnlock(
     var unlockedMaster by remember { mutableStateOf<SecretBytes?>(null) }
     var candidates by remember { mutableStateOf<List<StudyAccountV1>?>(null) }
     var enteringNewAccount by remember { mutableStateOf(false) }
+    var accountToConfirm by remember { mutableStateOf<StudyAccountV1?>(null) }
 
     DisposableEffect(Unit) {
         onDispose { unlockedMaster?.clear() }
     }
 
     val signup = purpose == StudyFillPurpose.SIGN_UP
+    val confirmPassword = purpose == StudyFillPurpose.CONFIRM_PASSWORD
     val destination = StudyDestination(origin, purpose)
     val unlockTitle = when (purpose) {
         StudyFillPurpose.SIGN_UP -> "Unlock UpSPA"
@@ -430,6 +432,7 @@ internal fun StudyAutofillUnlock(
         }
         StudyFillPurpose.USERNAME_STEP -> if (origin == N11_ORIGIN) "Fill email" else "Sign in"
         StudyFillPurpose.PASSWORD_STEP -> if (origin == N11_ORIGIN) "Fill password" else "Sign in"
+        StudyFillPurpose.CONFIRM_PASSWORD -> "Fill Dropbox password"
         else -> "Sign in"
     }
     val proton = origin == PROTON_ACCOUNT_ORIGIN
@@ -514,7 +517,7 @@ internal fun StudyAutofillUnlock(
                         }
                         candidates = matching
                         if (signup && matching.isEmpty()) enteringNewAccount = true
-                        if (!signup && matching.size == 1) fill(matching.single())
+                        if (!signup && !confirmPassword && matching.size == 1) fill(matching.single())
                     }
                 }
             }
@@ -575,11 +578,19 @@ internal fun StudyAutofillUnlock(
                     Text("Back to pending signups")
                 }
             }
+        } else if (confirmPassword && accountToConfirm != null) {
+            val selected = checkNotNull(accountToConfirm)
+            Subheading("Confirm the email you entered in Dropbox")
+            Text(selected.reference.accountId)
+            Button(enabled = !work.busy, onClick = { fill(selected) }) { Text("Fill this password") }
+            if (available.size > 1) {
+                TextButton(enabled = !work.busy, onClick = { accountToConfirm = null }) { Text("Choose another email") }
+            }
         } else {
             if (!signup && available.isEmpty()) {
                 Text(
                     when {
-                        purpose == StudyFillPurpose.IDENTIFIER_ONLY && origin == DROPBOX_ORIGIN ->
+                        origin == DROPBOX_ORIGIN && destination.requiresEmailIdentifier ->
                             "No saved Dropbox email address."
                         destination.requiresEmailIdentifier -> "No saved Spotify email address."
                         else -> "No saved accounts for this form."
@@ -587,13 +598,21 @@ internal fun StudyAutofillUnlock(
                 )
             }
             if (available.isNotEmpty()) {
-                Subheading(if (signup) "Resume a pending signup" else "Choose an account")
+                Subheading(
+                    when {
+                        signup -> "Resume a pending signup"
+                        confirmPassword -> "Choose the email you entered in Dropbox"
+                        else -> "Choose an account"
+                    },
+                )
                 if (signup && origin == GOOGLE_ACCOUNT_ORIGIN) {
                     Text("Choose the same email address you selected on Google.")
                 }
             }
             available.forEach { account ->
-                Button(enabled = !work.busy, onClick = { fill(account) }) { Text(account.reference.accountId) }
+                Button(enabled = !work.busy, onClick = {
+                    if (confirmPassword) accountToConfirm = account else fill(account)
+                }) { Text(account.reference.accountId) }
             }
             if (signup) {
                 TextButton(enabled = !work.busy, onClick = { enteringNewAccount = true }) {
@@ -623,7 +642,7 @@ internal fun StudyAutofillUnlock(
         }
     } else {
         Surface(Modifier.fillMaxSize()) {
-            val title = if (purpose == StudyFillPurpose.IDENTIFIER_ONLY) unlockTitle else "Sign in with UpSPA"
+            val title = if (purpose == StudyFillPurpose.IDENTIFIER_ONLY || confirmPassword) unlockTitle else "Sign in with UpSPA"
             StudyLayout(title, content = accountContent)
         }
     }

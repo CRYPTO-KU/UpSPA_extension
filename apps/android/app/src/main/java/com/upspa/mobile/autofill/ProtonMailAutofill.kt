@@ -74,7 +74,8 @@ internal fun protonMailForm(purpose: StudyFillPurpose, result: FieldClassifier.R
                 FieldClassifier.ScreenIntent.REGISTRATION,
             )
         }
-        StudyFillPurpose.IDENTIFIER_ONLY, StudyFillPurpose.USERNAME_STEP, StudyFillPurpose.PASSWORD_STEP -> return null
+        StudyFillPurpose.IDENTIFIER_ONLY, StudyFillPurpose.USERNAME_STEP, StudyFillPurpose.PASSWORD_STEP,
+        StudyFillPurpose.CONFIRM_PASSWORD -> return null
     }
     return VerifiedStudyForm(StudyDestination(PROTON_ACCOUNT_ORIGIN, purpose), classified)
 }

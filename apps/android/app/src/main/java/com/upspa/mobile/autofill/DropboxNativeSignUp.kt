@@ -14,6 +14,7 @@ internal const val DROPBOX_PACKAGE = "com.dropbox.android"
 internal const val DROPBOX_VERSION = 50120200L
 internal const val DROPBOX_SIGNER = "3467b909be2a577043bb77406388320df882276c937d09689c4d894193984c01"
 internal const val DROPBOX_AUTH_ACTIVITY = "com.dropbox.dbapp.auth.login.DbappLoginActivity"
+internal const val DROPBOX_STUDY_MAX_PASSWORD_LENGTH = 20
 
 internal fun dropboxSignupPolicy(association: StudyNativeAssociation?): NormalizedPasswordPolicy? {
     val requiresSymbol = when (association) {
@@ -21,7 +22,9 @@ internal fun dropboxSignupPolicy(association: StudyNativeAssociation?): Normaliz
         StudyNativeAssociation.DROPBOX -> true
         else -> return null
     }
-    return NormalizedPasswordPolicy(16u, 20u, true, true, true, requiresSymbol, "!@#\$%^&*", true, emptyList())
+    return NormalizedPasswordPolicy(
+        16u, DROPBOX_STUDY_MAX_PASSWORD_LENGTH.toUInt(), true, true, true, requiresSymbol, "!@#\$%^&*", true, emptyList(),
+    )
 }
 
 internal fun matchesDropboxPendingSignupPolicy(

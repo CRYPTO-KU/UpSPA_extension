@@ -20,7 +20,7 @@ internal data class VerifiedChromeStudyRecipe(
     val destination: StudyDestination,
     /** One role per input, in the order supplied by the caller. */
     val fieldRoles: List<FieldClassifier.Role>,
-    /** For a staged sign-in, the same identifier field must survive both requests. */
+    /** Identifier field whose framework value the password step must check. */
     val stagedIdentifierIndex: Int? = null,
     /** Index of the one initially hidden field that the verified second step can reveal. */
     val revealedFieldIndex: Int? = null,
@@ -78,6 +78,7 @@ internal fun matchChromeStudyForm(
             ?: matchBoxStudySignUp(host, formName, fields)
             ?: matchDrStudyForm(host, formName, fields)
             ?: matchDropboxStudyIdentifier(host, formName, fields)
+            ?: matchDropboxStudyConfirmedPassword(host, formName, fields)
             ?: matchDropboxStudySignUp(host, formName, fields)
             ?: matchEbayStudySignUp(host, formName, fields)
             ?: matchEpicGamesStudySignUp(host, formName, fields)

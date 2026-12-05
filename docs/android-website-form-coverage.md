@@ -58,7 +58,7 @@ timeout failure from the test environment. A dash marks an unavailable action.
 | Reddit | Match the paired username and current password in Chrome's reported form. Leave verification controls alone. | Verify the email, username and new-password stages. | Open account settings. | 200 / 200 / 200 |
 | Discord | Verify email or username and current password. | Verify email, username and new password. Leave display name and birth date to the participant. | Open Discord's account area. | No reply / No reply / No reply |
 | Zoom | Fill the saved email at `zoom.us`. The password step still needs qualification. | Leave birth-year and account verification stages to the participant. | Open the profile page. | 200 / 200 / 200 |
-| Dropbox | Fill a saved Dropbox email on the initial screen. Qualify the later current-password screen and its account binding separately. | Match the editable email and new password after Dropbox checks the address. The initial screen can fill a saved Dropbox email. | Open account security settings. | 200 / 200 / 200 |
+| Dropbox | Fill a saved Dropbox email on the initial screen. On the password screen, choose and confirm that email in UpSPA to fill the password. | Match the editable email and new password after Dropbox checks the address. The initial screen can fill a saved Dropbox email. | Open account security settings. | 200 / 200 / 200 |
 | Box | Fill the saved email and current password on `/login/popup` at `account.box.com`. Standard `/login` supports the email step. | Fill email and new password on the personal signup form. Leave the name and verification controls to the participant. | Open the Box account page. | 200 / 200 / 200 |
 | Adobe | Fill the saved email on `EmailForm`. Verify the later password step separately. | Match the qualified signup form reached through Acrobat. | Review `account.adobe.com` independently of the authentication origin. | 200 / 200 / 200 |
 | Spotify | Fill the saved account email at `accounts.spotify.com`. Verify the later current-password field separately. | Verify the signup stages on `www.spotify.com` separately from the login origin. | Qualify the account password form separately. | 200 / 200 / 200 |
@@ -1131,8 +1131,26 @@ email on the first step. Dropbox accepted **Continue** and opened the blank
 password field. The next Autofill request came from the same Chrome activity
 with new form and field IDs. The request carried no client state from the
 first request and no filled account value on the current form. The probe
-returned no password dataset. Website Autofill remains available for the
-initial email step.
+returned no password dataset.
+
+The Study app has a separate confirmation action for that exact password
+form. Its fresh request must identify signed Chrome, the enrolled Dropbox
+host, the hidden identifier helper without an account value, and the focused
+current-password control. After unlock, the participant selects a saved
+Dropbox email and confirms it is the one entered on the website. The app
+checks the request again and fills only the password. One saved email still
+requires both actions.
+
+On Pixel 9 API 36 with signed Chrome 158.0.8127.107, the regular Study APK
+opened the protected Dropbox sheet on the live password form. Canceling
+after selecting an email left the password blank. In a fresh request,
+confirming the selected email delivered the exact Rust-derived password,
+checked by per-run HMAC. The hidden identifier helper and all other visible
+editable controls stayed unchanged. Chrome's temporary education popup produced a
+second Android window and the provider declined that request. Dismissing
+the popup and starting a fresh request allowed the single-window check to
+pass. The tab stayed offline during the fills and the test ended before
+submission.
 
 On 2026-12-05, Chrome 158.0.8127.107 on a disposable Pixel 9 API 36
 opened fresh tabs at both `/login` and `/register`. With outbound requests

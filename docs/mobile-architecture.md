@@ -103,6 +103,13 @@ An individually approved publisher pair can use an exact signup host with a
 separately configured sign-in origin as the enrolled origin. The one-use
 request binds the exact signup host and form independently of the enrolled
 identity. Each approved recipe names its own host and purpose.
+
+For the exact Dropbox Chrome password form, the participant can confirm the saved Dropbox account
+in the protected UpSPA screen when Android withholds the account value. The browser, hostname,
+form and field checks still apply to the fresh one-use request. If Android supplies an account
+value, the confirmation-only recipe declines the request. UpSPA only fills the current-password
+field after the participant chooses a saved Dropbox email and confirms it, including when there
+is only one saved account. The participant matches that email to the one entered on the website.
 [Android study website policy](android-website-form-coverage.md#chrome-autofill-policy-for-this-study)
 
 ## Secrets, metadata and persistence

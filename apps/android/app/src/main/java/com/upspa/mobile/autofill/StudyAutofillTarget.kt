@@ -27,6 +27,7 @@ internal enum class StudyFillPurpose(val screenIntent: FieldClassifier.ScreenInt
     IDENTIFIER_ONLY(FieldClassifier.ScreenIntent.LOGIN, StudyFormV1.USERNAME_STEP),
     USERNAME_STEP(FieldClassifier.ScreenIntent.LOGIN, StudyFormV1.USERNAME_STEP),
     PASSWORD_STEP(FieldClassifier.ScreenIntent.LOGIN, StudyFormV1.PASSWORD_STEP),
+    CONFIRM_PASSWORD(FieldClassifier.ScreenIntent.LOGIN, StudyFormV1.PASSWORD_STEP),
 }
 
 /** The exact enrolled HTTPS origin and operation authorized for this verified form. */
@@ -35,6 +36,7 @@ internal data class StudyDestination(val origin: String, val purpose: StudyFillP
         get() = when (purpose) {
             StudyFillPurpose.IDENTIFIER_ONLY -> origin == SPOTIFY_ORIGIN || origin == DROPBOX_ORIGIN
             StudyFillPurpose.SIGN_IN -> origin == DROPBOX_ORIGIN
+            StudyFillPurpose.CONFIRM_PASSWORD -> origin == DROPBOX_ORIGIN
             else -> false
         }
 

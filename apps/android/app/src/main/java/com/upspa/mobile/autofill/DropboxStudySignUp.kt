@@ -61,3 +61,28 @@ private fun ChromeFormField.hasDropboxGeneratedId(): Boolean {
     val fieldId = id ?: return false
     return fieldId.startsWith(prefix) && dropboxIdSuffix.matches(fieldId.removePrefix(prefix))
 }
+
+private val dropboxPasswordEmailHelper = ChromeFormField(
+    "credential-autofill-hint", "autofill-email", "text", listOf("username"),
+    eligible = false, explicitlyHidden = true,
+)
+private val dropboxCurrentPassword = ChromeFormField(null, "login_password", "password", listOf("current-password"))
+
+/** Dropbox's separate password form allows a protected, explicit account choice. */
+internal fun matchDropboxStudyConfirmedPassword(
+    host: String,
+    formName: String?,
+    fields: List<ChromeFormField>,
+): VerifiedChromeStudyRecipe? {
+    if (host != DROPBOX_HOST || formName != "" || fields.size != 2) return null
+    val (emailHelper, password) = fields
+    if (emailHelper != dropboxPasswordEmailHelper || !password.hasDropboxGeneratedId() ||
+        password.copy(id = null, maxLength = null) != dropboxCurrentPassword ||
+        (password.maxLength ?: Long.MAX_VALUE) < DROPBOX_STUDY_MAX_PASSWORD_LENGTH
+    ) return null
+    return VerifiedChromeStudyRecipe(
+        StudyDestination(DROPBOX_ORIGIN, StudyFillPurpose.CONFIRM_PASSWORD),
+        listOf(Role.UNKNOWN, Role.PASSWORD_CURRENT),
+        stagedIdentifierIndex = 0,
+    )
+}

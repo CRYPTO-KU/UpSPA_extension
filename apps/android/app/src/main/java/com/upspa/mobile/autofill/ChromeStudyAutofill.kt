@@ -21,7 +21,7 @@ internal data class ChromeStudyIdentity(
     val hostname: String,
     val formName: String,
     val browserVersion: Long,
-    val stagedFieldIds: List<AutofillId>? = null,
+    val boundFieldIds: List<AutofillId>? = null,
 )
 
 internal fun isStudyChrome(packageName: String, signer: String?, majorVersion: Int?): Boolean =
@@ -97,21 +97,38 @@ internal fun verifyChromeStudyForm(packageManager: PackageManager, structure: As
     }
     val destination = match.recipe.destination
     val identifierId = match.stagedIdentifierId
-    val stagedAccount = if (destination.purpose == StudyFillPurpose.PASSWORD_STEP) {
-        root.readChromeStagedAccount(identifierId ?: return null) ?: return null
-    } else {
-        null
+    val identifierValue = if (destination.purpose == StudyFillPurpose.PASSWORD_STEP ||
+        destination.purpose == StudyFillPurpose.CONFIRM_PASSWORD
+    ) {
+        val identifier = root.findUniqueChromeIdentifier(identifierId ?: return null) ?: return null
+        identifier.autofillValue
+    } else null
+    val stagedAccount = when (destination.purpose) {
+        StudyFillPurpose.PASSWORD_STEP -> {
+            val value = identifierValue?.takeIf { it.isText } ?: return null
+            value.textValue?.takeIf(::isN11StudySignInEmail)?.toString() ?: return null
+        }
+        StudyFillPurpose.CONFIRM_PASSWORD -> {
+            if (identifierValue != null) return null
+            null
+        }
+        else -> null
     }
+    val requiredFocus = if (destination.purpose == StudyFillPurpose.CONFIRM_PASSWORD) {
+        fields.singleOrNull { it.role != FieldClassifier.Role.UNKNOWN }
+            ?.takeIf { it.role == FieldClassifier.Role.PASSWORD_CURRENT }?.autofillId ?: return null
+    } else null
     return VerifiedStudyForm(
         destination,
         FieldClassifier.Result(fields, destination.purpose.screenIntent),
         ChromeStudyIdentity(match.hostname, match.formName, info.longVersionCode, match.ids.takeIf { identifierId != null }),
         stagedAccountId = stagedAccount,
+        requiredRequestFocus = requiredFocus,
     )
 }
 
-// Read only the matched identifier's framework value, after verifying the signed browser and exact form.
-private fun AssistStructure.ViewNode.readChromeStagedAccount(identifierId: AutofillId): String? {
+// Inspect only the matched identifier after checking the signed browser and exact form.
+private fun AssistStructure.ViewNode.findUniqueChromeIdentifier(identifierId: AutofillId): AssistStructure.ViewNode? {
     var identifier: AssistStructure.ViewNode? = null
     val unique = hasBoundedStudyTree(
         this,
@@ -128,9 +145,7 @@ private fun AssistStructure.ViewNode.readChromeStagedAccount(identifierId: Autof
         childCount = { it.childCount },
         childAt = { node, index -> node.getChildAt(index) },
     )
-    if (!unique) return null
-    val value = identifier?.autofillValue?.takeIf { it.isText } ?: return null
-    return value.textValue?.takeIf(::isN11StudySignInEmail)?.toString()
+    return identifier.takeIf { unique }
 }
 
 internal data class ChromeStudyNode<Id : Any>(
