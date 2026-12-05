@@ -226,6 +226,16 @@ request returned no HTTP response. These results refer to the exact enrolled
 origins and do not establish the behavior of another origin or release.
 [Netflix statement](https://www.netflix.com/.well-known/assetlinks.json) · [Google Accounts statement](https://accounts.google.com/.well-known/assetlinks.json) · [Biletinial statement](https://biletinial.com/.well-known/assetlinks.json)
 
+The Netflix 9.95.0 build 3 (74836) ARM64 split set passed Android SDK
+signature verification for API 36. Its APK signing lineage includes two older
+signers Netflix publishes for the app's link handling. The active API 36
+signer is absent from that app's statement, which grants link handling only.
+On the disposable Pixel 9 API 36 emulator, the release resumed its exported
+`com.netflix.mediaclient.ui.launch.UIWebViewActivity` before Chrome returned to
+the foreground. No Netflix sign-in form or Netflix URL was observed in Chrome.
+The check removed the test release and confirmed the Study Autofill provider
+remained selected. [Netflix statement](https://www.netflix.com/.well-known/assetlinks.json)
+
 ### Android Credential Manager check
 
 On the Pixel 9 API 36 emulator, an enabled disposable password provider received
