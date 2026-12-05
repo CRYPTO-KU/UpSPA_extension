@@ -171,14 +171,15 @@ the study registry needs separate Android evidence after the account is selected
 mobile security gates and their fixture controls passed. Temporarily allowing
 `mail.google.com` to match the Google Account recipe made the exact-host test fail.
 
-On the same emulator with stock Chrome 158, Google's public signup returned
-Android Autofill metadata from `https://accounts.google.com` for the name and
-basic-information steps. Overleaf produced callbacks before and after the
-check. The signup check used synthetic details and remained on the
-basic-information screen after **Next**. The Gmail address and new-password
-steps still need live Android evidence. Opening the basic-information URL in a
-fresh tab redirected to Google's signup error page, so the account-creation
-session must reach that stage through the signup flow.
+On stock Chrome 158, Google's public signup returned Android Autofill metadata
+from `https://accounts.google.com` on the name and basic-information screens.
+Overleaf produced callbacks before and after that metadata check. Opening the
+basic-information URL in a fresh tab redirected to Google's signup error page.
+In a separate device run, entering synthetic names and confirming the selected
+month and gender and the exact day and year let **Next** advance from basic
+information to `/lifecycle/steps/signup/username`. The check stopped before
+choosing a Gmail address. Qualifying the new-password form still requires a
+live Android Autofill request from the later step.
 [Google Account signup guidance](https://support.google.com/accounts/answer/27441)
 
 n11's `/giris-yap` groups `email` and `password` into one unnamed Chrome
