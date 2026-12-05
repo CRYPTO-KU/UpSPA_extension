@@ -327,17 +327,21 @@ private fun InstalledApps(
             when {
                 installedService?.status == StudyAndroidAppStatus.CHROME_SIGN_IN ->
                     VaultDescription("Use UpSPA when this app opens its sign-in page in Chrome.")
+                installed.launchOnly && installedService?.websiteActions?.isNotEmpty() == true ->
+                    VaultDescription("Use UpSPA Autofill on the website in Chrome.")
                 installed.launchOnly -> VaultDescription("This release can be opened. Autofill qualification is pending.")
             }
             VaultButton("Open ${installed.label}", { onOpenApp(installed) })
-            if (installedService?.offerWebsiteSignup == true) {
-                var signupLaunchFailed by remember(installed) { mutableStateOf(false) }
+            if (installedService != null && installedService.websiteActions.isNotEmpty()) {
+                var websiteLaunchFailed by remember(installed) { mutableStateOf(false) }
                 val website = studyWebsites.single { it.id == installedService.id }
-                website.signupInstructions?.let { VaultDescription(it) }
-                VaultTextButton(StudyWebsiteAction.SIGN_UP.label, {
-                    signupLaunchFailed = !onOpenWebsite(website.id, StudyWebsiteAction.SIGN_UP)
-                })
-                if (signupLaunchFailed) VaultLaunchError("Chrome could not open the signup page.")
+                if (StudyWebsiteAction.SIGN_UP in installedService.websiteActions) {
+                    website.signupInstructions?.let { VaultDescription(it) }
+                }
+                installedService.websiteActions.forEach { action ->
+                    VaultTextButton(action.label, { websiteLaunchFailed = !onOpenWebsite(website.id, action) })
+                }
+                if (websiteLaunchFailed) VaultLaunchError("Chrome could not open the selected page.")
             }
         }
         VaultTextButton("Back to Android apps", backToApps)

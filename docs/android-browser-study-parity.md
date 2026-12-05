@@ -138,6 +138,26 @@ LinkedIn resumed an earlier signup screen. After restarting LinkedIn, the
 regular Study provider verified the native sign-in origin and cancellation
 returned to blank inputs.
 
+Verified installed cards for D&R, n11, Biletinial, and Instagram open their
+qualified website signup and sign-in forms in Chrome. The Quora and Steam
+cards open their qualified Chrome sign-in forms. Instagram's signup card gives
+the Desktop site instruction. UpSPA uses the saved account for the exact origin
+shown on the card. **Open app** launches the verified native release.
+[Qualified website forms](android-website-form-coverage.md#allowlisted-form-recipes)
+
+On the Pixel 9 API 36 emulator, an empty-vault test build used the actual
+installed-app picker with the pinned D&R release. Its two actions opened
+`https://www.dr.com.tr/uyeol` and `https://www.dr.com.tr/login` in stock
+Chrome 158 and displayed their blank password forms. The same build opened
+both n11 and Biletinial website routes and the Instagram, Quora, and Steam
+website sign-in routes from the verified cards. Instagram's signup action
+displayed the blank password form after enabling Desktop site and reopening
+it from the card. The test restored the previous Chrome setting. The checks
+stopped before Autofill or submission. Both app unit suites passed 251 tests
+each, and the qualification suite passed 23. The Study APK built. All eight
+mobile security gates and their controls passed. Removing the D&R sign-in action in
+an isolated copy failed the directory routing regression.
+
 The launcher checks the exact installed package, version, current publisher
 certificate, and enabled exported component before opening and sends no account
 data. The APKs came from first-party downloads or Google Play and were checked

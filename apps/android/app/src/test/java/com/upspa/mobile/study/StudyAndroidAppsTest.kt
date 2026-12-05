@@ -40,19 +40,46 @@ class StudyAndroidAppsTest {
     }
 
     @Test
-    fun `installed app directory offers only the verified bridge from website signup to app sign-in`() {
-        val offered = studyAndroidServices.filter { it.offerWebsiteSignup }
+    fun `installed app directory opens qualified Chrome signup routes`() {
+        val offered = studyAndroidServices.filter { StudyWebsiteAction.SIGN_UP in it.websiteActions }
         assertEquals(
             mapOf(
                 "com.facebook.katana" to "https://www.facebook.com/r.php",
                 "com.linkedin.android" to "https://www.linkedin.com/signup",
                 "com.github.android" to "https://github.com/login",
+                "com.instagram.android" to "https://www.instagram.com/accounts/emailsignup/",
+                "com.dmall.mfandroid" to "https://www.n11.com/uye-ol",
+                "com.DijitalSahne.Biletinial" to "https://biletinial.com/tr-tr/WebLogin/Register?lang=tr",
+                "tr.com.dr.android" to "https://www.dr.com.tr/uyeol",
             ),
             offered.associate { it.releases.single().id to studyWebsiteUrl(it.id, StudyWebsiteAction.SIGN_UP) },
         )
         val websites = studyWebsites.filter { site -> offered.any { it.id == site.id } }
-        assertEquals(setOf("facebook", "linkedin"), websites.filter { it.signupRequiresDesktop }.map { it.id }.toSet())
-        assertTrue(websites.all { !it.signupInstructions.isNullOrBlank() })
+        assertEquals(
+            setOf("facebook", "instagram", "linkedin"),
+            websites.filter { it.signupRequiresDesktop }.map { it.id }.toSet(),
+        )
+        assertEquals(
+            setOf("facebook", "github", "instagram", "linkedin"),
+            websites.filter { !it.signupInstructions.isNullOrBlank() }.map { it.id }.toSet(),
+        )
+    }
+
+    @Test
+    fun `installed app directory opens only qualified Chrome sign-in alternatives`() {
+        val offered = studyAndroidServices.filter { StudyWebsiteAction.SIGN_IN in it.websiteActions }
+        assertEquals(
+            mapOf(
+                "instagram" to "https://www.instagram.com/accounts/login/",
+                "n11" to "https://www.n11.com/giris-yap",
+                "biletinial" to "https://biletinial.com/tr-tr/WebLogin",
+                "dr" to "https://www.dr.com.tr/login",
+                "quora" to "https://www.quora.com/login",
+                "steam" to "https://store.steampowered.com/login/",
+            ),
+            offered.associate { it.id to studyWebsiteUrl(it.id, StudyWebsiteAction.SIGN_IN) },
+        )
+        assertTrue(offered.all { it.status == StudyAndroidAppStatus.VERIFIED_LAUNCHER })
     }
 
     @Test

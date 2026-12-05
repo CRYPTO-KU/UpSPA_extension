@@ -169,6 +169,12 @@ signup route from the card, and finish registration on the website. Return
 to UpSPA, unlock the vault and confirm the pending record. Then open the
 official app from the same card and use its email and password sign-in.
 
+For D&R, n11, Biletinial, or Instagram, select the verified installed card and
+choose **Open signup in Chrome** or **Open sign-in in Chrome**. For Instagram
+signup, turn on **Desktop site** and reopen signup from the card. For Quora or
+Steam, use **Open sign-in in Chrome**. These actions open the qualified website
+forms. Use **Open app** to open the installed native release.
+
 For GitHub, choose **Open signup in Chrome** from its installed card, then
 choose **Create an account** on the sign-in page. After signup, reopen GitHub
 Mobile and choose **Sign in to GitHub.com**. The app opens a Chrome Custom Tab.

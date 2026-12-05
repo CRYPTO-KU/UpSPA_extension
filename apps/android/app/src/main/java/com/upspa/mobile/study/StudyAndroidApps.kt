@@ -8,6 +8,8 @@ import com.upspa.mobile.autofill.FACEBOOK_PACKAGE
 import com.upspa.mobile.autofill.LINKEDIN_PACKAGE
 import com.upspa.mobile.autofill.REDDIT_PACKAGE
 import com.upspa.mobile.autofill.STUDY_CHROME_PACKAGE
+import com.upspa.mobile.study.StudyWebsiteAction.SIGN_IN
+import com.upspa.mobile.study.StudyWebsiteAction.SIGN_UP
 
 internal enum class StudyAndroidAppStatus(val label: String) {
     PUBLISHER_LISTING("Publisher listing"),
@@ -29,8 +31,10 @@ internal data class StudyAndroidService(
     val label: String,
     val status: StudyAndroidAppStatus,
     val releases: List<StudyAndroidAppRelease>,
-    val offerWebsiteSignup: Boolean,
+    val websiteActions: List<StudyWebsiteAction>,
 )
+
+private val chromeAccountActions = listOf(SIGN_UP, SIGN_IN)
 
 /** Public distribution links. Installed Autofill eligibility is checked by StudyAppDiscovery. */
 internal val studyAndroidServices = listOf(
@@ -39,34 +43,37 @@ internal val studyAndroidServices = listOf(
         "facebook",
         playRelease("Facebook", FACEBOOK_PACKAGE),
         status = StudyAndroidAppStatus.QUALIFIED_RELEASE,
-        offerWebsiteSignup = true,
+        websiteActions = listOf(SIGN_UP),
     ),
     androidService(
         "instagram",
         playRelease("Instagram", "com.instagram.android"),
         status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
+        websiteActions = chromeAccountActions,
     ),
     androidService(
         "linkedin",
         playRelease("LinkedIn", LINKEDIN_PACKAGE),
         status = StudyAndroidAppStatus.QUALIFIED_RELEASE,
-        offerWebsiteSignup = true,
+        websiteActions = listOf(SIGN_UP),
     ),
     androidService(
         "github",
         playRelease("GitHub", "com.github.android"),
         status = StudyAndroidAppStatus.CHROME_SIGN_IN,
-        offerWebsiteSignup = true,
+        websiteActions = listOf(SIGN_UP),
     ),
     androidService(
         "n11",
         playRelease("n11", "com.dmall.mfandroid"),
         status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
+        websiteActions = chromeAccountActions,
     ),
     androidService(
         "biletinial",
         playRelease("Biletinial", "com.DijitalSahne.Biletinial"),
         status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
+        websiteActions = chromeAccountActions,
     ),
     androidService(
         "reddit",
@@ -108,6 +115,7 @@ internal val studyAndroidServices = listOf(
         "dr",
         playRelease("D&R", "tr.com.dr.android"),
         status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
+        websiteActions = chromeAccountActions,
     ),
     androidService(
         "proton",
@@ -125,6 +133,7 @@ internal val studyAndroidServices = listOf(
         "quora",
         playRelease("Quora", "com.quora.android"),
         status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
+        websiteActions = listOf(SIGN_IN),
     ),
     androidService(
         "steam",
@@ -136,6 +145,7 @@ internal val studyAndroidServices = listOf(
             publisherLabel = "Steam website",
         ),
         status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
+        websiteActions = listOf(SIGN_IN),
     ),
     androidService(
         "epicgames",
@@ -155,13 +165,13 @@ private fun androidService(
     id: String,
     vararg releases: StudyAndroidAppRelease,
     status: StudyAndroidAppStatus = StudyAndroidAppStatus.PUBLISHER_LISTING,
-    offerWebsiteSignup: Boolean = false,
+    websiteActions: List<StudyWebsiteAction> = emptyList(),
 ): StudyAndroidService = StudyAndroidService(
     id = id,
     label = studyWebsites.single { it.id == id }.label,
     status = status,
     releases = releases.toList(),
-    offerWebsiteSignup = offerWebsiteSignup,
+    websiteActions = websiteActions,
 )
 
 private fun playRelease(label: String, packageName: String): StudyAndroidAppRelease = StudyAndroidAppRelease(
