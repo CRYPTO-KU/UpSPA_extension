@@ -549,6 +549,10 @@ Discord homepage and `/app`. A host-side HTTPS check also failed certificate
 validation. The device checks stopped at those errors.
 [Proton sign-in guidance](https://proton.me/support/device-data-recovery) · [GitHub signup](https://github.com/signup) · [Discord sign-in](https://discord.com/login)
 
+A follow-up normal HTTPS check from the development host found a certificate
+hostname mismatch on Discord's `/login`, `/register`, and the legacy
+`discordapp.com/register` entry. [Discord registration](https://discord.com/register)
+
 Stock Chrome 158 reported one `account-form` when the blank Proton signup
 password was focused on `/signup` and `/mail/signup`. Chrome grouped a hidden
 username placeholder and the visible new-password field at
@@ -616,6 +620,12 @@ control. The no-fill probe also observed Overleaf before and after the Apple
 checks. Apple sign-in still needs a confirmed focus and Autofill callback on
 its own form.
 [Chromium form origin serialization](https://chromium.googlesource.com/chromium/src/+/main/components/android_autofill/browser/form_data_android_bridge_impl.cc) · [Chromium field origin serialization](https://chromium.googlesource.com/chromium/src/+/main/components/android_autofill/browser/form_field_data_android_bridge_impl.cc)
+
+On Chrome 158, the public Apple TV and Apple Music **Sign In** actions
+also opened an `idmsa.apple.com` frame. Neither top-level page exposed a
+password field. The Apple TV activation page had no password field either.
+The Overleaf control displayed its blank email and password fields on the
+same temporary emulator display. [Apple TV](https://tv.apple.com/) · [Apple Music](https://music.apple.com/) · [Apple TV activation](https://activate.apple.com/)
 
 Both the signed-out Adobe Account entry and the browser registry's direct
 `#/register` link reached the email-first sign-in form on Chrome 158, including
