@@ -216,7 +216,7 @@ sign-in.
 | Zoom, Dropbox, Spotify, WordPress and Jetpack | Capture the later password screen and verify that it belongs to the account selected on the identifier screen. Zoom, Dropbox, and Spotify support the native identifier step. WordPress and Jetpack support the WordPress.com identifier step in their Chrome Custom Tabs. |
 | Box | The signed release opens an embedded WebView. Verify the destination and the later password step before enabling app Autofill. |
 | Amazon Shopping | Verify its embedded sign-in destination and later password step. The signed ARM64 release opens the Amazon.com identifier screen. |
-| eBay | Obtain a matching ARM64 split set and inspect the blank app sign-in flow. |
+| eBay | The signed ARM64 release opens native sign-in and signup screens. Qualify a password request and its account binding. |
 
 The statements for D&R, Steam, Netflix and Asana gave their official packages
 link-handling permission only. GitHub Mobile uses its separately verified Chrome
@@ -353,10 +353,24 @@ incompatible. Google Play stopped Amazon Shopping installation at the storage
 prompt. Neither app was installed during this check.
 [eBay Play listing](https://play.google.com/store/apps/details?id=com.ebay.mobile) · [eBay association](https://signin.ebay.com/.well-known/assetlinks.json) · [Amazon Shopping Play listing](https://play.google.com/store/apps/details?id=com.amazon.mShop.android.shopping) · [Amazon association](https://www.amazon.com/.well-known/assetlinks.json)
 
-The follow-up retrieved both archives via APKPure Lite and checked each APK
-against the corresponding enrolled origin's published signer. eBay 6.284.0.2
-(6284002) passed signature verification, but the available archive contained
-the ARM32 ABI split. The Pixel 9 test still needs the matching ARM64 split.
+The first eBay 6.284.0.2 (6284002) archive contained the ARM32 split. A second
+archive of the same release contained ARM64. Android SDK signature verification
+matched all 11 APKs against the current credential-sharing signer published at
+`signin.ebay.com` and `www.ebay.com`. The disposable Pixel 9 API 36 emulator
+installed the base, ARM64, English and density APKs and opened the exported
+`com.ebay.mobile.home.impl.main.MainActivity`.
+
+**Sign in** opened the native `EasySignInActivity`. The blank first screen
+showed one editable identifier. Focusing it reached Android Autofill, but the
+metadata-only test received two windows and could not identify an eligible
+eBay form. The disposable Credential Manager provider received its password
+control request before and after the check, with no eBay password request in
+between. **Create an account** opened the native `SignInActivity` with three
+initial editable fields and no observed password field. These checks entered
+no values, restored the original provider configuration and removed the test
+APKs. Password Autofill for the eBay app still needs a device check that
+identifies the intended form and binds it to the selected account.
+[eBay sign-in association](https://signin.ebay.com/.well-known/assetlinks.json) · [eBay website association](https://www.ebay.com/.well-known/assetlinks.json)
 
 Amazon Shopping 32.20.2.100 (1243262206) passed signature verification for its
 base, ARM64, and density APKs. Android opened the exported
