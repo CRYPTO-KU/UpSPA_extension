@@ -1,6 +1,7 @@
 package com.upspa.mobile.autofill
 
 import android.app.assist.AssistStructure
+import android.content.ComponentName
 import android.content.pm.PackageManager
 import android.view.View
 import android.view.autofill.AutofillId
@@ -8,6 +9,8 @@ import androidx.annotation.RequiresApi
 
 internal const val STUDY_CHROME_PACKAGE = "com.android.chrome"
 internal const val STUDY_CHROME_SIGNER = "f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83"
+private const val CHROME_MAIN_ALIAS = "com.google.android.apps.chrome.Main"
+private const val CHROME_TABBED_ACTIVITY = "org.chromium.chrome.browser.ChromeTabbedActivity"
 private const val MIN_CHROME_AUTOFILL_VERSION = 135
 private const val MAX_HTML_ATTRIBUTES = 32
 private const val MAX_AUTOFILL_HINTS = 8
@@ -24,6 +27,35 @@ internal data class ChromeStudyIdentity(
 internal fun isStudyChrome(packageName: String, signer: String?, majorVersion: Int?): Boolean =
     packageName == STUDY_CHROME_PACKAGE && signer == STUDY_CHROME_SIGNER &&
         majorVersion != null && majorVersion >= MIN_CHROME_AUTOFILL_VERSION
+
+/** Android can report the Main alias as the caller while AssistStructure reports its target. */
+@Suppress("DEPRECATION")
+internal fun isVerifiedChromeStudyCallerAlias(
+    packageManager: PackageManager,
+    caller: ComponentName,
+    target: ComponentName,
+    identity: ChromeStudyIdentity?,
+): Boolean = matchesChromeStudyCallerAlias(caller.flattenToString(), target.flattenToString(), identity) {
+    try {
+        val alias = packageManager.getActivityInfo(caller, 0)
+        alias.targetActivity.takeIf {
+            alias.packageName == caller.packageName && alias.name == caller.className &&
+                alias.enabled && alias.applicationInfo.enabled
+        }
+    } catch (_: PackageManager.NameNotFoundException) {
+        null
+    }
+}
+
+internal fun matchesChromeStudyCallerAlias(
+    caller: String,
+    target: String,
+    identity: ChromeStudyIdentity?,
+    declaredTarget: () -> String?,
+): Boolean = identity != null &&
+    caller == "$STUDY_CHROME_PACKAGE/$CHROME_MAIN_ALIAS" &&
+    target == "$STUDY_CHROME_PACKAGE/$CHROME_TABBED_ACTIVITY" &&
+    declaredTarget() == CHROME_TABBED_ACTIVITY
 
 @RequiresApi(31)
 @Suppress("DEPRECATION")

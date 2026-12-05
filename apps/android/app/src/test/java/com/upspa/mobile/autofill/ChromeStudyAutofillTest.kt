@@ -19,12 +19,95 @@ class ChromeStudyAutofillTest {
     }
 
     @Test
+    fun `authenticated Chrome Main requires exactly its declared tabbed activity target`() {
+        val caller = "com.android.chrome/com.google.android.apps.chrome.Main"
+        val tabbedActivity = "org.chromium.chrome.browser.ChromeTabbedActivity"
+        val target = "com.android.chrome/$tabbedActivity"
+        val identity = ChromeStudyIdentity("idmsa.apple.com", "", 123L)
+        assertTrue(matchesChromeStudyCallerAlias(caller, target, identity) { tabbedActivity })
+        assertFalse(matchesChromeStudyCallerAlias(caller, target, identity) { null })
+        assertFalse(matchesChromeStudyCallerAlias(caller, target, identity) {
+            "org.chromium.chrome.browser.customtabs.CustomTabActivity"
+        })
+    }
+
+    @Test
+    fun `caller alias cannot bind unverified Chrome or substitute another component`() {
+        val caller = "com.android.chrome/com.google.android.apps.chrome.Main"
+        val tabbedActivity = "org.chromium.chrome.browser.ChromeTabbedActivity"
+        val target = "com.android.chrome/$tabbedActivity"
+        val identity = ChromeStudyIdentity("idmsa.apple.com", "", 123L)
+        val mustNotResolve: () -> String? = { error("Unexpected package-manager alias resolution") }
+        assertFalse(matchesChromeStudyCallerAlias(caller, target, null, mustNotResolve))
+        assertFalse(matchesChromeStudyCallerAlias(target, caller, identity, mustNotResolve))
+        assertFalse(matchesChromeStudyCallerAlias(
+            "com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabActivity",
+            target, identity, mustNotResolve,
+        ))
+        assertFalse(matchesChromeStudyCallerAlias(
+            caller, "com.android.chrome/org.chromium.chrome.browser.ChromeTabbedActivity2", identity, mustNotResolve,
+        ))
+        assertFalse(matchesChromeStudyCallerAlias(
+            "com.chrome.beta/com.google.android.apps.chrome.Main", target, identity, mustNotResolve,
+        ))
+        assertFalse(matchesChromeStudyCallerAlias(
+            caller, "com.chrome.beta/$tabbedActivity", identity, mustNotResolve,
+        ))
+        assertFalse(matchesChromeStudyCallerAlias(
+            "com.upspa.mobile.fixtures/com.upspa.mobile.fixtures.StudySignInActivity",
+            "com.upspa.mobile.fixtures/com.upspa.mobile.fixtures.StudySignUpActivity", identity, mustNotResolve,
+        ))
+    }
+
+    @Test
     fun `focused form carries exact catalog origin and ordered field ids`() {
         val matched = matchFocusedChromeStudyForm(root()) ?: error("Expected focused login form")
         assertEquals("www.overleaf.com", matched.hostname)
         assertEquals("loginForm", matched.formName)
         assertEquals(StudyDestination("https://www.overleaf.com", StudyFillPurpose.SIGN_IN), matched.recipe.destination)
         assertEquals(listOf("email", "password"), matched.ids)
+    }
+
+    @Test
+    fun `Apple sign in binds the exact request host to the enrolled Apple Account origin`() {
+        val request = root(appleLogin).copy(host = "idmsa.apple.com", scheme = "https")
+        val match = checkNotNull(matchFocusedChromeStudyForm(request))
+        assertEquals("idmsa.apple.com", match.hostname)
+        assertEquals("", match.formName)
+        assertEquals(StudyDestination("https://account.apple.com", StudyFillPurpose.SIGN_IN), match.recipe.destination)
+        assertEquals(listOf("account_name_text_field", "password_text_field"), match.ids)
+        assertEquals(
+            listOf(FieldClassifier.Role.USERNAME, FieldClassifier.Role.PASSWORD_CURRENT),
+            match.recipe.fieldRoles,
+        )
+    }
+
+    @Test
+    fun `Apple sign in rejects other Apple hosts and conflicting host evidence`() {
+        for (host in listOf("account.apple.com", "appleid.apple.com", "idmsa.apple.com.example.invalid")) {
+            val otherHost = appleLogin.copy(host = host, children = appleLogin.children.map { it.copy(host = host) })
+            assertNull(host, matchFocusedChromeStudyForm(root(otherHost)))
+        }
+        val mixedHosts = appleLogin.copy(children = listOf(
+            appleLogin.children.first(),
+            appleLogin.children.last().copy(host = "account.apple.com"),
+        ))
+        assertNull(matchFocusedChromeStudyForm(root(mixedHosts)))
+        assertNull(matchFocusedChromeStudyForm(root(appleLogin).copy(host = "account.apple.com", scheme = "https")))
+        assertNull(matchFocusedChromeStudyForm(root(appleLogin).copy(tag = "iframe")))
+    }
+
+    @Test
+    fun `Apple sign in requires both visible credentials in the observed form`() {
+        val (identifier, currentPassword) = appleLogin.children
+        val rejected = listOf(
+            appleLogin.copy(attributes = emptyList()),
+            appleLogin.copy(attributes = listOf("name" to "other")),
+            appleLogin.copy(children = listOf(identifier)),
+            appleLogin.copy(children = listOf(identifier, currentPassword.copy(visible = false))),
+            appleLogin.copy(children = listOf(identifier, currentPassword.copy(hints = listOf("new-password")))),
+        )
+        rejected.forEach { assertNull(matchFocusedChromeStudyForm(root(it))) }
     }
 
     @Test
@@ -376,6 +459,26 @@ class ChromeStudyAutofillTest {
         tag = "form",
         attributes = listOf("name" to "loginForm"),
         children = listOf(email, password),
+    )
+    private val appleLogin = login.copy(
+        host = "idmsa.apple.com",
+        attributes = listOf("name" to ""),
+        children = listOf(
+            input("account_name_text_field", "username").copy(
+                host = "idmsa.apple.com",
+                attributes = listOf(
+                    "name" to "account_name_text_field", "id" to "account_name_text_field", "type" to "text",
+                ),
+                hints = listOf("username", "webauthn"),
+                focused = true,
+            ),
+            input("password_text_field", "current-password").copy(
+                host = "idmsa.apple.com",
+                attributes = listOf(
+                    "name" to "password_text_field", "id" to "password_text_field", "type" to "password",
+                ),
+            ),
+        ),
     )
     private val protonLogin = login.copy(
         host = "account.proton.me",

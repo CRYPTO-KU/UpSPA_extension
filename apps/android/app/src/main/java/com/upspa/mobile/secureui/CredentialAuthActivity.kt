@@ -40,6 +40,7 @@ import com.upspa.mobile.autofill.StudyFillPurpose
 import com.upspa.mobile.autofill.StudySignInRequest
 import com.upspa.mobile.autofill.authFields
 import com.upspa.mobile.autofill.autofillAuthRequests
+import com.upspa.mobile.autofill.isVerifiedChromeStudyCallerAlias
 import com.upspa.mobile.autofill.studyAutofillContinuations
 import com.upspa.mobile.autofill.verifyStudyForm
 import com.upspa.mobile.autofill.verifyStudyNativeAssociation
@@ -157,18 +158,22 @@ class CredentialAuthActivity : ComponentActivity() {
         return try {
             val token = intent.getStringExtra(EXTRA_REQUEST_TOKEN) ?: return null
             requestToken = token
-            val target = callingActivity ?: return null
+            val caller = callingActivity ?: return null
             val structure = IntentCompat.getParcelableExtra(
                 intent,
                 AutofillManager.EXTRA_ASSIST_STRUCTURE,
                 AssistStructure::class.java,
             ) ?: return null
-            if (structure.activityComponent != target) return null
+            val target = structure.activityComponent ?: return null
             val verified = if (BuildConfig.STUDY_BUILD) {
                 verifyStudyForm(this, structure) ?: return null
             } else {
                 null
             }
+            if (caller != target && !isVerifiedChromeStudyCallerAlias(
+                    packageManager, caller, target, verified?.chromeIdentity,
+                )
+            ) return null
             val result = verified?.classified ?: FieldClassifier.classify(structure)
             val step = when (verified?.destination?.purpose) {
                 StudyFillPurpose.USERNAME_STEP ->

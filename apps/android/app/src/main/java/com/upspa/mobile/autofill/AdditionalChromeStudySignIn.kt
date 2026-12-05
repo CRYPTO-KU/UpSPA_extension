@@ -1,5 +1,7 @@
 package com.upspa.mobile.autofill
 
+internal const val APPLE_ACCOUNT_ORIGIN = "https://account.apple.com"
+
 private data class SignInRecipe(
     val origin: String,
     val formName: String,
@@ -9,6 +11,17 @@ private data class SignInRecipe(
 )
 
 private val signInRecipes = mapOf(
+    // Apple's Developer Account entry opens this same-host Apple Account sign-in form.
+    "idmsa.apple.com" to SignInRecipe(
+        origin = APPLE_ACCOUNT_ORIGIN,
+        formName = "",
+        fields = listOf(
+            ChromeFormField("account_name_text_field", "account_name_text_field", "text", listOf("username", "webauthn")),
+            ChromeFormField("password_text_field", "password_text_field", "password", listOf("current-password")),
+        ),
+        minimumPasswordCapacity = 20,
+        identifierRole = FieldClassifier.Role.USERNAME,
+    ),
     // https://stackoverflow.com/users/login uses a form id and a current-password hint.
     "stackoverflow.com" to SignInRecipe(
         origin = "https://stackoverflow.com",

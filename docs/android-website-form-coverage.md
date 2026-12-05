@@ -25,6 +25,8 @@ GitHub's signup action opens `/login`, where participants choose **Create an
 account**. Direct loads of the signup URL did not consistently render the form.
 Adobe's signup action opens Acrobat on the web. Choose **Create a free account**
 to reach the Adobe Account signup form.
+Apple's sign-in action opens Apple Developer's Account page for the Apple
+Account credential form.
 Account settings actions can lead to sign-in,
 account overview, or security settings before the user reaches a password form.
 The app passes the URL to Chrome. Chrome chooses the destination after normal
@@ -44,7 +46,7 @@ timeout failure from the test environment. A dash marks an unavailable action.
 | Service | Sign-in form | Signup form | Password or account settings | Signed-out HTTP status |
 | --- | --- | --- | --- | --- |
 | Google / Gmail | Identifier, then current password on a fresh step. | Name and birth date can precede the identifier and password. | Establish the account and complete reauthentication first. The settings page uses `myaccount.google.com`. | 200 / 200 / 200 |
-| Apple Account / iCloud | Identifier and password may be in an Apple authentication frame. Verify its origin independently. | Email, new password and confirmation. | Open the Apple Account management page. | 200 / 200 / 200 |
+| Apple Account / iCloud | Apple Developer's Account page opens the paired identifier and current-password form at `idmsa.apple.com`. The record uses `https://account.apple.com`. | Email, new password and confirmation are in an embedded form with different form and field hosts. | Open the Apple Account management page. | 200 / 200 / 200 |
 | Facebook | Match the email or phone and current password on the Desktop site login form at `www.facebook.com`. | Match the email or phone and new password in the four-control Desktop site form. UpSPA enrolls an email address. | Open the security settings entry. | 400 / 400 / 400 |
 | Instagram | Verify username or email and current password. | Identify email, username and new password. Leave full name and any verification controls to the participant. | Review the password change form separately. | 200 / 200 / 404 |
 | Overleaf | Match the account email and current password on `/login`. | Match the email and new password on `/register`. | Open user settings. Exclude the support email form on either page. | 200 / 200 / 200 |
@@ -89,6 +91,14 @@ signup recipe binds its exact requesting host and can generate a password for
 pending enrollment at the configured sign-in origin. The form check honors Android
 Autofill exclusions, rejects explicitly invisible inputs, and checks a reported
 password length limit against the generator's configured maximum.
+
+When Chrome starts from its launcher icon, Android can report the
+`com.google.android.apps.chrome.Main` alias as the protected activity's
+caller and `org.chromium.chrome.browser.ChromeTabbedActivity` as the form
+owner. The Study build accepts this pair only after verifying stock Chrome
+and checking that the installed manifest declares this exact enabled alias.
+The one-use authorization remains bound to the form owner and verified form.
+[Android activity alias](https://developer.android.com/guide/topics/manifest/activity-alias-element)
 
 Android's Autofill structure provides the scheme and host. The provider cannot
 recover the requesting document's port or path from that structure. A form served
@@ -671,9 +681,42 @@ and dropdowns. Chromium serializes the form URL's origin and the individual
 field origins separately. The regular Study provider declined the Apple
 request under its same-host check and offered Autofill on the Overleaf
 control. The no-fill probe also observed Overleaf before and after the Apple
-checks. Apple sign-in still needs a confirmed focus and Autofill callback on
-its own form.
+checks.
 [Chromium form origin serialization](https://chromium.googlesource.com/chromium/src/+/main/components/android_autofill/browser/form_data_android_bridge_impl.cc) · [Chromium field origin serialization](https://chromium.googlesource.com/chromium/src/+/main/components/android_autofill/browser/form_field_data_android_bridge_impl.cc)
+
+Apple Developer's **Account** entry redirected to
+`https://idmsa.apple.com/IDMSWebAuth/signin`. Stock Chrome 158.0.8127.107
+on the disposable Pixel 9 API 36 reported one unnamed HTTPS form with two
+direct, visible text Autofill controls at `idmsa.apple.com`. The two requests
+reported focus on the identifier and password respectively. The recipe
+requires the observed `account_name_text_field` and `password_text_field`
+controls and binds them to the saved `https://account.apple.com` record.
+The Apple signup form and participant enrollment are still pending, so this
+route needs an existing compatible Study record.
+[Apple Developer Account sign-in](https://developer.apple.com/help/account/access/sign-in-to-your-developer-account/)
+
+The Study website card opened the verified request page in Chrome. With
+Chrome started through its normal launcher and a synthetic Study record
+seeded on the disposable emulator, canceling the protected sheet left both
+fields blank. Unlocking filled the seeded identifier and the Rust-derived
+password. The check compared the password through a one-time HMAC and kept
+the tab offline during delivery. It ended at the filled form.
+
+The Study APK assembled. The Debug and Study unit suites each passed 277
+tests. The qualification fixture suite passed 23 tests, and all eight mobile
+security gates passed with their positive and negative controls. Replacing
+the Apple recipe host or accepting any declared Chrome alias target in
+isolated copies caused the corresponding binding tests to fail.
+
+```sh
+./apps/android/gradlew -p apps/android --offline --no-daemon --console=plain \
+  -PupspaStudyFixtureCertSha256="$fixture_cert_sha256" \
+  :app:testDebugUnitTest :app:testStudyUnitTest :app:assembleStudy \
+  :fixtures:testQualificationUnitTest
+python3 tools/security-gates/run_gates.py .
+python3 tools/security-gates/test_positive_fixtures.py
+python3 tools/security-gates/test_negative_fixtures.py
+```
 
 On Chrome 158, the public Apple TV and Apple Music **Sign In** actions
 also opened an `idmsa.apple.com` frame. Neither top-level page exposed a

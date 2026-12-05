@@ -112,6 +112,15 @@ class StudyWebsitesTest {
     }
 
     @Test
+    fun `Apple sign in opens the Apple Developer entry without changing signup or settings`() {
+        val apple = studyWebsites.single { it.id == "apple" }
+        assertEquals("https://developer.apple.com/account", apple.urlFor(SIGN_IN))
+        assertEquals("https://account.apple.com/account", apple.urlFor(SIGN_UP))
+        assertEquals("https://account.apple.com/account/manage", apple.urlFor(PASSWORD_SETTINGS))
+        assertEquals("Sign in with your Apple Account on Apple Developer.", apple.signInInstructions)
+    }
+
+    @Test
     fun `Box sign in opens its qualified paired form`() {
         assertEquals("https://account.box.com/login/popup", studyWebsiteUrl("box", SIGN_IN))
         assertEquals("https://account.box.com/signup/n/personal?tc=annual", studyWebsiteUrl("box", SIGN_UP))

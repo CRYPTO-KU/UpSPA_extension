@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import com.upspa.mobile.autofill.APPLE_ACCOUNT_ORIGIN
 import com.upspa.mobile.autofill.BOX_ORIGIN
 import com.upspa.mobile.autofill.DROPBOX_ORIGIN
 import com.upspa.mobile.autofill.EPIC_GAMES_ORIGIN
@@ -36,6 +37,14 @@ internal data class StudyWebsite(
             else -> null
         }
 
+    val signInInstructions: String?
+        get() = when {
+            signInRequiresDesktop -> "Turn on Desktop site in Chrome, then open sign-in again."
+            id == "apple" -> "Sign in with your Apple Account on Apple Developer."
+            id == "instagram" -> "Turn off Desktop site in Chrome for Instagram sign-in."
+            else -> null
+        }
+
     fun urlFor(action: StudyWebsiteAction): String? {
         if (detectionOnly) return null
         return when (action) {
@@ -61,9 +70,9 @@ internal val studyWebsites = listOf(
     StudyWebsite(
         id = "apple",
         label = "Apple Account / iCloud",
-        loginUrl = "https://account.apple.com/sign-in",
-        signupUrl = "https://account.apple.com/account",
-        passwordSettingsUrl = "https://account.apple.com/account/manage",
+        loginUrl = "https://developer.apple.com/account",
+        signupUrl = "$APPLE_ACCOUNT_ORIGIN/account",
+        passwordSettingsUrl = "$APPLE_ACCOUNT_ORIGIN/account/manage",
     ),
     StudyWebsite(
         id = "facebook",

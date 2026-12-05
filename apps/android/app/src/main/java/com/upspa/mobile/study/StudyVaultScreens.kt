@@ -207,11 +207,7 @@ private fun WebsiteDirectory(
                     Uri.parse(url).host?.let { VaultDescription(it) }
                     when (action) {
                         StudyWebsiteAction.SIGN_UP -> website.signupInstructions?.let { VaultDescription(it) }
-                        StudyWebsiteAction.SIGN_IN -> if (website.signInRequiresDesktop) {
-                            VaultDescription("Turn on Desktop site in Chrome, then open sign-in again.")
-                        } else if (website.id == "instagram") {
-                            VaultDescription("Turn off Desktop site in Chrome for Instagram sign-in.")
-                        }
+                        StudyWebsiteAction.SIGN_IN -> website.signInInstructions?.let { VaultDescription(it) }
                         StudyWebsiteAction.PASSWORD_SETTINGS -> Unit
                     }
                 }
