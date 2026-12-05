@@ -17,6 +17,7 @@ internal const val ACROBAT_READER_PACKAGE = "com.adobe.reader"
 internal const val INSTAGRAM_LITE_PACKAGE = "com.instagram.lite"
 internal const val GMAIL_PACKAGE = "com.google.android.gm"
 internal const val JETPACK_PACKAGE = "com.jetpack.android"
+internal const val BOX_PACKAGE = "com.box.android"
 
 internal enum class StudyAndroidAppStatus(val label: String) {
     PUBLISHER_LISTING("Publisher listing"),
@@ -108,7 +109,12 @@ internal val studyAndroidServices = listOf(
         status = StudyAndroidAppStatus.QUALIFIED_RELEASE,
         websiteActions = listOf(SIGN_UP),
     ),
-    androidService("box", playRelease("Box", "com.box.android")),
+    androidService(
+        "box",
+        playRelease("Box", BOX_PACKAGE),
+        status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
+        websiteActions = chromeAccountActions,
+    ),
     androidService(
         "adobe",
         playRelease("Adobe Acrobat Reader", ACROBAT_READER_PACKAGE),

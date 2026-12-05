@@ -9,6 +9,7 @@ import android.os.Build
 import com.upspa.mobile.BuildConfig
 import com.upspa.mobile.autofill.ADOBE_ORIGIN
 import com.upspa.mobile.autofill.BILETINIAL_ORIGIN
+import com.upspa.mobile.autofill.BOX_ORIGIN
 import com.upspa.mobile.autofill.DR_ORIGIN
 import com.upspa.mobile.autofill.DROPBOX_ORIGIN
 import com.upspa.mobile.autofill.DROPBOX_PACKAGE
@@ -147,6 +148,14 @@ private val pinnedLaunchers = listOf(
         ),
         DROPBOX_VERSION,
         DROPBOX_SIGNER,
+    ),
+    PinnedStudyLauncher(
+        StudyAppCandidate(
+            "Box", BOX_ORIGIN, BOX_PACKAGE,
+            "$BOX_PACKAGE.auth.AuthenticationActivity", launchOnly = true,
+        ),
+        7070687L,
+        "5e6e4b828299ca01d7a492211fcc88fa68050baaa25a50ea69596fd2a3e6b366",
     ),
     PinnedStudyLauncher(
         StudyAppCandidate(

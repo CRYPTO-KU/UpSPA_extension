@@ -32,7 +32,7 @@ class StudyAndroidAppsTest {
         assertEquals(
             setOf(
                 "google", "zoom", "steam", "epicgames", "spotify", "instagram", "quora",
-                "n11", "dr", "biletinial", "wordpress", "adobe",
+                "n11", "dr", "biletinial", "wordpress", "adobe", "box",
             ),
             studyAndroidServices.filter { it.status == StudyAndroidAppStatus.VERIFIED_LAUNCHER }.map { it.id }.toSet(),
         )
@@ -56,6 +56,7 @@ class StudyAndroidAppsTest {
                 "dr" to "https://www.dr.com.tr/uyeol",
                 "epicgames" to "https://www.epicgames.com/id/login",
                 "dropbox" to "https://www.dropbox.com/register",
+                "box" to "https://account.box.com/signup/n/personal?tc=annual",
                 "adobe" to "https://acrobat.adobe.com/",
             ),
             offered.associate { it.id to studyWebsiteUrl(it.id, StudyWebsiteAction.SIGN_UP) },
@@ -91,6 +92,7 @@ class StudyAndroidAppsTest {
                 "n11" to "https://www.n11.com/giris-yap",
                 "biletinial" to "https://biletinial.com/tr-tr/WebLogin",
                 "dr" to "https://www.dr.com.tr/login",
+                "box" to "https://account.box.com/login/popup",
                 "quora" to "https://www.quora.com/login",
                 "steam" to "https://store.steampowered.com/login/",
             ),

@@ -13,7 +13,7 @@ and the live pilot in `docs/USER_STUDY.md`.
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
 | Study websites | The coverage count is 30 of 54 signup and sign-in flows across 20 websites. Overleaf, Biletinial, D&R, Stack Overflow, LinkedIn, Instagram, Facebook, GitHub, n11, and Box have recipes for both flows. Facebook uses Chrome's Desktop site mode for both forms. LinkedIn and Instagram signup also use it. Apple Account, Steam, Reddit, and Quora have sign-in recipes. Apple Account sign-in was verified with a seeded Study record. eBay, Netflix, Adobe, Epic Games, Dropbox, and Amazon have signup recipes. Amazon, Proton, Adobe, Asana, Dropbox, eBay, Epic Games, Google Account, Netflix, Spotify, WordPress.com, and Zoom have identifier Autofill on the first sign-in step. See device results for each form and route. [Website form coverage and verification](android-website-form-coverage.md) |
-| Official Android apps | 7 of 24 app integrations have verified password Autofill. Proton Mail has native signup and sign-in recipes. Dropbox has a native signup recipe. Facebook, LinkedIn, and Reddit have native password sign-in recipes. GitHub Mobile sign-in and Epic Games Store signup use Chrome Autofill. The Study vault can open 20 verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
+| Official Android apps | 7 of 24 app integrations have verified password Autofill. Proton Mail has native signup and sign-in recipes. Dropbox has a native signup recipe. Facebook, LinkedIn, and Reddit have native password sign-in recipes. GitHub Mobile sign-in and Epic Games Store signup use Chrome Autofill. The Study vault can open 21 verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
 [Study facilitator guide](android-study-facilitator.md) · [Overleaf supported browsers](https://docs.overleaf.com/troubleshooting-and-support/supported-browsers)
@@ -129,8 +129,8 @@ checks still need an available release from an Apple-linked store.
 | Password Autofill in a Chrome tab opened by an approved app | GitHub Mobile 1.287.0 (958) for GitHub.com sign-in and Epic Games Store 1.7.6 (50115) for Epic Games signup. See [GitHub Mobile](#github-mobile-play-release) and [Epic Games Store](#epic-games-store-browser-handoff). |
 | First-step identifier Autofill in a Chrome tab opened by an approved app | Epic Games Store 1.7.6 (50115), WordPress 28.0 (280030284), and Jetpack 28.1 (281030402). See [Epic Games Store](#epic-games-store-browser-handoff), [WordPress](#wordpress-play-release), and [Jetpack](#jetpack-direct-release). |
 | First-step native identifier Autofill on the approved release | Dropbox 501.2.2 (50120200), Spotify 9.2.4.2659 (148916405), and Zoom Workplace 7.2.5.45052 (6702050). Their sign-in password steps still need qualification. |
-| Verified launcher on an approved release | Gmail 2025.03.02.732962214.Release (65012164), Steam Mobile 3.10.11 (10928360), Instagram 457.0.0.55.73 (386314341), Instagram Lite 540.0.0.10.104 (1123078070), Adobe Acrobat Reader 25.12.1.42780 (1931242780), Quora 3.2.47 (30295), n11 19.11.2 (363), D&R 4.4.2 (4420), and Biletinial 3.2.2 (534). |
-| Publisher listings | The other 6 services link to their publisher distributions. |
+| Verified launcher on an approved release | Gmail 2025.03.02.732962214.Release (65012164), Steam Mobile 3.10.11 (10928360), Instagram 457.0.0.55.73 (386314341), Instagram Lite 540.0.0.10.104 (1123078070), Adobe Acrobat Reader 25.12.1.42780 (1931242780), Box 7.7.687 (7070687), Quora 3.2.47 (30295), n11 19.11.2 (363), D&R 4.4.2 (4420), and Biletinial 3.2.2 (534). |
+| Publisher listings | The other 5 services link to their publisher distributions. |
 | Detection only | Turkey e-Devlet. |
 
 The verified Facebook and LinkedIn app cards open their qualified signup forms
@@ -167,8 +167,9 @@ an isolated copy failed the directory routing regression.
 
 The launcher checks the exact installed package, version, current publisher
 certificate, and enabled exported component before opening and sends no account
-data. The APKs came from first-party downloads or Google Play and were checked
-with the Android SDK. Epic Games Store uses `com.epicgames.portal`, which is a
+data. The Android SDK verified the app-signing identity for each tested release.
+The verification notes record the distribution source. Epic Games Store uses
+`com.epicgames.portal`, which is a
 separate distribution from the Epic Games Play package.
 [Zoom installers](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0060407) · [Steam Mobile](https://store.steampowered.com/mobile/?show=steamapp) · [Epic Games Store on Android](https://store.epicgames.com/mobile/android)
 
@@ -213,7 +214,8 @@ sign-in.
 | --- | --- |
 | Instagram and Quora | Identify the exact password surface. Instagram’s generic activity is shared across account experiences. Quora opens an embedded WebView. |
 | Zoom, Dropbox, Spotify, WordPress and Jetpack | Capture the later password screen and verify that it belongs to the account selected on the identifier screen. Zoom, Dropbox, and Spotify support the native identifier step. WordPress and Jetpack support the WordPress.com identifier step in their Chrome Custom Tabs. |
-| Box, Amazon Shopping and eBay | Verify each Play release on a compatible device and inspect its blank sign-in flow. |
+| Box | The signed release opens an embedded WebView. Verify the destination and the later password step before enabling app Autofill. |
+| Amazon Shopping and eBay | Verify each Play release on a compatible device and inspect its blank sign-in flow. |
 
 The statements for D&R, Steam, Netflix and Asana gave their official packages
 link-handling permission only. GitHub Mobile uses its separately verified Chrome
@@ -360,12 +362,35 @@ Google Play stopped the attempted installation on the Pixel 9 emulator at
 the storage prompt. A later attempt with about 510 MB free on the 6 GiB data
 partition reached the same prompt and stopped before cleanup. A separate
 disposable Pixel 9 emulator had about 5 GB available and reached the Google
-Play sign-in prompt. The installed signer, release, and blank sign-in
-structure still need qualification. Box documents Chrome Custom Tabs as
-an option that Box Support enables for organizations with enterprise SSO.
-Consumer email-and-password sign-in still needs a device check to identify
-the owning activity and the origin it reports.
+Play sign-in prompt. The device check then used a
+Box 7.7.687 (7070687) archive retrieved via APKPure Lite. Android SDK signature
+verification matched the base APK and all three installed splits to the single
+publisher certificate in Box's direct statement. Android resolved the
+enabled, exported `com.box.android.auth.AuthenticationActivity` launcher.
 [Box Play listing](https://play.google.com/store/apps/details?id=com.box.android) · [Box association](https://account.box.com/.well-known/assetlinks.json) · [Box enterprise SSO guidance](https://support.box.com/hc/en-us/articles/360043694534-Safari-View-Controller-and-Chrome-Custom-Tabs-Support)
+
+On the disposable Pixel 9 API 36 emulator, **Log in** opened
+`com.box.android.activities.login.CustomOAuthActivity`. Android Autofill
+reported an embedded WebView at `https://account.box.com` with one visible
+`login-email` input and hidden `_pw_sql` and `dummy-password` helpers. The
+fields carried no independent host or scheme. The check stopped at the blank
+identifier screen. Box documents Custom Tabs separately for organizations
+whose enterprise SSO configuration has that option enabled.
+[Box enterprise SSO guidance](https://support.box.com/hc/en-us/articles/360043694534-Safari-View-Controller-and-Chrome-Custom-Tabs-Support)
+
+In the Study vault, **Add an account → Find installed apps → Box** opens the
+verified Box release. Its **Open signup in Chrome** and **Open sign-in in
+Chrome** actions use the qualified Box web forms at the same enrolled origin.
+Credential delivery in the app's WebView remains pending destination and
+password-step verification. [Box website coverage](android-website-form-coverage.md#form-requirements-by-service)
+
+On the emulator, device instrumentation exercised the regular Study build's
+discovery and launcher. It found the pinned Box release, opened Box's
+`StartScreenActivity`, and verified the exact Chrome intents for both website
+actions. The two app JVM suites passed 283 tests each and the qualification
+suite passed 24. The Study APK built and all eight mobile security gates passed
+with their fixture controls. Replacing the Box signer in an isolated source
+copy failed the launcher regression.
 
 ### Acrobat Reader direct release
 
