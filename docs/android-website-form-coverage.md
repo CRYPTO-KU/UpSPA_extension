@@ -68,7 +68,7 @@ timeout failure from the test environment. A dash marks an unavailable action.
 | Quora | Identify the login form on the shared entry page. | Identify the signup form separately, even if the URL matches the login entry. | Open account settings. | 403 / 403 / 403 |
 | Steam | Verify the account-name and current-password form. Leave QR and Steam Guard alone. | Verify the email verification stage and later account-name and password stage independently. | Open Steam account settings. | 200 / 200 / 200 |
 | Epic Games | Fill the saved email at `/id/login`. Qualify the later password step separately. | Leave birth date and display name to the participant. Check the actual credential fields after these screens. | Open Epic's password settings. | 403 / 403 / 403 |
-| Asana | Verify the identifier step and any later current-password field. | Review the email-first signup on `asana.com` separately from `app.asana.com`. | Open profile settings. | 200 / 200 / 200 |
+| Asana | Fill the saved email in `loginEmailForm`. Verify the later current-password field separately. | Review the email-first signup on `asana.com` separately from `app.asana.com`. | Open profile settings. | 200 / 200 / 200 |
 
 ## Chrome Autofill policy for this study
 
@@ -488,6 +488,21 @@ Chrome 158.0.8127.107 on the Pixel 9 API 36 emulator showed the same editable
 fields. Qualifying either sign-in requires observing the password screen reached
 by a disposable account and verifying how it retains the selected identifier.
 [Spotify account sign-in](https://accounts.spotify.com/login) · [Asana sign-in](https://app.asana.com/-/login)
+
+On the same emulator Android Autofill reported one field in Asana's
+`loginEmailForm`. The form and focused `lui_0` input both reported HTTPS and
+`app.asana.com`. The recipe fills only a saved email for
+`https://app.asana.com` and issues no password continuation. Asana signup and
+the later password request still need qualification.
+
+A disposable Study profile filled the exact saved synthetic email on the real
+Asana page in Chrome 158. A separate cancellation left the field blank. The
+test stopped before **Continue**. The Overleaf sign-in control passed before
+and after the Asana check. Both Android app variants passed 247 JVM tests and
+the qualification suite passed 20. The confirmed Study APK was installed on
+the Pixel 9 using incremental installation. All eight security gates and
+their controls passed. Changing the Asana hostname in an isolated source copy
+failed the form-recipe regression.
 
 On the Pixel 9 API 36 emulator, stock Chrome 158 redirected Proton's documented
 `/signin` entry to `/login`. The blank `loginForm` exposed one editable

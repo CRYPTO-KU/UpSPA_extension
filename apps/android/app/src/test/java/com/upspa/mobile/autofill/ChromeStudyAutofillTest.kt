@@ -180,6 +180,31 @@ class ChromeStudyAutofillTest {
     }
 
     @Test
+    fun `Asana login email form authorizes only the focused email field`() {
+        val host = "app.asana.com"
+        val field = input("lui_0", "username").copy(
+            host = host,
+            focused = true,
+            attributes = listOf("name" to "e", "id" to "lui_0", "type" to "email"),
+        )
+        val form = login.copy(host = host, attributes = listOf("name" to "loginEmailForm"), children = listOf(field))
+        val match = checkNotNull(matchFocusedChromeStudyForm(root(form)))
+        assertEquals(StudyDestination("https://app.asana.com", StudyFillPurpose.IDENTIFIER_ONLY), match.recipe.destination)
+        assertEquals(listOf(FieldClassifier.Role.EMAIL), match.recipe.fieldRoles)
+        assertEquals(listOf("lui_0"), match.ids)
+        assertNull(match.stagedIdentifierId)
+
+        val signupHost = "asana.com"
+        val wrongHost = form.copy(host = signupHost, children = listOf(field.copy(host = signupHost)))
+        val otherForm = form.copy(attributes = listOf("name" to "loginPasswordForm"))
+        val wrongField = field.copy(attributes = field.attributes.map { if (it.first == "id") "id" to "lui_1" else it })
+        val withPassword = form.copy(children = listOf(field, password.copy(host = host)))
+        listOf(wrongHost, otherForm, form.copy(children = listOf(wrongField)), withPassword).forEach {
+            assertNull(matchFocusedChromeStudyForm(root(it)))
+        }
+    }
+
+    @Test
     fun `eBay identifier requires the enrolled host and invisible password`() {
         val fields = listOf(
             ChromeFormField("userid", "userid", "text", listOf("username", "webauthn"), maxLength = 64),

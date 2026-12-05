@@ -12,7 +12,7 @@ and the live pilot in `docs/USER_STUDY.md`.
 | --- | --- |
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
-| Study websites | 25 of 54 signup and sign-in flows are implemented across 16 websites. Overleaf, Biletinial, D&R, Stack Overflow, LinkedIn, Instagram, Facebook, GitHub, and n11 have recipes for both flows. Facebook uses Chrome's Desktop site mode for both forms. LinkedIn and Instagram signup also use it. Steam, Reddit, and Quora have sign-in recipes. eBay, Netflix, Box, and Adobe have signup recipes. Proton, Box, Adobe, eBay, Epic Games, and WordPress.com have identifier Autofill on the first sign-in step. See device results for each form and route. [Website form coverage and verification](android-website-form-coverage.md) |
+| Study websites | 25 of 54 signup and sign-in flows are implemented across 16 websites. Overleaf, Biletinial, D&R, Stack Overflow, LinkedIn, Instagram, Facebook, GitHub, and n11 have recipes for both flows. Facebook uses Chrome's Desktop site mode for both forms. LinkedIn and Instagram signup also use it. Steam, Reddit, and Quora have sign-in recipes. eBay, Netflix, Box, and Adobe have signup recipes. Proton, Box, Adobe, Asana, eBay, Epic Games, and WordPress.com have identifier Autofill on the first sign-in step. See device results for each form and route. [Website form coverage and verification](android-website-form-coverage.md) |
 | Official Android apps | 5 of 24 app integrations have verified password Autofill. Proton Mail has native signup and sign-in recipes. Facebook, LinkedIn, and Reddit have native password sign-in recipes. GitHub Mobile uses Chrome Autofill for its GitHub.com sign-in. The Study vault can open sixteen verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
@@ -80,7 +80,9 @@ preflight and convey no Autofill eligibility.
 - **eBay** uses an approved signup host for the exact personal-account form. Its
   pending records use the sign-in origin. The later sign-in password step and
   account settings need qualification.
-- For **Asana**, qualify each distinct login, signup and account-settings origin.
+- **Asana** fills the initial email field at `app.asana.com`. The sign-in
+  password step and the separate signup and account-settings routes still need
+  qualification.
 - Qualify each **Adobe** product independently. Adobe Account Access provides
   passwordless approval. [Adobe Account Access](https://helpx.adobe.com/account/individual/sign-in-and-security/sign-in-methods/set-up-passwordless-sign-in-with-adobe-account-access-app.html)
 
