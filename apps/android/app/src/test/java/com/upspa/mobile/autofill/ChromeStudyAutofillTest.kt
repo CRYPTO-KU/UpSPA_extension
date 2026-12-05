@@ -205,6 +205,30 @@ class ChromeStudyAutofillTest {
     }
 
     @Test
+    fun `Spotify uses the same enrolled origin in Chrome and the Android app`() {
+        val host = "accounts.spotify.com"
+        val username = input("username", "username").copy(
+            host = host,
+            focused = true,
+            attributes = listOf("name" to "username", "id" to "username", "type" to "text"),
+        )
+        val form = login.copy(host = host, attributes = listOf("name" to ""), children = listOf(username))
+        val match = checkNotNull(matchFocusedChromeStudyForm(root(form)))
+        assertEquals(StudyDestination(SPOTIFY_ORIGIN, StudyFillPurpose.IDENTIFIER_ONLY), match.recipe.destination)
+        assertEquals(listOf(FieldClassifier.Role.USERNAME), match.recipe.fieldRoles)
+        assertEquals(listOf("username"), match.ids)
+        assertNull(match.stagedIdentifierId)
+
+        val signupHost = "www.spotify.com"
+        val wrongHost = form.copy(host = signupHost, children = listOf(username.copy(host = signupHost)))
+        val named = form.copy(attributes = listOf("name" to "signin"))
+        val withPassword = form.copy(children = listOf(username, password.copy(host = host)))
+        listOf(wrongHost, named, withPassword).forEach { candidate ->
+            assertNull(matchFocusedChromeStudyForm(root(candidate)))
+        }
+    }
+
+    @Test
     fun `eBay identifier requires the enrolled host and invisible password`() {
         val fields = listOf(
             ChromeFormField("userid", "userid", "text", listOf("username", "webauthn"), maxLength = 64),

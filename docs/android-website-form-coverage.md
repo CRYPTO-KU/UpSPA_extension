@@ -57,7 +57,7 @@ timeout failure from the test environment. A dash marks an unavailable action.
 | Dropbox | Verify the email-first flow and the separate current-password screen. | Verify email and the actual new-password step. | Open account security settings. | 200 / 200 / 200 |
 | Box | Fill the saved identifier at `account.box.com`. Verify the later password step separately. | Review the account type and plan before proceeding. Leave name, CAPTCHA and consent alone. | Open the Box account page. | 200 / 200 / 200 |
 | Adobe | Fill the saved email on `EmailForm`. Verify the later password step separately. | Match the qualified signup form reached through Acrobat. | Review `account.adobe.com` independently of the authentication origin. | 200 / 200 / 200 |
-| Spotify | Verify the email or username step and later current password. | Verify the signup stages on `www.spotify.com` separately from the login origin. | Qualify the account password form separately. | 200 / 200 / 200 |
+| Spotify | Fill the saved email or username at `accounts.spotify.com`. Verify the later current-password field separately. | Verify the signup stages on `www.spotify.com` separately from the login origin. | Qualify the account password form separately. | 200 / 200 / 200 |
 | Netflix | Qualify the password step separately from the initial identifier and code flow. | Use the observed email and new-password form after the plan and account setup screens. Leave subscriptions, verification, and payment to the participant. | Open the password settings route. | 200 / 200 / 200 |
 | Amazon | Verify the identifier and password from separate steps when shown. | Verify signup on the registry's configured account route. | Open the account security entry. Leave all purchasing actions to the participant. | 200 / 200 / 404 |
 | eBay | Fill the saved identifier on `signin.ebay.com`. Qualify the later password step separately. | Match email and new password on the separate signup origin. | Open the account settings origin separately. | 403 / 403 / 403 |
@@ -142,6 +142,11 @@ on the exact HTTPS host while leaving the helper outside its password stage
 and discarding field values. The `Passwd` selector comes from the study
 registry and still needs a live Android capture after the account is selected.
 [Google sign-in guidance](https://support.google.com/accounts/answer/76194?hl=en) · [Qualification build and reporting](android-browser-study-parity.md#overleaf-metadata-preflight)
+
+On the Pixel 9's temporary secondary display, Chrome 158 showed the blank
+and focused Google identifier. The metadata probe received no Google form
+callback during that check. The Overleaf controls produced callbacks before
+and after it. Google's Android form evidence still needs to be captured.
 
 n11's `/giris-yap` groups `email` and `password` into one unnamed Chrome
 form. The first request fills the email while the password is hidden. The site
@@ -498,6 +503,21 @@ Chrome 158.0.8127.107 on the Pixel 9 API 36 emulator showed the same editable
 fields. Qualifying either sign-in requires observing the password screen reached
 by a disposable account and verifying how it retains the selected identifier.
 [Spotify account sign-in](https://accounts.spotify.com/login) · [Asana sign-in](https://app.asana.com/-/login)
+
+On the Pixel 9 API 36 emulator, Android Autofill reported Spotify's unnamed
+HTTPS form at `accounts.spotify.com` with one focused text field. Chrome
+reported `username` as its ID, name, and hint. The recipe fills a saved
+identifier for the same enrolled origin used by the official Spotify app and
+issues no password continuation. A disposable Study build showed the locked
+Autofill offer on Spotify's blank sign-in form in Chrome 158.0.8127.107. The
+Overleaf offer appeared before and after the Spotify check. The test used a
+temporary secondary display, left the primary notification prompt pending, and
+restored the regular Study provider afterward. Live identifier delivery and
+the password step still need verification. The regular Study APK built
+successfully, but the emulator rejected its update for insufficient storage.
+Each Android app variant passed 249 JVM tests and the qualification suite
+passed 22. All eight mobile security gates and their controls passed. Changing
+the Spotify hostname in an isolated copy failed the form-recipe regression.
 
 On the same emulator Android Autofill reported one field in Asana's
 `loginEmailForm`. The form and focused `lui_0` input both reported HTTPS and

@@ -32,6 +32,11 @@ private val identifierForms = mapOf(
         "loginEmailForm",
         listOf(ChromeFormField("lui_0", "e", "email", listOf("username")) to Role.EMAIL),
     ),
+    "accounts.spotify.com" to IdentifierForm(
+        SPOTIFY_ORIGIN,
+        "",
+        listOf(ChromeFormField("username", "username", "text", listOf("username")) to Role.USERNAME),
+    ),
     "signin.ebay.com" to IdentifierForm(
         EBAY_ORIGIN,
         "signin-form",
