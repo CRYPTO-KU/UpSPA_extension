@@ -309,8 +309,9 @@ The statement names signer
 `5e6e4b828299ca01d7a492211fcc88fa68050baaa25a50ea69596fd2a3e6b366`.
 Google Play stopped the attempted installation on the Pixel 9 emulator at
 the storage prompt. A later attempt with about 510 MB free on the 6 GiB data
-partition reached the same prompt and stopped before cleanup. The installed
-signer, release, and blank sign-in
+partition reached the same prompt and stopped before cleanup. A separate
+disposable Pixel 9 emulator had about 5 GB available and reached the Google
+Play sign-in prompt. The installed signer, release, and blank sign-in
 structure still need qualification. Box documents Chrome Custom Tabs
 for mobile sign-in, so the runtime check must establish which activity
 actually owns the password fields and which origin it reports.
