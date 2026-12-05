@@ -9,6 +9,7 @@ import android.os.Build
 import com.upspa.mobile.BuildConfig
 import com.upspa.mobile.autofill.BILETINIAL_ORIGIN
 import com.upspa.mobile.autofill.DR_ORIGIN
+import com.upspa.mobile.autofill.EPIC_GAMES_ORIGIN
 import com.upspa.mobile.autofill.FACEBOOK_ORIGIN
 import com.upspa.mobile.autofill.FACEBOOK_PACKAGE
 import com.upspa.mobile.autofill.FACEBOOK_SIGNER
@@ -91,8 +92,8 @@ private val pinnedLaunchers = listOf(
     ),
     PinnedStudyLauncher(
         StudyAppCandidate(
-            "Epic Games Store", "https://www.epicgames.com", "com.epicgames.portal",
-            "com.epicgames.portal.ui.MainActivity", launchOnly = true,
+            "Epic Games Store", EPIC_GAMES_ORIGIN, EPIC_GAMES_STORE_PACKAGE,
+            "$EPIC_GAMES_STORE_PACKAGE.ui.MainActivity", launchOnly = true,
         ),
         50115L,
         "67699a6b3d315dee51536a67b4f1c6e7e2175f984b096bc2976e512d22940871",

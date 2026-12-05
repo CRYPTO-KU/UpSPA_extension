@@ -44,15 +44,16 @@ class StudyAndroidAppsTest {
         val offered = studyAndroidServices.filter { StudyWebsiteAction.SIGN_UP in it.websiteActions }
         assertEquals(
             mapOf(
-                "com.facebook.katana" to "https://www.facebook.com/r.php",
-                "com.linkedin.android" to "https://www.linkedin.com/signup",
-                "com.github.android" to "https://github.com/login",
-                "com.instagram.android" to "https://www.instagram.com/accounts/emailsignup/",
-                "com.dmall.mfandroid" to "https://www.n11.com/uye-ol",
-                "com.DijitalSahne.Biletinial" to "https://biletinial.com/tr-tr/WebLogin/Register?lang=tr",
-                "tr.com.dr.android" to "https://www.dr.com.tr/uyeol",
+                "facebook" to "https://www.facebook.com/r.php",
+                "linkedin" to "https://www.linkedin.com/signup",
+                "github" to "https://github.com/login",
+                "instagram" to "https://www.instagram.com/accounts/emailsignup/",
+                "n11" to "https://www.n11.com/uye-ol",
+                "biletinial" to "https://biletinial.com/tr-tr/WebLogin/Register?lang=tr",
+                "dr" to "https://www.dr.com.tr/uyeol",
+                "epicgames" to "https://www.epicgames.com/id/login",
             ),
-            offered.associate { it.releases.single().id to studyWebsiteUrl(it.id, StudyWebsiteAction.SIGN_UP) },
+            offered.associate { it.id to studyWebsiteUrl(it.id, StudyWebsiteAction.SIGN_UP) },
         )
         val websites = studyWebsites.filter { site -> offered.any { it.id == site.id } }
         assertEquals(
@@ -60,9 +61,20 @@ class StudyAndroidAppsTest {
             websites.filter { it.signupRequiresDesktop }.map { it.id }.toSet(),
         )
         assertEquals(
-            setOf("facebook", "github", "instagram", "linkedin"),
+            setOf("epicgames", "facebook", "github", "instagram", "linkedin"),
             websites.filter { !it.signupInstructions.isNullOrBlank() }.map { it.id }.toSet(),
         )
+    }
+
+    @Test
+    fun `Epic Games Store opens the qualified browser signup from its installed package`() {
+        val epicGames = checkNotNull(studyAndroidServiceForInstalledPackage("com.epicgames.portal"))
+        assertEquals("epicgames", epicGames.id)
+        assertEquals(StudyAndroidAppStatus.VERIFIED_LAUNCHER, epicGames.status)
+        assertEquals(listOf(StudyWebsiteAction.SIGN_UP), epicGames.websiteActions)
+        assertEquals(epicGames, studyAndroidServiceForInstalledPackage("com.epicgames.ega"))
+        assertNull(studyAndroidServiceForInstalledPackage("epic-games-store"))
+        assertNull(studyAndroidServiceForInstalledPackage("com.epicgames.portal.example"))
     }
 
     @Test

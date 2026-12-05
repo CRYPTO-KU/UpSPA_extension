@@ -11,6 +11,8 @@ import com.upspa.mobile.autofill.STUDY_CHROME_PACKAGE
 import com.upspa.mobile.study.StudyWebsiteAction.SIGN_IN
 import com.upspa.mobile.study.StudyWebsiteAction.SIGN_UP
 
+internal const val EPIC_GAMES_STORE_PACKAGE = "com.epicgames.portal"
+
 internal enum class StudyAndroidAppStatus(val label: String) {
     PUBLISHER_LISTING("Publisher listing"),
     QUALIFIED_RELEASE("Autofill on qualified release"),
@@ -21,6 +23,7 @@ internal enum class StudyAndroidAppStatus(val label: String) {
 
 internal data class StudyAndroidAppRelease(
     val id: String,
+    val packageName: String,
     val label: String,
     val publisherUrl: String,
     val publisherLabel: String,
@@ -86,6 +89,7 @@ internal val studyAndroidServices = listOf(
         playRelease("Zoom Workplace", "us.zoom.videomeetings"),
         StudyAndroidAppRelease(
             id = "zoom-direct",
+            packageName = "us.zoom.videomeetings",
             label = "Zoom Workplace",
             publisherUrl = "https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0060407",
             publisherLabel = "Zoom website",
@@ -140,6 +144,7 @@ internal val studyAndroidServices = listOf(
         playRelease("Steam", "com.valvesoftware.android.steam.community"),
         StudyAndroidAppRelease(
             id = "steam-direct",
+            packageName = "com.valvesoftware.android.steam.community",
             label = "Steam Mobile",
             publisherUrl = "https://store.steampowered.com/mobile/?show=steamapp",
             publisherLabel = "Steam website",
@@ -152,14 +157,20 @@ internal val studyAndroidServices = listOf(
         playRelease("Epic Games", "com.epicgames.ega"),
         StudyAndroidAppRelease(
             id = "epic-games-store",
+            packageName = EPIC_GAMES_STORE_PACKAGE,
             label = "Epic Games Store",
             publisherUrl = "https://store.epicgames.com/mobile/android",
             publisherLabel = "Epic Games website",
         ),
         status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
+        websiteActions = listOf(SIGN_UP),
     ),
     androidService("asana", playRelease("Asana", "com.asana.app")),
 )
+
+/** Navigation lookup for a package that StudyAppDiscovery has already verified. */
+internal fun studyAndroidServiceForInstalledPackage(packageName: String): StudyAndroidService? =
+    studyAndroidServices.singleOrNull { service -> service.releases.any { it.packageName == packageName } }
 
 private fun androidService(
     id: String,
@@ -176,6 +187,7 @@ private fun androidService(
 
 private fun playRelease(label: String, packageName: String): StudyAndroidAppRelease = StudyAndroidAppRelease(
     id = packageName,
+    packageName = packageName,
     label = label,
     publisherUrl = "https://play.google.com/store/apps/details?id=$packageName",
     publisherLabel = "Google Play",

@@ -13,7 +13,7 @@ and the live pilot in `docs/USER_STUDY.md`.
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
 | Study websites | The coverage count is 26 of 54 signup and sign-in flows across 17 websites. Overleaf, Biletinial, D&R, Stack Overflow, LinkedIn, Instagram, Facebook, GitHub, and n11 have recipes for both flows. Facebook uses Chrome's Desktop site mode for both forms. LinkedIn and Instagram signup also use it. Steam, Reddit, and Quora have sign-in recipes. eBay, Netflix, Box, Adobe, and Epic Games have signup recipes. Proton, Box, Adobe, Asana, eBay, Epic Games, Spotify, and WordPress.com have identifier Autofill on the first sign-in step. Zoom's identifier recipe matches the Android metadata and still needs a live Study offer. See device results for each form and route. [Website form coverage and verification](android-website-form-coverage.md) |
-| Official Android apps | 5 of 24 app integrations have verified password Autofill. Proton Mail has native signup and sign-in recipes. Facebook, LinkedIn, and Reddit have native password sign-in recipes. GitHub Mobile uses Chrome Autofill for its GitHub.com sign-in. The Study vault can open sixteen verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
+| Official Android apps | 6 of 24 app integrations have verified password Autofill. Proton Mail has native signup and sign-in recipes. Facebook, LinkedIn, and Reddit have native password sign-in recipes. GitHub Mobile sign-in and Epic Games Store signup use Chrome Autofill. The Study vault can open sixteen verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
 [Study facilitator guide](android-study-facilitator.md) · [Overleaf supported browsers](https://docs.overleaf.com/troubleshooting-and-support/supported-browsers)
@@ -119,7 +119,7 @@ published link handling only.
 | Capability | Services |
 | --- | --- |
 | Native Autofill on the approved release | Proton Mail 7.12.4 (19338) for signup and sign-in, Reddit 2026.48.1 (2648030) for sign-in, LinkedIn 4.1.1280 (218800) for sign-in, and Facebook 589.0.0.103.55 (707827228) for sign-in. See the [Proton Mail](#proton-mail-in-the-study-app), [Reddit](#reddit-play-release), [LinkedIn](#linkedin-play-release), and [Facebook](#facebook-play-release) verification notes. |
-| Full sign-in Autofill in a Chrome tab opened by an approved app | GitHub Mobile 1.287.0 (958) for GitHub.com sign-in. See [GitHub Mobile](#github-mobile-play-release). |
+| Password Autofill in a Chrome tab opened by an approved app | GitHub Mobile 1.287.0 (958) for GitHub.com sign-in and Epic Games Store 1.7.6 (50115) for Epic Games signup. See [GitHub Mobile](#github-mobile-play-release) and [Epic Games Store](#epic-games-store-browser-handoff). |
 | First-step identifier Autofill in a Chrome tab opened by an approved app | Epic Games Store 1.7.6 (50115) and WordPress 28.0 (280030284). See [Epic Games Store](#epic-games-store-browser-handoff) and [WordPress](#wordpress-play-release). |
 | First-step native identifier Autofill on the approved release | Spotify 9.2.4.2659 (148916405) and Zoom Workplace 7.2.5.45052 (6702050). The password step in each app still needs qualification. |
 | Verified launcher on an approved release | Steam Mobile 3.10.11 (10928360), Instagram 457.0.0.55.73 (386314341), Dropbox 501.2.2 (50120200), Quora 3.2.47 (30295), n11 19.11.2 (363), D&R 4.4.2 (4420), and Biletinial 3.2.2 (534). |
@@ -238,6 +238,27 @@ first-step Custom Tab. In a disposable Study profile, the official app's tab
 received the exact synthetic email and the password stayed blank. The later
 password request still needs verification against the selected account.
 [Epic Android sign-in guidance](https://www.epicgames.com/help/c-32735058/c-34235392/how-do-i-troubleshoot-android-login-issues-a23245414) · [Epic account sign-in](https://www.epicgames.com/help/c-45487929/c-40721840/a26578797)
+
+The same signed release reached **Continue with email** during signup in its
+Chrome Custom Tab. The emulator test allowed the public client configuration
+read for the client ID and callback from the app's own launch request. It
+blocked outbound submissions. After protected unlock, the test selected a
+prepared pending signup from the disposable profile. Chrome received the exact
+Rust-derived password and synthetic email while the profile and consent fields
+stayed unchanged. The test closed the tab before submitting and verified that
+the local pending record remained tied to `https://www.epicgames.com`.
+
+The verified Epic Games Store card in the Study vault offers **Open signup in
+Chrome**. The installed package `com.epicgames.portal` resolves to the same
+directory service as the separate publisher listings. The Pixel 9 API 36 test
+selected the verified card, saw its signup instructions, and opened
+`https://www.epicgames.com/id/login` in Chrome 158. The signup sequence reached
+from this URL has a verified password fill. [Epic Games website form coverage](android-website-form-coverage.md#form-requirements-by-service)
+
+The app card checkpoint passed 255 tests in each app JVM variant and 23 fixture
+qualification tests. The standard Study APK built and all eight security gates
+passed with their controls. Substituting the publisher entry ID for the installed
+package in an isolated copy failed the app-card regression.
 
 ### Steam Mobile sign-in preflight
 

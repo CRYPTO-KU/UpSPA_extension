@@ -321,9 +321,7 @@ private fun InstalledApps(
                 VaultDescription("Saving an existing password is disabled in this study build.")
             }
         } else {
-            val installedService = directory.singleOrNull { entry ->
-                entry.releases.any { it.id == installed.launcherPackage }
-            }
+            val installedService = studyAndroidServiceForInstalledPackage(installed.launcherPackage)
             when {
                 installedService?.status == StudyAndroidAppStatus.CHROME_SIGN_IN ->
                     VaultDescription("Use UpSPA when this app opens its sign-in page in Chrome.")
