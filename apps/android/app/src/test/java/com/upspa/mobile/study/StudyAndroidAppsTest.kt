@@ -86,6 +86,17 @@ class StudyAndroidAppsTest {
     }
 
     @Test
+    fun `Adobe Express shares Adobe's qualified Chrome signup route`() {
+        val adobe = checkNotNull(studyAndroidServiceForInstalledPackage("com.adobe.spark.post"))
+        assertEquals("adobe", adobe.id)
+        assertEquals(StudyAndroidAppStatus.VERIFIED_LAUNCHER, adobe.status)
+        assertEquals(listOf(StudyWebsiteAction.SIGN_UP), adobe.websiteActions)
+        assertEquals("https://acrobat.adobe.com/", studyWebsiteUrl(adobe.id, StudyWebsiteAction.SIGN_UP))
+        assertEquals(adobe, studyAndroidServiceForInstalledPackage("com.adobe.reader"))
+        assertNull(studyAndroidServiceForInstalledPackage("com.adobe.spark.post.example"))
+    }
+
+    @Test
     fun `installed app directory opens only qualified Chrome sign-in alternatives`() {
         val offered = studyAndroidServices.filter { StudyWebsiteAction.SIGN_IN in it.websiteActions }
         assertEquals(

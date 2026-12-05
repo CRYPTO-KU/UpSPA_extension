@@ -13,7 +13,7 @@ and the live pilot in `docs/USER_STUDY.md`.
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
 | Study websites | The coverage count is 30 of 54 signup and sign-in flows across 20 websites. Overleaf, Biletinial, D&R, Stack Overflow, LinkedIn, Instagram, Facebook, GitHub, n11, and Box have recipes for both flows. Facebook uses Chrome's Desktop site mode for both forms. LinkedIn and Instagram signup also use it. Apple Account, Steam, Reddit, and Quora have sign-in recipes. Apple Account sign-in was verified with a seeded Study record. eBay, Netflix, Adobe, Epic Games, Dropbox, and Amazon have signup recipes. Amazon, Proton, Adobe, Asana, Dropbox, eBay, Epic Games, Google Account, Netflix, Spotify, WordPress.com, and Zoom have identifier Autofill on the first sign-in step. See device results for each form and route. [Website form coverage and verification](android-website-form-coverage.md) |
-| Official Android apps | 7 of 24 app integrations have verified password Autofill. Proton Mail, Dropbox, and LinkedIn have native signup and sign-in recipes. Facebook and Reddit have native password sign-in recipes. GitHub Mobile sign-in and Epic Games Store signup use Chrome Autofill. The Study vault can open 23 verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
+| Official Android apps | 7 of 24 app integrations have verified password Autofill. Proton Mail, Dropbox, and LinkedIn have native signup and sign-in recipes. Facebook and Reddit have native password sign-in recipes. GitHub Mobile sign-in and Epic Games Store signup use Chrome Autofill. The Study vault can open 24 verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
 [Study facilitator guide](android-study-facilitator.md) · [Overleaf supported browsers](https://docs.overleaf.com/troubleshooting-and-support/supported-browsers)
@@ -129,7 +129,7 @@ checks still need an available release from an Apple-linked store.
 | Password Autofill in a Chrome tab opened by an approved app | GitHub Mobile 1.287.0 (958) for GitHub.com sign-in and Epic Games Store 1.7.6 (50115) for Epic Games signup. See [GitHub Mobile](#github-mobile-play-release) and [Epic Games Store](#epic-games-store-browser-handoff). |
 | First-step identifier Autofill in a Chrome tab opened by an approved app | Epic Games Store 1.7.6 (50115), WordPress 28.0 (280030284), and Jetpack 28.1 (281030402). See [Epic Games Store](#epic-games-store-browser-handoff), [WordPress](#wordpress-play-release), and [Jetpack](#jetpack-direct-release). |
 | First-step native identifier Autofill on the approved release | Dropbox 501.2.2 (50120200), Spotify 9.2.4.2659 (148916405), Zoom Workplace 7.2.5.45052 (6702050), and eBay 6.284.0.2 (6284002). The eBay, Spotify, and Zoom password steps still need qualification. |
-| Verified launcher on an approved release | Gmail 2025.03.02.732962214.Release (65012164), Steam Mobile 3.10.11 (10928360), Instagram 457.0.0.55.73 (386314341), Instagram Lite 540.0.0.10.104 (1123078070), Adobe Acrobat Reader 25.12.1.42780 (1931242780), Box 7.7.687 (7070687), Amazon Shopping 32.20.2.100 (1243262206), eBay 6.284.0.2 (6284002), Quora 3.2.47 (30295), n11 19.11.2 (363), D&R 4.4.2 (4420), and Biletinial 3.2.2 (534). |
+| Verified launcher on an approved release | Gmail 2025.03.02.732962214.Release (65012164), Steam Mobile 3.10.11 (10928360), Instagram 457.0.0.55.73 (386314341), Instagram Lite 540.0.0.10.104 (1123078070), Adobe Acrobat Reader 25.12.1.42780 (1931242780), Adobe Express 32.1.2 (967), Box 7.7.687 (7070687), Amazon Shopping 32.20.2.100 (1243262206), eBay 6.284.0.2 (6284002), Quora 3.2.47 (30295), n11 19.11.2 (363), D&R 4.4.2 (4420), and Biletinial 3.2.2 (534). |
 | Publisher listings | The other 3 services link to their publisher distributions. |
 | Detection only | Turkey e-Devlet. |
 
@@ -525,7 +525,7 @@ in Chrome**. Both actions passed from the vault card in the normal Study build
 on the disposable emulator. The launcher opened the exact Reader activity and
 the signup action opened `acrobat.adobe.com` in signed Chrome 158. On the Acrobat
 website, **Create a free account** opens the already qualified Adobe signup
-form at the enrolled origin. Adobe Express remains a separate publisher listing.
+form at the enrolled origin.
 [Adobe website form evidence](android-website-form-coverage.md#form-requirements-by-service)
 
 The Android build passed 271 Debug, 271 Study and 23 fixture qualification JVM
@@ -548,6 +548,16 @@ The check stopped at the notice that continuing agrees to share app activity
 and crash data. The Adobe ID form's owning activity and origin still need capture.
 The Express statement grants link handling for this signer.
 [Adobe Express App Links](https://express.adobe.com/.well-known/assetlinks.json) · [Adobe Express Android sign-in](https://helpx.adobe.com/express/mobile/get-started/install.html)
+
+The Study vault lists this exact Express release under **Find installed apps**.
+On the Pixel 9 API 36 emulator, **Open Adobe Express** launched the verified app
+and **Open signup in Chrome** opened `https://acrobat.adobe.com/` in signed
+Chrome 158. That separate website action uses the existing Adobe signup route.
+The device checks stopped before accepting app terms or entering credentials.
+Both app JVM suites passed 305 tests each and the fixture suite passed 24.
+The Study APK built and all eight mobile security gates and their controls
+passed in a tracked-source copy. Substituting the Reader signer for the Express
+signer in a separate copy failed the launcher regressions.
 
 On a fresh Pixel 9 API 36 emulator, the same Express release opened a signed
 Chrome 158.0.8127.107 Custom Tab through **Sign in → Continue with Apple**.

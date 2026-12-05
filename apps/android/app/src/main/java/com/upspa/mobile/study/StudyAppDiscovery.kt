@@ -189,6 +189,14 @@ private val pinnedLaunchers = listOf(
     ),
     PinnedStudyLauncher(
         StudyAppCandidate(
+            "Adobe Express", ADOBE_ORIGIN, ADOBE_EXPRESS_PACKAGE,
+            "com.adobe.express.app.view.RoutingActivity", launchOnly = true,
+        ),
+        967L,
+        "e0831db4e1b3c30c5bee1594388b662d447fe7f967212ec8a92db5a038efcfaf",
+    ),
+    PinnedStudyLauncher(
+        StudyAppCandidate(
             "Reddit", REDDIT_ORIGIN, REDDIT_PACKAGE,
             "launcher.default", launchOnly = false,
         ),

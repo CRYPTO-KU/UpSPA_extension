@@ -15,6 +15,7 @@ import com.upspa.mobile.study.StudyWebsiteAction.SIGN_UP
 
 internal const val EPIC_GAMES_STORE_PACKAGE = "com.epicgames.portal"
 internal const val ACROBAT_READER_PACKAGE = "com.adobe.reader"
+internal const val ADOBE_EXPRESS_PACKAGE = "com.adobe.spark.post"
 internal const val INSTAGRAM_LITE_PACKAGE = "com.instagram.lite"
 internal const val GMAIL_PACKAGE = "com.google.android.gm"
 internal const val JETPACK_PACKAGE = "com.jetpack.android"
@@ -120,7 +121,7 @@ internal val studyAndroidServices = listOf(
     androidService(
         "adobe",
         playRelease("Adobe Acrobat Reader", ACROBAT_READER_PACKAGE),
-        playRelease("Adobe Express", "com.adobe.spark.post"),
+        playRelease("Adobe Express", ADOBE_EXPRESS_PACKAGE),
         StudyAndroidAppRelease(
             id = "acrobat-reader-direct",
             packageName = ACROBAT_READER_PACKAGE,

@@ -81,6 +81,11 @@ class StudyAppDiscoveryTest {
         launchOnly = true,
     )
     private val acrobatSigner = "b6dd0562256487fcd6c98cde137858ef50d9adb9f9cd2f1ca58c5357efdf0faf"
+    private val adobeExpressApp = StudyAppCandidate(
+        "Adobe Express", "https://auth.services.adobe.com", "com.adobe.spark.post",
+        "com.adobe.express.app.view.RoutingActivity", launchOnly = true,
+    )
+    private val adobeExpressSigner = "e0831db4e1b3c30c5bee1594388b662d447fe7f967212ec8a92db5a038efcfaf"
     private val redditApp = StudyAppCandidate(
         "Reddit", "https://www.reddit.com", "com.reddit.frontpage", "launcher.default", launchOnly = false,
     )
@@ -206,6 +211,7 @@ class StudyAppDiscoveryTest {
             Triple(amazonShoppingApp, 1243262206L, amazonShoppingSigner),
             Triple(ebayApp, 6284002L, ebaySigner),
             Triple(acrobatApp, 1931242780L, acrobatSigner),
+            Triple(adobeExpressApp, 967L, adobeExpressSigner),
             Triple(redditApp, 2648030L, redditSigner),
             Triple(linkedInApp, 218800L, linkedInSigner),
             Triple(facebookApp, 707827228L, facebookSigner),
@@ -289,8 +295,8 @@ class StudyAppDiscoveryTest {
     @Test
     fun `only each direct enabled exported publisher launcher qualifies`() {
         val apps = listOf(
-            zoomApp, steamApp, epicStoreApp, instagramLiteApp, dropboxApp, boxApp, ebayApp, acrobatApp, quoraApp,
-            gitHubApp, drApp, biletinialApp, wordPressApp, jetpackApp,
+            zoomApp, steamApp, epicStoreApp, instagramLiteApp, dropboxApp, boxApp, ebayApp, acrobatApp,
+            adobeExpressApp, quoraApp, gitHubApp, drApp, biletinialApp, wordPressApp, jetpackApp,
         )
         for (app in apps) {
             fun matches(
@@ -320,6 +326,11 @@ class StudyAppDiscoveryTest {
             ebayApp, ebayApp.launcherPackage, "com.ebay.mobile.identity.user.signin.easy.EasySignInActivity",
             aliasTarget = null, enabled = true, exported = true,
         ))
+        assertFalse(matchesStudyLauncher(
+            adobeExpressApp, adobeExpressApp.launcherPackage,
+            "com.adobe.creativesdk.foundation.internal.auth.AdobeAuthSignInActivity",
+            aliasTarget = null, enabled = true, exported = true,
+        ))
     }
 
     @Test
@@ -332,6 +343,9 @@ class StudyAppDiscoveryTest {
         })
         assertNull(installedPinnedStudyLauncher("com.linkedin.android.learning", 218800L, linkedInSigner) {
             error("LinkedIn Learning has no pinned route")
+        })
+        assertNull(installedPinnedStudyLauncher(adobeExpressApp.launcherPackage, 967L, acrobatSigner) {
+            error("The Acrobat Reader signer cannot qualify Adobe Express's launcher")
         })
         assertNull(installedPinnedStudyLauncher(jetpackApp.launcherPackage, 281030402L, wordPressSigner) {
             error("The WordPress signer cannot qualify Jetpack's launcher")

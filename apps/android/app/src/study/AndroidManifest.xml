@@ -18,6 +18,7 @@
         <package android:name="com.amazon.mShop.android.shopping" />
         <package android:name="com.ebay.mobile" />
         <package android:name="com.adobe.reader" />
+        <package android:name="com.adobe.spark.post" />
         <package android:name="com.reddit.frontpage" />
         <package android:name="com.linkedin.android" />
         <package android:name="com.facebook.katana" />
