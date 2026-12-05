@@ -682,6 +682,19 @@ that step. Dropbox Basic's **Sign up for free** and **Already have an account?
 Sign in** links point to the same public `/register` and `/login` routes.
 [Dropbox Basic](https://www.dropbox.com/basic) · [Dropbox registration](https://www.dropbox.com/register) · [Dropbox signup guide](https://help.dropbox.com/account-access/create-account)
 
+Android Autofill on the Pixel 9 API 36 emulator reported that Dropbox's
+`/login` also uses an unnamed form at `www.dropbox.com`. It includes the
+focused `susi_email` and a hidden password control. A separate blank Chrome
+profile rendered the same initial fields at both `/login` and `/register`.
+Both pages generated a `susi_email` ID and included the hidden
+`credential-autofill-hint` input named `autofill-password`. The legacy
+`/m/login` URL redirected to `/login`. Since Android's Chrome form evidence
+omits the path, the shared initial form cannot establish whether the
+participant is signing in or signing up. Dropbox's published client uses the
+distinct `login_password` and `password` inputs at the later steps. Those
+steps still need device confirmation and account binding.
+[Dropbox login](https://www.dropbox.com/login) · [Dropbox registration](https://www.dropbox.com/register) · [Dropbox public sign-in client](https://cfl.dropboxstatic.com/static/atlas/signup_signin/login_page_edison_rspb_fallback/e_atlas__signup_signin__static__login_page_edison-vflliS9Bl.js)
+
 For each candidate, record the Android version,
 Chrome version and exact form observed on the study device. Check wrong or missing
 host evidence, unexpected fields, focus loss, cancellation and expiry. Use a

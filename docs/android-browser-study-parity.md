@@ -309,6 +309,16 @@ on that emulator and returned both Play releases as launch-only.
   leave the account origin unresolved. The APK's legacy signer for
   Android API 32 and earlier was outside this device check. [Instagram Play listing](https://play.google.com/store/apps/details?id=com.instagram.android) · [Instagram credential association](https://www.instagram.com/.well-known/assetlinks.json) · [Facebook credential association](https://www.facebook.com/.well-known/assetlinks.json) · [Meta Account rollout](https://about.fb.com/news/2026/04/meta-account/)
 
+The follow-up probe on the same Instagram release found no compiled form
+landmark in the login request. The ordinary Play launcher reached the generic
+modal, which also opened Instagram's signup screen. Google Play installed
+Instagram Lite `540.0.0.10.104 (1123078070)` on the same emulator. Its APK
+verified with one current signer on API 36. Both the Instagram and Facebook
+credential-sharing statements list that signer for `com.instagram.lite`.
+The official `com.facebook.lite.MainActivity` launcher reached Android's
+notification choice. Lite's sign-in form still needs inspection after that
+choice. [Instagram Lite Play listing](https://play.google.com/store/apps/details?id=com.instagram.lite) · [Instagram credential association](https://www.instagram.com/.well-known/assetlinks.json) · [Facebook credential association](https://www.facebook.com/.well-known/assetlinks.json)
+
 The probe received these callbacks with empty inputs and returned empty responses.
 The emulator's Study Autofill provider was restored afterward.
 
