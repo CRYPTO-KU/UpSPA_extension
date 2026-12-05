@@ -13,7 +13,7 @@ and the live pilot in `docs/USER_STUDY.md`.
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
 | Study websites | The coverage count is 29 of 54 signup and sign-in flows across 19 websites. Overleaf, Biletinial, D&R, Stack Overflow, LinkedIn, Instagram, Facebook, GitHub, n11, and Box have recipes for both flows. Facebook uses Chrome's Desktop site mode for both forms. LinkedIn and Instagram signup also use it. Steam, Reddit, and Quora have sign-in recipes. eBay, Netflix, Adobe, Epic Games, Dropbox, and Amazon have signup recipes. Amazon, Proton, Adobe, Asana, eBay, Epic Games, Spotify, and WordPress.com have identifier Autofill on the first sign-in step. Zoom's identifier recipe matches the Android metadata and still needs a live Study offer. See device results for each form and route. [Website form coverage and verification](android-website-form-coverage.md) |
-| Official Android apps | 7 of 24 app integrations have verified password Autofill. Proton Mail has native signup and sign-in recipes. Dropbox has a native signup recipe. Facebook, LinkedIn, and Reddit have native password sign-in recipes. GitHub Mobile sign-in and Epic Games Store signup use Chrome Autofill. The Study vault can open sixteen verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
+| Official Android apps | 7 of 24 app integrations have verified password Autofill. Proton Mail has native signup and sign-in recipes. Dropbox has a native signup recipe. Facebook, LinkedIn, and Reddit have native password sign-in recipes. GitHub Mobile sign-in and Epic Games Store signup use Chrome Autofill. The Study vault can open seventeen verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
 [Study facilitator guide](android-study-facilitator.md) · [Overleaf supported browsers](https://docs.overleaf.com/troubleshooting-and-support/supported-browsers)
@@ -118,12 +118,12 @@ published link handling only.
 
 | Capability | Services |
 | --- | --- |
-| Native Autofill on the approved release | Proton Mail 7.12.4 (19338) for signup and sign-in, Reddit 2026.48.1 (2648030) for sign-in, LinkedIn 4.1.1280 (218800) for sign-in, and Facebook 589.0.0.103.55 (707827228) for sign-in. See the [Proton Mail](#proton-mail-in-the-study-app), [Reddit](#reddit-play-release), [LinkedIn](#linkedin-play-release), and [Facebook](#facebook-play-release) verification notes. |
+| Native Autofill on the approved release | Proton Mail 7.12.4 (19338) for signup and sign-in, Dropbox 501.2.2 (50120200) for signup, Reddit 2026.48.1 (2648030) for sign-in, LinkedIn 4.1.1280 (218800) for sign-in, and Facebook 589.0.0.103.55 (707827228) for sign-in. See the [Proton Mail](#proton-mail-in-the-study-app), [Dropbox](#dropbox-play-release), [Reddit](#reddit-play-release), [LinkedIn](#linkedin-play-release), and [Facebook](#facebook-play-release) verification notes. |
 | Password Autofill in a Chrome tab opened by an approved app | GitHub Mobile 1.287.0 (958) for GitHub.com sign-in and Epic Games Store 1.7.6 (50115) for Epic Games signup. See [GitHub Mobile](#github-mobile-play-release) and [Epic Games Store](#epic-games-store-browser-handoff). |
 | First-step identifier Autofill in a Chrome tab opened by an approved app | Epic Games Store 1.7.6 (50115) and WordPress 28.0 (280030284). See [Epic Games Store](#epic-games-store-browser-handoff) and [WordPress](#wordpress-play-release). |
 | First-step native identifier Autofill on the approved release | Spotify 9.2.4.2659 (148916405) and Zoom Workplace 7.2.5.45052 (6702050). The password step in each app still needs qualification. |
-| Verified launcher on an approved release | Steam Mobile 3.10.11 (10928360), Instagram 457.0.0.55.73 (386314341), Dropbox 501.2.2 (50120200), Quora 3.2.47 (30295), n11 19.11.2 (363), D&R 4.4.2 (4420), and Biletinial 3.2.2 (534). |
-| Publisher listings | The other 8 services link to their publisher distributions. |
+| Verified launcher on an approved release | Steam Mobile 3.10.11 (10928360), Instagram 457.0.0.55.73 (386314341), Adobe Acrobat Reader 25.12.1.42780 (1931242780), Quora 3.2.47 (30295), n11 19.11.2 (363), D&R 4.4.2 (4420), and Biletinial 3.2.2 (534). |
+| Publisher listings | The other 7 services link to their publisher distributions. |
 | Detection only | Turkey e-Devlet. |
 
 The verified Facebook and LinkedIn app cards open their qualified signup forms
@@ -186,8 +186,9 @@ for the installed signer, version and sign-in preflight. Jetpack needs a separat
 
 On 2026-12-05, direct HTTPS requests to the 24 enrolled origins returned a
 `get_login_creds` statement for the listed Android package for 13 services.
-Four of those services have qualified native recipes. The remaining nine still
-need the following evidence on an official release.
+Five of those services now have qualified native password recipes. The table
+shows the outstanding evidence for the other eight and for native Dropbox
+sign-in.
 
 | Apps | Evidence still needed |
 | --- | --- |
@@ -295,6 +296,39 @@ structure still need qualification. Box documents Chrome Custom Tabs
 for mobile sign-in, so the runtime check must establish which activity
 actually owns the password fields and which origin it reports.
 [Box Play listing](https://play.google.com/store/apps/details?id=com.box.android) · [Box association](https://account.box.com/.well-known/assetlinks.json) · [Box mobile sign-in guidance](https://support.box.com/hc/en-us/articles/360043694534-Safari-View-Controller-and-Chrome-Custom-Tabs-Support)
+
+### Acrobat Reader direct release
+
+Adobe's download page lists the ARM64 Acrobat Reader 25.12.1.42780 APK
+(`com.adobe.reader`, `1931242780`). The Android SDK verified the package's single
+current signer `b6dd0562256487fcd6c98cde137858ef50d9adb9f9cd2f1ca58c5357efdf0faf`.
+On a disposable Pixel 9 API 36 emulator, Android resolved and opened the exact
+launcher `com.adobe.reader.AdobeReader`.
+[Adobe's download page](https://get.adobe.com/jp/reader/otherversions/) · [Adobe APK](https://ardownload3.adobe.com/pub/adobe/reader/android/25.x/25.12.1/arm64/AdobeReader-arm64-v8a-release.apk)
+
+**Sign in with Adobe** opened an embedded WebView in
+`com.adobe.creativesdk.foundation.internal.auth.AdobeAuthSignInActivity` under
+the Reader package. The first sign-in screen showed an email field. **Create an
+account** showed the email and new-password pair in the same activity. Both
+checks used blank forms. The exact enrolled origin `auth.services.adobe.com`
+returned HTTP 403 for its credential association. The `www.adobe.com`
+statement lists the examined signer for credential sharing at that origin.
+Reader's native identity and embedded account form still need qualification
+together at the enrolled origin.
+[Adobe's Android guide](https://www.adobe.com/devnet-docs/acrobat/android/en/index.html#sign-in) · [Adobe credential statement](https://www.adobe.com/.well-known/assetlinks.json)
+
+The Study directory pins the examined Reader launcher and offers **Open signup
+in Chrome**. Both actions passed from the vault card in the normal Study build
+on the disposable emulator. The launcher opened the exact Reader activity and
+the signup action opened `acrobat.adobe.com` in signed Chrome 158. On the Acrobat
+website, **Create a free account** opens the already qualified Adobe signup
+form at the enrolled origin. Adobe Express remains a separate publisher listing.
+[Adobe website form evidence](android-website-form-coverage.md#form-requirements-by-service)
+
+The Android build passed 271 Debug, 271 Study and 23 fixture qualification JVM
+tests. The Study APK assembled and all eight mobile security gates passed. A
+temporary build that replaced the Reader signing fingerprint failed the pinned
+launcher test, while the unchanged fingerprint passed.
 
 ### WordPress Play release
 

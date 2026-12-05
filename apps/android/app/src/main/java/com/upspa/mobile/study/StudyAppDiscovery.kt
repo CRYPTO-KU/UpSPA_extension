@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import com.upspa.mobile.BuildConfig
+import com.upspa.mobile.autofill.ADOBE_ORIGIN
 import com.upspa.mobile.autofill.BILETINIAL_ORIGIN
 import com.upspa.mobile.autofill.DR_ORIGIN
 import com.upspa.mobile.autofill.DROPBOX_ORIGIN
@@ -127,6 +128,14 @@ private val pinnedLaunchers = listOf(
         ),
         DROPBOX_VERSION,
         DROPBOX_SIGNER,
+    ),
+    PinnedStudyLauncher(
+        StudyAppCandidate(
+            "Adobe Acrobat Reader", ADOBE_ORIGIN, ACROBAT_READER_PACKAGE,
+            "$ACROBAT_READER_PACKAGE.AdobeReader", launchOnly = true,
+        ),
+        1931242780L,
+        "b6dd0562256487fcd6c98cde137858ef50d9adb9f9cd2f1ca58c5357efdf0faf",
     ),
     PinnedStudyLauncher(
         StudyAppCandidate(

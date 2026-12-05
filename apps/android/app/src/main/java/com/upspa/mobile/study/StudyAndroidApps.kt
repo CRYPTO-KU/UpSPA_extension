@@ -13,6 +13,7 @@ import com.upspa.mobile.study.StudyWebsiteAction.SIGN_IN
 import com.upspa.mobile.study.StudyWebsiteAction.SIGN_UP
 
 internal const val EPIC_GAMES_STORE_PACKAGE = "com.epicgames.portal"
+internal const val ACROBAT_READER_PACKAGE = "com.adobe.reader"
 
 internal enum class StudyAndroidAppStatus(val label: String) {
     PUBLISHER_LISTING("Publisher listing"),
@@ -106,8 +107,17 @@ internal val studyAndroidServices = listOf(
     androidService("box", playRelease("Box", "com.box.android")),
     androidService(
         "adobe",
-        playRelease("Adobe Acrobat Reader", "com.adobe.reader"),
+        playRelease("Adobe Acrobat Reader", ACROBAT_READER_PACKAGE),
         playRelease("Adobe Express", "com.adobe.spark.post"),
+        StudyAndroidAppRelease(
+            id = "acrobat-reader-direct",
+            packageName = ACROBAT_READER_PACKAGE,
+            label = "Adobe Acrobat Reader",
+            publisherUrl = "https://get.adobe.com/jp/reader/otherversions/",
+            publisherLabel = "Adobe website",
+        ),
+        status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
+        websiteActions = listOf(SIGN_UP),
     ),
     androidService(
         "spotify",

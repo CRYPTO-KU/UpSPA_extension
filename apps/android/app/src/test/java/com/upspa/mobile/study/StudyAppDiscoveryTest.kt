@@ -51,6 +51,11 @@ class StudyAppDiscoveryTest {
         "Dropbox", "https://www.dropbox.com", "com.dropbox.android", "com.dropbox.android.activity.DropboxBrowser",
     )
     private val dropboxSigner = "3467b909be2a577043bb77406388320df882276c937d09689c4d894193984c01"
+    private val acrobatApp = StudyAppCandidate(
+        "Adobe Acrobat Reader", "https://auth.services.adobe.com", "com.adobe.reader", "com.adobe.reader.AdobeReader",
+        launchOnly = true,
+    )
+    private val acrobatSigner = "b6dd0562256487fcd6c98cde137858ef50d9adb9f9cd2f1ca58c5357efdf0faf"
     private val redditApp = StudyAppCandidate(
         "Reddit", "https://www.reddit.com", "com.reddit.frontpage", "launcher.default", launchOnly = false,
     )
@@ -165,6 +170,7 @@ class StudyAppDiscoveryTest {
             Triple(spotifyApp, 148916405L, spotifySigner),
             Triple(instagramApp, 386314341L, instagramSigner),
             Triple(dropboxApp, 50120200L, dropboxSigner),
+            Triple(acrobatApp, 1931242780L, acrobatSigner),
             Triple(redditApp, 2648030L, redditSigner),
             Triple(linkedInApp, 218800L, linkedInSigner),
             Triple(facebookApp, 707827228L, facebookSigner),
@@ -239,7 +245,10 @@ class StudyAppDiscoveryTest {
 
     @Test
     fun `only each direct enabled exported publisher launcher qualifies`() {
-        val apps = listOf(zoomApp, steamApp, epicStoreApp, dropboxApp, quoraApp, gitHubApp, drApp, biletinialApp, wordPressApp)
+        val apps = listOf(
+            zoomApp, steamApp, epicStoreApp, dropboxApp, acrobatApp, quoraApp,
+            gitHubApp, drApp, biletinialApp, wordPressApp,
+        )
         for (app in apps) {
             fun matches(
                 packageName: String = app.launcherPackage,

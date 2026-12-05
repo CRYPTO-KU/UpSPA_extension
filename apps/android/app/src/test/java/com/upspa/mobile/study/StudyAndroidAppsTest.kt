@@ -30,7 +30,7 @@ class StudyAndroidAppsTest {
             studyAndroidServices.filter { it.status == StudyAndroidAppStatus.DETECTION_ONLY }.map { it.id },
         )
         assertEquals(
-            setOf("zoom", "steam", "epicgames", "spotify", "instagram", "quora", "n11", "dr", "biletinial", "wordpress"),
+            setOf("zoom", "steam", "epicgames", "spotify", "instagram", "quora", "n11", "dr", "biletinial", "wordpress", "adobe"),
             studyAndroidServices.filter { it.status == StudyAndroidAppStatus.VERIFIED_LAUNCHER }.map { it.id }.toSet(),
         )
         assertEquals(
@@ -53,6 +53,7 @@ class StudyAndroidAppsTest {
                 "dr" to "https://www.dr.com.tr/uyeol",
                 "epicgames" to "https://www.epicgames.com/id/login",
                 "dropbox" to "https://www.dropbox.com/register",
+                "adobe" to "https://acrobat.adobe.com/",
             ),
             offered.associate { it.id to studyWebsiteUrl(it.id, StudyWebsiteAction.SIGN_UP) },
         )
@@ -62,7 +63,7 @@ class StudyAndroidAppsTest {
             websites.filter { it.signupRequiresDesktop }.map { it.id }.toSet(),
         )
         assertEquals(
-            setOf("epicgames", "facebook", "github", "instagram", "linkedin"),
+            setOf("epicgames", "facebook", "github", "instagram", "linkedin", "adobe"),
             websites.filter { !it.signupInstructions.isNullOrBlank() }.map { it.id }.toSet(),
         )
     }
@@ -99,7 +100,7 @@ class StudyAndroidAppsTest {
     fun `services with multiple products or channels keep their separate publisher links`() {
         val multiReleaseServices = studyAndroidServices.filter { it.releases.size > 1 }
         val expectedReleases = mapOf(
-            "adobe" to setOf("com.adobe.reader", "com.adobe.spark.post"),
+            "adobe" to setOf("com.adobe.reader", "com.adobe.spark.post", "acrobat-reader-direct"),
             "wordpress" to setOf("com.jetpack.android", "org.wordpress.android"),
             "epicgames" to setOf("com.epicgames.ega", "epic-games-store"),
             "zoom" to setOf("us.zoom.videomeetings", "zoom-direct"),
@@ -119,7 +120,7 @@ class StudyAndroidAppsTest {
         val links = studyAndroidServices.flatMap { service ->
             service.releases.map { release -> service.id to release }
         }
-        assertEquals(29, links.size)
+        assertEquals(30, links.size)
         assertEquals(links.size, links.map { it.second.id }.toSet().size)
         for ((serviceId, release) in links) {
             assertEquals(release.publisherUrl, studyAndroidPublisherUrl(serviceId, release.id))
@@ -132,6 +133,7 @@ class StudyAndroidAppsTest {
                 "epic-games-store" -> "https://store.epicgames.com/mobile/android"
                 "zoom-direct" -> "https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0060407"
                 "steam-direct" -> "https://store.steampowered.com/mobile/?show=steamapp"
+                "acrobat-reader-direct" -> "https://get.adobe.com/jp/reader/otherversions/"
                 else -> "https://play.google.com/store/apps/details?id=${release.id}"
             }
             assertEquals(expectedLocation, release.publisherUrl)
