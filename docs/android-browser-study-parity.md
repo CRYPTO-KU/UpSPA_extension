@@ -395,6 +395,13 @@ isolated build, replacing the launcher with the private sign-in activity
 failed both launcher regressions.
 [eBay website form coverage](android-website-form-coverage.md#form-requirements-by-service)
 
+In a follow-up on the same disposable emulator, the native signup form was
+replaced by eBay's network error before any fields were entered. In Chrome,
+the verified registration form stayed open after one authorized disposable
+signup attempt. The field-validation request returned HTTP 403, and a fresh
+eBay sign-in tab displayed an error in place of the form. Account creation
+remained unconfirmed. The two temporary Chrome tabs were closed.
+
 Amazon Shopping 32.20.2.100 (1243262206) passed signature verification for its
 base, ARM64, and density APKs. Android opened the exported
 `com.amazon.mShop.home.HomeActivity` launcher alias. On the disposable Pixel 9
