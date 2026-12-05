@@ -607,14 +607,19 @@ Select **Sign in with Email** on the signed-out screen. The native Autofill requ
 has a compiled login container, a sign-in button, and exactly the two observed
 editable controls. The email field reports no Autofill hints. The
 password field reports `passwordAuto`. The recipe checks the compiled resource
-identities, eligible fields, and focus. The online native signup advances from
-name fields to a separate email-only screen. The emulator used fictional names
-and stopped at the blank email field. Later signup stages still need
-qualification. The protected activity
+identities, eligible fields, and focus. The protected activity
 fetches a fresh `get_login_creds` association for `https://www.linkedin.com`
 and requires the exact consumer app package, since LinkedIn's sibling apps use
 the same signer.
 [LinkedIn credential association](https://www.linkedin.com/.well-known/assetlinks.json)
+
+The signed-out **Join now** action opened first- and last-name controls in
+`MainActivity`. The no-fill probe also reported `growth_join_split_form_email_address`
+and `growth_join_split_form_password` while the device still showed only the two
+name fields. After the disposable emulator disconnected, synthetic names
+advanced to an email-only screen. Continuing with a reserved synthetic email
+left that screen open with **No Internet connection**. A live password-stage
+callback and evidence tying it to the email are required for native signup.
 
 After a cold boot restored the emulator's DNS, the normal Study APK opened the
 protected sheet with the verified `https://www.linkedin.com` origin. A separate
@@ -653,6 +658,13 @@ association for exact `https://www.facebook.com`, the pinned app and signer, and
 this activity's declared app communication permission. Facebook account
 enrollment and authentication on the live service still need verification.
 [Facebook credential association](https://www.facebook.com/.well-known/assetlinks.json)
+
+Facebook's **Get started** signup action opened the same private activity as
+sign-in. Focusing the first editor returned two native text controls with the
+`personGivenName` and `personFamilyName` hints. The screen stayed on the name
+step after **Next** with synthetic names and no network. The password screen's
+form and account evidence still need a live capture. Both signup checks used
+the metadata-only probe and cleared the disposable app state before reconnecting.
 
 The installed Study APK opened protected unlock with the verified Facebook
 origin, and a separate QA build filled a synthetic identifier and masked
