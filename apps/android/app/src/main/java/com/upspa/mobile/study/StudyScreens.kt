@@ -363,6 +363,11 @@ internal fun StudyAutofillUnlock(
     }
 
     val signup = purpose == StudyFillPurpose.SIGN_UP
+    val unlockTitle = when (purpose) {
+        StudyFillPurpose.SIGN_UP -> "Unlock UpSPA"
+        StudyFillPurpose.IDENTIFIER_ONLY -> "Fill username or email"
+        else -> "Sign in"
+    }
     val proton = origin == PROTON_ACCOUNT_ORIGIN
     val emailOnly = origin in setOf(
         OVERLEAF_ORIGIN, BILETINIAL_ORIGIN, DR_ORIGIN, N11_ORIGIN, STACK_OVERFLOW_ORIGIN, LINKEDIN_ORIGIN, EBAY_ORIGIN,
@@ -404,7 +409,7 @@ internal fun StudyAutofillUnlock(
 
     val available = candidates
     if (available == null) {
-        StudyUnlockSheet(destinationLabel, signup, work.busy, work.error, onCancel) { secret ->
+        StudyUnlockSheet(destinationLabel, unlockTitle, work.busy, work.error, onCancel) { secret ->
             if (!mayProceed()) {
                 secret.clear()
                 onCancel()
@@ -518,7 +523,8 @@ internal fun StudyAutofillUnlock(
         }
     } else {
         Surface(Modifier.fillMaxSize()) {
-            StudyLayout("Sign in with UpSPA", content = accountContent)
+            val title = if (purpose == StudyFillPurpose.IDENTIFIER_ONLY) unlockTitle else "Sign in with UpSPA"
+            StudyLayout(title, content = accountContent)
         }
     }
 }

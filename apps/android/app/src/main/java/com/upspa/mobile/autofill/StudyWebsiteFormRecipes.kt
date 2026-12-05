@@ -76,6 +76,7 @@ internal fun matchChromeStudyForm(
             ?: matchLinkedInStudySignUp(host, formName, fields)
             ?: matchN11StudySignUp(host, formName, fields)
             ?: matchNetflixStudySignUp(host, formName, fields)
+            ?: matchProtonChromeIdentifier(host, formName, fields)
             ?: matchRedditStudySignIn(host, formName, fields)
             ?: matchSteamStudySignIn(host, formName, fields)
     }

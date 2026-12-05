@@ -101,6 +101,35 @@ class ChromeStudyAutofillTest {
         assertNull(matchChromeStudyForm("wordpress.com", "", wordPress))
     }
 
+    @Test
+    fun `Proton Chrome qualifies only its focused username for identifier delivery`() {
+        val result = matchFocusedChromeStudyForm(root(protonLogin)) ?: error("Expected the Proton identifier step")
+        assertEquals(StudyDestination(PROTON_ACCOUNT_ORIGIN, StudyFillPurpose.IDENTIFIER_ONLY), result.recipe.destination)
+        assertEquals(listOf(FieldClassifier.Role.USERNAME), result.recipe.fieldRoles)
+        assertEquals(listOf("username"), result.ids)
+        assertEquals(uniffi.upspa_mobile_ffi.StudyFormV1.USERNAME_STEP, result.recipe.destination.purpose.engineForm)
+    }
+
+    @Test
+    fun `Proton rejects different hosts, forms, framed requests and field shapes`() {
+        val identifier = protonLogin.children.single()
+        val wrongHost = "account-api.proton.me"
+        val wrongHosts = protonLogin.copy(host = wrongHost, children = listOf(identifier.copy(host = wrongHost)))
+        val unqualifiedPassword = input("password", "current-password").copy(host = protonLogin.host)
+        val rejected = listOf(
+            root(wrongHosts),
+            root(protonLogin.copy(attributes = listOf("name" to "account-form"))),
+            root(protonLogin.copy(scheme = "http")),
+            root(protonLogin.copy(children = listOf(identifier.copy(host = wrongHost)))),
+            root(protonLogin.copy(children = listOf(identifier.copy(visible = false)))),
+            root(protonLogin.copy(children = listOf(identifier.copy(hints = listOf("email"))))),
+            root(protonLogin.copy(children = listOf(identifier, unqualifiedPassword.copy(visible = false)))),
+            root(protonLogin.copy(children = listOf(unqualifiedPassword.copy(focused = true)))),
+            ChromeStudyNode(tag = "iframe", children = listOf(protonLogin)),
+        )
+        rejected.forEach { assertNull(matchFocusedChromeStudyForm(it)) }
+    }
+
     private val email = input("email", "username").copy(focused = true)
     private val password = input("password", "current-password")
     private val login = ChromeStudyNode(
@@ -109,6 +138,16 @@ class ChromeStudyAutofillTest {
         tag = "form",
         attributes = listOf("name" to "loginForm"),
         children = listOf(email, password),
+    )
+    private val protonLogin = login.copy(
+        host = "account.proton.me",
+        children = listOf(
+            input("username", "username").copy(
+                host = "account.proton.me",
+                focused = true,
+                attributes = listOf("name" to "username", "id" to "username", "type" to "text"),
+            ),
+        ),
     )
 
     private fun root(form: ChromeStudyNode<String> = login) = ChromeStudyNode(children = listOf(form))

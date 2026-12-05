@@ -22,6 +22,7 @@ private const val MAX_STUDY_TREE_DEPTH = 32
 internal enum class StudyFillPurpose(val screenIntent: FieldClassifier.ScreenIntent, val engineForm: StudyFormV1) {
     SIGN_IN(FieldClassifier.ScreenIntent.LOGIN, StudyFormV1.SIGN_IN),
     SIGN_UP(FieldClassifier.ScreenIntent.REGISTRATION, StudyFormV1.SIGN_UP),
+    IDENTIFIER_ONLY(FieldClassifier.ScreenIntent.LOGIN, StudyFormV1.USERNAME_STEP),
     USERNAME_STEP(FieldClassifier.ScreenIntent.LOGIN, StudyFormV1.USERNAME_STEP),
     PASSWORD_STEP(FieldClassifier.ScreenIntent.LOGIN, StudyFormV1.PASSWORD_STEP),
 }

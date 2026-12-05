@@ -212,9 +212,16 @@ class CredentialAuthActivity : ComponentActivity() {
                 cancelAndFinish()
                 return
             }
-            if (purpose == StudyFillPurpose.USERNAME_STEP) {
-                if (value != null || binding.step !is StudySignInRequest.Identifier) return cancelAndFinish()
-                deliverDataset(token, binding, R.string.study_locked_entry, accountToContinue = account) { role ->
+            if (purpose == StudyFillPurpose.IDENTIFIER_ONLY || purpose == StudyFillPurpose.USERNAME_STEP) {
+                if (value != null) return cancelAndFinish()
+                val continuationAccount = if (purpose == StudyFillPurpose.USERNAME_STEP) {
+                    if (binding.step !is StudySignInRequest.Identifier) return cancelAndFinish()
+                    account
+                } else {
+                    if (binding.chromeIdentity == null || binding.step != null) return cancelAndFinish()
+                    null
+                }
+                deliverDataset(token, binding, R.string.study_locked_entry, accountToContinue = continuationAccount) { role ->
                     check(role == FieldClassifier.Role.USERNAME || role == FieldClassifier.Role.EMAIL)
                     account.accountId
                 }

@@ -277,7 +277,7 @@ private fun SetupPage(
 @Composable
 internal fun StudyUnlockSheet(
     origin: String,
-    signup: Boolean,
+    title: String,
     busy: Boolean,
     error: String?,
     onCancel: () -> Unit,
@@ -285,7 +285,6 @@ internal fun StudyUnlockSheet(
 ) {
     var password by remember { mutableStateOf("") }
     val focus = LocalFocusManager.current
-    val title = if (signup) "Unlock UpSPA" else "Sign in"
     val ready = password.isNotEmpty() && !busy
 
     fun submit() {

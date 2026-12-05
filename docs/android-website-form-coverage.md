@@ -62,7 +62,7 @@ timeout failure from the test environment. A dash marks an unavailable action.
 | Amazon | Verify the identifier and password from separate steps when shown. | Verify signup on the registry's configured account route. | Open the account security entry. Leave all purchasing actions to the participant. | 200 / 200 / 404 |
 | eBay | Verify the identifier-first flow on `signin.ebay.com`. | Verify email and new password on the separate signup origin. | Open the account settings origin separately. | 403 / 403 / 403 |
 | D&R | Match the sign-in form's email and `#password`. | Match the registration form's email and `#passwordNew`. Leave profile and consent controls alone. | Use `/sifredegistir`. The profile page is a separate flow. | 200 / 200 / 200 |
-| Proton Mail | Match identifier and current password in the website flow. | Verify username, password and recovery stages separately from the native app. | Open the account security page. | 200 / 200 / 200 |
+| Proton Mail | Chrome can fill the saved username or email on the first step. The current-password step needs separate qualification. | Verify username, password and recovery stages separately from the native app. | Open the account security page. | 200 / 200 / 200 |
 | WordPress.com | Match username or email and current password. | Review the onboarding flow to identify email, username and any password stage. | Open WordPress.com security settings. | 403 / 200 / 200 |
 | Turkey e-Devlet | Structural study reference only. | Registration is unavailable for this study. | The Android directory exposes no credential or navigation actions for this entry. | 200 / — / — (public login URL inspected) |
 | Quora | Identify the login form on the shared entry page. | Identify the signup form separately, even if the URL matches the login entry. | Open account settings. | 403 / 403 / 403 |
@@ -127,9 +127,9 @@ offer when the identifier was replaced or edited.
 
 This isolates Android's account evidence from website identity. The fixture
 used HTTP loopback and the Android Study website rules still require HTTPS.
-Each live staged form needs its own two-request capture. Qualify the exact
-host, form, and fields, and verify the same account at the password request
-and protected handoff. Check an edited or replaced account field as a
+Password delivery on each live staged form requires its own two-request capture.
+Qualify the exact host, form, and fields, and verify the same account at the
+password request and protected handoff. Check an edited or replaced account field as a
 rejection case. Keep the opaque continuation bound to the first request and
 the saved account version.
 
@@ -140,6 +140,24 @@ the Pixel 9 API 36 emulator. The subsequent Overleaf control still reported
 APK built. Removing the iframe exclusion in an isolated copy failed the Proton
 regression. The Proton password screen still requires a live capture with a
 disposable account. No form was submitted during this device check.
+
+The first step on `account.proton.me` has one visible `username` field with
+the `username` hint in `loginForm`. UpSPA can unlock and fill the username or
+email from a saved Proton Account record, such as one enrolled through the
+native Proton Mail app. Rust returns the identifier alone and Android receives
+no continuation for a password request. This is partial coverage of Proton's
+sign-in. The later password step still needs the two-request capture.
+
+The Pixel 9 API 36 device check in Chrome 158 filled the exact saved synthetic
+identifier on the public first step. Cancellation left the form blank. A
+pending Proton record and a saved record for another origin were both
+excluded. The check cleared the field by reopening the page before submission.
+Overleaf still offered protected Autofill for its paired sign-in form. Both
+Android app variants passed 236 JVM tests each, the qualification suite passed
+20, and the Rust mobile FFI suite passed 45. The Study APK built and passed all
+eight mobile security gates and their fixture controls. Removing the hostname
+check in an isolated copy failed the new rejection test. The signed native
+fixture also filled both steps after separate protected unlocks on the emulator.
 
 ## Allowlisted form recipes
 
@@ -361,8 +379,8 @@ app variants passed 224 JVM tests, the qualification suite passed 17, and all
 eight mobile security gates and their fixture controls passed. Removing the
 hostname check in an isolated copy failed the alias-rejection regression.
 
-The other 12 entries have no Chrome Autofill recipe, including the detection-only
-e-Devlet entry. Account settings and password changes still need coverage. Gmail,
+The other 12 entries have no complete Chrome signup or sign-in recipe, including
+the detection-only e-Devlet entry. Account settings and password changes still need coverage. Gmail,
 Spotify, Netflix, and WordPress.com require separate qualification of each
 sign-in step. On Netflix and WordPress.com, the username screen includes a
 password input even though the user enters a password later. Chrome 158 reported
