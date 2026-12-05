@@ -42,7 +42,9 @@ class OverleafQualificationService : AutofillService() {
             hasQualificationChrome(packageManager, it)
         } == true
         val github = if (verifiedChrome) GitHubSignupEvidence() else null
-        val proton = if (verifiedChrome) ProtonSignInEvidence() else null
+        val stagedSignIns = if (verifiedChrome) {
+            StagedSignInSite.entries.associateWith(::StagedSignInEvidence)
+        } else emptyMap()
         val pending = ArrayDeque<Node>()
         for (index in 0 until windows) {
             pending.addLast(Node(structure.getWindowNodeAt(index).rootViewNode, 0))
@@ -51,7 +53,7 @@ class OverleafQualificationService : AutofillService() {
 
         while (pending.isNotEmpty()) {
             if (signal.isCanceled) return null
-            val (view, depth, inheritedScope, inheritedGitHub, inheritedProton) = pending.removeLast()
+            val (view, depth, inheritedScope, inheritedGitHub, inheritedSignIns) = pending.removeLast()
             visited += 1
             val children = view.childCount
             if (children > MAX_NODES - visited - pending.size || (children != 0 && depth == MAX_DEPTH)) {
@@ -65,10 +67,12 @@ class OverleafQualificationService : AutofillService() {
 
             val githubOrigin = github?.let { githubOriginEvidence(scheme, domain) }
             val inspectGitHubTag = githubOrigin != null && inheritedGitHub.inspectTag(githubOrigin)
-            val protonOrigin = proton?.let { protonOriginEvidence(scheme, domain) }
-            val inspectProtonTag = protonOrigin != null && inheritedProton.inspectTag(protonOrigin)
+            val stagedOrigins = stagedSignIns.keys.associateWith { it.observeOrigin(scheme, domain) }
+            val inspectStagedTag = stagedOrigins.any { (site, observed) ->
+                (inheritedSignIns[site] ?: StagedSignInScope()).inspectTag(observed)
+            }
             val inspectOverleaf = origin.inspectFields || (origin == OriginEvidence.ABSENT && inheritedScope != null)
-            val html = if (inspectOverleaf || inspectGitHubTag || inspectProtonTag) view.htmlInfo else null
+            val html = if (inspectOverleaf || inspectGitHubTag || inspectStagedTag) view.htmlInfo else null
             val tag = html?.tag
             val scope = evidence.scope(inheritedScope, origin, tag)
 
@@ -86,16 +90,20 @@ class OverleafQualificationService : AutofillService() {
                 }
             } else inheritedGitHub
 
-            val protonScope = if (proton != null && protonOrigin != null) {
-                val formAttributes = if (inspectProtonTag && tag == "form") html?.attributes.orEmpty() else emptyList()
-                if (formAttributes.size > MAX_ATTRIBUTES) return "result=METADATA_LIMIT"
-                proton.scope(inheritedProton, protonOrigin, tag) {
-                    attributeEvidence(formAttributes, "name") { it == "loginForm" } == AttributeEvidence.MATCH
+            val signInScopes = stagedSignIns.mapValues { (site, signIn) ->
+                val inherited = inheritedSignIns[site] ?: StagedSignInScope()
+                val observed = stagedOrigins.getValue(site)
+                val attributes = if (inherited.inspectTag(observed) && tag == "form") {
+                    html?.attributes.orEmpty()
+                } else emptyList()
+                if (attributes.size > MAX_ATTRIBUTES) return "result=METADATA_LIMIT"
+                signIn.scope(inherited, observed, tag) {
+                    site.acceptsForm { name, matches -> attributeEvidence(attributes, name, matches) }
                 }
-            } else inheritedProton
+            }
             val githubInput = tag == "input" && githubScope.form != null
-            val protonInput = tag == "input" && protonScope.form != null
-            if (scope != null || githubInput || protonInput) {
+            val stagedInputs = if (tag == "input") signInScopes.values.mapNotNull { it.form } else emptyList()
+            if (scope != null || githubInput || stagedInputs.isNotEmpty()) {
                 val hints = view.autofillHints.orEmpty()
                 if (hints.size > MAX_HINTS) return "result=METADATA_LIMIT"
                 val recognizedHints = hints.mapNotNull(::platformHint)
@@ -122,23 +130,31 @@ class OverleafQualificationService : AutofillService() {
                             hasHints = hints.isNotEmpty(),
                         )
                     }
-                    if (protonInput) {
+                    if (stagedInputs.isNotEmpty()) {
                         val visibility = lookup("visibility") { it == "visible" }
                         val visible = view.visibility == View.VISIBLE &&
                             lookup("hidden") { true } == AttributeEvidence.ABSENT &&
                             (visibility == AttributeEvidence.ABSENT || visibility == AttributeEvidence.MATCH)
-                        protonScope.form?.include(lookup, visible, view.isFocused, recognizedHints) {
-                            view.autofillValue?.isText == true
+                        stagedInputs.forEach { form ->
+                            form.include(lookup, visible, view.isFocused, recognizedHints) {
+                                view.autofillValue?.isText == true
+                            }
                         }
                     }
                 }
             }
 
             for (index in children - 1 downTo 0) {
-                pending.addLast(Node(view.getChildAt(index), depth + 1, scope, githubScope, protonScope))
+                pending.addLast(Node(view.getChildAt(index), depth + 1, scope, githubScope, signInScopes))
             }
         }
-        return github?.report() ?: proton?.report() ?: evidence.report()
+        github?.report()?.let { return it }
+        val signInReports = stagedSignIns.values.mapNotNull { it.report() }
+        return when (signInReports.size) {
+            0 -> evidence.report()
+            1 -> signInReports.single()
+            else -> "result=MULTIPLE_STAGED_SIGN_IN_ORIGINS"
+        }
     }
 
     private fun attributeEvidence(
@@ -160,7 +176,7 @@ class OverleafQualificationService : AutofillService() {
         val depth: Int,
         val scope: DocumentScope? = null,
         val githubScope: GitHubDocumentScope = GitHubDocumentScope(),
-        val protonScope: ProtonDocumentScope = ProtonDocumentScope(),
+        val stagedSignIns: Map<StagedSignInSite, StagedSignInScope> = emptyMap(),
     )
 
     private companion object {

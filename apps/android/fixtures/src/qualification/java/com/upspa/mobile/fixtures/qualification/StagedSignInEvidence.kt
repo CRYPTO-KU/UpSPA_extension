@@ -1,13 +1,38 @@
 package com.upspa.mobile.fixtures.qualification
 
-private const val PROTON_ACCOUNT_HOST = "account.proton.me"
+internal enum class StagedSignInSite(val host: String, val label: String) {
+    PROTON("account.proton.me", "proton-sign-in"),
+    GOOGLE("accounts.google.com", "google-sign-in"),
+    ;
 
-internal fun protonOriginEvidence(scheme: String?, domain: String?): OriginEvidence =
-    qualificationOriginEvidence(scheme, domain, PROTON_ACCOUNT_HOST)
+    fun observeOrigin(scheme: String?, domain: String?): OriginEvidence =
+        qualificationOriginEvidence(scheme, domain, host)
 
-internal data class ProtonDocumentScope(
+    fun acceptsForm(attribute: AttributeLookup): Boolean = when (this) {
+        PROTON -> attribute.matches("name", "loginForm")
+        GOOGLE -> attribute.matches("name", "") || attribute("name") { true } == AttributeEvidence.ABSENT
+    }
+
+    fun isIdentifier(attribute: AttributeLookup): Boolean = when (this) {
+        PROTON -> attribute.matches("id", "username") &&
+            (attribute.matches("type", "text") || attribute.matches("type", "email"))
+        GOOGLE -> attribute.matches("id", "identifierId") && attribute.matches("name", "identifier") &&
+            (attribute.matches("type", "text") || attribute.matches("type", "email"))
+    }
+
+    fun isPassword(attribute: AttributeLookup, hints: List<PlatformHint>): Boolean =
+        attribute.matches("type", "password") && when (this) {
+            PROTON -> attribute.matches("id", "password")
+            GOOGLE -> attribute.matches("name", "Passwd") && PlatformHint.NEW_PASSWORD !in hints
+        }
+}
+
+private fun AttributeLookup.matches(name: String, expected: String): Boolean =
+    this(name) { it == expected } == AttributeEvidence.MATCH
+
+internal data class StagedSignInScope(
     val origin: OriginEvidence? = null,
-    val form: ProtonSignInForm? = null,
+    val form: StagedSignInForm? = null,
     val blocked: Boolean = false,
 ) {
     fun inspectTag(observed: OriginEvidence): Boolean = !blocked && when (observed) {
@@ -16,18 +41,18 @@ internal data class ProtonDocumentScope(
     }
 }
 
-internal class ProtonSignInEvidence {
+internal class StagedSignInEvidence(private val site: StagedSignInSite) {
     private val origins = mutableSetOf<OriginEvidence>()
-    private val forms = mutableListOf<ProtonSignInForm>()
+    private val forms = mutableListOf<StagedSignInForm>()
 
     fun scope(
-        inherited: ProtonDocumentScope,
+        inherited: StagedSignInScope,
         observed: OriginEvidence,
         tag: String?,
         isLoginForm: () -> Boolean,
-    ): ProtonDocumentScope {
+    ): StagedSignInScope {
         if (!inherited.inspectTag(observed) || tag == "iframe" || tag == "frame") {
-            return ProtonDocumentScope(blocked = true)
+            return StagedSignInScope(blocked = true)
         }
         if (observed != OriginEvidence.ABSENT) origins += observed
         val origin = observed.takeUnless { it == OriginEvidence.ABSENT } ?: inherited.origin
@@ -35,28 +60,31 @@ internal class ProtonSignInEvidence {
         val form = when (tag) {
             "html" -> null
             "form" -> {
-                if (inherited.form != null) return ProtonDocumentScope(blocked = true)
-                if (isLoginForm()) ProtonSignInForm().also(forms::add) else null
+                if (inherited.form != null) return StagedSignInScope(blocked = true)
+                if (isLoginForm()) StagedSignInForm(site).also(forms::add) else null
             }
             else -> inherited.form
         }
-        return ProtonDocumentScope(origin, form)
+        return StagedSignInScope(origin, form)
     }
 
     fun report(): String? {
         if (origins.isEmpty()) return null
-        val prefix = "browser candidate=proton-sign-in origin=${origins.sortedBy { it.ordinal }.joinToString(",")}"
-        return when (forms.size) {
+        val prefix = "browser candidate=${site.label} origin=${origins.sortedBy { it.ordinal }.joinToString(",")}"
+        val signInForms = if (site == StagedSignInSite.GOOGLE) forms.filter { it.hasSignInFields() } else forms
+        return when (signInForms.size) {
             0 -> "$prefix result=NO_LOGIN_FORM"
-            1 -> "$prefix ${forms.single().report()}"
+            1 -> "$prefix ${signInForms.single().report()}"
             else -> "$prefix result=MULTIPLE_LOGIN_FORMS"
         }
     }
 }
 
-internal class ProtonSignInForm {
+internal class StagedSignInForm(private val site: StagedSignInSite) {
     private val identifiers = mutableListOf<Identifier>()
     private val passwords = mutableListOf<Password>()
+
+    fun hasSignInFields(): Boolean = identifiers.isNotEmpty() || passwords.isNotEmpty()
 
     fun include(
         attribute: AttributeLookup,
@@ -65,13 +93,11 @@ internal class ProtonSignInForm {
         hints: List<PlatformHint>,
         identifierHasTextValue: () -> Boolean,
     ) {
-        fun matches(name: String, expected: String) = attribute(name) { it == expected } == AttributeEvidence.MATCH
-
         when {
-            matches("id", "username") && (matches("type", "text") || matches("type", "email")) -> {
+            site.isIdentifier(attribute) -> {
                 identifiers += Identifier(visible, focused, PlatformHint.USERNAME in hints, identifierHasTextValue())
             }
-            matches("id", "password") && matches("type", "password") -> {
+            site.isPassword(attribute, hints) -> {
                 passwords += Password(visible, focused, PlatformHint.CURRENT_PASSWORD in hints)
             }
         }

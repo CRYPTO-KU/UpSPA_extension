@@ -133,6 +133,16 @@ password request and protected handoff. Check an edited or replaced account fiel
 rejection case. Keep the opaque continuation bound to the first request and
 the saved account version.
 
+In a blank desktop Chrome profile, the Study Google sign-in URL and Gmail's
+public entry both reached `/v3/signin/identifier` on `accounts.google.com`.
+They showed the `identifierId` text input named `identifier` with a `username`
+hint and an invisible `hiddenPassword` helper. Google signup started with name
+fields. The Android qualification probe can report Google sign-in candidates
+on the exact HTTPS host while leaving the helper outside its password stage
+and discarding field values. The `Passwd` selector comes from the study
+registry and still needs a live Android capture after the account is selected.
+[Google sign-in guidance](https://support.google.com/accounts/answer/76194?hl=en) · [Qualification build and reporting](android-browser-study-parity.md#overleaf-metadata-preflight)
+
 n11's `/giris-yap` groups `email` and `password` into one unnamed Chrome
 form. The first request fills the email while the password is hidden. The site
 reveals the password locally for an email address and retains the same input

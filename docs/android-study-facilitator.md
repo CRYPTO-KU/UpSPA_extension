@@ -82,8 +82,10 @@ The study package is `com.upspa.mobile.study`. The separate fixture package is
    Keystore storage review below is approved. Automated tests exercise exact Unicode and
    whitespace, malformed input, conflicting and stale writes, and another account's isolation.
    The Google / Gmail import binds the account to `https://accounts.google.com`. A synthetic
-   Rust test verifies that an imported value stays exact across master rotation and restart,
-   including rejection of a different origin and the previous master password.
+   Rust test verifies that an imported value stays exact across master rotation and an
+   engine restart using in-memory storage. It rejects a different origin and the previous
+   master password. A device check still needs to reopen a Keystore-backed record after
+   process restart and confirm that a missing key leaves the profile unavailable.
    After approval, use a disposable qualified service that lets the participant change the
    website password, or seed a stale fixture record with a qualification harness. The fixture's
    participant forms currently support account creation and sign-in.
