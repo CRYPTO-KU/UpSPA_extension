@@ -1060,6 +1060,15 @@ Dropbox host on both fields. The framework reported no text value for the
 hidden email. UpSPA still needs evidence that binds this password request to
 the saved account.
 
+A separate fresh Pixel 9 API 36 emulator repeated the check in Chrome
+158.0.8127.107. An approved QA Autofill request filled the exact disposable
+email on the first step. Dropbox accepted **Continue** and opened the blank
+password field. The next Autofill request came from the same Chrome activity
+with new form and field IDs. The request carried no client state from the
+first request and no filled account value on the current form. The probe
+returned no password dataset. Website Autofill remains available for the
+initial email step.
+
 On 2026-12-05, Chrome 158.0.8127.107 on a disposable Pixel 9 API 36
 opened fresh tabs at both `/login` and `/register`. With outbound requests
 blocked and the tabs offline, each route passed cancellation and fill checks.

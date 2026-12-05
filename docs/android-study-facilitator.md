@@ -211,6 +211,9 @@ Autofill sign-in task.
 | Chrome two-step forms | n11 fills email and password in separate protected requests. Amazon, Proton, Box, Adobe, eBay, Epic Games, and WordPress.com fill the saved identifier on the first step. Password delivery requires both steps to be bound independently to fresh requests and verified against the same enrolled account. | Pending |
 | Exact import and refresh | Disabled by the Rust participant-build gate. Review the boundary below before enabling either task. | Pending review and device verification |
 
+In Chrome 158, open **Settings → Autofill and passwords → Autofill settings**,
+select **Autofill using another service**, then tap **Restart Chrome**.
+
 Record model, OS, browser build and tested forms in the study record when the dedicated phone
 is available. Any different form, origin, or platform version requires its own preflight.
 Run the [D&R pilot scenario](https://www.dr.com.tr/uyeol) first when checking parity with the
