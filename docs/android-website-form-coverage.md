@@ -596,6 +596,14 @@ sign-in still requires observing the blank password step for the verified accoun
 and checking whether Android Autofill retains the exact email binding.
 [Epic enrollment guide](https://www.epicgames.com/help/c-45487929/a22838604) · [Epic sign-in guide](https://www.epicgames.com/help/c-45487929/c-40721840/a26578797)
 
+A second disposable Pixel 9 API 36 emulator used a fresh, signed-out Chrome
+158.0.8127.107 profile to try the same study email at `/id/login`. Android
+Autofill reported the focused email and an invisible password field on the
+initial form. The test approved an email-only Autofill dataset. After
+**Continue**, Epic reported **No account found** and stayed on the email step.
+The test reached no password screen and submitted no password. It left the
+original signup session open for email verification.
+
 Spotify's public signup entry showed only an email field. The signup client
 posts the entered email to its account validation and address reachability
 endpoints before continuing to the password step. Both checks returned HTTP
