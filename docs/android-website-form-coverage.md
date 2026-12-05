@@ -872,6 +872,14 @@ exact saved email and left the hidden password blank. The test closed each tab
 without submitting the form.
 [Zoom sign-in](https://zoom.us/signin) · [Zoom Workplace coverage](android-browser-study-parity.md#native-app-coverage)
 
+A later live Zoom Basic setup on the disposable emulator advanced through
+the birth-year step and the email step at `https://zoom.us/signup`. Chrome
+rendered the age field as `year` with `bday-year`, then a distinct `email`
+input, then Zoom's email-code screen for an authorized study inbox.
+The device check stopped at verification. The signup password form remains
+unqualified.
+[Zoom Basic signup steps](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0061316)
+
 In separate Chrome tabs, the test blocked outbound requests before entering
 a reserved synthetic identifier and activating **Next** or **Continue**.
 Zoom, eBay, and Dropbox retained the original identifier field without
