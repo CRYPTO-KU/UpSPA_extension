@@ -323,10 +323,11 @@ the storage prompt. A later attempt with about 510 MB free on the 6 GiB data
 partition reached the same prompt and stopped before cleanup. A separate
 disposable Pixel 9 emulator had about 5 GB available and reached the Google
 Play sign-in prompt. The installed signer, release, and blank sign-in
-structure still need qualification. Box documents Chrome Custom Tabs
-for mobile sign-in, so the runtime check must establish which activity
-actually owns the password fields and which origin it reports.
-[Box Play listing](https://play.google.com/store/apps/details?id=com.box.android) · [Box association](https://account.box.com/.well-known/assetlinks.json) · [Box mobile sign-in guidance](https://support.box.com/hc/en-us/articles/360043694534-Safari-View-Controller-and-Chrome-Custom-Tabs-Support)
+structure still need qualification. Box documents Chrome Custom Tabs as
+an option that Box Support enables for organizations with enterprise SSO.
+Consumer email-and-password sign-in still needs a device check to identify
+the owning activity and the origin it reports.
+[Box Play listing](https://play.google.com/store/apps/details?id=com.box.android) · [Box association](https://account.box.com/.well-known/assetlinks.json) · [Box enterprise SSO guidance](https://support.box.com/hc/en-us/articles/360043694534-Safari-View-Controller-and-Chrome-Custom-Tabs-Support)
 
 ### Acrobat Reader direct release
 
