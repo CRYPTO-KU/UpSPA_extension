@@ -567,8 +567,23 @@ signup, Android filled the synthetic email and the exact Rust-derived password
 in Chrome. The browser check confirmed that the profile and consent fields
 stayed unchanged. The local record was confirmable and remained tied to
 `https://www.epicgames.com`. The test closed the tab with outbound submissions
-blocked. Entering a brand-new email through the protected account details UI
-still needs a separate device check.
+blocked.
+
+On 2026-12-05, the standard Study APK on a disposable Pixel 9 API 36
+opened signup through **Add account → Create a website account → Epic Games →
+Open signup in Chrome**. The guarded test completed the age screen with a
+synthetic date and took Chrome 158.0.8127.107 offline before focusing the
+blank signup form. Canceling the protected sheet left the fields, consent
+choices and vault unchanged.
+
+In a fresh tab, protected unlock opened the new account details and password
+settings. **Fill out the form** delivered the reserved synthetic email and
+the exact Rust-derived password. A per-run HMAC verified the password
+against the shared engine. The name, display name and consent choices
+stayed unchanged. The vault held one new confirmable pending record at
+`https://www.epicgames.com`; the nine existing records matched their pretest
+fingerprint. The test closed the tab before signup submission.
+[Epic Games Store Custom Tab verification](android-browser-study-parity.md#epic-games-store-browser-handoff)
 
 Spotify's public signup entry showed only an email field. The signup client
 posts the entered email to its account validation and address reachability

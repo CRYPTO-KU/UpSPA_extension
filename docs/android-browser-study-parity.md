@@ -268,6 +268,19 @@ Rust-derived password and synthetic email while the profile and consent fields
 stayed unchanged. The test closed the tab before submitting and verified that
 the local pending record remained tied to `https://www.epicgames.com`.
 
+On 2026-12-05, the signed Epic Games Store 1.7.6 (50115) on a disposable
+Pixel 9 API 36 opened the same signup form through its own **Get started**
+action and stock Chrome Custom Tab. The guarded test took the tab offline
+before opening protected signup. Choosing **Create another account** with
+a separate reserved email filled the exact Rust-derived password and left
+the profile and consent controls unchanged. A per-run HMAC verified the
+password against the shared engine. The new record was pending and
+confirmable at `https://www.epicgames.com`, and the ten existing records,
+including the pending signup from the website test, remained unchanged.
+The test closed the tab before Epic received a signup submission. The
+authenticated return to the Android app remains unverified.
+[Epic account creation guide](https://www.epicgames.com/help/c-45487929/a22838604)
+
 The verified Epic Games Store card in the Study vault offers **Open signup in
 Chrome**. The installed package `com.epicgames.portal` resolves to the same
 directory service as the separate publisher listings. The Pixel 9 API 36 test
