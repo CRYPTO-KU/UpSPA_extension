@@ -100,7 +100,7 @@ internal val studyAndroidServices = listOf(
     androidService(
         "dropbox",
         playRelease("Dropbox", DROPBOX_PACKAGE),
-        status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
+        status = StudyAndroidAppStatus.QUALIFIED_RELEASE,
         websiteActions = listOf(SIGN_UP),
     ),
     androidService("box", playRelease("Box", "com.box.android")),

@@ -13,7 +13,7 @@ and the live pilot in `docs/USER_STUDY.md`.
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
 | Study websites | The coverage count is 29 of 54 signup and sign-in flows across 19 websites. Overleaf, Biletinial, D&R, Stack Overflow, LinkedIn, Instagram, Facebook, GitHub, n11, and Box have recipes for both flows. Facebook uses Chrome's Desktop site mode for both forms. LinkedIn and Instagram signup also use it. Steam, Reddit, and Quora have sign-in recipes. eBay, Netflix, Adobe, Epic Games, Dropbox, and Amazon have signup recipes. Amazon, Proton, Adobe, Asana, eBay, Epic Games, Spotify, and WordPress.com have identifier Autofill on the first sign-in step. Zoom's identifier recipe matches the Android metadata and still needs a live Study offer. See device results for each form and route. [Website form coverage and verification](android-website-form-coverage.md) |
-| Official Android apps | 6 of 24 app integrations have verified password Autofill. Proton Mail has native signup and sign-in recipes. Facebook, LinkedIn, and Reddit have native password sign-in recipes. GitHub Mobile sign-in and Epic Games Store signup use Chrome Autofill. The Study vault can open sixteen verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
+| Official Android apps | 7 of 24 app integrations have verified password Autofill. Proton Mail has native signup and sign-in recipes. Dropbox has a native signup recipe. Facebook, LinkedIn, and Reddit have native password sign-in recipes. GitHub Mobile sign-in and Epic Games Store signup use Chrome Autofill. The Study vault can open sixteen verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
 [Study facilitator guide](android-study-facilitator.md) · [Overleaf supported browsers](https://docs.overleaf.com/troubleshooting-and-support/supported-browsers)
@@ -446,8 +446,23 @@ pinned Play signer. On the Pixel 9 API 36 emulator the disposable Study APK
 returned a locked response for the native signup form. Selecting it opened
 protected unlock. A diagnostic build verified the live association and the
 request binding, while the secondary display continued showing **Verifying
-Dropbox**. Password delivery and native sign-in still need device checks.
-The app directory keeps its verified launcher status pending delivery verification.
+Dropbox**.
+
+A separate Pixel 9 API 36 emulator with fresh user data ran the standard Study
+APK and the same Dropbox Play-signed base APK and splits. On its main display,
+the protected unlock showed `https://www.dropbox.com`. Canceling returned to the
+native form with an empty password and no pending UpSPA record. A fresh request
+filled the exact reserved email and Rust-derived password, and both name fields
+stayed blank. The record was pending and confirmable at the enrolled origin
+with the native symbol-bearing policy. The test stopped before **Agree and Sign
+up**. Native password sign-in still needs live form and account-binding checks.
+
+To exercise native signup on the qualified release, open Dropbox from
+**Verified installed apps**, choose **Sign up → Continue with email**, and
+continue past the address check. Focus the password field on **Sign up for
+Dropbox** and choose **Unlock UpSPA**. Use the same disposable address in the
+UpSPA signup details, review the password settings, and choose **Fill out the
+form**. The participant supplies the name fields and submits the Dropbox form.
 
 The standard Study APK built. Both Android variants passed 271 unit tests each
 and the fixture qualification suite passed 23. All eight mobile security gates

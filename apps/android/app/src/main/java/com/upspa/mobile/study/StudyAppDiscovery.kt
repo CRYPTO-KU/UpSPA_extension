@@ -123,7 +123,7 @@ private val pinnedLaunchers = listOf(
     PinnedStudyLauncher(
         StudyAppCandidate(
             "Dropbox", DROPBOX_ORIGIN, DROPBOX_PACKAGE,
-            "$DROPBOX_PACKAGE.activity.DropboxBrowser", launchOnly = true,
+            "$DROPBOX_PACKAGE.activity.DropboxBrowser",
         ),
         DROPBOX_VERSION,
         DROPBOX_SIGNER,
