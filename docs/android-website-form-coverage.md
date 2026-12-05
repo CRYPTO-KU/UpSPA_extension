@@ -27,6 +27,7 @@ Adobe's signup action opens Acrobat on the web. Choose **Create a free account**
 to reach the Adobe Account signup form.
 Apple's sign-in action opens Apple Developer's Account page for the Apple
 Account credential form.
+Proton Mail's signup action opens `/mail/signup` for the qualified password form.
 Account settings actions can lead to sign-in,
 account overview, or security settings before the user reaches a password form.
 The app passes the URL to Chrome. Chrome chooses the destination after normal
@@ -46,7 +47,7 @@ timeout failure from the test environment. A dash marks an unavailable action.
 | Service | Sign-in form | Signup form | Password or account settings | Signed-out HTTP status |
 | --- | --- | --- | --- | --- |
 | Google / Gmail | Fill the saved identifier on the Google Account sign-in page at `accounts.google.com`. The current-password step still needs qualification. | Use Chrome Desktop site mode and enter the same email in the protected UpSPA sheet. UpSPA fills both new-password fields. | Establish the account and complete reauthentication first. The settings page uses `myaccount.google.com`. | 200 / 200 / 200 |
-| Apple Account / iCloud | Apple Developer's Account page opens the paired identifier and current-password form at `idmsa.apple.com`. The record uses `https://account.apple.com`. | Email, new password and confirmation are in an embedded form with different form and field hosts. | Open the Apple Account management page. | 200 / 200 / 200 |
+| Apple Account / iCloud | Apple Developer's Account page opens the paired identifier and current-password form at `idmsa.apple.com`. The record uses `https://account.apple.com`. | Fill the new password and confirmation in the verified Apple ID widget. Enter the same email in the Apple form and the UpSPA sheet. | Open the Apple Account management page. | 200 / 200 / 200 |
 | Facebook | Match the email or phone and current password on the Desktop site login form at `www.facebook.com`. | Match the email or phone and new password in the four-control Desktop site form. UpSPA enrolls an email address. | Open the security settings entry. | 400 / 400 / 400 |
 | Instagram | Verify username or email and current password. | Identify email, username and new password. Leave full name and any verification controls to the participant. | Review the password change form separately. | 200 / 200 / 404 |
 | Overleaf | Match the account email and current password on `/login`. | Match the email and new password on `/register`. | Open user settings. Exclude the support email form on either page. | 200 / 200 / 200 |
@@ -66,7 +67,7 @@ timeout failure from the test environment. A dash marks an unavailable action.
 | Amazon | Fill the saved email on the first step. The later password step still needs qualification. | Open KDP's signup link and fill the email and new password on `www.amazon.com/ap/register`. The participant enters their name and handles verification. | Open the account security entry. Leave all purchasing actions to the participant. | 200 / 200 / 404 |
 | eBay | Fill the saved identifier on `signin.ebay.com`. Qualify the later password step separately. | Match email and new password on the separate signup origin. | Open the account settings origin separately. | 403 / 403 / 403 |
 | D&R | Match the sign-in form's email and `#password`. | Match the registration form's email and `#passwordNew`. Leave profile and consent controls alone. | Use `/sifredegistir`. The profile page is a separate flow. | 200 / 200 / 200 |
-| Proton Mail | Fill the saved username or email on the first step. Select and confirm that account in UpSPA on the later password screen. | Verify username, password and recovery stages separately from the native app. | Open the account security page. | 200 / 200 / 200 |
+| Proton Mail | Fill the saved username or email on the first step. Select and confirm that account in UpSPA on the later password screen. | Open `/mail/signup` and fill only the new password. Enter the same username or email on the website and in the UpSPA sheet. | Open the account security page. | 200 / 200 / 200 |
 | WordPress.com | Fill the saved username or email at `/log-in`. Qualify the later password step separately. | Review the onboarding flow to identify email, username and any password stage. | Open WordPress.com security settings. | 403 / 200 / 200 |
 | Turkey e-Devlet | Structural study reference only. | Registration is unavailable for this study. | The Android directory exposes no credential or navigation actions for this entry. | 200 / — / — (public login URL inspected) |
 | Quora | Identify the login form on the shared entry page. | Identify the signup form separately, even if the URL matches the login entry. | Open account settings. | 403 / 403 / 403 |
@@ -89,8 +90,15 @@ remains the input to password derivation. Chrome matching uses the catalog's exa
 standard-port HTTPS enrolled hosts and individually approved signup hosts. Each
 signup recipe binds its exact requesting host and can generate a password for
 pending enrollment at the configured sign-in origin. The form check honors Android
-Autofill exclusions, rejects explicitly invisible inputs, and checks a reported
+Autofill exclusions, rejects writes to explicitly invisible inputs, and checks a reported
 password length limit against the generator's configured maximum.
+
+Apple Account and Proton Mail signup use exact mixed-host recipes. The Apple form
+at `account.apple.com` receives a new password and its confirmation only in
+`appleid.apple.com` fields. The Proton form at `account.proton.me` receives a new
+password at that same host. Its `account-api.proton.me` identifier stays manual.
+The affected request records the ordered HTTPS hosts, field IDs, focused password
+ID and sole password recipient for revalidation after unlock.
 
 When Chrome starts from its launcher icon, Android can report the
 `com.google.android.apps.chrome.Main` alias as the protected activity's
@@ -774,6 +782,17 @@ same-host username placeholder, a visible username from explicit HTTPS
 `account.proton.me`. The probe read no field values and offered no fill.
 Overleaf reported its expected same-host form in the same browser session.
 
+The regular Study APK's directory opened Proton Mail's `/mail/signup` in signed
+Chrome 158.0.8127.107 on the Pixel 9 API 36 emulator. Canceling the protected sheet
+left the password blank and the test vault empty. In a fresh request, UpSPA
+filled only the visible new-password field and staged one confirmable local
+record for the synthetic signup. The result matched a one-time HMAC of the
+canonical Rust derivation and contained 16–20 alphanumeric characters. The hidden
+same-host username and the visible framed username stayed blank. The test
+blocked outgoing requests during delivery and closed the tab before those
+requests could resume. Proton account submission and verification remain outside
+this device check.
+
 Proton documents signup with an existing email address. On Chrome 158, `/start`
 showed a framed account control and did not show **Use your current email**.
 The Proton Drive and Pass signup routes showed a top-level new-password field,
@@ -826,7 +845,7 @@ keeps the derivation inputs stable for each saved account.
 
 On Apple's public `https://account.apple.com/account` page, Chrome 158
 reported an `appleid.apple.com` frame and no visible credential controls in
-the top-level document. The current Study verifier excludes framed forms.
+the top-level document. The earlier same-host verifier declined that form.
 The legacy Apple Account creation link redirected to that same framed page.
 The **Sign In** action on iCloud opened an `idmsa.apple.com` frame. The Apple
 TV activation page exposed only an activation code field.
@@ -869,6 +888,17 @@ metadata-only authentication probe, the protected Activity rechecked signed
 Chrome and the one-use request, then verified the same two origins, field
 order and Autofill IDs. It canceled without delivering any field values.
 
+The regular Study APK offered **Unlock UpSPA** on the live Apple signup form in
+signed Chrome 158.0.8127.107 on Pixel 9 API 36. The sheet identified the
+recipient as `appleid.apple.com via account.apple.com`. Canceling left both
+password fields blank and the pending Study record unfilled. In a fresh request,
+the test selected a synthetic pending record. With both frames offline,
+the new password and confirmation each matched a one-time HMAC of the canonical
+Rust derivation. The pending record became confirmable, and the email, phone,
+CAPTCHA and other inputs stayed unchanged. The test cleared both password fields
+before restoring connectivity. Apple account submission and verification remain
+outside this device check.
+
 Apple Developer's **Account** entry redirected to
 `https://idmsa.apple.com/IDMSWebAuth/signin`. Stock Chrome 158.0.8127.107
 on the disposable Pixel 9 API 36 reported one unnamed HTTPS form with two
@@ -876,8 +906,7 @@ direct, visible text Autofill controls at `idmsa.apple.com`. The two requests
 reported focus on the identifier and password respectively. The recipe
 requires the observed `account_name_text_field` and `password_text_field`
 controls and binds them to the saved `https://account.apple.com` record.
-The Apple signup form and participant enrollment are still pending, so this
-route needs an existing compatible Study record.
+This sign-in route needs a compatible Apple Account Study record.
 [Apple Developer Account sign-in](https://developer.apple.com/help/account/access/sign-in-to-your-developer-account/)
 
 The Study website card opened the verified request page in Chrome. With
@@ -1253,6 +1282,27 @@ sign-in. The signed fixture remains available for the full study flow during
 qualification. [Android study parity and device evidence](android-browser-study-parity.md)
 
 ## Verification
+
+The Apple and Proton mixed-host signup checkpoint passed 324 app unit tests in
+each Android variant and 27 qualification fixture tests. APK verification
+found both native ABIs. All eight source gates passed with their positive and
+negative controls on the tracked-source snapshot. Removing the Apple field-host
+check or replacing the Proton ordered-host comparison with a field count in an
+isolated copy failed the relevant regression tests. The original checks passed
+in both app variants.
+
+```sh
+./apps/android/gradlew -p apps/android --offline --no-daemon --console=plain \
+  -PupspaStudyFixtureCertSha256="$fixture_cert_sha256" \
+  :app:testDebugUnitTest :app:testStudyUnitTest :app:assembleStudy \
+  :fixtures:testQualificationUnitTest
+./apps/android/gradlew -p apps/android --offline --no-daemon --console=plain \
+  :ffi:verifyAndroidNative \
+  -PupspaArtifact=app/build/outputs/apk/study/app-study.apk
+python3 tools/security-gates/run_gates.py .
+python3 tools/security-gates/test_negative_fixtures.py
+python3 tools/security-gates/test_positive_fixtures.py
+```
 
 For the route directory checkpoint, the entries and all configured URLs were
 compared with the pinned browser registry. Both Android app suites passed 96 tests

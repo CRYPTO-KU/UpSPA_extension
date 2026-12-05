@@ -122,7 +122,7 @@ class CredentialAuthActivity : ComponentActivity() {
                         purpose = destination.purpose,
                         nativeAssociation = nativeAssociation,
                         stagedAccount = (binding.step as? StudySignInRequest.Password)?.account,
-                        destinationLabel = binding.chromeIdentity?.hostname ?: destination.origin,
+                        destinationLabel = binding.chromeIdentity?.displayHostname ?: destination.origin,
                         mayProceed = { canDeliver(token, binding) },
                         onFill = { account, value -> deliverStudyDataset(token, binding, account, value) },
                         onCancel = ::cancelAndFinish,

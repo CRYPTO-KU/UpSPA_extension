@@ -104,6 +104,16 @@ separately configured sign-in origin as the enrolled origin. The one-use
 request binds the exact signup host and form independently of the enrolled
 identity. Each approved recipe names its own host and purpose.
 
+The Study build also allows two individually verified mixed-host Chrome signup forms.
+Apple Account uses the form host `account.apple.com` and password field host
+`appleid.apple.com`. Proton Mail uses `account.proton.me` for the form and password
+field, with an identifier control at `account-api.proton.me`. Require explicit HTTPS
+for the form and each field, match the full ordered set of hosts and controls, and bind
+the field IDs, focused password ID and sole recipient host through the one-use
+authentication request. These recipes return generated signup passwords only. The
+participant enters their identifier and completes the site's verification. The Chrome
+port limitation still applies.
+
 For the individually qualified Dropbox and Proton Mail Chrome password forms, the participant
 can confirm a saved account in the protected UpSPA screen when Android withholds the account value.
 The browser, exact hostname, form and field checks still apply to the fresh one-use request.

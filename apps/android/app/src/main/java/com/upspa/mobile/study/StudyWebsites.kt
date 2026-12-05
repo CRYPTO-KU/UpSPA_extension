@@ -216,7 +216,7 @@ internal val studyWebsites = listOf(
         id = "proton",
         label = "Proton Mail",
         loginUrl = "https://account.proton.me/login",
-        signupUrl = "https://account.proton.me/start",
+        signupUrl = "https://account.proton.me/mail/signup",
         passwordSettingsUrl = "https://account.proton.me/u/0/mail/security",
     ),
     StudyWebsite(

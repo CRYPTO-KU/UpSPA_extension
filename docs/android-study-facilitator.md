@@ -201,6 +201,14 @@ KDP opens Amazon's registration form. Enter the name and complete Amazon's
 verification yourself. UpSPA fills the email and new password. Confirm the
 pending record in UpSPA after Amazon accepts the registration.
 
+For Apple Account and Proton Mail signup, open **Open signup in Chrome** from
+the website card. Enter the identifier on the website, focus the new password
+field, and choose UpSPA. In the protected sheet, enter the same email for Apple
+or the same username or email for Proton. UpSPA fills both password fields for
+Apple and the single password field for Proton. Complete the site's profile and
+verification steps yourself. Confirm the pending record after the site accepts
+the registration.
+
 For the first step of Amazon, Proton, Box, Adobe, eBay, Epic Games, or WordPress.com
 website sign-in, use **Fill username or email** in the UpSPA unlock sheet when
 you have a saved record for that service. Epic Games Store and WordPress also

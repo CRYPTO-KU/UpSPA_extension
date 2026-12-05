@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import com.upspa.mobile.autofill.ADOBE_ORIGIN
 import com.upspa.mobile.autofill.AMAZON_ORIGIN
 import com.upspa.mobile.autofill.AMAZON_SIGNUP_EMAIL_MAX_LENGTH
+import com.upspa.mobile.autofill.APPLE_ACCOUNT_ORIGIN
 import com.upspa.mobile.autofill.BILETINIAL_ORIGIN
 import com.upspa.mobile.autofill.BOX_ORIGIN
 import com.upspa.mobile.autofill.BOX_SIGNUP_MAX_PASSWORD_LENGTH
@@ -72,6 +73,7 @@ import com.upspa.mobile.autofill.StudyAutofillAccount
 import com.upspa.mobile.autofill.StudyDestination
 import com.upspa.mobile.autofill.StudyFillPurpose
 import com.upspa.mobile.autofill.StudyNativeAssociation
+import com.upspa.mobile.autofill.appleStudySignupPolicy
 import com.upspa.mobile.autofill.biletinialStudySignupPolicy
 import com.upspa.mobile.autofill.drStudySignupPolicy
 import com.upspa.mobile.autofill.dropboxSignupPolicy
@@ -441,9 +443,10 @@ internal fun StudyAutofillUnlock(
     val emailOnly = origin in setOf(
         OVERLEAF_ORIGIN, BILETINIAL_ORIGIN, DR_ORIGIN, N11_ORIGIN, STACK_OVERFLOW_ORIGIN, LINKEDIN_ORIGIN, EBAY_ORIGIN,
         INSTAGRAM_ORIGIN, FACEBOOK_ORIGIN, NETFLIX_ORIGIN, BOX_ORIGIN, GITHUB_ORIGIN,
-        ADOBE_ORIGIN, AMAZON_ORIGIN, DROPBOX_ORIGIN, EPIC_GAMES_ORIGIN, GOOGLE_ACCOUNT_ORIGIN,
+        ADOBE_ORIGIN, AMAZON_ORIGIN, APPLE_ACCOUNT_ORIGIN, DROPBOX_ORIGIN, EPIC_GAMES_ORIGIN, GOOGLE_ACCOUNT_ORIGIN,
     )
     val signupPolicy = when (origin) {
+        APPLE_ACCOUNT_ORIGIN -> appleStudySignupPolicy
         PROTON_ACCOUNT_ORIGIN -> alphanumericStudyPolicy(20u)
         OVERLEAF_ORIGIN -> alphanumericStudyPolicy(OVERLEAF_MAX_PASSWORD_LENGTH.toUInt())
         BILETINIAL_ORIGIN -> biletinialStudySignupPolicy
@@ -465,6 +468,7 @@ internal fun StudyAutofillUnlock(
 
     fun matchesSignupPolicy(record: StudyAccountV1): Boolean =
         !signup || when (origin) {
+            APPLE_ACCOUNT_ORIGIN -> record.policy == appleStudySignupPolicy
             DROPBOX_ORIGIN -> matchesDropboxPendingSignupPolicy(nativeAssociation, record.policy)
             GOOGLE_ACCOUNT_ORIGIN -> record.policy == googleStudySignupPolicy
             else -> true
@@ -531,6 +535,7 @@ internal fun StudyAutofillUnlock(
         Text(destinationLabel, style = StudyAccessTheme.labelStyle)
         if (signup && enteringNewAccount) {
             if (proton) Text("Enter the same username or email you chose in Proton Mail.")
+            if (origin == APPLE_ACCOUNT_ORIGIN) Text("Enter the same email address you entered on the Apple signup form.")
             if (origin == N11_ORIGIN) Text("Enter the same email address you use on n11.")
             if (origin == INSTAGRAM_ORIGIN) Text("Choose your Instagram username on the website.")
             if (origin == GITHUB_ORIGIN) Text("Choose your GitHub username on the website.")
