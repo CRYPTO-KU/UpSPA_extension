@@ -122,6 +122,18 @@ published link handling only.
 | Publisher listings | The other 9 services link to their publisher distributions. |
 | Detection only | Turkey e-Devlet. |
 
+The verified Facebook and LinkedIn app cards open their qualified signup forms
+through **Open signup in Chrome**. The cards show the Desktop site requirement
+and offer the official app launcher for subsequent native sign-in. Signup and
+sign-in use the same enrolled origin for each service. In Pixel 9 API 36 tests,
+both app cards opened their publisher's exact signup page in Chrome 158.
+The protected sheet showed each verified hostname, and canceling left both
+forms blank. Both app launch actions opened the verified publisher package.
+Facebook reached protected native sign-in and returned to blank inputs on cancel.
+LinkedIn resumed an earlier signup screen. After restarting LinkedIn, the
+regular Study provider verified the native sign-in origin and cancellation
+returned to blank inputs.
+
 The launcher checks the exact installed package, version, current publisher
 certificate, and enabled exported component before opening and sends no account
 data. The APKs came from first-party downloads or Google Play and were checked

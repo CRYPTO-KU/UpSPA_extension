@@ -22,6 +22,14 @@ internal data class StudyWebsite(
     val signupRequiresDesktop: Boolean = false,
     val signInRequiresDesktop: Boolean = false,
 ) {
+    val signupInstructions: String?
+        get() = when {
+            signupRequiresDesktop -> "Turn on Desktop site in Chrome, then open signup again."
+            id == "github" -> "Choose Create an account on the GitHub sign-in page."
+            id == "adobe" -> "Choose Create a free account on Adobe Acrobat's page."
+            else -> null
+        }
+
     fun urlFor(action: StudyWebsiteAction): String? {
         if (detectionOnly) return null
         return when (action) {

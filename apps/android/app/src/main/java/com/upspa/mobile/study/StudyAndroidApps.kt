@@ -39,6 +39,7 @@ internal val studyAndroidServices = listOf(
         "facebook",
         playRelease("Facebook", FACEBOOK_PACKAGE),
         status = StudyAndroidAppStatus.QUALIFIED_RELEASE,
+        offerWebsiteSignup = true,
     ),
     androidService(
         "instagram",
@@ -49,6 +50,7 @@ internal val studyAndroidServices = listOf(
         "linkedin",
         playRelease("LinkedIn", LINKEDIN_PACKAGE),
         status = StudyAndroidAppStatus.QUALIFIED_RELEASE,
+        offerWebsiteSignup = true,
     ),
     androidService(
         "github",

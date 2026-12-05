@@ -40,12 +40,19 @@ class StudyAndroidAppsTest {
     }
 
     @Test
-    fun `GitHub offers its qualified Chrome signup from the installed app directory`() {
-        val service = studyAndroidServices.single { it.offerWebsiteSignup }
-        assertEquals("github", service.id)
-        assertEquals(StudyAndroidAppStatus.CHROME_SIGN_IN, service.status)
-        assertEquals("com.github.android", service.releases.single().id)
-        assertEquals("https://github.com/login", studyWebsiteUrl(service.id, StudyWebsiteAction.SIGN_UP))
+    fun `installed app directory offers only the verified bridge from website signup to app sign-in`() {
+        val offered = studyAndroidServices.filter { it.offerWebsiteSignup }
+        assertEquals(
+            mapOf(
+                "com.facebook.katana" to "https://www.facebook.com/r.php",
+                "com.linkedin.android" to "https://www.linkedin.com/signup",
+                "com.github.android" to "https://github.com/login",
+            ),
+            offered.associate { it.releases.single().id to studyWebsiteUrl(it.id, StudyWebsiteAction.SIGN_UP) },
+        )
+        val websites = studyWebsites.filter { site -> offered.any { it.id == site.id } }
+        assertEquals(setOf("facebook", "linkedin"), websites.filter { it.signupRequiresDesktop }.map { it.id }.toSet())
+        assertTrue(websites.all { !it.signupInstructions.isNullOrBlank() })
     }
 
     @Test

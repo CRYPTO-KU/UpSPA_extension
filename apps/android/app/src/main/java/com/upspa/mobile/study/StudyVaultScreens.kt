@@ -206,13 +206,7 @@ private fun WebsiteDirectory(
                     })
                     Uri.parse(url).host?.let { VaultDescription(it) }
                     when (action) {
-                        StudyWebsiteAction.SIGN_UP -> if (website.signupRequiresDesktop) {
-                            VaultDescription("Turn on Desktop site in Chrome, then open signup again.")
-                        } else if (website.id == "github") {
-                            VaultDescription("Choose Create an account on the GitHub sign-in page.")
-                        } else if (website.id == "adobe") {
-                            VaultDescription("Choose Create a free account on Adobe Acrobat's page.")
-                        }
+                        StudyWebsiteAction.SIGN_UP -> website.signupInstructions?.let { VaultDescription(it) }
                         StudyWebsiteAction.SIGN_IN -> if (website.signInRequiresDesktop) {
                             VaultDescription("Turn on Desktop site in Chrome, then open sign-in again.")
                         } else if (website.id == "instagram") {
@@ -338,9 +332,10 @@ private fun InstalledApps(
             VaultButton("Open ${installed.label}", { onOpenApp(installed) })
             if (installedService?.offerWebsiteSignup == true) {
                 var signupLaunchFailed by remember(installed) { mutableStateOf(false) }
-                VaultDescription("Choose Create an account when Chrome opens ${installed.label}.")
-                VaultTextButton("Open signup in Chrome", {
-                    signupLaunchFailed = !onOpenWebsite(installedService.id, StudyWebsiteAction.SIGN_UP)
+                val website = studyWebsites.single { it.id == installedService.id }
+                website.signupInstructions?.let { VaultDescription(it) }
+                VaultTextButton(StudyWebsiteAction.SIGN_UP.label, {
+                    signupLaunchFailed = !onOpenWebsite(website.id, StudyWebsiteAction.SIGN_UP)
                 })
                 if (signupLaunchFailed) VaultLaunchError("Chrome could not open the signup page.")
             }
