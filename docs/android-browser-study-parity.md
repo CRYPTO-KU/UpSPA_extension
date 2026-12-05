@@ -215,7 +215,8 @@ sign-in.
 | Instagram and Quora | Identify the exact password surface. Instagram’s generic activity is shared across account experiences. Quora opens an embedded WebView. |
 | Zoom, Dropbox, Spotify, WordPress and Jetpack | Capture the later password screen and verify that it belongs to the account selected on the identifier screen. Zoom, Dropbox, and Spotify support the native identifier step. WordPress and Jetpack support the WordPress.com identifier step in their Chrome Custom Tabs. |
 | Box | The signed release opens an embedded WebView. Verify the destination and the later password step before enabling app Autofill. |
-| Amazon Shopping and eBay | Verify each Play release on a compatible device and inspect its blank sign-in flow. |
+| Amazon Shopping | Verify its embedded sign-in destination and later password step. The signed ARM64 release opens the Amazon.com identifier screen. |
+| eBay | Obtain a matching ARM64 split set and inspect the blank app sign-in flow. |
 
 The statements for D&R, Steam, Netflix and Asana gave their official packages
 link-handling permission only. GitHub Mobile uses its separately verified Chrome
@@ -352,6 +353,23 @@ incompatible. Google Play stopped Amazon Shopping installation at the storage
 prompt. Neither app was installed during this check.
 [eBay Play listing](https://play.google.com/store/apps/details?id=com.ebay.mobile) · [eBay association](https://signin.ebay.com/.well-known/assetlinks.json) · [Amazon Shopping Play listing](https://play.google.com/store/apps/details?id=com.amazon.mShop.android.shopping) · [Amazon association](https://www.amazon.com/.well-known/assetlinks.json)
 
+The follow-up retrieved both archives via APKPure Lite and checked each APK
+against the corresponding enrolled origin's published signer. eBay 6.284.0.2
+(6284002) passed signature verification, but the available archive contained
+the ARM32 ABI split. The Pixel 9 test still needs the matching ARM64 split.
+
+Amazon Shopping 32.20.2.100 (1243262206) passed signature verification for its
+base, ARM64, and density APKs. Android opened the exported
+`com.amazon.mShop.home.HomeActivity` launcher alias. On the disposable Pixel 9
+API 36 emulator, **Already a customer? Sign in** and **New to Amazon.com?
+Create an account** each reached an identifier screen in
+`com.amazon.identity.auth.device.AuthPortalUIActivity`. This check used
+Amazon.com as the marketplace. In both requests, the WebView root reported
+`https://www.amazon.com`. Android exposed a visible `ap_email_login` input
+and an invisible `auth-credential-autofill-hint` password helper. Both inputs
+lacked independent host or scheme evidence. The test stopped before entering
+an identifier.
+
 ### Box Android preflight
 
 The exact enrolled origin `https://account.box.com` returned direct HTTPS
@@ -424,6 +442,22 @@ The Android build passed 271 Debug, 271 Study and 23 fixture qualification JVM
 tests. The Study APK assembled and all eight mobile security gates passed. A
 temporary build that replaced the Reader signing fingerprint failed the pinned
 launcher test, while the unchanged fingerprint passed.
+
+For Acrobat Reader's verified signer, Google's Digital Asset Links lookup
+confirmed the credential-sharing statement at `https://www.adobe.com` and
+returned a fetch error for the exact enrolled origin
+`https://auth.services.adobe.com`. The publisher's direct endpoint for the
+enrolled origin returned HTTP 403. [Google's association lookup](https://developers.google.com/digital-asset-links/reference/rest/v1/assetlinks/check) · [Adobe's credential statement](https://www.adobe.com/.well-known/assetlinks.json)
+
+Adobe Express 32.1.2 (967) passed Android SDK signature verification against
+the Adobe Express App Links statement. The Android test used the base,
+ARM64, English, and density APKs retrieved via APKPure Lite. Its
+`com.adobe.express.app.view.RoutingActivity` launcher reached
+`AdobeDataUsageNoticeActivity` on the disposable Pixel 9 API 36 emulator.
+The check stopped at the notice that continuing agrees to share app activity
+and crash data. The Adobe ID form's owning activity and origin still need capture.
+The Express statement grants link handling for this signer.
+[Adobe Express App Links](https://express.adobe.com/.well-known/assetlinks.json) · [Adobe Express Android sign-in](https://helpx.adobe.com/express/mobile/get-started/install.html)
 
 ### WordPress Play release
 
