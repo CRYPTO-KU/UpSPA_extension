@@ -480,6 +480,15 @@ to the password step. The preflight stopped at the blank identifier. Spotify's
 native sign-in qualification covers a separate form in the Android app.
 [Spotify signup](https://www.spotify.com/signup) · [Spotify signup client](https://www-growth.scdn.co/_next/static/chunks/pages/%5Blocale%5D/signup-7b736c00ee8cbd20.js) · [Native app coverage](android-browser-study-parity.md#native-app-coverage)
 
+Chrome 158.0.8127.107 on the Pixel 9 API 36 emulator showed the same editable
+`username` field with `autocomplete=username` at both Spotify's `/login` and
+`/en/login`. The web player home page showed no credential form. Asana's
+`/-/login` showed an email input named `e` in `loginEmailForm`, also with
+`autocomplete=username`. These checks inspected the public pages with blank
+fields. Qualifying either sign-in requires observing the password screen reached
+by a disposable account and verifying how it retains the selected identifier.
+[Spotify account sign-in](https://accounts.spotify.com/login) · [Asana sign-in](https://app.asana.com/-/login)
+
 On the Pixel 9 API 36 emulator, stock Chrome 158 redirected Proton's documented
 `/signin` entry to `/login`. The blank `loginForm` exposed one editable
 username in mobile and Desktop site modes. The later password step still needs
