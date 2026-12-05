@@ -21,6 +21,7 @@ internal const val GMAIL_PACKAGE = "com.google.android.gm"
 internal const val JETPACK_PACKAGE = "com.jetpack.android"
 internal const val BOX_PACKAGE = "com.box.android"
 internal const val AMAZON_SHOPPING_PACKAGE = "com.amazon.mShop.android.shopping"
+internal const val ASANA_PACKAGE = "com.asana.app"
 
 internal enum class StudyAndroidAppStatus(val label: String) {
     PUBLISHER_LISTING("Publisher listing"),
@@ -207,7 +208,7 @@ internal val studyAndroidServices = listOf(
         status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
         websiteActions = listOf(SIGN_UP),
     ),
-    androidService("asana", playRelease("Asana", "com.asana.app")),
+    androidService("asana", playRelease("Asana", ASANA_PACKAGE), status = StudyAndroidAppStatus.VERIFIED_LAUNCHER),
 )
 
 /** Navigation lookup for a package that StudyAppDiscovery has already verified. */

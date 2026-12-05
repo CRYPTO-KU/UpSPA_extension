@@ -32,7 +32,7 @@ class StudyAndroidAppsTest {
         assertEquals(
             setOf(
                 "google", "zoom", "steam", "epicgames", "spotify", "instagram", "quora",
-                "n11", "dr", "biletinial", "wordpress", "adobe", "box", "amazon", "ebay",
+                "n11", "dr", "biletinial", "wordpress", "adobe", "box", "amazon", "ebay", "asana",
             ),
             studyAndroidServices.filter { it.status == StudyAndroidAppStatus.VERIFIED_LAUNCHER }.map { it.id }.toSet(),
         )
@@ -94,6 +94,14 @@ class StudyAndroidAppsTest {
         assertEquals("https://acrobat.adobe.com/", studyWebsiteUrl(adobe.id, StudyWebsiteAction.SIGN_UP))
         assertEquals(adobe, studyAndroidServiceForInstalledPackage("com.adobe.reader"))
         assertNull(studyAndroidServiceForInstalledPackage("com.adobe.spark.post.example"))
+    }
+
+    @Test
+    fun `Asana offers a verified launcher without website Autofill actions on the app card`() {
+        val asana = checkNotNull(studyAndroidServiceForInstalledPackage("com.asana.app"))
+        assertEquals("asana", asana.id)
+        assertEquals(StudyAndroidAppStatus.VERIFIED_LAUNCHER, asana.status)
+        assertTrue(asana.websiteActions.isEmpty())
     }
 
     @Test

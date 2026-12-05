@@ -13,7 +13,7 @@ and the live pilot in `docs/USER_STUDY.md`.
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
 | Study websites | The coverage count is 32 of 54 signup and sign-in flows across 21 websites. Overleaf, Biletinial, D&R, Stack Overflow, LinkedIn, Instagram, Facebook, GitHub, n11, Box, and Dropbox have recipes for both flows. Dropbox requires explicit account confirmation on the password screen. Facebook uses Chrome's Desktop site mode for both forms. Google Account, LinkedIn and Instagram signup also use it. Apple Account, Steam, Reddit, and Quora have sign-in recipes. Apple Account sign-in was verified with a seeded Study record. eBay, Netflix, Adobe, Epic Games, Amazon, and Google Account have signup recipes. Amazon, Proton, Adobe, Asana, Dropbox, eBay, Epic Games, Google Account, Netflix, Spotify, WordPress.com, and Zoom have identifier Autofill on the first sign-in step. See device results for each form and route. [Website form coverage and verification](android-website-form-coverage.md) |
-| Official Android apps | 7 of 24 app integrations have verified password Autofill. Proton Mail, Dropbox, and LinkedIn have native signup and sign-in recipes. Facebook and Reddit have native password sign-in recipes. GitHub Mobile sign-in and Epic Games Store signup use Chrome Autofill. The Study vault can open 24 verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
+| Official Android apps | 7 of 24 app integrations have verified password Autofill. Proton Mail, Dropbox, and LinkedIn have native signup and sign-in recipes. Facebook and Reddit have native password sign-in recipes. GitHub Mobile sign-in and Epic Games Store signup use Chrome Autofill. The Study vault can open 25 verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
 [Study facilitator guide](android-study-facilitator.md) · [Overleaf supported browsers](https://docs.overleaf.com/troubleshooting-and-support/supported-browsers)
@@ -129,8 +129,8 @@ checks still need an available release from an Apple-linked store.
 | Password Autofill in a Chrome tab opened by an approved app | GitHub Mobile 1.287.0 (958) for GitHub.com sign-in and Epic Games Store 1.7.6 (50115) for Epic Games signup. See [GitHub Mobile](#github-mobile-play-release) and [Epic Games Store](#epic-games-store-browser-handoff). |
 | First-step identifier Autofill in a Chrome tab opened by an approved app | Epic Games Store 1.7.6 (50115), WordPress 28.0 (280030284), and Jetpack 28.1 (281030402). See [Epic Games Store](#epic-games-store-browser-handoff), [WordPress](#wordpress-play-release), and [Jetpack](#jetpack-direct-release). |
 | First-step native identifier Autofill on the approved release | Dropbox 501.2.2 (50120200), Spotify 9.2.4.2659 (148916405), Zoom Workplace 7.2.5.45052 (6702050), and eBay 6.284.0.2 (6284002). The eBay, Spotify, and Zoom password steps still need qualification. |
-| Verified launcher on an approved release | Gmail 2025.03.02.732962214.Release (65012164), Steam Mobile 3.10.11 (10928360), Instagram 457.0.0.55.73 (386314341), Instagram Lite 540.0.0.10.104 (1123078070), Adobe Acrobat Reader 25.12.1.42780 (1931242780), Adobe Express 32.1.2 (967), Box 7.7.687 (7070687), Amazon Shopping 32.20.2.100 (1243262206), eBay 6.284.0.2 (6284002), Quora 3.2.47 (30295), n11 19.11.2 (363), D&R 4.4.2 (4420), and Biletinial 3.2.2 (534). |
-| Publisher listings | The other 3 services link to their publisher distributions. |
+| Verified launcher on an approved release | Gmail 2025.03.02.732962214.Release (65012164), Steam Mobile 3.10.11 (10928360), Instagram 457.0.0.55.73 (386314341), Instagram Lite 540.0.0.10.104 (1123078070), Adobe Acrobat Reader 25.12.1.42780 (1931242780), Adobe Express 32.1.2 (967), Box 7.7.687 (7070687), Amazon Shopping 32.20.2.100 (1243262206), eBay 6.284.0.2 (6284002), Quora 3.2.47 (30295), n11 19.11.2 (363), D&R 4.4.2 (4420), Biletinial 3.2.2 (534), and Asana 26.27.2 (26270201). |
+| Publisher listings | Discord and Netflix link to their publisher distributions. |
 | Detection only | Turkey e-Devlet. |
 
 The verified Facebook and LinkedIn app cards open their qualified signup forms
@@ -234,6 +234,28 @@ On the disposable Pixel 9 API 36 emulator, the release resumed its exported
 the foreground. No Netflix sign-in form or Netflix URL was observed in Chrome.
 The check removed the test release and confirmed the Study Autofill provider
 remained selected. [Netflix statement](https://www.netflix.com/.well-known/assetlinks.json)
+
+### Asana launcher
+
+The Asana 26.27.2 (26270201) ARM64 release resolves `com.asana.app` to the
+enabled exported `com.asana.ui.activities.LaunchActivity` on the Pixel 9 API 36
+emulator. The base and installed splits matched the current API 36 signer
+`86b99d70d3695c1708e53b10ee185b55a94e1ad0353f9e140192cb8f33bb9769`.
+Android SDK signature and lineage verification traced this key to Asana's
+earlier `ed4354b8965ea5c2b84a17e826c7cae97f99916a3df26252c421ce77eb738987`
+signer. Asana's direct association lists that earlier signer for link handling.
+Study discovery requires the exact current signer, version and launcher, and
+the installed card offers **Open Asana**. The signed-out device check stops
+before account entry. Native sign-in remains outside the qualified Autofill
+flows. [Asana Android distribution](https://asana.com/download) · [Asana App Links statement](https://app.asana.com/.well-known/assetlinks.json) · [Android signing lineage](https://developer.android.com/tools/apksigner)
+
+On the regular Study APK, device instrumentation found one launch-only
+Asana entry and verified that **Open Asana** brought the signed package to
+the foreground. The Debug and Study JVM suites passed 314 tests each and
+the fixture qualification suite passed 27. The APK assembled with both
+native ABIs. All eight security gates passed on tracked sources. Replacing
+the current signer pin with the older key in an isolated copy failed the
+launcher regressions.
 
 ### Android Credential Manager check
 

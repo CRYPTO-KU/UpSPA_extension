@@ -135,6 +135,11 @@ class StudyAppDiscoveryTest {
         "org.wordpress.android.ui.WPLaunchActivity", launchOnly = true,
     )
     private val jetpackSigner = "f2d7acc12614750009514a0932bf0b0aa9c11829a66e862ce4572bced344e76e"
+    private val asanaApp = StudyAppCandidate(
+        "Asana", "https://app.asana.com", "com.asana.app",
+        "com.asana.ui.activities.LaunchActivity", launchOnly = true,
+    )
+    private val asanaSigner = "86b99d70d3695c1708e53b10ee185b55a94e1ad0353f9e140192cb8f33bb9769"
 
     @Test
     fun `the pinned fixture lists its verified origin and direct launcher`() {
@@ -222,6 +227,7 @@ class StudyAppDiscoveryTest {
             Triple(biletinialApp, 534L, biletinialSigner),
             Triple(wordPressApp, 280030284L, wordPressSigner),
             Triple(jetpackApp, 281030402L, jetpackSigner),
+            Triple(asanaApp, 26270201L, asanaSigner),
         )
         for ((app, version, pinnedSigner) in releases) {
             val packageName = app.launcherPackage
@@ -293,10 +299,18 @@ class StudyAppDiscoveryTest {
     }
 
     @Test
+    fun `Asana launcher discovery requires the current signer after rotation`() {
+        val legacy = "ed4354b8965ea5c2b84a17e826c7cae97f99916a3df26252c421ce77eb738987"
+        assertNull(installedPinnedStudyLauncher(asanaApp.launcherPackage, 26270201L, legacy) {
+            error("The legacy Asana signer must skip launch lookup")
+        })
+    }
+
+    @Test
     fun `only each direct enabled exported publisher launcher qualifies`() {
         val apps = listOf(
             zoomApp, steamApp, epicStoreApp, instagramLiteApp, dropboxApp, boxApp, ebayApp, acrobatApp,
-            adobeExpressApp, quoraApp, gitHubApp, drApp, biletinialApp, wordPressApp, jetpackApp,
+            adobeExpressApp, quoraApp, gitHubApp, drApp, biletinialApp, wordPressApp, jetpackApp, asanaApp,
         )
         for (app in apps) {
             fun matches(

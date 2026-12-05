@@ -279,6 +279,14 @@ private val pinnedLaunchers = listOf(
         280030284L,
         "b026087f08da58ef18573241cc81107aa2aa9783a38051f6d6f0eb01544e146e",
     ),
+    PinnedStudyLauncher(
+        StudyAppCandidate(
+            "Asana", "https://app.asana.com", ASANA_PACKAGE,
+            "com.asana.ui.activities.LaunchActivity", launchOnly = true,
+        ),
+        26270201L,
+        "86b99d70d3695c1708e53b10ee185b55a94e1ad0353f9e140192cb8f33bb9769",
+    ),
 ).associateBy { it.app.launcherPackage }
 
 private val launcherAliases = mapOf(
