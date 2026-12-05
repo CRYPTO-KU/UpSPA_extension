@@ -45,7 +45,7 @@ timeout failure from the test environment. A dash marks an unavailable action.
 
 | Service | Sign-in form | Signup form | Password or account settings | Signed-out HTTP status |
 | --- | --- | --- | --- | --- |
-| Google / Gmail | Identifier, then current password on a fresh step. | Name and birth date can precede the identifier and password. | Establish the account and complete reauthentication first. The settings page uses `myaccount.google.com`. | 200 / 200 / 200 |
+| Google / Gmail | Fill the saved identifier on the Google Account sign-in page at `accounts.google.com`. The current-password step still needs qualification. | Name and birth date can precede the identifier and password. | Establish the account and complete reauthentication first. The settings page uses `myaccount.google.com`. | 200 / 200 / 200 |
 | Apple Account / iCloud | Apple Developer's Account page opens the paired identifier and current-password form at `idmsa.apple.com`. The record uses `https://account.apple.com`. | Email, new password and confirmation are in an embedded form with different form and field hosts. | Open the Apple Account management page. | 200 / 200 / 200 |
 | Facebook | Match the email or phone and current password on the Desktop site login form at `www.facebook.com`. | Match the email or phone and new password in the four-control Desktop site form. UpSPA enrolls an email address. | Open the security settings entry. | 400 / 400 / 400 |
 | Instagram | Verify username or email and current password. | Identify email, username and new password. Leave full name and any verification controls to the participant. | Review the password change form separately. | 200 / 200 / 404 |
@@ -145,20 +145,29 @@ password request and protected handoff. Check an edited or replaced account fiel
 rejection case. Keep the opaque continuation bound to the first request and
 the saved account version.
 
-In a blank desktop Chrome profile, the Study Google sign-in URL and Gmail's
-public entry both reached `/v3/signin/identifier` on `accounts.google.com`.
-They showed the `identifierId` text input named `identifier` with a `username`
-hint and an invisible `hiddenPassword` helper. Google signup started with name
-fields. The Android qualification probe can report Google sign-in candidates
-on the exact HTTPS host while leaving the helper outside its password stage
-and discarding field values. The `Passwd` selector comes from the study
-registry and still needs a live Android capture after the account is selected.
+On the Pixel 9 API 36 emulator's main display, stock Chrome 158 opened
+`/v3/signin/identifier` using the URL configured by the Google Account directory action.
+Touching the blank identifier returned an unnamed HTTPS form at
+`accounts.google.com` with three ordered fields. Chrome reported the visible
+`identifierId` text input named `identifier` with the `username` and `webauthn`
+hints, an invisible password helper named `hiddenPassword`, and an invisible
+`ca` text helper with the `off` hint. The matching recipe requires all three
+fields on the exact host and assigns a fill role only to the identifier. The
+enrolled origin remains `https://accounts.google.com`.
+
+The Study build offered the protected identifier action on the live form.
+With outbound requests blocked in each test tab, cancellation kept all three
+fields blank and unlocking filled the exact saved synthetic identifier while
+both helpers stayed blank. The test closed both tabs without submitting the
+form. The direct Gmail entry still needs a device check. The later `Passwd`
+field documented by the study registry needs separate Android evidence after
+the account is selected.
 [Google sign-in guidance](https://support.google.com/accounts/answer/76194?hl=en) · [Qualification build and reporting](android-browser-study-parity.md#overleaf-metadata-preflight)
 
-On the Pixel 9's temporary secondary display, Chrome 158 showed the blank
-and focused Google identifier. The metadata probe received no Google form
-callback during that check. The Overleaf controls produced callbacks before
-and after it. Google sign-in still needs Android form evidence.
+`testDebugUnitTest` and `testStudyUnitTest` passed 279 tests each.
+`testQualificationUnitTest` passed 23, `assembleStudy` succeeded, and all eight
+mobile security gates and their fixture controls passed. Temporarily allowing
+`mail.google.com` to match the Google Account recipe made the exact-host test fail.
 
 On the same emulator with stock Chrome 158, Google's public signup returned
 Android Autofill metadata from `https://accounts.google.com` for the name and

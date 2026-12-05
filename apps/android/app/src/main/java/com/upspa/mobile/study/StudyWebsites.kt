@@ -8,9 +8,8 @@ import com.upspa.mobile.autofill.APPLE_ACCOUNT_ORIGIN
 import com.upspa.mobile.autofill.BOX_ORIGIN
 import com.upspa.mobile.autofill.DROPBOX_ORIGIN
 import com.upspa.mobile.autofill.EPIC_GAMES_ORIGIN
+import com.upspa.mobile.autofill.GOOGLE_ACCOUNT_ORIGIN
 import com.upspa.mobile.autofill.STUDY_CHROME_PACKAGE
-
-internal const val GOOGLE_ACCOUNT_ORIGIN = "https://accounts.google.com"
 
 internal enum class StudyWebsiteAction(val label: String) {
     SIGN_IN("Open sign-in in Chrome"),

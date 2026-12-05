@@ -2,6 +2,9 @@ package com.upspa.mobile.autofill
 
 import com.upspa.mobile.autofill.FieldClassifier.Role
 
+private const val GOOGLE_ACCOUNT_HOST = "accounts.google.com"
+internal const val GOOGLE_ACCOUNT_ORIGIN = "https://$GOOGLE_ACCOUNT_HOST"
+
 private data class IdentifierForm(
     val origin: String,
     val name: String,
@@ -31,6 +34,19 @@ private val identifierForms = mapOf(
         "https://app.asana.com",
         "loginEmailForm",
         listOf(ChromeFormField("lui_0", "e", "email", listOf("username")) to Role.EMAIL),
+    ),
+    GOOGLE_ACCOUNT_HOST to IdentifierForm(
+        GOOGLE_ACCOUNT_ORIGIN,
+        "",
+        listOf(
+            ChromeFormField("identifierId", "identifier", "text", listOf("username", "webauthn")) to Role.USERNAME,
+            ChromeFormField(
+                "", "hiddenPassword", "password", emptyList(), eligible = false, explicitlyHidden = true,
+            ) to Role.UNKNOWN,
+            ChromeFormField(
+                "ca", "ca", "text", listOf("off"), eligible = false, explicitlyHidden = true,
+            ) to Role.UNKNOWN,
+        ),
     ),
     "accounts.spotify.com" to IdentifierForm(
         SPOTIFY_ORIGIN,

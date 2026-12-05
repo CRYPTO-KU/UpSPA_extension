@@ -332,6 +332,62 @@ class ChromeStudyAutofillTest {
     }
 
     @Test
+    fun `Google Account only authorizes the visible identifier on its exact HTTPS form`() {
+        val host = "accounts.google.com"
+        val identifier = input("identifierId", "username").copy(
+            host = host,
+            focused = true,
+            hints = listOf("username", "webauthn"),
+            attributes = listOf(
+                "id" to "identifierId", "name" to "identifier", "type" to "text",
+                "visibility" to "visible", "maxlength" to "-1",
+            ),
+        )
+        val passwordHelper = input("hiddenPassword", "").copy(
+            host = host,
+            visible = false,
+            hints = emptyList(),
+            attributes = listOf(
+                "id" to "", "name" to "hiddenPassword", "type" to "password",
+                "visibility" to "invisible", "maxlength" to "-1",
+            ),
+        )
+        val textHelper = input("ca", "off").copy(
+            host = host,
+            visible = false,
+            attributes = listOf(
+                "id" to "ca", "name" to "ca", "type" to "text",
+                "visibility" to "invisible", "maxlength" to "-1",
+            ),
+        )
+        val form = login.copy(
+            host = host,
+            attributes = listOf("name" to ""),
+            children = listOf(identifier, passwordHelper, textHelper),
+        )
+        val match = checkNotNull(matchFocusedChromeStudyForm(root(form)))
+        assertEquals(StudyDestination("https://accounts.google.com", StudyFillPurpose.IDENTIFIER_ONLY), match.recipe.destination)
+        assertEquals(
+            listOf(FieldClassifier.Role.USERNAME, FieldClassifier.Role.UNKNOWN, FieldClassifier.Role.UNKNOWN),
+            match.recipe.fieldRoles,
+        )
+        assertEquals(listOf("identifierId", "hiddenPassword", "ca"), match.ids)
+        assertNull(match.stagedIdentifierId)
+        assertNull(match.recipe.revealedFieldIndex)
+
+        val otherHost = "mail.google.com"
+        val rejected = listOf(
+            form.copy(host = otherHost, children = form.children.map { it.copy(host = otherHost) }),
+            form.copy(children = listOf(identifier, passwordHelper)),
+            form.copy(children = listOf(identifier, passwordHelper.copy(visible = true), textHelper)),
+            form.copy(children = listOf(identifier, passwordHelper, textHelper.copy(hints = emptyList()))),
+            form.copy(children = listOf(identifier.copy(focused = false), passwordHelper, textHelper.copy(focused = true))),
+            form.copy(children = listOf(identifier, passwordHelper, textHelper.copy(host = otherHost))),
+        )
+        rejected.forEach { candidate -> assertNull(matchFocusedChromeStudyForm(root(candidate))) }
+    }
+
+    @Test
     fun `Zoom Chrome fills the identifier without authorizing the password step`() {
         val host = "zoom.us"
         val identifier = input("email", "off").copy(

@@ -54,6 +54,7 @@ import com.upspa.mobile.autofill.EPIC_GAMES_ORIGIN
 import com.upspa.mobile.autofill.FACEBOOK_ORIGIN
 import com.upspa.mobile.autofill.FACEBOOK_SIGNUP_MAX_PASSWORD_LENGTH
 import com.upspa.mobile.autofill.GITHUB_ORIGIN
+import com.upspa.mobile.autofill.GOOGLE_ACCOUNT_ORIGIN
 import com.upspa.mobile.autofill.INSTAGRAM_ORIGIN
 import com.upspa.mobile.autofill.INSTAGRAM_SIGNUP_MAX_PASSWORD_LENGTH
 import com.upspa.mobile.autofill.LINKEDIN_ORIGIN
