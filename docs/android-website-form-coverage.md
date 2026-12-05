@@ -701,6 +701,14 @@ The **Sign In** action on iCloud opened an `idmsa.apple.com` frame. The Apple
 TV activation page exposed only an activation code field.
 [Apple Account creation guide](https://support.apple.com/en-us/108647) · [iCloud](https://www.icloud.com/) · [Apple TV activation](https://activate.apple.com/)
 
+In a temporary desktop Chrome profile, the US and Türkiye Apple Store
+account links redirected to `secure9.store.apple.com` and loaded an
+`idmsa.apple.com` sign-in frame with one visible identifier. The US store's
+**Create Your Apple Account** link pointed to the same
+`https://account.apple.com/account` signup entry. The Store route provided
+no separate signup form. The check stopped before entering any data.
+[Apple Store account help](https://www.apple.com/shop/help/your_account)
+
 On the Pixel 9 API 36 emulator, tapping the blank signup email field gave the
 no-fill probe one Chrome form node with HTTPS host `account.apple.com` and
 12 direct field nodes with HTTPS host `appleid.apple.com`. The embedded form
