@@ -197,6 +197,30 @@ class ChromeStudyAutofillTest {
         assertNull(matchChromeStudyForm("signin.ebay.com", "signin-form", listOf(fields.first(), visible)))
     }
 
+    @Test
+    fun `Epic and WordPress identifier steps cannot authorize a password`() {
+        val forms = listOf(
+            Triple("www.epicgames.com", ChromeFormField("email", "email", "email", listOf("username"), 1000),
+                FieldClassifier.Role.EMAIL),
+            Triple("wordpress.com", ChromeFormField("usernameOrEmail", "usernameOrEmail", "text", listOf("username")),
+                FieldClassifier.Role.USERNAME),
+        )
+        for ((host, identifier, role) in forms) {
+            val password = ChromeFormField(
+                "password", "password", "password", listOf("current-password"), identifier.maxLength,
+                eligible = false, revealedAfterSnapshot = true,
+            )
+            val match = checkNotNull(matchChromeStudyForm(host, "", listOf(identifier, password)))
+            assertEquals(StudyDestination("https://$host", StudyFillPurpose.IDENTIFIER_ONLY), match.destination)
+            assertEquals(listOf(role, FieldClassifier.Role.UNKNOWN), match.fieldRoles)
+
+            assertNull(matchChromeStudyForm("login.$host", "", listOf(identifier, password)))
+            assertNull(matchChromeStudyForm(host, null, listOf(identifier, password)))
+            val activePassword = password.copy(eligible = true, revealedAfterSnapshot = false)
+            assertNull(matchChromeStudyForm(host, "", listOf(identifier, activePassword)))
+        }
+    }
+
     private val email = input("email", "username").copy(focused = true)
     private val password = input("password", "current-password")
     private val login = ChromeStudyNode(

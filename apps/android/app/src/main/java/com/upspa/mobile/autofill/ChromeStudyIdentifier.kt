@@ -38,6 +38,28 @@ private val identifierForms = mapOf(
             ) to Role.UNKNOWN,
         ),
     ),
+    "www.epicgames.com" to IdentifierForm(
+        "https://www.epicgames.com",
+        "",
+        listOf(
+            ChromeFormField("email", "email", "email", listOf("username"), maxLength = 1000) to Role.EMAIL,
+            ChromeFormField(
+                "password", "password", "password", listOf("current-password"), maxLength = 1000,
+                eligible = false, revealedAfterSnapshot = true,
+            ) to Role.UNKNOWN,
+        ),
+    ),
+    "wordpress.com" to IdentifierForm(
+        "https://wordpress.com",
+        "",
+        listOf(
+            ChromeFormField("usernameOrEmail", "usernameOrEmail", "text", listOf("username")) to Role.USERNAME,
+            ChromeFormField(
+                "password", "password", "password", listOf("current-password"),
+                eligible = false, revealedAfterSnapshot = true,
+            ) to Role.UNKNOWN,
+        ),
+    ),
 )
 
 /** Independently verified first steps that deliver an identifier without authorizing a later password fill. */

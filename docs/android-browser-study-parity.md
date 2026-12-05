@@ -12,8 +12,8 @@ and the live pilot in `docs/USER_STUDY.md`.
 | --- | --- |
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
-| Study websites | 25 of 54 signup and sign-in flows are implemented across 16 websites. Overleaf, Biletinial, D&R, Stack Overflow, LinkedIn, Instagram, Facebook, GitHub, and n11 have recipes for both flows. Facebook uses Chrome's Desktop site mode for both forms. LinkedIn and Instagram signup also use it. Steam, Reddit, and Quora have sign-in recipes. eBay, Netflix, Box, and Adobe have signup recipes. Proton, Box, Adobe, and eBay have identifier Autofill on the first sign-in step. See device results for each form and route. [Website form coverage and verification](android-website-form-coverage.md) |
-| Official Android apps | 5 of 24 app integrations have verified Autofill. Proton Mail has native signup and sign-in recipes. Facebook, LinkedIn, and Reddit have native password sign-in recipes. GitHub Mobile uses Chrome Autofill for its GitHub.com sign-in. The Study vault can open sixteen verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
+| Study websites | 25 of 54 signup and sign-in flows are implemented across 16 websites. Overleaf, Biletinial, D&R, Stack Overflow, LinkedIn, Instagram, Facebook, GitHub, and n11 have recipes for both flows. Facebook uses Chrome's Desktop site mode for both forms. LinkedIn and Instagram signup also use it. Steam, Reddit, and Quora have sign-in recipes. eBay, Netflix, Box, and Adobe have signup recipes. Proton, Box, Adobe, eBay, Epic Games, and WordPress.com have identifier Autofill on the first sign-in step. See device results for each form and route. [Website form coverage and verification](android-website-form-coverage.md) |
+| Official Android apps | 5 of 24 app integrations have verified password Autofill. Proton Mail has native signup and sign-in recipes. Facebook, LinkedIn, and Reddit have native password sign-in recipes. GitHub Mobile uses Chrome Autofill for its GitHub.com sign-in. The Study vault can open sixteen verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
 [Study facilitator guide](android-study-facilitator.md) · [Overleaf supported browsers](https://docs.overleaf.com/troubleshooting-and-support/supported-browsers)
@@ -117,8 +117,9 @@ published link handling only.
 | Capability | Services |
 | --- | --- |
 | Native Autofill on the approved release | Proton Mail 7.12.4 (19338) for signup and sign-in, Reddit 2026.48.1 (2648030) for sign-in, LinkedIn 4.1.1280 (218800) for sign-in, and Facebook 589.0.0.103.55 (707827228) for sign-in. See the [Proton Mail](#proton-mail-in-the-study-app), [Reddit](#reddit-play-release), [LinkedIn](#linkedin-play-release), and [Facebook](#facebook-play-release) verification notes. |
-| Autofill in a Chrome tab opened by an approved app | GitHub Mobile 1.287.0 (958) for GitHub.com sign-in. See [GitHub Mobile](#github-mobile-play-release). |
-| Verified launcher on an approved release | Zoom Workplace 7.2.5.45052 (6702050), Steam Mobile 3.10.11 (10928360), Epic Games Store 1.7.6 (50115), Spotify 9.2.4.2659 (148916405), Instagram 457.0.0.55.73 (386314341), Dropbox 501.2.2 (50120200), Quora 3.2.47 (30295), n11 19.11.2 (363), D&R 4.4.2 (4420), Biletinial 3.2.2 (534), and WordPress 28.0 (280030284). |
+| Full sign-in Autofill in a Chrome tab opened by an approved app | GitHub Mobile 1.287.0 (958) for GitHub.com sign-in. See [GitHub Mobile](#github-mobile-play-release). |
+| First-step identifier Autofill in a Chrome tab opened by an approved app | Epic Games Store 1.7.6 (50115) and WordPress 28.0 (280030284). See [Epic Games Store](#epic-games-store-browser-handoff) and [WordPress](#wordpress-play-release). |
+| Verified launcher on an approved release | Zoom Workplace 7.2.5.45052 (6702050), Steam Mobile 3.10.11 (10928360), Spotify 9.2.4.2659 (148916405), Instagram 457.0.0.55.73 (386314341), Dropbox 501.2.2 (50120200), Quora 3.2.47 (30295), n11 19.11.2 (363), D&R 4.4.2 (4420), and Biletinial 3.2.2 (534). |
 | Publisher listings | The other 8 services link to their publisher distributions. |
 | Detection only | Turkey e-Devlet. |
 
@@ -167,7 +168,7 @@ need the following evidence on an official release.
 | Apps | Evidence still needed |
 | --- | --- |
 | Instagram and Quora | Identify the exact password surface. Instagram’s generic activity is shared across account experiences. Quora opens an embedded WebView. |
-| Zoom, Dropbox, Spotify and WordPress | Capture the later password screen and verify that it belongs to the account selected on the identifier screen. WordPress presents its sign-in in a Chrome Custom Tab. |
+| Zoom, Dropbox, Spotify and WordPress | Capture the later password screen and verify that it belongs to the account selected on the identifier screen. The WordPress.com identifier is supported in the official app's Chrome Custom Tab. |
 | Box, Amazon Shopping, eBay and Jetpack | Verify each Play release on a compatible device and inspect its blank sign-in flow. |
 
 The statements for D&R, Steam, Netflix and Asana gave their official packages
@@ -206,12 +207,12 @@ Gmail remains unsupported for Android Autofill.
 
 On the Pixel 9 API 36 emulator, **Get started** in the pinned Epic Games Store
 release `1.7.6 (50115)` opened a Custom Tab owned by stock Chrome 158. It
-rendered `https://www.epicgames.com/id/login` with an editable email input and
-an offscreen password input. The password input was outside the viewport and
-could not be selected. Epic documents a separate password step after the
-participant enters their email. The test stopped on the blank initial screen.
-Epic Games Store remains launch-only in UpSPA until the later password request
-can be verified against the selected account.
+rendered `https://www.epicgames.com/id/login` with an editable email input and a
+password input outside the viewport. Epic documents a separate password step
+after the participant enters their email. UpSPA fills the saved email from this
+first-step Custom Tab. In a disposable Study profile, the official app's tab
+received the exact synthetic email and the password stayed blank. The later
+password request still needs verification against the selected account.
 [Epic Android sign-in guidance](https://www.epicgames.com/help/c-32735058/c-34235392/how-do-i-troubleshoot-android-login-issues-a23245414) · [Epic account sign-in](https://www.epicgames.com/help/c-45487929/c-40721840/a26578797)
 
 ### Steam Mobile sign-in preflight
@@ -262,11 +263,11 @@ Jetpack remains a separate publisher listing.
 
 **Log in or sign up with WordPress.com** opens a Chrome 158 Custom Tab on
 `https://wordpress.com/log-in`. The page has a visible `usernameOrEmail` input
-and a hidden `password` input with the `current-password` hint. The Study provider
-declined the request on the blank identifier field. Overleaf offered its
-protected entry before and after the check. The app's separate **Enter your
-existing site address** action is outside the WordPress.com account flow. The
-password step and account binding still need qualification.
+and a hidden `password` input with the `current-password` hint. A disposable
+Study profile filled the saved synthetic identifier in that tab and left the
+password blank. The app's separate **Enter your existing site address** action
+opens the site's own login. The WordPress.com password step and account binding
+still need qualification.
 [WordPress.com sign-in guidance](https://wordpress.com/support/log-in-to-wordpress-com/)
 
 The Study APK built. Both app variants passed 234 JVM tests each, the

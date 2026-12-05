@@ -63,11 +63,11 @@ timeout failure from the test environment. A dash marks an unavailable action.
 | eBay | Fill the saved identifier on `signin.ebay.com`. Qualify the later password step separately. | Match email and new password on the separate signup origin. | Open the account settings origin separately. | 403 / 403 / 403 |
 | D&R | Match the sign-in form's email and `#password`. | Match the registration form's email and `#passwordNew`. Leave profile and consent controls alone. | Use `/sifredegistir`. The profile page is a separate flow. | 200 / 200 / 200 |
 | Proton Mail | Chrome can fill the saved username or email on the first step. The current-password step needs separate qualification. | Verify username, password and recovery stages separately from the native app. | Open the account security page. | 200 / 200 / 200 |
-| WordPress.com | Match username or email and current password. | Review the onboarding flow to identify email, username and any password stage. | Open WordPress.com security settings. | 403 / 200 / 200 |
+| WordPress.com | Fill the saved username or email at `/log-in`. Qualify the later password step separately. | Review the onboarding flow to identify email, username and any password stage. | Open WordPress.com security settings. | 403 / 200 / 200 |
 | Turkey e-Devlet | Structural study reference only. | Registration is unavailable for this study. | The Android directory exposes no credential or navigation actions for this entry. | 200 / — / — (public login URL inspected) |
 | Quora | Identify the login form on the shared entry page. | Identify the signup form separately, even if the URL matches the login entry. | Open account settings. | 403 / 403 / 403 |
 | Steam | Verify the account-name and current-password form. Leave QR and Steam Guard alone. | Verify the email verification stage and later account-name and password stage independently. | Open Steam account settings. | 200 / 200 / 200 |
-| Epic Games | Verify email and current password on the Epic account login form. | Leave birth date and display name to the participant. Check the actual credential fields after these screens. | Open Epic's password settings. | 403 / 403 / 403 |
+| Epic Games | Fill the saved email at `/id/login`. Qualify the later password step separately. | Leave birth date and display name to the participant. Check the actual credential fields after these screens. | Open Epic's password settings. | 403 / 403 / 403 |
 | Asana | Verify the identifier step and any later current-password field. | Review the email-first signup on `asana.com` separately from `app.asana.com`. | Open profile settings. | 200 / 200 / 200 |
 
 ## Chrome Autofill policy for this study
@@ -434,8 +434,8 @@ the detection-only e-Devlet entry. Account settings and password changes still n
 Spotify, Netflix, and WordPress.com require separate qualification of each
 sign-in step. On Netflix and WordPress.com, the username screen includes a
 password input even though the user enters a password later. Chrome 158 reported
-the WordPress.com password as invisible and the Netflix password as eligible.
-UpSPA declines both initial forms. On a repeat Netflix visit, the initial
+the WordPress.com password's initial visibility as invisible and the Netflix
+password as eligible. UpSPA declines the initial Netflix form. On a repeat Netflix visit, the initial
 password input had bounds in the viewport, but its form disabled pointer
 interaction. **Get Help** offered no password-mode choice on the blank screen.
 Netflix documents **Use password instead** after the participant continues with
@@ -448,6 +448,31 @@ form with only a visible email field in stock Chrome 158. The browser study's
 alternate `/setup/onboarding/user` also showed only an editable email field.
 Both password steps
 still need device evidence. [WordPress.com signup guide](https://wordpress.com/support/create-multiple-websites/#sign-up-to-wordpress-com)
+
+The Epic Games and WordPress.com identifier steps each appear as an unnamed
+Chrome form with the identifier and a password control. The password still
+carries the initial `visibility=invisible` metadata even though Chrome reports
+it as focusable. Epic's password sits outside the viewport on the initial page.
+UpSPA matches each exact two-control structure and delivers only the saved
+identifier. The initial recipes issue no password continuation. Epic's client
+checks whether the email belongs to an account before it advances. The
+WordPress.com client requests the account's authentication options before it
+chooses between password and passwordless sign-in. Qualifying either later step
+requires a disposable account that can reach a blank password prompt.
+[Epic sign-in guide](https://www.epicgames.com/help/c-45487929/c-40721840/a26578797) · [WordPress.com account lookup source](https://github.com/Automattic/wp-calypso/blob/trunk/client/state/data-layer/wpcom/users/auth-options/index.js)
+
+On the Pixel 9 API 36 emulator, the protected entry was offered on both public
+sign-in pages in Chrome 158. Canceling kept both fields empty. The Epic Games
+Store and WordPress apps each opened the corresponding Chrome Custom Tab and
+filled the exact saved synthetic identifier. Both password fields stayed blank.
+The tests closed the tabs before continuing to the account checks.
+
+Epic's registration route first showed month, day, and year controls. A guarded
+emulator check operated the birth-date screen and stopped before entering any
+email. The tab requested additional resources after the age transition and
+showed no credential form with those requests blocked. The registration recipe
+still requires exact Chrome evidence from the real password screen.
+[Epic signup guide](https://www.epicgames.com/help/c-45487929/a22838604)
 
 On the Pixel 9 API 36 emulator, stock Chrome 158 redirected Proton's documented
 `/signin` entry to `/login`. The blank `loginForm` exposed one editable
@@ -688,6 +713,12 @@ the password field as the second-step identifier failed the field continuity
 regression. On the emulator, Overleaf still offered its paired sign-in and the
 signed fixture filled both steps. The regular Study APK was installed again and
 remained selected as the Autofill provider. Physical-phone qualification is pending.
+
+The Epic Games and WordPress.com checkpoint passed 242 JVM tests in each Android
+app variant, 20 qualification tests, the Study and qualification builds, and all
+eight mobile security gates with their controls. An isolated mutation allowing
+an unapproved login subdomain failed the origin rejection regression. Overleaf's
+paired sign-in remained a positive device control.
 
 On the Pixel 9 API 36 emulator, a disposable UpSPA profile reached the chooser
 through the vault. Searching for e-Devlet showed the detection-only entry without
