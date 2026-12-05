@@ -118,11 +118,80 @@ class StagedSignInEvidenceTest {
         assertNull(evidence.report())
     }
 
-    private fun lookup(id: String?, type: String?, fieldName: String? = null): AttributeLookup = { name, matches ->
+    @Test
+    fun `Google reports the paired signup fields and never reads their values`() {
+        val site = StagedSignInSite.GOOGLE
+        val evidence = StagedSignInEvidence(site)
+        val origin = site.observeOrigin("https", site.host)
+        val form = checkNotNull(evidence.scope(StagedSignInScope(), origin, "form") {
+            site.acceptsForm(lookup(null, null))
+        }.form)
+        val hints = listOf(checkNotNull(platformHint("off")))
+        form.include(lookup(null, "password", "Passwd"), true, true, hints, eligible = true) {
+            error("Signup passwords must never be read")
+        }
+        form.include(lookup(null, "password", "PasswdAgain", autocomplete = "off"), true, false, emptyList(), eligible = true) {
+            error("Signup confirmation passwords must never be read")
+        }
+
+        assertEquals(
+            "browser candidate=google-signup origin=HTTPS_HOST_ONLY stage=PASSWORD_PAIR identifierPresent=false" +
+                " passwordFocused=true confirmationFocused=false passwordEligible=true confirmationEligible=true" +
+                " passwordNewPasswordHint=false confirmationNewPasswordHint=false" +
+                " passwordAutocompleteOff=true confirmationAutocompleteOff=true",
+            evidence.report(),
+        )
+    }
+
+    @Test
+    fun `Google signup rejects hidden and conflicting confirmations`() {
+        val site = StagedSignInSite.GOOGLE
+        val off = listOf(PlatformHint.AUTOCOMPLETE_OFF)
+        val form = StagedSignInForm(site)
+        form.include(lookup(null, "password", "Passwd"), true, true, off) { error("Unexpected value read") }
+        assertEquals("result=PASSWORD_PURPOSE_UNCONFIRMED", form.report())
+
+        form.include(lookup(null, "password", "PasswdAgain"), false, false, off) { error("Unexpected value read") }
+        assertNull(form.googleSignupReport())
+        assertEquals("result=PASSWORD_PURPOSE_UNCONFIRMED", form.report())
+
+        val conflicting = StagedSignInForm(site)
+        conflicting.include(lookup(null, "password", "Passwd"), true, true, off) { error("Unexpected value read") }
+        conflicting.include(
+            lookup(null, "password", "PasswdAgain"), true, false, listOf(PlatformHint.CURRENT_PASSWORD),
+        ) { error("Unexpected value read") }
+        assertNull(conflicting.googleSignupReport())
+        assertEquals("result=PASSWORD_PURPOSE_UNCONFIRMED", conflicting.report())
+    }
+
+    @Test
+    fun `Google signup fields from different forms cannot constitute a pair`() {
+        val site = StagedSignInSite.GOOGLE
+        val evidence = StagedSignInEvidence(site)
+        val origin = site.observeOrigin("https", site.host)
+        val off = listOf(PlatformHint.AUTOCOMPLETE_OFF)
+        val first = checkNotNull(evidence.scope(StagedSignInScope(), origin, "form") { true }.form)
+        val second = checkNotNull(evidence.scope(StagedSignInScope(), origin, "form") { true }.form)
+        first.include(lookup(null, "password", "Passwd"), true, true, off) { error("Unexpected value read") }
+        second.include(lookup(null, "password", "PasswdAgain"), true, false, off) { error("Unexpected value read") }
+
+        assertEquals(
+            "browser candidate=google-sign-in origin=HTTPS_HOST_ONLY result=MULTIPLE_LOGIN_FORMS",
+            evidence.report(),
+        )
+    }
+
+    private fun lookup(
+        id: String?,
+        type: String?,
+        fieldName: String? = null,
+        autocomplete: String? = null,
+    ): AttributeLookup = { name, matches ->
         val value = when (name) {
             "id" -> id
             "type" -> type
             "name" -> fieldName
+            "autocomplete" -> autocomplete
             else -> error("Unexpected attribute request")
         }
         when {

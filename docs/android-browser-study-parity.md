@@ -1344,6 +1344,16 @@ The probe never reads that text or the password. It does not compare field IDs
 across requests. Before enabling fill, qualify account continuity separately
 with the [staged sign-in checks](android-website-form-coverage.md#staged-sign-in-evidence-in-chrome).
 
+For Google Account signup, open [Create a Google Account](https://support.google.com/accounts/answer/27441)
+and advance with a disposable profile until both password fields are blank.
+Focus each field and record whether the probe reports a callback. A Chrome
+callback includes `callbackReceived=true` and whether Android marked it as
+manual. `NO_WEB_EVIDENCE` means a callback arrived without a recognized site
+or form. `candidate=google-signup stage=PASSWORD_PAIR` reports the paired
+password and confirmation controls, their focus, eligibility and autocomplete
+categories. The probe leaves the fields blank. Stop before entering a password
+or submitting the form. Repeat the Overleaf control on the same profile.
+
 For native preflight, use the same metadata probe with the official Zoom, Spotify,
 Instagram, or Dropbox APK. Open signed-out sign-in and focus the relevant blank
 field. The probe checks the installed signer against the pinned publisher

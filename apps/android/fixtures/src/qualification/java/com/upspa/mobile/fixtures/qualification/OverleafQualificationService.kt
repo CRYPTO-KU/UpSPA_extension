@@ -15,16 +15,32 @@ import android.view.View
 /** Opt-in inspection of structural evidence. Each fill request receives an empty response. */
 class OverleafQualificationService : AutofillService() {
     override fun onFillRequest(request: FillRequest, signal: CancellationSignal, callback: FillCallback) {
+        val manual = (request.flags and FillRequest.FLAG_MANUAL_REQUEST) != 0
+        val receipt = "callbackReceived=true manualRequest=$manual"
         try {
-            if (signal.isCanceled) return
-            val structure = request.fillContexts.lastOrNull()?.structure ?: return
-            val report = when (structure.activityComponent?.packageName) {
-                CHROME_PACKAGE -> inspect(structure, signal)
-                else -> inspectNativeQualification(structure, signal, packageManager)
+            if (signal.isCanceled) {
+                Log.i(TAG, "result=CANCELED $receipt")
+                return
             }
-            if (report != null && !signal.isCanceled) Log.i(TAG, report)
+            val structure = request.fillContexts.lastOrNull()?.structure
+            val component = structure?.activityComponent
+            when {
+                structure == null || component == null -> Log.i(TAG, "result=NO_STRUCTURE $receipt")
+                component.packageName == CHROME_PACKAGE -> {
+                    val report = if (hasQualificationChrome(packageManager, component)) {
+                        inspect(structure, signal)
+                    } else "browser result=UNVERIFIED_CHROME"
+                    val outcome = if (signal.isCanceled) "browser result=CANCELED" else report
+                    Log.i(TAG, "${outcome ?: "browser result=NO_WEB_EVIDENCE"} $receipt")
+                }
+                else -> {
+                    val report = inspectNativeQualification(structure, signal, packageManager)
+                    if (report != null && !signal.isCanceled) Log.i(TAG, report)
+                }
+            }
         } catch (_: RuntimeException) {
-            if (!signal.isCanceled) Log.i(TAG, "result=UNAVAILABLE")
+            val outcome = if (signal.isCanceled) "CANCELED" else "UNAVAILABLE"
+            Log.i(TAG, "result=$outcome $receipt")
         } finally {
             callback.onSuccess(null)
         }
@@ -38,11 +54,8 @@ class OverleafQualificationService : AutofillService() {
         val windows = structure.windowNodeCount
         if (windows !in 1..MAX_WINDOWS) return "result=TRAVERSAL_LIMIT"
         val evidence = ProbeEvidence()
-        val verifiedChrome = windows == 1 && structure.activityComponent?.let {
-            hasQualificationChrome(packageManager, it)
-        } == true
-        val github = if (verifiedChrome) GitHubSignupEvidence() else null
-        val stagedSignIns = if (verifiedChrome) {
+        val github = if (windows == 1) GitHubSignupEvidence() else null
+        val stagedSignIns = if (windows == 1) {
             StagedSignInSite.entries.associateWith(::StagedSignInEvidence)
         } else emptyMap()
         val pending = ArrayDeque<Node>()
@@ -135,8 +148,11 @@ class OverleafQualificationService : AutofillService() {
                         val visible = view.visibility == View.VISIBLE &&
                             lookup("hidden") { true } == AttributeEvidence.ABSENT &&
                             (visibility == AttributeEvidence.ABSENT || visibility == AttributeEvidence.MATCH)
+                        val eligible = view.isEnabled && view.autofillType == View.AUTOFILL_TYPE_TEXT &&
+                            view.importantForAutofill != View.IMPORTANT_FOR_AUTOFILL_NO &&
+                            view.importantForAutofill != View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
                         stagedInputs.forEach { form ->
-                            form.include(lookup, visible, view.isFocused, recognizedHints) {
+                            form.include(lookup, visible, view.isFocused, recognizedHints, eligible = eligible) {
                                 view.autofillValue?.isText == true
                             }
                         }
@@ -151,7 +167,7 @@ class OverleafQualificationService : AutofillService() {
         github?.report()?.let { return it }
         val signInReports = stagedSignIns.values.mapNotNull { it.report() }
         return when (signInReports.size) {
-            0 -> evidence.report()
+            0 -> if (evidence.origins.isNotEmpty()) evidence.report() else "browser result=NO_WEB_EVIDENCE"
             1 -> signInReports.single()
             else -> "result=MULTIPLE_STAGED_SIGN_IN_ORIGINS"
         }

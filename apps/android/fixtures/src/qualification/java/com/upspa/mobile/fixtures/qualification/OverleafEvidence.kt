@@ -53,6 +53,7 @@ internal enum class PlatformHint(val autocomplete: String? = null) {
     PASSWORD,
     CURRENT_PASSWORD("current-password"),
     NEW_PASSWORD("new-password"),
+    AUTOCOMPLETE_OFF,
 }
 
 internal enum class AttributeEvidence { ABSENT, MATCH, OTHER, DUPLICATE }
@@ -104,6 +105,7 @@ internal fun platformHint(value: String): PlatformHint? = when (value) {
     "password" -> PlatformHint.PASSWORD
     "current-password" -> PlatformHint.CURRENT_PASSWORD
     "new-password", "newPassword" -> PlatformHint.NEW_PASSWORD
+    "off" -> PlatformHint.AUTOCOMPLETE_OFF
     else -> null
 }
 

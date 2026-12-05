@@ -20,11 +20,14 @@ internal enum class StagedSignInSite(val host: String, val label: String) {
             (attribute.matches("type", "text") || attribute.matches("type", "email"))
     }
 
-    fun isPassword(attribute: AttributeLookup, hints: List<PlatformHint>): Boolean =
+    fun isPassword(attribute: AttributeLookup): Boolean =
         attribute.matches("type", "password") && when (this) {
             PROTON -> attribute.matches("id", "password")
-            GOOGLE -> attribute.matches("name", "Passwd") && PlatformHint.NEW_PASSWORD !in hints
+            GOOGLE -> attribute.matches("name", "Passwd")
         }
+
+    fun isPasswordConfirmation(attribute: AttributeLookup): Boolean = this == GOOGLE &&
+        attribute.matches("type", "password") && attribute.matches("name", "PasswdAgain")
 }
 
 private fun AttributeLookup.matches(name: String, expected: String): Boolean =
@@ -70,44 +73,79 @@ internal class StagedSignInEvidence(private val site: StagedSignInSite) {
 
     fun report(): String? {
         if (origins.isEmpty()) return null
-        val prefix = "browser candidate=${site.label} origin=${origins.sortedBy { it.ordinal }.joinToString(",")}"
-        val signInForms = if (site == StagedSignInSite.GOOGLE) forms.filter { it.hasSignInFields() } else forms
-        return when (signInForms.size) {
-            0 -> "$prefix result=NO_LOGIN_FORM"
-            1 -> "$prefix ${signInForms.single().report()}"
-            else -> "$prefix result=MULTIPLE_LOGIN_FORMS"
+        val candidates = if (site == StagedSignInSite.GOOGLE) forms.filter { it.hasCandidateFields() } else forms
+        val form = candidates.singleOrNull()
+        val signup = form?.googleSignupReport()
+        val label = if (signup != null) "google-signup" else site.label
+        val observedOrigins = origins.sortedBy { it.ordinal }.joinToString(",")
+        val outcome = when {
+            signup != null -> signup
+            form != null -> form.report()
+            candidates.isEmpty() -> "result=NO_LOGIN_FORM"
+            else -> "result=MULTIPLE_LOGIN_FORMS"
         }
+        return "browser candidate=$label origin=$observedOrigins $outcome"
     }
 }
 
 internal class StagedSignInForm(private val site: StagedSignInSite) {
     private val identifiers = mutableListOf<Identifier>()
     private val passwords = mutableListOf<Password>()
+    private val confirmations = mutableListOf<Password>()
 
-    fun hasSignInFields(): Boolean = identifiers.isNotEmpty() || passwords.isNotEmpty()
+    fun hasCandidateFields(): Boolean = identifiers.isNotEmpty() || confirmations.isNotEmpty() ||
+        passwords.any { !it.newPasswordHint || it.autocompleteOff || it.currentPasswordHint }
 
     fun include(
         attribute: AttributeLookup,
         visible: Boolean,
         focused: Boolean,
         hints: List<PlatformHint>,
+        eligible: Boolean = false,
         identifierHasTextValue: () -> Boolean,
     ) {
-        when {
-            site.isIdentifier(attribute) -> {
-                identifiers += Identifier(visible, focused, PlatformHint.USERNAME in hints, identifierHasTextValue())
-            }
-            site.isPassword(attribute, hints) -> {
-                passwords += Password(visible, focused, PlatformHint.CURRENT_PASSWORD in hints)
-            }
+        if (site.isIdentifier(attribute)) {
+            identifiers += Identifier(visible, focused, PlatformHint.USERNAME in hints, identifierHasTextValue())
+            return
         }
+        val fields = when {
+            site.isPassword(attribute) -> passwords
+            site.isPasswordConfirmation(attribute) -> confirmations
+            else -> return
+        }
+        fields += Password(
+            visible,
+            focused,
+            eligible,
+            currentPasswordHint = PlatformHint.CURRENT_PASSWORD in hints,
+            newPasswordHint = PlatformHint.NEW_PASSWORD in hints,
+            autocompleteOff = PlatformHint.AUTOCOMPLETE_OFF in hints ||
+                (site == StagedSignInSite.GOOGLE && attribute.matches("autocomplete", "off")),
+        )
+    }
+
+    fun googleSignupReport(): String? {
+        if (site != StagedSignInSite.GOOGLE) return null
+        val password = passwords.singleOrNull() ?: return null
+        val confirmation = confirmations.singleOrNull() ?: return null
+        if (!password.visible || !confirmation.visible || password.currentPasswordHint ||
+            confirmation.currentPasswordHint || identifiers.size > 1 || (password.focused && confirmation.focused)
+        ) return null
+
+        return "stage=PASSWORD_PAIR identifierPresent=${identifiers.isNotEmpty()}" +
+            " passwordFocused=${password.focused} confirmationFocused=${confirmation.focused}" +
+            " passwordEligible=${password.eligible} confirmationEligible=${confirmation.eligible}" +
+            " passwordNewPasswordHint=${password.newPasswordHint} confirmationNewPasswordHint=${confirmation.newPasswordHint}" +
+            " passwordAutocompleteOff=${password.autocompleteOff} confirmationAutocompleteOff=${confirmation.autocompleteOff}"
     }
 
     fun report(): String {
         val identifier = identifiers.singleOrNull()
         val password = passwords.singleOrNull()
         val stage = when {
-            identifiers.size > 1 || passwords.size > 1 -> return "result=AMBIGUOUS_FIELDS"
+            identifiers.size > 1 || passwords.size > 1 || confirmations.size > 1 -> return "result=AMBIGUOUS_FIELDS"
+            site == StagedSignInSite.GOOGLE && (confirmations.isNotEmpty() || password?.autocompleteOff == true ||
+                password?.newPasswordHint == true) -> return "result=PASSWORD_PURPOSE_UNCONFIRMED"
             password?.visible == true && identifier != null -> "PASSWORD_WITH_IDENTIFIER"
             password?.visible == true -> "PASSWORD_ONLY"
             identifier?.visible == true -> "IDENTIFIER_ONLY"
@@ -116,7 +154,7 @@ internal class StagedSignInForm(private val site: StagedSignInSite) {
         return "stage=$stage identifierPresent=${identifier != null} identifierVisible=${identifier?.visible == true}" +
             " identifierFocused=${identifier?.focused == true} usernameHint=${identifier?.hasUsernameHint == true}" +
             " identifierTextValueReported=${identifier?.hasTextValue == true} passwordVisible=${password?.visible == true}" +
-            " passwordFocused=${password?.focused == true} currentPasswordHint=${password?.hasCurrentPasswordHint == true}"
+            " passwordFocused=${password?.focused == true} currentPasswordHint=${password?.currentPasswordHint == true}"
     }
 
     private data class Identifier(
@@ -126,5 +164,12 @@ internal class StagedSignInForm(private val site: StagedSignInSite) {
         val hasTextValue: Boolean,
     )
 
-    private data class Password(val visible: Boolean, val focused: Boolean, val hasCurrentPasswordHint: Boolean)
+    private data class Password(
+        val visible: Boolean,
+        val focused: Boolean,
+        val eligible: Boolean,
+        val currentPasswordHint: Boolean,
+        val newPasswordHint: Boolean,
+        val autocompleteOff: Boolean,
+    )
 }
