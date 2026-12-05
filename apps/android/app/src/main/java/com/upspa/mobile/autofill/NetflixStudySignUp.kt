@@ -2,9 +2,9 @@ package com.upspa.mobile.autofill
 
 import com.upspa.mobile.autofill.FieldClassifier.Role
 
-internal const val NETFLIX_ORIGIN = "https://www.netflix.com"
+internal const val NETFLIX_HOST = "www.netflix.com"
+internal const val NETFLIX_ORIGIN = "https://$NETFLIX_HOST"
 internal const val NETFLIX_SIGNUP_MAX_PASSWORD_LENGTH = 20
-private const val NETFLIX_HOST = "www.netflix.com"
 
 // Chrome reports an exact pair of IDs when navigating to the signup step and
 // a distinct pair after reload. Neither layout has autocomplete hints.

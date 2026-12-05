@@ -421,8 +421,10 @@ internal fun StudyAutofillUnlock(
     val destination = StudyDestination(origin, purpose)
     val unlockTitle = when (purpose) {
         StudyFillPurpose.SIGN_UP -> "Unlock UpSPA"
-        StudyFillPurpose.IDENTIFIER_ONLY -> {
-            if (destination.requiresEmailIdentifier) "Fill email" else "Fill username or email"
+        StudyFillPurpose.IDENTIFIER_ONLY -> when {
+            destination.requiresEmailIdentifier -> "Fill email"
+            origin == NETFLIX_ORIGIN -> "Fill email or phone number"
+            else -> "Fill username or email"
         }
         StudyFillPurpose.USERNAME_STEP -> if (origin == N11_ORIGIN) "Fill email" else "Sign in"
         StudyFillPurpose.PASSWORD_STEP -> if (origin == N11_ORIGIN) "Fill password" else "Sign in"

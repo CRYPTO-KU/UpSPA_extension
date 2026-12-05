@@ -170,18 +170,48 @@ class ChromeStudyAutofillTest {
     }
 
     @Test
-    fun `identifier first screens cannot qualify for paired password fill`() {
-        // Netflix reports both controls in the first-stage request even though its real password entry is later.
-        val netflix = listOf(
-            ChromeFormField("_R_2lakqlakqlaklallaqlamlemim_", "userLoginId", "text", listOf("email")),
-            ChromeFormField("_R_2kqlalakqlaklallaqlamlemim_", "password", "password", listOf("password")),
-        )
+    fun `WordPress rejects the identifier form without its observed visibility state`() {
         val wordPress = listOf(
             ChromeFormField("usernameOrEmail", "usernameOrEmail", "text", listOf("username")),
             ChromeFormField("password", "password", "password", listOf("current-password"), eligible = false),
         )
-        assertNull(matchChromeStudyForm("www.netflix.com", "", netflix))
         assertNull(matchChromeStudyForm("wordpress.com", "", wordPress))
+    }
+
+    @Test
+    fun `Netflix allows only the focused identifier on the observed initial login form`() {
+        val host = "www.netflix.com"
+        val contact = input("userLoginId", "email").copy(
+            host = host,
+            focused = true,
+            attributes = listOf(
+                "id" to "_R_2lakqlakqlaklallaqlamlemim_", "name" to "userLoginId", "type" to "text",
+                "visibility" to "visible", "maxlength" to "-1",
+            ),
+        )
+        val initialPassword = input("password", "password").copy(
+            host = host,
+            attributes = listOf(
+                "id" to "_R_2kqlalakqlaklallaqlamlemim_", "name" to "password", "type" to "password",
+                "visibility" to "visible", "maxlength" to "-1",
+            ),
+        )
+        val form = login.copy(host = host, attributes = listOf("name" to ""), children = listOf(contact, initialPassword))
+        val match = checkNotNull(matchFocusedChromeStudyForm(root(form)))
+        assertEquals(StudyDestination("https://www.netflix.com", StudyFillPurpose.IDENTIFIER_ONLY), match.recipe.destination)
+        assertEquals(listOf(FieldClassifier.Role.USERNAME, FieldClassifier.Role.UNKNOWN), match.recipe.fieldRoles)
+        assertNull(match.stagedIdentifierId)
+        assertNull(match.recipe.revealedFieldIndex)
+
+        val otherHost = "netflix.com"
+        val rejected = listOf(
+            form.copy(host = otherHost, children = form.children.map { it.copy(host = otherHost) }),
+            form.copy(children = listOf(contact, initialPassword.copy(host = otherHost))),
+            form.copy(children = listOf(contact)),
+            form.copy(children = listOf(contact.copy(focused = false), initialPassword.copy(focused = true))),
+            form.copy(children = listOf(contact, initialPassword.copy(hints = listOf("current-password")))),
+        )
+        rejected.forEach { candidate -> assertNull(matchFocusedChromeStudyForm(root(candidate))) }
     }
 
     @Test

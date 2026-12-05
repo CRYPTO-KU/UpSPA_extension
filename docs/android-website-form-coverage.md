@@ -62,7 +62,7 @@ timeout failure from the test environment. A dash marks an unavailable action.
 | Box | Fill the saved email and current password on `/login/popup` at `account.box.com`. Standard `/login` supports the email step. | Fill email and new password on the personal signup form. Leave the name and verification controls to the participant. | Open the Box account page. | 200 / 200 / 200 |
 | Adobe | Fill the saved email on `EmailForm`. Verify the later password step separately. | Match the qualified signup form reached through Acrobat. | Review `account.adobe.com` independently of the authentication origin. | 200 / 200 / 200 |
 | Spotify | Fill the saved account email at `accounts.spotify.com`. Verify the later current-password field separately. | Verify the signup stages on `www.spotify.com` separately from the login origin. | Qualify the account password form separately. | 200 / 200 / 200 |
-| Netflix | Qualify the password step separately from the initial identifier and code flow. | Use the observed email and new-password form after the plan and account setup screens. Leave subscriptions, verification, and payment to the participant. | Open the password settings route. | 200 / 200 / 200 |
+| Netflix | Fill the saved identifier on the initial sign-in form at `www.netflix.com`. Qualify the later password step separately. | Use the observed email and new-password form after the plan and account setup screens. Leave subscriptions, verification, and payment to the participant. | Open the password settings route. | 200 / 200 / 200 |
 | Amazon | Fill the saved email on the first step. The later password step still needs qualification. | Open KDP's signup link and fill the email and new password on `www.amazon.com/ap/register`. The participant enters their name and handles verification. | Open the account security entry. Leave all purchasing actions to the participant. | 200 / 200 / 404 |
 | eBay | Fill the saved identifier on `signin.ebay.com`. Qualify the later password step separately. | Match email and new password on the separate signup origin. | Open the account settings origin separately. | 403 / 403 / 403 |
 | D&R | Match the sign-in form's email and `#password`. | Match the registration form's email and `#passwordNew`. Leave profile and consent controls alone. | Use `/sifredegistir`. The profile page is a separate flow. | 200 / 200 / 200 |
@@ -491,17 +491,35 @@ app variants passed 224 JVM tests, the qualification suite passed 17, and all
 eight mobile security gates and their fixture controls passed. Removing the
 hostname check in an isolated copy failed the alias-rejection regression.
 
-Account settings and password changes still need coverage. Gmail, Spotify,
-Netflix, and WordPress.com require separate qualification of each
-sign-in step. On Netflix and WordPress.com, the username screen includes a
-password input even though the user enters a password later. Chrome 158 reported
-the WordPress.com password's initial visibility as invisible and the Netflix
-password as eligible. UpSPA declines the initial Netflix form. On a repeat Netflix visit, the initial
-password input had bounds in the viewport, but its form disabled pointer
-interaction. **Get Help** offered no password-mode choice on the blank screen.
-Netflix documents **Use password instead** after the participant continues with
-their identifier. Qualify that later form separately.
-[Netflix sign-in guide](https://help.netflix.com/en/node/311830241325668) · [WordPress.com sign-in guide](https://wordpress.com/support/log-in-to-wordpress-com/)
+Account settings and password changes still need coverage. The initial
+Netflix and WordPress.com sign-in screens both include a password input
+before the user can enter a password. Chrome 158 reported the WordPress.com
+password as initially invisible. It marked the Netflix password as eligible,
+but the page's hit test could only reach the identifier. Android reported
+the focused `userLoginId` and the unfocused `password` control together in an
+unnamed HTTPS form at `www.netflix.com`. The Netflix recipe checks the exact
+form and opens **Fill email or phone number** on the identifier. The password
+control has no fill role and the request issues no password continuation.
+
+On 2026-12-05, stock Chrome 158.0.8127.107 on a disposable Pixel 9 API 36
+emulator opened the real sign-in form in two fresh tabs. The test blocked
+outbound requests and put each tab offline before focusing the identifier.
+The protected sheet showed `www.netflix.com`. Direct DOM checks found
+both fields blank after canceling. Unlock filled the exact saved synthetic
+email and left the password blank. The test closed both tabs before
+**Continue**.
+
+Netflix documents **Use password instead** after the participant continues
+with a primary email or phone number. It sends a sign-in code at that stage
+even when the user later chooses password sign-in. The password step needs
+its own live form and account-binding checks.
+[Netflix sign-in guide](https://help.netflix.com/en/node/311830241325668)
+
+Both app variants passed 281 unit tests each and the fixture qualification
+suite passed 24. The Study APK built. All eight mobile security gates and
+their fixture controls passed. Assigning a password role to the initial
+control in an isolated build failed the new regression. The focused test
+passed after restoring the identifier-only recipe.
 
 The alternate WordPress.com `/wp-login.php` redirected to the same identifier
 step at `/log-in`. The `/start` link in the publisher's signup guide opened a

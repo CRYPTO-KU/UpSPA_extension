@@ -35,6 +35,15 @@ private val identifierForms = mapOf(
         "loginEmailForm",
         listOf(ChromeFormField("lui_0", "e", "email", listOf("username")) to Role.EMAIL),
     ),
+    NETFLIX_HOST to IdentifierForm(
+        NETFLIX_ORIGIN,
+        "",
+        listOf(
+            ChromeFormField("_R_2lakqlakqlaklallaqlamlemim_", "userLoginId", "text", listOf("email")) to Role.USERNAME,
+            // Android reports the initial password control as eligible even when the page blocks interaction.
+            ChromeFormField("_R_2kqlalakqlaklallaqlamlemim_", "password", "password", listOf("password")) to Role.UNKNOWN,
+        ),
+    ),
     GOOGLE_ACCOUNT_HOST to IdentifierForm(
         GOOGLE_ACCOUNT_ORIGIN,
         "",
