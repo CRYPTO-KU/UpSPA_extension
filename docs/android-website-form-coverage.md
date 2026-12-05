@@ -766,6 +766,14 @@ positive control and declined the mixed-origin Proton signup form. The
 native Proton Mail recipes are independently qualified.
 [Proton account signup](https://account.proton.me/signup) · [Proton signup guide](https://proton.me/support/create-a-free-email-account-address) · [Native Proton Mail verification](android-browser-study-parity.md#proton-mail-in-the-study-app)
 
+On Pixel 9 API 36 with signed Chrome 158.0.8127.107, three fresh requests
+across `/mail/signup` and `/signup` reported the same ordered `account-form`.
+Chrome reported an explicitly HTTPS `account.proton.me` form with a hidden
+same-host username placeholder, a visible username from explicit HTTPS
+`account-api.proton.me`, and a visible, focused `new-password` field from
+`account.proton.me`. The probe read no field values and offered no fill.
+Overleaf reported its expected same-host form in the same browser session.
+
 Proton documents signup with an existing email address. On Chrome 158, `/start`
 showed a framed account control and did not show **Use your current email**.
 The Proton Drive and Pass signup routes showed a top-level new-password field,
@@ -853,6 +861,13 @@ request under its same-host check and offered Autofill on the Overleaf
 control. The no-fill probe also observed Overleaf before and after the Apple
 checks.
 [Chromium form origin serialization](https://chromium.googlesource.com/chromium/src/+/main/components/android_autofill/browser/form_data_android_bridge_impl.cc) · [Chromium field origin serialization](https://chromium.googlesource.com/chromium/src/+/main/components/android_autofill/browser/form_field_data_android_bridge_impl.cc)
+
+Two fresh requests in stock Chrome 158.0.8127.107, focused on the blank email
+and new-password controls, reproduced the same exact origins and ordered
+12-field layout. Android reported an empty form name. In an isolated
+metadata-only authentication probe, the protected Activity rechecked signed
+Chrome and the one-use request, then verified the same two origins, field
+order and Autofill IDs. It canceled without delivering any field values.
 
 Apple Developer's **Account** entry redirected to
 `https://idmsa.apple.com/IDMSWebAuth/signin`. Stock Chrome 158.0.8127.107
