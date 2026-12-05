@@ -118,6 +118,7 @@ internal val studyAndroidServices = listOf(
         "wordpress",
         playRelease("Jetpack", "com.jetpack.android"),
         playRelease("WordPress", "org.wordpress.android"),
+        status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
     ),
     androidService("edevlet", status = StudyAndroidAppStatus.DETECTION_ONLY),
     androidService(

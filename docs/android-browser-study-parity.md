@@ -13,7 +13,7 @@ and the live pilot in `docs/USER_STUDY.md`.
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
 | Study websites | 24 of 54 signup and sign-in flows are implemented across 16 websites. Overleaf, Biletinial, D&R, Stack Overflow, LinkedIn, Instagram, Facebook, and GitHub have recipes for both flows. Facebook uses Chrome's Desktop site mode for both forms. LinkedIn and Instagram signup also use it. Steam, Reddit, and Quora have sign-in recipes. n11, eBay, Netflix, Box, and Adobe have signup recipes. See device results for each form and route. [Website form coverage and verification](android-website-form-coverage.md) |
-| Official Android apps | 5 of 24 app integrations have verified Autofill. Proton Mail has native signup and sign-in recipes. Facebook, LinkedIn, and Reddit have native password sign-in recipes. GitHub Mobile uses Chrome Autofill for its GitHub.com sign-in. The Study vault can open fifteen verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
+| Official Android apps | 5 of 24 app integrations have verified Autofill. Proton Mail has native signup and sign-in recipes. Facebook, LinkedIn, and Reddit have native password sign-in recipes. GitHub Mobile uses Chrome Autofill for its GitHub.com sign-in. The Study vault can open sixteen verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
 [Study facilitator guide](android-study-facilitator.md) · [Overleaf supported browsers](https://docs.overleaf.com/troubleshooting-and-support/supported-browsers)
@@ -118,8 +118,8 @@ published link handling only.
 | --- | --- |
 | Native Autofill on the approved release | Proton Mail 7.12.4 (19338) for signup and sign-in, Reddit 2026.48.1 (2648030) for sign-in, LinkedIn 4.1.1280 (218800) for sign-in, and Facebook 589.0.0.103.55 (707827228) for sign-in. See the [Proton Mail](#proton-mail-in-the-study-app), [Reddit](#reddit-play-release), [LinkedIn](#linkedin-play-release), and [Facebook](#facebook-play-release) verification notes. |
 | Autofill in a Chrome tab opened by an approved app | GitHub Mobile 1.287.0 (958) for GitHub.com sign-in. See [GitHub Mobile](#github-mobile-play-release). |
-| Verified launcher on an approved release | Zoom Workplace 7.2.5.45052 (6702050), Steam Mobile 3.10.11 (10928360), Epic Games Store 1.7.6 (50115), Spotify 9.2.4.2659 (148916405), Instagram 457.0.0.55.73 (386314341), Dropbox 501.2.2 (50120200), Quora 3.2.47 (30295), n11 19.11.2 (363), D&R 4.4.2 (4420), and Biletinial 3.2.2 (534). |
-| Publisher listings | The other 9 services link to their publisher distributions. |
+| Verified launcher on an approved release | Zoom Workplace 7.2.5.45052 (6702050), Steam Mobile 3.10.11 (10928360), Epic Games Store 1.7.6 (50115), Spotify 9.2.4.2659 (148916405), Instagram 457.0.0.55.73 (386314341), Dropbox 501.2.2 (50120200), Quora 3.2.47 (30295), n11 19.11.2 (363), D&R 4.4.2 (4420), Biletinial 3.2.2 (534), and WordPress 28.0 (280030284). |
+| Publisher listings | The other 8 services link to their publisher distributions. |
 | Detection only | Turkey e-Devlet. |
 
 The verified Facebook and LinkedIn app cards open their qualified signup forms
@@ -153,8 +153,8 @@ account selected in the identifier step.
 Steam, GitHub and Asana publish link-handling associations at the enrolled
 origins. The Epic Games origin rejected the anonymous association request.
 Facebook, Instagram, Spotify, Dropbox, WordPress and Jetpack publish credential-sharing
-statements at the applicable enrolled origins. WordPress and Jetpack still
-need installed signer, version, and form evidence.
+statements at the applicable enrolled origins. See the [WordPress Play release](#wordpress-play-release)
+for the installed signer, version and sign-in preflight. Jetpack needs a separate release check.
 [Steam association](https://store.steampowered.com/.well-known/assetlinks.json) · [GitHub association](https://github.com/.well-known/assetlinks.json) · [Asana association](https://app.asana.com/.well-known/assetlinks.json) · [Facebook association](https://www.facebook.com/.well-known/assetlinks.json) · [Instagram association](https://www.instagram.com/.well-known/assetlinks.json) · [Spotify association](https://accounts.spotify.com/.well-known/assetlinks.json) · [Dropbox association](https://www.dropbox.com/.well-known/assetlinks.json) · [WordPress association](https://wordpress.com/.well-known/assetlinks.json)
 
 ### Current publisher evidence for the remaining apps
@@ -167,8 +167,8 @@ need the following evidence on an official release.
 | Apps | Evidence still needed |
 | --- | --- |
 | Instagram and Quora | Identify the exact password surface. Instagram’s generic activity is shared across account experiences. Quora opens an embedded WebView. |
-| Zoom, Dropbox and Spotify | Capture the later password screen and verify that it belongs to the account selected on the identifier screen. |
-| Box, Amazon Shopping, eBay, WordPress and Jetpack | Verify the Play release on a compatible device and inspect its blank sign-in flow. WordPress and Jetpack share one service entry and need independent checks. |
+| Zoom, Dropbox, Spotify and WordPress | Capture the later password screen and verify that it belongs to the account selected on the identifier screen. WordPress presents its sign-in in a Chrome Custom Tab. |
+| Box, Amazon Shopping, eBay and Jetpack | Verify each Play release on a compatible device and inspect its blank sign-in flow. |
 
 The statements for D&R, Steam, Netflix and Asana gave their official packages
 link-handling permission only. GitHub Mobile uses its separately verified Chrome
@@ -249,6 +249,30 @@ structure still need qualification. Box documents Chrome Custom Tabs
 for mobile sign-in, so the runtime check must establish which activity
 actually owns the password fields and which origin it reports.
 [Box Play listing](https://play.google.com/store/apps/details?id=com.box.android) · [Box association](https://account.box.com/.well-known/assetlinks.json) · [Box mobile sign-in guidance](https://support.box.com/hc/en-us/articles/360043694534-Safari-View-Controller-and-Chrome-Custom-Tabs-Support)
+
+### WordPress Play release
+
+Google Play installed `org.wordpress.android` 28.0 (280030284) on the Pixel 9
+API 36 emulator. The Android SDK verified the APK's single current signer,
+`b026087f08da58ef18573241cc81107aa2aa9783a38051f6d6f0eb01544e146e`.
+It matches the direct WordPress.com credential-sharing statement. The verified
+app picker opens `org.wordpress.android.ui.WPLaunchActivity` on this release.
+Jetpack remains a separate publisher listing.
+[WordPress Play listing](https://play.google.com/store/apps/details?id=org.wordpress.android) · [WordPress association](https://wordpress.com/.well-known/assetlinks.json)
+
+**Log in or sign up with WordPress.com** opens a Chrome 158 Custom Tab on
+`https://wordpress.com/log-in`. The page has a visible `usernameOrEmail` input
+and a hidden `password` input with the `current-password` hint. The Study provider
+declined the request on the blank identifier field. Overleaf offered its
+protected entry before and after the check. The app's separate **Enter your
+existing site address** action is outside the WordPress.com account flow. The
+password step and account binding still need qualification.
+[WordPress.com sign-in guidance](https://wordpress.com/support/log-in-to-wordpress-com/)
+
+The Study APK built. Both app variants passed 234 JVM tests each, the
+qualification suite passed 20, and all eight mobile security gates and their
+fixture controls passed. Substituting the WordPress signer in an isolated copy
+failed the launcher identity regression.
 
 ### Spotify and Instagram Play releases
 

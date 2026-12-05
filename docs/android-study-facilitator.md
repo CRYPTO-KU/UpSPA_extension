@@ -149,7 +149,7 @@ free account** on the Acrobat page.
 For publisher apps, open **Vault → Add account → Find installed apps**. The picker can
 launch the approved Proton Mail, Zoom Workplace, Steam Mobile, Epic Games Store,
 Spotify, Instagram, Dropbox, Reddit, LinkedIn, Facebook, Quora, GitHub, n11,
-D&R, and Biletinial releases when installed. To create a Facebook or LinkedIn
+D&R, Biletinial, and WordPress releases when installed. To create a Facebook or LinkedIn
 account, select its card under **Verified installed apps** and choose
 **Open signup in Chrome**. Turn on **Desktop site** in Chrome, reopen the
 signup route from the card, and finish registration on the website. Return
@@ -160,8 +160,9 @@ For GitHub, choose **Open signup in Chrome** from its installed card, then
 choose **Create an account** on the sign-in page. After signup, reopen GitHub
 Mobile and choose **Sign in to GitHub.com**. The app opens a Chrome Custom Tab.
 Proton Mail has native signup and sign-in recipes. Reddit has a native password
-sign-in recipe for enrolled records. The publisher directory lists the remaining
-app channels for qualification.
+sign-in recipe for enrolled records. The WordPress launcher opens the official
+Android app. Its WordPress.com sign-in opens a Chrome tab and still needs password-step
+verification. The publisher directory includes Jetpack as a separate distribution.
 [Native app coverage](android-browser-study-parity.md#native-app-coverage)
 
 | Surface | Build scope | Physical phone result |

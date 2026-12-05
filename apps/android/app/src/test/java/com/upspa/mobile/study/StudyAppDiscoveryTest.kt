@@ -91,6 +91,11 @@ class StudyAppDiscoveryTest {
         launchOnly = true,
     )
     private val biletinialSigner = "6e04cda86b12b01ba1d9455c7b44fbccf842a5e20564d8c48fc7f91885ca2b37"
+    private val wordPressApp = StudyAppCandidate(
+        "WordPress", "https://wordpress.com", "org.wordpress.android",
+        "org.wordpress.android.ui.WPLaunchActivity", launchOnly = true,
+    )
+    private val wordPressSigner = "b026087f08da58ef18573241cc81107aa2aa9783a38051f6d6f0eb01544e146e"
 
     @Test
     fun `the pinned fixture lists its verified origin and direct launcher`() {
@@ -169,6 +174,7 @@ class StudyAppDiscoveryTest {
             Triple(n11App, 363L, n11Signer),
             Triple(drApp, 4420L, drSigner),
             Triple(biletinialApp, 534L, biletinialSigner),
+            Triple(wordPressApp, 280030284L, wordPressSigner),
         )
         for ((app, version, pinnedSigner) in releases) {
             val packageName = app.launcherPackage
@@ -234,7 +240,8 @@ class StudyAppDiscoveryTest {
 
     @Test
     fun `only each direct enabled exported publisher launcher qualifies`() {
-        for (app in listOf(zoomApp, steamApp, epicStoreApp, dropboxApp, quoraApp, gitHubApp, drApp, biletinialApp)) {
+        val apps = listOf(zoomApp, steamApp, epicStoreApp, dropboxApp, quoraApp, gitHubApp, drApp, biletinialApp, wordPressApp)
+        for (app in apps) {
             fun matches(
                 packageName: String = app.launcherPackage,
                 className: String = app.launcherClass,
@@ -270,6 +277,9 @@ class StudyAppDiscoveryTest {
         })
         assertNull(installedPinnedStudyLauncher("com.linkedin.android.learning", 218800L, linkedInSigner) {
             error("LinkedIn Learning has no pinned route")
+        })
+        assertNull(installedPinnedStudyLauncher("com.jetpack.android", 280030284L, wordPressSigner) {
+            error("Jetpack has no pinned WordPress launcher")
         })
     }
 

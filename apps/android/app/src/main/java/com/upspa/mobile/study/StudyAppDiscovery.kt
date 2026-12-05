@@ -183,6 +183,14 @@ private val pinnedLaunchers = listOf(
         534L,
         "6e04cda86b12b01ba1d9455c7b44fbccf842a5e20564d8c48fc7f91885ca2b37",
     ),
+    PinnedStudyLauncher(
+        StudyAppCandidate(
+            "WordPress", "https://wordpress.com", "org.wordpress.android",
+            "org.wordpress.android.ui.WPLaunchActivity", launchOnly = true,
+        ),
+        280030284L,
+        "b026087f08da58ef18573241cc81107aa2aa9783a38051f6d6f0eb01544e146e",
+    ),
 ).associateBy { it.app.launcherPackage }
 
 private val launcherAliases = mapOf(

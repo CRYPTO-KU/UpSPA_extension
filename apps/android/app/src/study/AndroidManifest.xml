@@ -20,6 +20,7 @@
         <package android:name="com.dmall.mfandroid" />
         <package android:name="tr.com.dr.android" />
         <package android:name="com.DijitalSahne.Biletinial" />
+        <package android:name="org.wordpress.android" />
         <package android:name="com.android.chrome" />
     </queries>
     <application
