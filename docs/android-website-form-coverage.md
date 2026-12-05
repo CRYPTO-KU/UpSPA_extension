@@ -680,6 +680,13 @@ callbacks before and after this check. The Lumo route supplies the same
 mixed-origin form evidence as the other Proton signup routes.
 [Official free-plan signup entry](https://proton.me/lumo/pricing)
 
+The Wallet and Calendar signup links at `account.proton.me` were also
+checked with a temporary desktop Chrome profile. Both pages placed the
+visible new-password control in the top-level document and a visible text
+control in an `account-api.proton.me` frame. The check found no top-level
+identifier paired with the password and ended before entering any data.
+[Proton Wallet signup](https://account.proton.me/wallet/signup) · [Proton Calendar signup](https://account.proton.me/calendar/signup)
+
 Following GitHub's published **Create an account** link from sign-in opened
 `/signup?source=login` in stock Chrome 158. Android reported the three visible
 credential fields and three explicitly hidden ancillary fields. The last field
