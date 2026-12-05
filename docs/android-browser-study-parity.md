@@ -364,10 +364,26 @@ exact package, version, signer, and direct launcher. [Dropbox Play listing](http
 After the Google Play Services account chooser was dismissed, the blank Dropbox
 sign-in produced one native `emailAddress` field in
 `com.dropbox.dbapp.auth.login.DbappLoginActivity`. The probe found no compiled
-field ID or web metadata. The APK contains a separate password layout. Its live
-Autofill structure and the link to the selected email remain unverified, so Study
-offers launch only. The probe returned an empty response and the Study Autofill
-provider was restored. [Dropbox sign-in guidance](https://help.dropbox.com/account-access/sign-in-out)
+field ID or web metadata. The same callback was reproduced on a temporary
+secondary display. The Overleaf control passed before and after the Dropbox
+check. The direct credential-sharing statement still matched the installed
+signer. [Dropbox sign-in guidance](https://help.dropbox.com/account-access/sign-in-out) · [Dropbox credential association](https://www.dropbox.com/.well-known/assetlinks.json)
+
+The qualification APK recognizes the exact Dropbox Play signer and the named
+`DbappLoginActivity` and `DbappLoginModalActivity` screens. It can report up to
+three compiled parent resource IDs for each input. In the signed APK,
+`auth_enter_password_fragment` contains a `login_password_text_view` input with
+the `password` hint under `enter_password_input`. The repeated checks with the
+built probe did not produce a fresh Dropbox callback or reach a distinct signup
+screen. The live password layout and its link to the selected email still need
+verification. Study offers launch only. The tests sent empty Autofill responses
+and restored the regular Study provider.
+
+`testQualificationUnitTest` passed all 23 tests. `assembleQualification` and
+`assembleDebug` succeeded. Only the qualification APK includes the Dropbox
+package query and probe service. All eight mobile security gates and their
+positive and negative controls passed. Substituting Spotify's signer in an
+isolated copy failed the Dropbox qualification test.
 
 The launcher change passed 16 directory and discovery tests. Substituting another
 signer from the Dropbox association in an isolated copy failed the expected test.
@@ -753,13 +769,14 @@ across requests. Before enabling fill, qualify account continuity separately
 with the [staged sign-in checks](android-website-form-coverage.md#staged-sign-in-evidence-in-chrome).
 
 For native preflight, use the same metadata probe with the official Zoom, Spotify,
-or Instagram APK. Open signed-out sign-in and focus the relevant blank field.
-The probe reports structural input metadata and whether the activity contains web
-nodes. For Spotify and Instagram, it checks the current installed signer against
-the publisher's credential-sharing statement and validates identifiers against
-the installed APK's resources. Every request returns an empty Autofill response.
-Restore the previous Android Autofill service after the check.
-[Spotify association](https://accounts.spotify.com/.well-known/assetlinks.json) · [Instagram association](https://www.instagram.com/.well-known/assetlinks.json)
+Instagram, or Dropbox APK. Open signed-out sign-in and focus the relevant blank
+field. The probe reports structural input metadata and whether the activity
+contains web nodes. For Spotify, Instagram, and Dropbox, it checks the installed
+signer against the pinned publisher certificate and validates identifiers against
+the installed APK's resources. The Dropbox report includes the nearest compiled
+parent IDs at its two named sign-in activities. Every request returns an empty
+Autofill response. Restore the previous Android Autofill service after the check.
+[Spotify association](https://accounts.spotify.com/.well-known/assetlinks.json) · [Instagram association](https://www.instagram.com/.well-known/assetlinks.json) · [Dropbox association](https://www.dropbox.com/.well-known/assetlinks.json)
 
 The connected Pixel 9 API 36 emulator still had Chrome `133.0.6943.137` on 2026-12-03.
 The public page check used that emulator. Probe delivery on a supported Chrome build

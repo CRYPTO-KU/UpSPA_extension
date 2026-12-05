@@ -25,6 +25,7 @@ class NativeQualificationProbeTest {
     @Test
     fun probesOnlyTheNamedPublisherPackages() {
         assertEquals(NativeQualificationCandidate.ZOOM, nativeQualificationCandidate("us.zoom.videomeetings"))
+        assertEquals(NativeQualificationCandidate.DROPBOX, nativeQualificationCandidate("com.dropbox.android"))
         assertEquals(NativeQualificationCandidate.SPOTIFY, nativeQualificationCandidate("com.spotify.music"))
         assertEquals(NativeQualificationCandidate.INSTAGRAM, nativeQualificationCandidate("com.instagram.android"))
         assertNull(nativeQualificationCandidate(null))
@@ -43,6 +44,20 @@ class NativeQualificationProbeTest {
         assertFalse(NativeQualificationCandidate.SPOTIFY.acceptsSigners(listOf(instagram)))
         assertFalse(NativeQualificationCandidate.INSTAGRAM.acceptsSigners(listOf(instagram, otherInstagram)))
         assertFalse(NativeQualificationCandidate.INSTAGRAM.acceptsSigners(emptyList()))
+    }
+
+    @Test
+    fun checksTheDropboxSignerAndNamedLoginActivitiesBeforeInspectingTheForm() {
+        val candidate = NativeQualificationCandidate.DROPBOX
+        val signer = "3467b909be2a577043bb77406388320df882276c937d09689c4d894193984c01"
+        val otherSigner = "6505b181933344f93893d586e399b94616183f04349cb572a9e81a3335e28ffd"
+
+        assertTrue(candidate.acceptsActivity("com.dropbox.dbapp.auth.login.DbappLoginActivity"))
+        assertTrue(candidate.acceptsActivity("com.dropbox.dbapp.auth.login.DbappLoginModalActivity"))
+        assertFalse(candidate.acceptsActivity("com.dropbox.dbapp.auth.login.email.LoginViaEmailActivity"))
+        assertTrue(candidate.acceptsSigners(listOf(signer)))
+        assertFalse(candidate.acceptsSigners(listOf(otherSigner)))
+        assertFalse(candidate.acceptsSigners(listOf(signer, otherSigner)))
     }
 
     @Test

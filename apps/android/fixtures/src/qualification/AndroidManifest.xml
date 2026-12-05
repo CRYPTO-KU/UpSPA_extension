@@ -3,6 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
     <queries>
         <package android:name="com.android.chrome" />
+        <package android:name="com.dropbox.android" />
         <package android:name="com.spotify.music" />
         <package android:name="com.instagram.android" />
     </queries>

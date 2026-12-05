@@ -14,8 +14,8 @@ private const val MAX_NODES = 512
 private const val MAX_DEPTH = 32
 private const val MAX_TEXT_FIELDS = 16
 private const val MAX_HINTS = 8
+private const val MAX_REPORTED_PARENTS = 3
 
-private val zoomFormActivities = setOf("com.zipow.videobox.LoginActivity", "com.zipow.videobox.SignupActivity")
 private val zoomFieldIds = setOf("inputView", "txtPassword")
 private val compiledActivityName = Regex("[A-Za-z_][A-Za-z0-9_.$]{0,159}")
 private val compiledResourceName = Regex("[A-Za-z_][A-Za-z0-9_]{0,63}")
@@ -25,8 +25,20 @@ internal enum class NativeQualificationCandidate(
     val packageName: String,
     val label: String,
     private val signers: Set<String>,
+    private val activities: Set<String> = emptySet(),
 ) {
-    ZOOM("us.zoom.videomeetings", "zoom", emptySet()),
+    ZOOM(
+        "us.zoom.videomeetings", "zoom", emptySet(),
+        setOf("com.zipow.videobox.LoginActivity", "com.zipow.videobox.SignupActivity"),
+    ),
+    DROPBOX(
+        "com.dropbox.android", "dropbox",
+        setOf("3467b909be2a577043bb77406388320df882276c937d09689c4d894193984c01"),
+        setOf(
+            "com.dropbox.dbapp.auth.login.DbappLoginActivity",
+            "com.dropbox.dbapp.auth.login.DbappLoginModalActivity",
+        ),
+    ),
     SPOTIFY(
         "com.spotify.music", "spotify",
         setOf("6505b181933344f93893d586e399b94616183f04349cb572a9e81a3335e28ffd"),
@@ -40,6 +52,8 @@ internal enum class NativeQualificationCandidate(
     );
 
     fun acceptsSigners(currentSigners: List<String>): Boolean = currentSigners.singleOrNull() in signers
+
+    fun acceptsActivity(activity: String): Boolean = activities.isEmpty() || activity in activities
 }
 
 internal fun nativeQualificationCandidate(packageName: String?): NativeQualificationCandidate? =
@@ -54,17 +68,18 @@ internal fun inspectNativeQualification(
     val component = structure.activityComponent ?: return null
     val candidate = nativeQualificationCandidate(component.packageName) ?: return null
     val prefix = "native candidate=${candidate.label}"
+    if (!candidate.acceptsActivity(component.className)) return "$prefix result=OTHER_ACTIVITY"
     val resources = if (candidate == NativeQualificationCandidate.ZOOM) {
-        if (component.className !in zoomFormActivities) return "$prefix result=OTHER_ACTIVITY"
         null
     } else {
         verifiedQualificationResources(packages, component, candidate) ?: return "$prefix result=UNVERIFIED_APP"
     }
     if (structure.windowNodeCount != 1) return "$prefix result=WINDOW_COUNT"
     val fields = mutableListOf<String>()
+    val reportParents = candidate == NativeQualificationCandidate.DROPBOX
     var visited = 0
     var web = false
-    fun visit(node: AssistStructure.ViewNode, depth: Int): Boolean {
+    fun visit(node: AssistStructure.ViewNode, depth: Int, parents: List<String> = emptyList()): Boolean {
         if (signal.isCanceled || ++visited > MAX_NODES || depth > MAX_DEPTH) return false
         val childCount = node.childCount
         if (childCount !in 0..(MAX_NODES - visited)) return false
@@ -72,11 +87,12 @@ internal fun inspectNativeQualification(
         if (node.webDomain != null || webScheme != null || node.htmlInfo != null || node.className == "android.webkit.WebView") {
             web = true
         }
+        val compiledId = if (reportParents) nativeResourceId(node, candidate.packageName, resources) else null
         if (node.autofillType == View.AUTOFILL_TYPE_TEXT && node.visibility == View.VISIBLE && node.isEnabled) {
             if (fields.size == MAX_TEXT_FIELDS) return false
             val hints = node.autofillHints.orEmpty()
             if (hints.size > MAX_HINTS) return false
-            val id = nativeFieldId(node, candidate.packageName, resources)
+            val id = compiledId ?: nativeResourceId(node, candidate.packageName, resources)
             val roles = hints.map { hint ->
                 when (hint) {
                     "emailAddress", "username", "password", "newUsername", "newPassword",
@@ -86,9 +102,12 @@ internal fun inspectNativeQualification(
             }.joinToString(",").ifEmpty { "none" }
             val input = nativeInputType(node.inputType)
             val focus = if (node.isFocused) "/focused" else ""
-            fields += "$id/$input/$roles$focus"
+            val ancestry = if (reportParents) "/parents=${parents.joinToString(",").ifEmpty { "none" }}" else ""
+            fields += "$id/$input/$roles$focus$ancestry"
         }
-        return (0 until childCount).all { visit(node.getChildAt(it), depth + 1) }
+        val nextParents = if (compiledId == null || compiledId == "other") parents
+            else parents.takeLast(MAX_REPORTED_PARENTS - 1) + compiledId
+        return (0 until childCount).all { visit(node.getChildAt(it), depth + 1, nextParents) }
     }
     val root = structure.getWindowNodeAt(0).rootViewNode ?: return null
     if (!visit(root, 0)) return if (signal.isCanceled) null else "$prefix result=TRAVERSAL_LIMIT"
@@ -116,7 +135,7 @@ private fun verifiedQualificationResources(
     }
 }
 
-private fun nativeFieldId(node: AssistStructure.ViewNode, packageName: String, resources: Resources?): String {
+private fun nativeResourceId(node: AssistStructure.ViewNode, packageName: String, resources: Resources?): String {
     if (node.idPackage != packageName) return "other"
     if (resources == null) return node.idEntry?.takeIf { it in zoomFieldIds } ?: "other"
     return try {
