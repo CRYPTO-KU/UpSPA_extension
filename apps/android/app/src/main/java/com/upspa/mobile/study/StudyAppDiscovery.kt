@@ -33,6 +33,7 @@ import com.upspa.mobile.autofill.LINKEDIN_PACKAGE
 import com.upspa.mobile.autofill.LINKEDIN_SIGNER
 import com.upspa.mobile.autofill.LINKEDIN_VERSION
 import com.upspa.mobile.autofill.N11_ORIGIN
+import com.upspa.mobile.autofill.NETFLIX_ORIGIN
 import com.upspa.mobile.autofill.PROTON_ACCOUNT_ORIGIN
 import com.upspa.mobile.autofill.PROTON_MAIL_PACKAGE
 import com.upspa.mobile.autofill.REDDIT_ORIGIN
@@ -286,6 +287,14 @@ private val pinnedLaunchers = listOf(
         ),
         26270201L,
         "86b99d70d3695c1708e53b10ee185b55a94e1ad0353f9e140192cb8f33bb9769",
+    ),
+    PinnedStudyLauncher(
+        StudyAppCandidate(
+            "Netflix", NETFLIX_ORIGIN, NETFLIX_PACKAGE,
+            "com.netflix.mediaclient.ui.launch.UIWebViewActivity", launchOnly = true,
+        ),
+        74836L,
+        "86e17577ebe94bd64ff61590651863fb5a2d125f405fcbbf76ba0fe483a31d91",
     ),
 ).associateBy { it.app.launcherPackage }
 

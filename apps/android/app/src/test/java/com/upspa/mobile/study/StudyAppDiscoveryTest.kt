@@ -140,6 +140,11 @@ class StudyAppDiscoveryTest {
         "com.asana.ui.activities.LaunchActivity", launchOnly = true,
     )
     private val asanaSigner = "86b99d70d3695c1708e53b10ee185b55a94e1ad0353f9e140192cb8f33bb9769"
+    private val netflixApp = StudyAppCandidate(
+        "Netflix", "https://www.netflix.com", "com.netflix.mediaclient",
+        "com.netflix.mediaclient.ui.launch.UIWebViewActivity", launchOnly = true,
+    )
+    private val netflixSigner = "86e17577ebe94bd64ff61590651863fb5a2d125f405fcbbf76ba0fe483a31d91"
 
     @Test
     fun `the pinned fixture lists its verified origin and direct launcher`() {
@@ -228,6 +233,7 @@ class StudyAppDiscoveryTest {
             Triple(wordPressApp, 280030284L, wordPressSigner),
             Triple(jetpackApp, 281030402L, jetpackSigner),
             Triple(asanaApp, 26270201L, asanaSigner),
+            Triple(netflixApp, 74836L, netflixSigner),
         )
         for ((app, version, pinnedSigner) in releases) {
             val packageName = app.launcherPackage
@@ -307,10 +313,24 @@ class StudyAppDiscoveryTest {
     }
 
     @Test
+    fun `Netflix launcher discovery rejects both prior signing keys`() {
+        val priorSigners = listOf(
+            "363863596ea99241eb71b1a985553aa604de3ea3c5f0c546742390e682164e6b",
+            "280bf00d987a64f235ea34f9f4d3bb2f95d48fb304e5ee8a2b1d1e5f3d19cfd0",
+        )
+        for (priorSigner in priorSigners) {
+            assertNull(installedPinnedStudyLauncher(netflixApp.launcherPackage, 74836L, priorSigner) {
+                error("A prior Netflix signer must skip launch lookup")
+            })
+        }
+    }
+
+    @Test
     fun `only each direct enabled exported publisher launcher qualifies`() {
         val apps = listOf(
             zoomApp, steamApp, epicStoreApp, instagramLiteApp, dropboxApp, boxApp, ebayApp, acrobatApp,
             adobeExpressApp, quoraApp, gitHubApp, drApp, biletinialApp, wordPressApp, jetpackApp, asanaApp,
+            netflixApp,
         )
         for (app in apps) {
             fun matches(
@@ -345,10 +365,20 @@ class StudyAppDiscoveryTest {
             "com.adobe.creativesdk.foundation.internal.auth.AdobeAuthSignInActivity",
             aliasTarget = null, enabled = true, exported = true,
         ))
+        assertFalse(matchesStudyLauncher(
+            netflixApp, netflixApp.launcherPackage,
+            "com.netflix.mediaclient.acquisition.screens.signupContainer.SignupNativeActivity",
+            aliasTarget = null, enabled = true, exported = true,
+        ))
     }
 
     @Test
     fun `a different product never inherits the examined publisher launcher`() {
+        for (packageName in listOf("com.netflix.kids", "com.netflix.mediaclient.example")) {
+            assertNull(installedPinnedStudyLauncher(packageName, 74836L, netflixSigner) {
+                error("A different package must skip Netflix launch lookup")
+            })
+        }
         assertNull(installedPinnedStudyLauncher("com.epicgames.ega", 50115L, epicStoreSigner) {
             error("The separate Epic Games app has no pinned route")
         })

@@ -22,6 +22,7 @@ internal const val JETPACK_PACKAGE = "com.jetpack.android"
 internal const val BOX_PACKAGE = "com.box.android"
 internal const val AMAZON_SHOPPING_PACKAGE = "com.amazon.mShop.android.shopping"
 internal const val ASANA_PACKAGE = "com.asana.app"
+internal const val NETFLIX_PACKAGE = "com.netflix.mediaclient"
 
 internal enum class StudyAndroidAppStatus(val label: String) {
     PUBLISHER_LISTING("Publisher listing"),
@@ -138,7 +139,7 @@ internal val studyAndroidServices = listOf(
         playRelease("Spotify", "com.spotify.music"),
         status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
     ),
-    androidService("netflix", playRelease("Netflix", "com.netflix.mediaclient")),
+    androidService("netflix", playRelease("Netflix", NETFLIX_PACKAGE), status = StudyAndroidAppStatus.VERIFIED_LAUNCHER),
     androidService(
         "amazon",
         playRelease("Amazon Shopping", AMAZON_SHOPPING_PACKAGE),

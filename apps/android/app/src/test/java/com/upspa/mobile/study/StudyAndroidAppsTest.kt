@@ -32,7 +32,7 @@ class StudyAndroidAppsTest {
         assertEquals(
             setOf(
                 "google", "zoom", "steam", "epicgames", "spotify", "instagram", "quora",
-                "n11", "dr", "biletinial", "wordpress", "adobe", "box", "amazon", "ebay", "asana",
+                "n11", "dr", "biletinial", "wordpress", "adobe", "box", "amazon", "ebay", "asana", "netflix",
             ),
             studyAndroidServices.filter { it.status == StudyAndroidAppStatus.VERIFIED_LAUNCHER }.map { it.id }.toSet(),
         )
@@ -102,6 +102,16 @@ class StudyAndroidAppsTest {
         assertEquals("asana", asana.id)
         assertEquals(StudyAndroidAppStatus.VERIFIED_LAUNCHER, asana.status)
         assertTrue(asana.websiteActions.isEmpty())
+    }
+
+    @Test
+    fun `Netflix offers a verified launcher without website Autofill actions on the app card`() {
+        val netflix = checkNotNull(studyAndroidServiceForInstalledPackage("com.netflix.mediaclient"))
+        assertEquals("netflix", netflix.id)
+        assertEquals(StudyAndroidAppStatus.VERIFIED_LAUNCHER, netflix.status)
+        assertTrue(netflix.websiteActions.isEmpty())
+        assertNull(studyAndroidServiceForInstalledPackage("com.netflix.kids"))
+        assertNull(studyAndroidServiceForInstalledPackage("com.netflix.mediaclient.example"))
     }
 
     @Test
