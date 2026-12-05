@@ -32,16 +32,18 @@ class StudyAutofillTargetTest {
     }
 
     @Test
-    fun `Spotify identifier fill requires a saved email-shaped value`() {
-        val spotify = StudyDestination(SPOTIFY_ORIGIN, StudyFillPurpose.IDENTIFIER_ONLY)
-        assertTrue(spotify.requiresEmailIdentifier)
-        assertTrue(spotify.acceptsAccountIdentifier("Study+spotify@example.invalid"))
-        assertTrue(spotify.acceptsAccountIdentifier("étude@exemple.invalid"))
-        for (accountId in listOf(
-            "legacy-user", "@example.invalid", "study@", "study@@example.invalid",
-            "study@example.invalid ", "study\n@example.invalid",
-        )) {
-            assertFalse(spotify.acceptsAccountIdentifier(accountId))
+    fun `Spotify and Dropbox identifier fill require a saved email-shaped value`() {
+        for (origin in listOf(SPOTIFY_ORIGIN, DROPBOX_ORIGIN)) {
+            val destination = StudyDestination(origin, StudyFillPurpose.IDENTIFIER_ONLY)
+            assertTrue(destination.requiresEmailIdentifier)
+            assertTrue(destination.acceptsAccountIdentifier("Study+example@example.invalid"))
+            assertTrue(destination.acceptsAccountIdentifier("étude@exemple.invalid"))
+            for (accountId in listOf(
+                "legacy-user", "@example.invalid", "study@", "study@@example.invalid",
+                "study@example.invalid ", "study\n@example.invalid",
+            )) {
+                assertFalse(destination.acceptsAccountIdentifier(accountId))
+            }
         }
         val wordPress = StudyDestination("https://wordpress.com", StudyFillPurpose.IDENTIFIER_ONLY)
         assertFalse(wordPress.requiresEmailIdentifier)

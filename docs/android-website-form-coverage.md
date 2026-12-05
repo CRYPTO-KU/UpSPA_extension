@@ -58,7 +58,7 @@ timeout failure from the test environment. A dash marks an unavailable action.
 | Reddit | Match the paired username and current password in Chrome's reported form. Leave verification controls alone. | Verify the email, username and new-password stages. | Open account settings. | 200 / 200 / 200 |
 | Discord | Verify email or username and current password. | Verify email, username and new password. Leave display name and birth date to the participant. | Open Discord's account area. | No reply / No reply / No reply |
 | Zoom | Fill the saved email at `zoom.us`. The password step still needs qualification. | Leave birth-year and account verification stages to the participant. | Open the profile page. | 200 / 200 / 200 |
-| Dropbox | Qualify the current-password screen after Dropbox accepts the account email. | Match the editable email and new password on the registration form after Dropbox checks the address. | Open account security settings. | 200 / 200 / 200 |
+| Dropbox | Fill a saved Dropbox email on the initial screen. Qualify the later current-password screen and its account binding separately. | Match the editable email and new password after Dropbox checks the address. The initial screen can fill a saved Dropbox email. | Open account security settings. | 200 / 200 / 200 |
 | Box | Fill the saved email and current password on `/login/popup` at `account.box.com`. Standard `/login` supports the email step. | Fill email and new password on the personal signup form. Leave the name and verification controls to the participant. | Open the Box account page. | 200 / 200 / 200 |
 | Adobe | Fill the saved email on `EmailForm`. Verify the later password step separately. | Match the qualified signup form reached through Acrobat. | Review `account.adobe.com` independently of the authentication origin. | 200 / 200 / 200 |
 | Spotify | Fill the saved account email at `accounts.spotify.com`. Verify the later current-password field separately. | Verify the signup stages on `www.spotify.com` separately from the login origin. | Qualify the account password form separately. | 200 / 200 / 200 |
@@ -1006,11 +1006,31 @@ profile rendered the same initial fields at both `/login` and `/register`.
 Both pages generated a `susi_email` ID and included the hidden
 `credential-autofill-hint` input named `autofill-password`. The legacy
 `/m/login` URL redirected to `/login`. Since Android's Chrome form evidence
-omits the path, the shared initial form cannot establish whether the
-participant is signing in or signing up. Dropbox's published client uses the
-distinct `login_password` and `password` inputs at the later steps. The
-current-password step still needs device confirmation and account binding.
+omits the path, UpSPA uses the same **Fill saved email** action on both
+initial screens. It matches the exact HTTPS host and the complete two-field
+form, including the generated decimal email ID and the hidden password
+helper. Only the focused email can receive a value. The protected action
+offers finalized email records enrolled at `https://www.dropbox.com` and
+issues no password continuation. Dropbox's published client uses distinct
+`login_password` and `password` inputs at the later steps. The sign-in
+password form places the selected email in a separate hidden text input.
+A later Android check must establish whether its request carries that email
+and binds it to the selected saved record.
 [Dropbox login](https://www.dropbox.com/login) · [Dropbox registration](https://www.dropbox.com/register) · [Dropbox public sign-in client](https://cfl.dropboxstatic.com/static/atlas/signup_signin/login_page_edison_rspb_fallback/e_atlas__signup_signin__static__login_page_edison-vflliS9Bl.js)
+
+On 2026-12-05, Chrome 158.0.8127.107 on a disposable Pixel 9 API 36
+opened fresh tabs at both `/login` and `/register`. With outbound requests
+blocked and the tabs offline, each route passed cancellation and fill checks.
+Cancel left both inputs blank. Unlock filled the exact finalized synthetic
+email and left the hidden password helper blank. The existing pending
+Dropbox signup stayed in the vault, and the complete test roster remained
+unchanged. The test closed all four tabs before continuing.
+
+The Study APK built, both Android app variants passed 282 unit tests each,
+and the fixture qualification suite passed 24. All eight mobile security
+gates and their fixture controls passed. Deliberately assigning a password
+role to the hidden helper in an isolated build failed the new regression.
+The focused test passed after restoring the identifier-only recipe.
 
 On the Pixel 9 API 36 emulator, all three public checks for the reserved
 synthetic email succeeded. Signed Chrome 158.0.8127.107 then reported a new
@@ -1018,7 +1038,7 @@ unnamed HTTPS form at `www.dropbox.com` with `email`, `fname`, `lname`, and
 `password` in that order. Each input ID had its field name followed by generated
 decimal digits. The email was editable and the password reported `new-password`.
 UpSPA matches the complete second form and authorizes the email and password.
-The shared initial email form has no recipe.
+The first form's saved-email request and the later signup request run separately.
 
 An earlier device test resumed a prepared pending signup and verified its
 email and exact Rust-derived password. On 2026-12-05, the standard Study APK

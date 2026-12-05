@@ -77,6 +77,7 @@ internal fun matchChromeStudyForm(
             ?: matchBoxStudySignIn(host, formName, fields)
             ?: matchBoxStudySignUp(host, formName, fields)
             ?: matchDrStudyForm(host, formName, fields)
+            ?: matchDropboxStudyIdentifier(host, formName, fields)
             ?: matchDropboxStudySignUp(host, formName, fields)
             ?: matchEbayStudySignUp(host, formName, fields)
             ?: matchEpicGamesStudySignUp(host, formName, fields)

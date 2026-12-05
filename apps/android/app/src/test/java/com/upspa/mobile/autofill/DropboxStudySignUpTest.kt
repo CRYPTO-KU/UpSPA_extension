@@ -44,15 +44,60 @@ class DropboxStudySignUpTest {
     }
 
     @Test
-    fun `the shared initial sign-in and registration stage remains unsupported`() {
-        val initial = listOf(
-            ChromeFormField("susi_email7119393072877017", "susi_email", "email", listOf("username", "webauthn")),
-            ChromeFormField(
-                "credential-autofill-hint", "autofill-password", "password", emptyList(),
-                eligible = false, explicitlyHidden = true,
-            ),
+    fun `the shared initial form only authorizes the saved email`() {
+        val form = initialForm()
+        val match = checkNotNull(matchFocusedChromeStudyForm(wrap(form)))
+        assertEquals(StudyDestination("https://www.dropbox.com", StudyFillPurpose.IDENTIFIER_ONLY), match.recipe.destination)
+        assertEquals(listOf(Role.EMAIL, Role.UNKNOWN), match.recipe.fieldRoles)
+        assertNull(match.stagedIdentifierId)
+        assertNull(match.recipe.revealedFieldIndex)
+
+        val (email, helper) = form.children
+        val secondEmail = email.copy(attributes = email.attributes.map { (name, value) ->
+            name to if (name == "id") "susi_email0089240155618743" else value
+        })
+        assertNotNull(matchFocusedChromeStudyForm(wrap(form.copy(children = listOf(secondEmail, helper)))))
+    }
+
+    @Test
+    fun `Dropbox email fill rejects an alternate host or a modified first form`() {
+        val form = initialForm()
+        val (email, helper) = form.children
+        val foreignHost = "dropbox.com"
+        val rejected = listOf(
+            form.copy(host = foreignHost, children = form.children.map { it.copy(host = foreignHost) }),
+            form.copy(children = listOf(email, helper.copy(host = foreignHost))),
+            form.copy(attributes = listOf("name" to "login")),
+            form.copy(children = listOf(email)),
+            form.copy(children = listOf(email.copy(hints = listOf("username")), helper)),
+            form.copy(children = listOf(email, helper.copy(visible = true))),
+            form.copy(children = listOf(email.copy(focused = false), helper.copy(focused = true))),
+            form.copy(children = listOf(email.copy(attributes = email.attributes.map { (name, value) ->
+                name to if (name == "id") "susi_email-712009129104157" else value
+            }), helper)),
+            form.copy(children = listOf(helper, email)),
         )
-        assertNull(matchChromeStudyForm("www.dropbox.com", "", initial))
+        rejected.forEach { assertNull(matchFocusedChromeStudyForm(wrap(it))) }
+    }
+
+    private fun initialForm(): ChromeStudyNode<String> {
+        val email = input("susi_email", "email", "username", "susi_email7119393072877017").copy(
+            hints = listOf("username", "webauthn"),
+            focused = true,
+        )
+        val helper = ChromeStudyNode(
+            host = "www.dropbox.com",
+            scheme = "https",
+            tag = "input",
+            attributes = listOf(
+                "id" to "credential-autofill-hint", "name" to "autofill-password", "type" to "password",
+                "visibility" to "invisible", "maxlength" to "-1",
+            ),
+            id = "autofill-password",
+            visible = false,
+            autofillType = View.AUTOFILL_TYPE_TEXT,
+        )
+        return signUpForm().copy(children = listOf(email, helper))
     }
 
     private fun signUpForm() = ChromeStudyNode(

@@ -422,6 +422,7 @@ internal fun StudyAutofillUnlock(
     val unlockTitle = when (purpose) {
         StudyFillPurpose.SIGN_UP -> "Unlock UpSPA"
         StudyFillPurpose.IDENTIFIER_ONLY -> when {
+            origin == DROPBOX_ORIGIN -> "Fill saved email"
             destination.requiresEmailIdentifier -> "Fill email"
             origin == NETFLIX_ORIGIN -> "Fill email or phone number"
             else -> "Fill username or email"
@@ -570,8 +571,12 @@ internal fun StudyAutofillUnlock(
         } else {
             if (!signup && available.isEmpty()) {
                 Text(
-                    if (destination.requiresEmailIdentifier) "No saved Spotify email address."
-                    else "No saved accounts for this form.",
+                    when {
+                        purpose == StudyFillPurpose.IDENTIFIER_ONLY && origin == DROPBOX_ORIGIN ->
+                            "No saved Dropbox email address."
+                        destination.requiresEmailIdentifier -> "No saved Spotify email address."
+                        else -> "No saved accounts for this form."
+                    },
                 )
             }
             if (available.isNotEmpty()) Subheading(if (signup) "Resume a pending signup" else "Choose an account")

@@ -31,7 +31,7 @@ internal enum class StudyFillPurpose(val screenIntent: FieldClassifier.ScreenInt
 /** The exact enrolled HTTPS origin and operation authorized for this verified form. */
 internal data class StudyDestination(val origin: String, val purpose: StudyFillPurpose) {
     val requiresEmailIdentifier: Boolean
-        get() = origin == SPOTIFY_ORIGIN && purpose == StudyFillPurpose.IDENTIFIER_ONLY
+        get() = purpose == StudyFillPurpose.IDENTIFIER_ONLY && (origin == SPOTIFY_ORIGIN || origin == DROPBOX_ORIGIN)
 
     fun acceptsAccountIdentifier(accountId: String): Boolean {
         if (!requiresEmailIdentifier) return true
