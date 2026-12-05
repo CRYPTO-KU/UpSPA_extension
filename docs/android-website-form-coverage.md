@@ -513,11 +513,16 @@ Autofill offer on Spotify's blank sign-in form in Chrome 158.0.8127.107. The
 Overleaf offer appeared before and after the Spotify check. The test used a
 temporary secondary display, left the primary notification prompt pending, and
 restored the regular Study provider afterward. Live identifier delivery and
-the password step still need verification. The regular Study APK built
-successfully, but the emulator rejected its update for insufficient storage.
-Each Android app variant passed 249 JVM tests and the qualification suite
-passed 22. All eight mobile security gates and their controls passed. Changing
-the Spotify hostname in an isolated copy failed the form-recipe regression.
+the password step still need verification. The follow-up check opened the
+protected sheet and confirmed it showed `accounts.spotify.com`. The test
+automation could not complete either fill or cancellation on the temporary
+display. The regular Study APK built successfully, but the emulator rejected
+its update for insufficient storage. `:app:testDebugUnitTest` and
+`:app:testStudyUnitTest` passed 249 tests each. The qualification suite
+`:fixtures:testQualificationUnitTest` passed 22. `:app:assembleStudy` succeeded.
+All eight mobile security gates and their positive and negative controls
+passed on the tracked source. Changing the Spotify hostname in an isolated
+copy failed the form-recipe regression.
 
 On the same emulator Android Autofill reported one field in Asana's
 `loginEmailForm`. The form and focused `lui_0` input both reported HTTPS and
