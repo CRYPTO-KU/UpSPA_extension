@@ -16,9 +16,11 @@ actions, 26 have account settings actions, and one is detection-only. The signed
 fixture can also be opened from this screen.
 
 The route list preserves the browser registry's primary URLs, including the
-Amazon return parameters, the Adobe sign-in fragment, and the locale or plan parameters on
+Amazon sign-in return parameter, the Adobe sign-in fragment, and the locale or plan parameters on
 Biletinial and Box. LinkedIn's sign-in action opens the qualified publisher route
 at `/uas/connect/user-signin`. Quora opens `/login` and Box opens `/login/popup`.
+Amazon's signup action opens Kindle Direct Publishing (KDP), which leads to
+Amazon's own registration form at the enrolled origin.
 GitHub's signup action opens `/login`, where participants choose **Create an
 account**. Direct loads of the signup URL did not consistently render the form.
 Adobe's signup action opens Acrobat on the web. Choose **Create a free account**
@@ -59,7 +61,7 @@ timeout failure from the test environment. A dash marks an unavailable action.
 | Adobe | Fill the saved email on `EmailForm`. Verify the later password step separately. | Match the qualified signup form reached through Acrobat. | Review `account.adobe.com` independently of the authentication origin. | 200 / 200 / 200 |
 | Spotify | Fill the saved email or username at `accounts.spotify.com`. Verify the later current-password field separately. | Verify the signup stages on `www.spotify.com` separately from the login origin. | Qualify the account password form separately. | 200 / 200 / 200 |
 | Netflix | Qualify the password step separately from the initial identifier and code flow. | Use the observed email and new-password form after the plan and account setup screens. Leave subscriptions, verification, and payment to the participant. | Open the password settings route. | 200 / 200 / 200 |
-| Amazon | Verify the identifier and password from separate steps when shown. | Verify signup on the registry's configured account route. | Open the account security entry. Leave all purchasing actions to the participant. | 200 / 200 / 404 |
+| Amazon | Fill the saved email on the first step. The later password step still needs qualification. | Open KDP's signup link and fill the email and new password on `www.amazon.com/ap/register`. The participant enters their name and handles verification. | Open the account security entry. Leave all purchasing actions to the participant. | 200 / 200 / 404 |
 | eBay | Fill the saved identifier on `signin.ebay.com`. Qualify the later password step separately. | Match email and new password on the separate signup origin. | Open the account settings origin separately. | 403 / 403 / 403 |
 | D&R | Match the sign-in form's email and `#password`. | Match the registration form's email and `#passwordNew`. Leave profile and consent controls alone. | Use `/sifredegistir`. The profile page is a separate flow. | 200 / 200 / 200 |
 | Proton Mail | Chrome can fill the saved username or email on the first step. The current-password step needs separate qualification. | Verify username, password and recovery stages separately from the native app. | Open the account security page. | 200 / 200 / 200 |
@@ -261,6 +263,7 @@ Overleaf can reject common passwords and passwords similar to the email address.
 | n11 | Unnamed signup and two-step sign-in at `www.n11.com`. Signup matches the five observed controls and fills only the password. Enter the same email in UpSPA and the website during enrollment. Sign-in fills the saved email and password in separate requests. | Chrome 158 filled the exact Rust-derived synthetic password on signup. See the staged sign-in evidence below. [n11 signup](https://www.n11.com/uye-ol) · [n11 sign-in](https://www.n11.com/giris-yap) |
 | eBay | Named `create-personal-account-with-email` at `signup.ebay.com` fills the email and new password. The name inputs and hidden email suggestion receive no values. Named `signin-form` at `signin.ebay.com` fills only the identifier. Both recipes use the enrolled origin `https://signin.ebay.com`. | Chrome 158 filled a synthetic signup record and the saved identifier on the first sign-in step. The later password screen still needs qualification. [eBay signup](https://signup.ebay.com/pa/crte) · [eBay sign-in](https://signin.ebay.com/signin) |
 | Box | `login-form` on `/login/popup` at `account.box.com` requires the visible `login` and `password` controls and the hidden `_pw_sql` control. Personal signup requires the exact ordered full name, email, new password, and two hidden challenge controls. Only the email and appropriate password receive values. | Chrome 158 filled the synthetic email and exact Rust-derived password on both routes. Cancellation left both forms blank. [Box sign-in](https://account.box.com/login/popup) · [Box personal signup](https://account.box.com/signup/n/personal) |
+| Amazon | `register` at `www.amazon.com` requires the observed name, email, and new-password controls. The two observed `signIn` forms fill only the saved email. | Chrome 158 filled the synthetic email and exact Rust-derived password on signup, and the exact saved email on both sign-in forms. [KDP signup instructions](https://kdp.amazon.com/en_US/help/topic/G200620010) · [Amazon sign-in options](https://digprjsurvey.amazon.com/csad/help/node/GAM5QWMWMTFCHEQT) |
 | Adobe | `Form-SignupIntroduction` at `auth.services.adobe.com`. Requires the observed email, hidden current-password auxiliary field, and new-password field, in that order. Only email and new password receive values. | Chrome 158 filled the synthetic email and exact Rust-derived password after **Create a free account** on Acrobat's web landing page. [Adobe Acrobat entry and account instructions](https://helpx.adobe.com/acrobat/web/get-set-up/access-the-app/access-acrobat-on-web.html) |
 | Quora | Explicitly unnamed sign-in at `www.quora.com`. Chrome reports one synthesized form containing `email` with `username` and `password` with `current-password`. | The normal Study build offered protected sign-in and a disposable QA installation filled both fields in Chrome 158. [Quora sign-in](https://www.quora.com/login) |
 | Reddit | Unnamed sign-in at `www.reddit.com`. Chrome reports the username and password from Reddit's web components together with two hidden one-time-code fields and a hidden reCAPTCHA textarea. Only the visible sign-in pair can receive values. | Chrome 158 on the Pixel 9 API 36 emulator offered protected unlock and filled a disposable QA record. [Reddit sign-in](https://www.reddit.com/login/) |
@@ -456,9 +459,8 @@ app variants passed 224 JVM tests, the qualification suite passed 17, and all
 eight mobile security gates and their fixture controls passed. Removing the
 hostname check in an isolated copy failed the alias-rejection regression.
 
-Ten entries still lack a complete Chrome signup or sign-in recipe, including
-the detection-only e-Devlet entry. Account settings and password changes still
-need coverage. Gmail, Spotify, Netflix, and WordPress.com require separate qualification of each
+Account settings and password changes still need coverage. Gmail, Spotify,
+Netflix, and WordPress.com require separate qualification of each
 sign-in step. On Netflix and WordPress.com, the username screen includes a
 password input even though the user enters a password later. Chrome 158 reported
 the WordPress.com password's initial visibility as invisible and the Netflix
@@ -780,7 +782,7 @@ each, and the qualification suite passed 23. All eight mobile security gates
 and their fixture controls passed. An isolated change accepting `app.box.com`
 failed the new host rejection test.
 
-Amazon's configured registration route rendered the `signIn` form with a
+Amazon's previous directory registration route rendered the `signIn` form with a
 visible identifier and a hidden password hint. Direct loads of `/ap/signin`
 and `/ap/register` exposed no editable credential fields in that initial test.
 On a follow-up with Chrome 158, **Sign in securely** on the retail home page
@@ -800,6 +802,27 @@ before entering any account details. Amazon's guide describes both password
 and passwordless accounts. A disposable password-enabled account is needed
 to verify the later sign-in request on Android.
 [2026 Kindle setup](https://digprjsurvey.amazon.com/csad/help/node/TzQnxbovrIfFuBiCrA) · [Amazon Business accounts](https://business.amazon.com/en/register) · [Amazon sign-in options](https://digprjsurvey.amazon.com/csad/help/node/GAM5QWMWMTFCHEQT)
+
+The KDP signup link reached `https://www.amazon.com/ap/register` in Chrome 158
+on the Pixel 9 API 36 emulator. Amazon documents that this route uses the same
+credentials as an Amazon customer account. Android reported a named `register`
+form containing the visible name, email, and new-password inputs. Study checks
+the three exact controls, accepts an email of up to 64 characters, and uses the
+browser study's 16–20 character alphanumeric password policy. The saved origin
+is `https://www.amazon.com`. [KDP signup](https://kdp.amazon.com/signup) · [Shared Amazon account credentials](https://kdp.amazon.com/en_US/help/topic/G200634350)
+
+The protected signup test filled the exact stored synthetic email and the
+Rust-derived password. The name stayed blank. Cancellation in a fresh tab left
+all three inputs blank. After a local-only confirmation of the disposable record,
+the retail and KDP sign-in forms each received the saved email. The hidden
+country selector and password control kept their initial values. The tests
+ended before any form submission and restored the regular Study provider.
+The later Amazon sign-in password still needs a separate account-binding check.
+
+The standard Study APK built. Both Android app variants passed 267 unit tests
+each, and 23 fixture qualification tests passed. All eight mobile security
+gates passed with their controls. An isolated signup-host match allowing
+`kdp.amazon.com` failed the new rejection test.
 
 eBay's `/signin` and the legacy `/ws/eBayISAPI.dll?SignIn` both used `signin-form`
 with a visible `userid` control and a hidden `pass` control. On the Pixel 9 API 36

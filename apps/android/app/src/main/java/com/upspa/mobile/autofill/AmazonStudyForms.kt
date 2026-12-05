@@ -1,0 +1,65 @@
+package com.upspa.mobile.autofill
+
+import android.view.View
+import com.upspa.mobile.autofill.FieldClassifier.Role
+
+private const val AMAZON_HOST = "www.amazon.com"
+internal const val AMAZON_ORIGIN = "https://$AMAZON_HOST"
+internal const val AMAZON_SIGNUP_EMAIL_MAX_LENGTH = 64
+
+private val amazonSignupFields = listOf(
+    ChromeFormField("ap_customer_name", "customerName", "text", listOf("name"), maxLength = 50),
+    ChromeFormField("ap_email", "email", "email", listOf("email"), maxLength = AMAZON_SIGNUP_EMAIL_MAX_LENGTH.toLong()),
+    ChromeFormField("ap_password", "password", "password", listOf("new-password"), maxLength = 1024),
+)
+
+private val amazonIdentifierForms = listOf(
+    listOf(
+        ChromeFormField(
+            "claim-input-dropdown-select-element", "claim-input-dropdown-select-element", "select-one", listOf("off"),
+            platformType = View.AUTOFILL_TYPE_LIST, eligible = false, explicitlyHidden = true,
+        ),
+        ChromeFormField("ap_email_login", "email", "text", listOf("webauthn")),
+        ChromeFormField(
+            "auth-credential-autofill-hint", "password", "password", emptyList(),
+            maxLength = 1024, eligible = false, explicitlyHidden = true,
+        ),
+    ),
+    listOf(
+        ChromeFormField(
+            "auth-country-picker", "countryCode", "select-one", listOf("off"),
+            platformType = View.AUTOFILL_TYPE_LIST, eligible = false, explicitlyHidden = true,
+        ),
+        ChromeFormField("ap_email_login", "email", "email", listOf("webauthn"), maxLength = 128),
+        ChromeFormField(
+            "ap-credential-autofill-hint", "password", "password", listOf("current-password"),
+            maxLength = 1024, eligible = false, explicitlyHidden = true,
+        ),
+    ),
+)
+
+internal fun matchAmazonStudySignUp(
+    host: String,
+    formName: String?,
+    fields: List<ChromeFormField>,
+): VerifiedChromeStudyRecipe? {
+    if (host != AMAZON_HOST || formName != "register" || fields != amazonSignupFields) return null
+
+    return VerifiedChromeStudyRecipe(
+        StudyDestination(AMAZON_ORIGIN, StudyFillPurpose.SIGN_UP),
+        listOf(Role.UNKNOWN, Role.EMAIL, Role.PASSWORD_NEW),
+    )
+}
+
+internal fun matchAmazonStudyIdentifier(
+    host: String,
+    formName: String?,
+    fields: List<ChromeFormField>,
+): VerifiedChromeStudyRecipe? {
+    if (host != AMAZON_HOST || formName != "signIn" || fields !in amazonIdentifierForms) return null
+
+    return VerifiedChromeStudyRecipe(
+        StudyDestination(AMAZON_ORIGIN, StudyFillPurpose.IDENTIFIER_ONLY),
+        listOf(Role.UNKNOWN, Role.EMAIL, Role.UNKNOWN),
+    )
+}

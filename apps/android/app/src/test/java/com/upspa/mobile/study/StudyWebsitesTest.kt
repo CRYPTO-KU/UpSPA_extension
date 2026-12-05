@@ -89,17 +89,20 @@ class StudyWebsitesTest {
         assertEquals("https://auth.services.adobe.com/en_US/deeplink.html#/signin", studyWebsiteUrl("adobe", SIGN_IN))
         assertEquals("https://biletinial.com/tr-tr/WebLogin/Register?lang=tr", studyWebsiteUrl("biletinial", SIGN_UP))
         assertEquals("https://account.box.com/signup/n/personal?tc=annual", studyWebsiteUrl("box", SIGN_UP))
-        val amazonSignup = URI(checkNotNull(studyWebsiteUrl("amazon", SIGN_UP)))
         assertEquals(
-            "openid.return_to=https%3A%2F%2Fwww.amazon.com%2F&openid.assoc_handle=usflex" +
-                "&openid.mode=checkid_setup&openid.ns=http%3A%2F%2Fspecs.openid.net%2Fauth%2F2.0",
-            amazonSignup.rawQuery,
+            "openid.return_to=https%3A%2F%2Fwww.amazon.com%2F",
+            URI(checkNotNull(studyWebsiteUrl("amazon", SIGN_IN))).rawQuery,
         )
     }
 
     @Test
     fun `Adobe signup opens the publisher entry with the verified account creation action`() {
         assertEquals("https://acrobat.adobe.com/", studyWebsiteUrl("adobe", SIGN_UP))
+    }
+
+    @Test
+    fun `Amazon signup uses the publisher entry that reaches its paired registration form`() {
+        assertEquals("https://kdp.amazon.com/signup", studyWebsiteUrl("amazon", SIGN_UP))
     }
 
     @Test

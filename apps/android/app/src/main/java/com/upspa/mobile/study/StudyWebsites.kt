@@ -184,7 +184,7 @@ internal val studyWebsites = listOf(
         id = "amazon",
         label = "Amazon",
         loginUrl = "https://www.amazon.com/gp/sign-in.html?openid.return_to=https%3A%2F%2Fwww.amazon.com%2F",
-        signupUrl = "https://www.amazon.com/ap/register?openid.return_to=https%3A%2F%2Fwww.amazon.com%2F&openid.assoc_handle=usflex&openid.mode=checkid_setup&openid.ns=http%3A%2F%2Fspecs.openid.net%2Fauth%2F2.0",
+        signupUrl = "https://kdp.amazon.com/signup",
         passwordSettingsUrl = "https://www.amazon.com/ap/cnep",
     ),
     StudyWebsite(

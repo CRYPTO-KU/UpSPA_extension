@@ -41,6 +41,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.upspa.mobile.autofill.ADOBE_ORIGIN
+import com.upspa.mobile.autofill.AMAZON_ORIGIN
+import com.upspa.mobile.autofill.AMAZON_SIGNUP_EMAIL_MAX_LENGTH
 import com.upspa.mobile.autofill.BILETINIAL_ORIGIN
 import com.upspa.mobile.autofill.BOX_ORIGIN
 import com.upspa.mobile.autofill.BOX_SIGNUP_MAX_PASSWORD_LENGTH
@@ -421,7 +423,7 @@ internal fun StudyAutofillUnlock(
     val emailOnly = origin in setOf(
         OVERLEAF_ORIGIN, BILETINIAL_ORIGIN, DR_ORIGIN, N11_ORIGIN, STACK_OVERFLOW_ORIGIN, LINKEDIN_ORIGIN, EBAY_ORIGIN,
         INSTAGRAM_ORIGIN, FACEBOOK_ORIGIN, NETFLIX_ORIGIN, BOX_ORIGIN, GITHUB_ORIGIN,
-        ADOBE_ORIGIN, DROPBOX_ORIGIN, EPIC_GAMES_ORIGIN,
+        ADOBE_ORIGIN, AMAZON_ORIGIN, DROPBOX_ORIGIN, EPIC_GAMES_ORIGIN,
     )
     val signupPolicy = when (origin) {
         PROTON_ACCOUNT_ORIGIN -> alphanumericStudyPolicy(20u)
@@ -430,7 +432,8 @@ internal fun StudyAutofillUnlock(
         BOX_ORIGIN -> alphanumericStudyPolicy(BOX_SIGNUP_MAX_PASSWORD_LENGTH)
         DR_ORIGIN -> drStudySignupPolicy
         GITHUB_ORIGIN -> githubStudySignupPolicy
-        LINKEDIN_ORIGIN, EBAY_ORIGIN, ADOBE_ORIGIN, DROPBOX_ORIGIN, EPIC_GAMES_ORIGIN -> alphanumericStudyPolicy(20u)
+        LINKEDIN_ORIGIN, EBAY_ORIGIN, ADOBE_ORIGIN, AMAZON_ORIGIN, DROPBOX_ORIGIN, EPIC_GAMES_ORIGIN ->
+            alphanumericStudyPolicy(20u)
         FACEBOOK_ORIGIN -> alphanumericStudyPolicy(FACEBOOK_SIGNUP_MAX_PASSWORD_LENGTH.toUInt())
         INSTAGRAM_ORIGIN -> alphanumericStudyPolicy(INSTAGRAM_SIGNUP_MAX_PASSWORD_LENGTH.toUInt())
         N11_ORIGIN -> n11StudySignupPolicy
@@ -510,6 +513,7 @@ internal fun StudyAutofillUnlock(
                 signupPolicy,
                 emailOnly = emailOnly,
                 emailMaxLength = when (origin) {
+                    AMAZON_ORIGIN -> AMAZON_SIGNUP_EMAIL_MAX_LENGTH
                     STACK_OVERFLOW_ORIGIN -> STACK_OVERFLOW_SIGNUP_EMAIL_MAX_LENGTH
                     EBAY_ORIGIN -> EBAY_SIGNUP_EMAIL_MAX_LENGTH
                     else -> null

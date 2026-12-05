@@ -190,7 +190,12 @@ card and choose its email sign-in. Focus the identifier field and use
 service. The two apps' Android enrollment and password steps still need
 qualification.
 
-For the first step of Proton, Box, Adobe, eBay, Epic Games, or WordPress.com
+For Amazon signup, use **Open signup in Chrome** on the Amazon website entry.
+KDP opens Amazon's registration form. Enter the name and complete Amazon's
+verification yourself. UpSPA fills the email and new password. Confirm the
+pending record in UpSPA after Amazon accepts the registration.
+
+For the first step of Amazon, Proton, Box, Adobe, eBay, Epic Games, or WordPress.com
 website sign-in, use **Fill username or email** in the UpSPA unlock sheet when
 you have a saved record for that service. Epic Games Store and WordPress also
 offer this action in the Chrome tabs opened by their sign-in screens. Android
@@ -203,7 +208,7 @@ Autofill sign-in task.
 | Signed native signup and sign-in fixtures | Exact native activities with a pinned signing certificate, signed metadata for `https://study-fixture.upspa.invalid`, and exact field allowlists. The fixture simulates site verification with salted PBKDF2 verifiers. The two-step activity uses the same Android Autofill session and a read-only selected account. | Pending |
 | Native first-step Autofill | Spotify and Zoom Workplace verify their installed release, native email form, and direct publisher credential association before filling the identifier from a saved record. | Pending |
 | Chrome single-step forms | Select UpSPA in Android Autofill, then choose **Autofill using another service** in stock Chrome 135 or later. The Study path checks Chrome's signer, HTTPS hostname and form fields. See the [website coverage](android-website-form-coverage.md#allowlisted-form-recipes) for the current recipes and emulator checks. | Pending |
-| Chrome two-step forms | n11 fills email and password in separate protected requests. Proton, Box, Adobe, eBay, Epic Games, and WordPress.com fill the saved identifier on the first step. Password delivery requires both steps to be bound independently to fresh requests and verified against the same enrolled account. | Pending |
+| Chrome two-step forms | n11 fills email and password in separate protected requests. Amazon, Proton, Box, Adobe, eBay, Epic Games, and WordPress.com fill the saved identifier on the first step. Password delivery requires both steps to be bound independently to fresh requests and verified against the same enrolled account. | Pending |
 | Exact import and refresh | Disabled by the Rust participant-build gate. Review the boundary below before enabling either task. | Pending review and device verification |
 
 Record model, OS, browser build and tested forms in the study record when the dedicated phone
