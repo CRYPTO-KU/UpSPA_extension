@@ -116,6 +116,13 @@ and iCloud endpoints returned HTTP 404, and the Apple Music and TV endpoints
 published link handling only.
 [Apple Account sign-in guidance](https://support.apple.com/en-us/111001) · [Apple Music association](https://music.apple.com/.well-known/assetlinks.json) · [Apple TV association](https://tv.apple.com/.well-known/assetlinks.json)
 
+Apple's China product page links to Xiaomi and Tencent, which both listed
+Apple Music 7.0.3 during the 2026-12-05 check. Xiaomi's public download
+control produced no file on the test connection. Tencent's publisher package
+endpoint returned HTTP 567 over HTTPS. Installed-signer and account-form
+checks still need an available release from an Apple-linked store.
+[Apple's Android download links](https://www.apple.com.cn/apple-music/) · [Xiaomi listing](https://app.mi.com/details?id=com.apple.android.music) · [Tencent listing](https://sj.qq.com/appdetail/com.apple.android.music)
+
 | Capability | Services |
 | --- | --- |
 | Native Autofill on the approved release | Proton Mail 7.12.4 (19338) for signup and sign-in, Dropbox 501.2.2 (50120200) for signup, Reddit 2026.48.1 (2648030) for sign-in, LinkedIn 4.1.1280 (218800) for sign-in, and Facebook 589.0.0.103.55 (707827228) for sign-in. See the [Proton Mail](#proton-mail-in-the-study-app), [Dropbox](#dropbox-play-release), [Reddit](#reddit-play-release), [LinkedIn](#linkedin-play-release), and [Facebook](#facebook-play-release) verification notes. |
@@ -740,6 +747,19 @@ target, `com.dmall.mfandroid.activity.base.SplashActivity`. The publisher
 association endpoint returned HTTP 403 in the anonymous check. Native sign-in
 and credential sharing still need qualification.
 [n11 Play listing](https://play.google.com/store/apps/details?id=com.dmall.mfandroid) · [n11 exact association endpoint](https://www.n11.com/.well-known/assetlinks.json)
+
+On the disposable Pixel 9 API 36 emulator, **Hesabım → Giriş Yap** opened
+`com.dmall.mfandroid.ui.loginandregister.presentation.LoginAndRegisterActivity`.
+Android reported one focused identifier under `et_email` and a hidden
+`et_password` container. **Üye Ol** used the same activity and reported a
+visible password under `et_password`, alongside name, surname, email and
+phone controls. The name and surname inputs also carried the `passwordAuto`
+hint, so that hint alone cannot distinguish the password. Neither request
+reported a website origin. The fields stayed blank, and the separate Overleaf
+control returned its expected Chrome metadata. The publisher endpoint again
+returned HTTP 403. Native credential release still needs a direct
+`get_login_creds` association for this signed package, and native sign-in
+needs evidence linking the later password step to the selected account.
 
 On the emulator, Study discovery returned the exact n11 candidate and the
 normal launch function opened it. Both Android app JVM suites passed 208

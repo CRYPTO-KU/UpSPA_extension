@@ -890,12 +890,16 @@ each, and 23 fixture qualification tests passed. All eight mobile security
 gates passed with their controls. An isolated signup-host match allowing
 `kdp.amazon.com` failed the new rejection test.
 
-eBay's `/signin` and the legacy `/ws/eBayISAPI.dll?SignIn` both used `signin-form`
-with a visible `userid` control and a hidden `pass` control. On the Pixel 9 API 36
-emulator, a disposable Study APK filled the exact saved synthetic identifier
-on the website directory's configured route and left the hidden password blank.
-Canceling left both fields empty. Reloading cleared the filled identifier. The
-test stopped before **Continue**. The later password step still needs qualification.
+On the Pixel 9 API 36 emulator, stock Chrome 158 reported `signin-form` on
+the current eBay `/signin/` route and the legacy `/ws/eBayISAPI.dll?SignIn`
+route. Both forms at `signin.ebay.com` had a visible `userid` field and a
+hidden `pass` field. The no-fill probe received the expected Overleaf
+callbacks before and after both cases. A separate disposable Study APK
+filled the exact saved synthetic identifier on the directory route and left
+the hidden password blank. Canceling left both fields empty. Reloading
+cleared the filled identifier. The tests stopped before **Continue**.
+Qualifying the password step requires an accepted disposable account
+identifier and evidence linking the subsequent request to that account.
 [eBay sign-in guide](https://www.ebay.com/help/account/signing-account/signing-account?id=4189) · [eBay legacy sign-in guidance](https://www.edp.ebay.com/support/knowledge-base/1350)
 
 After hydration, Dropbox's registration page showed one email
