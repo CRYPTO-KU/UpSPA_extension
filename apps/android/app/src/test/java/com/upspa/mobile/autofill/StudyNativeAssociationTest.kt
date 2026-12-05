@@ -197,6 +197,24 @@ class StudyNativeAssociationTest {
         }
     }
 
+    @Test
+    fun `Spotify and Zoom identifiers use the exact enrolled credential association`() {
+        val publishers = listOf(
+            Triple(StudyNativeAssociation.SPOTIFY, Origin("https", "accounts.spotify.com", 443),
+                Origin("https", "www.spotify.com", 443)),
+            Triple(StudyNativeAssociation.ZOOM, Origin("https", "zoom.us", 443), Origin("https", "zoom.com", 443)),
+        )
+        for ((association, enrolled, other) in publishers) {
+            val valid = statement(association.signer, association.packageName)
+            val linkOnly = statement(association.signer, association.packageName, "delegate_permission/common.handle_all_urls")
+            val fetcher = FakeAssetLinkFetcher.withJson(enrolled, valid)
+            assertTrue(verifyStudyNativeAssociation(association, fetcher))
+            assertEquals(listOf(enrolled), fetcher.recordedRequests)
+            assertFalse(verifyStudyNativeAssociation(association, FakeAssetLinkFetcher.withJson(other, valid)))
+            assertFalse(verifyStudyNativeAssociation(association, FakeAssetLinkFetcher.withJson(enrolled, linkOnly)))
+        }
+    }
+
     private fun redditStatement(
         signer: String? = redditSigner,
         targetPackage: String = "com.reddit.frontpage",

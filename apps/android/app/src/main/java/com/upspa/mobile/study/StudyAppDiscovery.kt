@@ -25,9 +25,17 @@ import com.upspa.mobile.autofill.REDDIT_ORIGIN
 import com.upspa.mobile.autofill.REDDIT_PACKAGE
 import com.upspa.mobile.autofill.REDDIT_SIGNER
 import com.upspa.mobile.autofill.REDDIT_VERSION
+import com.upspa.mobile.autofill.SPOTIFY_ORIGIN
+import com.upspa.mobile.autofill.SPOTIFY_PACKAGE
+import com.upspa.mobile.autofill.SPOTIFY_SIGNER
+import com.upspa.mobile.autofill.SPOTIFY_VERSION
 import com.upspa.mobile.autofill.STUDY_FIXTURE_LABEL
 import com.upspa.mobile.autofill.STUDY_FIXTURE_ORIGIN
 import com.upspa.mobile.autofill.STUDY_FIXTURE_PACKAGE
+import com.upspa.mobile.autofill.ZOOM_ORIGIN
+import com.upspa.mobile.autofill.ZOOM_PACKAGE
+import com.upspa.mobile.autofill.ZOOM_SIGNER
+import com.upspa.mobile.autofill.ZOOM_VERSION
 import com.upspa.mobile.autofill.hasQualifiedProtonMailPackage
 import com.upspa.mobile.autofill.hasVerifiedFixtureForms
 import com.upspa.mobile.autofill.matchesStudyFixtureSigner
@@ -67,11 +75,11 @@ private data class PinnedStudyLauncher(
 private val pinnedLaunchers = listOf(
     PinnedStudyLauncher(
         StudyAppCandidate(
-            "Zoom Workplace", "https://zoom.us", "us.zoom.videomeetings",
+            "Zoom Workplace", ZOOM_ORIGIN, ZOOM_PACKAGE,
             "com.zipow.videobox.LauncherActivity", launchOnly = true,
         ),
-        6702050L,
-        "60b75724b34686e52bde944969de120f16bd6d959788d54384494caedd4e445d",
+        ZOOM_VERSION,
+        ZOOM_SIGNER,
     ),
     PinnedStudyLauncher(
         StudyAppCandidate(
@@ -91,11 +99,11 @@ private val pinnedLaunchers = listOf(
     ),
     PinnedStudyLauncher(
         StudyAppCandidate(
-            "Spotify", "https://accounts.spotify.com", "com.spotify.music",
+            "Spotify", SPOTIFY_ORIGIN, SPOTIFY_PACKAGE,
             "com.spotify.music.MainActivity", launchOnly = true,
         ),
-        148916405L,
-        "6505b181933344f93893d586e399b94616183f04349cb572a9e81a3335e28ffd",
+        SPOTIFY_VERSION,
+        SPOTIFY_SIGNER,
         aliasTarget = "com.spotify.music.SpotifyMainActivity",
     ),
     PinnedStudyLauncher(

@@ -28,6 +28,8 @@ internal enum class StudyNativeAssociation(
     REDDIT(REDDIT_ORIGIN, REDDIT_PACKAGE, REDDIT_SIGNER, "Reddit"),
     LINKEDIN(LINKEDIN_ORIGIN, LINKEDIN_PACKAGE, LINKEDIN_SIGNER, "LinkedIn"),
     FACEBOOK(FACEBOOK_ORIGIN, FACEBOOK_PACKAGE, FACEBOOK_SIGNER, "Facebook"),
+    SPOTIFY(SPOTIFY_ORIGIN, SPOTIFY_PACKAGE, SPOTIFY_SIGNER, "Spotify"),
+    ZOOM(ZOOM_ORIGIN, ZOOM_PACKAGE, ZOOM_SIGNER, "Zoom Workplace"),
 }
 
 /** The caller qualifies the installed package and current signer before selecting an association. */

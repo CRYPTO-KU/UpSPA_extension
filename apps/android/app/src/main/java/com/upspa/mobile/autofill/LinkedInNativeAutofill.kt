@@ -60,8 +60,7 @@ private fun Sequence<AssistStructure.ViewNode>.compiledNodes(
     resources: Resources,
     name: String,
 ): Sequence<AssistStructure.ViewNode> = filter { node ->
-    node.idPackage == LINKEDIN_PACKAGE && node.idEntry == name &&
-        resources.getResourceName(node.id) == "$LINKEDIN_PACKAGE:id/$name"
+    node.hasCompiledStudyId(resources, LINKEDIN_PACKAGE, name)
 }
 
 internal fun linkedInSignInForm(result: FieldClassifier.Result, hasLoginLayout: Boolean): VerifiedStudyForm? {

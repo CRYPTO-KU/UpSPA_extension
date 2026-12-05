@@ -219,7 +219,8 @@ class CredentialAuthActivity : ComponentActivity() {
                     if (binding.step !is StudySignInRequest.Identifier) return cancelAndFinish()
                     account
                 } else {
-                    if (binding.chromeIdentity == null || binding.step != null) return cancelAndFinish()
+                    val verifiedTarget = (binding.chromeIdentity != null) xor (binding.nativeAssociation != null)
+                    if (!verifiedTarget || binding.step != null) return cancelAndFinish()
                     null
                 }
                 deliverDataset(token, binding, R.string.study_locked_entry, accountToContinue = continuationAccount) { role ->

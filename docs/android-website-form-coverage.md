@@ -474,6 +474,12 @@ showed no credential form with those requests blocked. The registration recipe
 still requires exact Chrome evidence from the real password screen.
 [Epic signup guide](https://www.epicgames.com/help/c-45487929/a22838604)
 
+Spotify's public signup entry showed only an email field. The signup client
+posts the entered email to its account validation endpoint before continuing
+to the password step. The preflight stopped at the blank identifier. Spotify's
+native sign-in qualification covers a separate form in the Android app.
+[Spotify signup](https://www.spotify.com/signup) · [Spotify signup client](https://www-growth.scdn.co/_next/static/chunks/pages/%5Blocale%5D/signup-7b736c00ee8cbd20.js) · [Native app coverage](android-browser-study-parity.md#native-app-coverage)
+
 On the Pixel 9 API 36 emulator, stock Chrome 158 redirected Proton's documented
 `/signin` entry to `/login`. The blank `loginForm` exposed one editable
 username in mobile and Desktop site modes. The later password step still needs

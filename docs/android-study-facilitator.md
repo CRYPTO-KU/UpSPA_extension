@@ -173,6 +173,12 @@ Android app. Its WordPress.com sign-in opens a Chrome tab and still needs passwo
 verification. The publisher directory includes Jetpack as a separate distribution.
 [Native app coverage](android-browser-study-parity.md#native-app-coverage)
 
+For the approved Spotify and Zoom Workplace releases, open the app from its
+card and choose its email sign-in. Focus the identifier field and use
+**Fill username or email** if the vault already has a saved record for that
+service. The two apps' Android enrollment and password steps still need
+qualification.
+
 For the first step of Proton, Box, Adobe, eBay, Epic Games, or WordPress.com
 website sign-in, use **Fill username or email** in the UpSPA unlock sheet when
 you have a saved record for that service. Epic Games Store and WordPress also
@@ -184,6 +190,7 @@ Autofill sign-in task.
 | Surface | Build scope | Physical phone result |
 | --- | --- | --- |
 | Signed native signup and sign-in fixtures | Exact native activities with a pinned signing certificate, signed metadata for `https://study-fixture.upspa.invalid`, and exact field allowlists. The fixture simulates site verification with salted PBKDF2 verifiers. The two-step activity uses the same Android Autofill session and a read-only selected account. | Pending |
+| Native first-step Autofill | Spotify and Zoom Workplace verify their installed release, native email form, and direct publisher credential association before filling the identifier from a saved record. | Pending |
 | Chrome single-step forms | Select UpSPA in Android Autofill, then choose **Autofill using another service** in stock Chrome 135 or later. The Study path checks Chrome's signer, HTTPS hostname and form fields. See the [website coverage](android-website-form-coverage.md#allowlisted-form-recipes) for the current recipes and emulator checks. | Pending |
 | Chrome two-step forms | n11 fills email and password in separate protected requests. Proton, Box, Adobe, eBay, Epic Games, and WordPress.com fill the saved identifier on the first step. Password delivery requires both steps to be bound independently to fresh requests and verified against the same enrolled account. | Pending |
 | Exact import and refresh | Disabled by the Rust participant-build gate. Review the boundary below before enabling either task. | Pending review and device verification |

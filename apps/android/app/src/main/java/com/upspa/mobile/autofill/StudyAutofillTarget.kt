@@ -5,6 +5,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
+import android.content.res.Resources
 import android.os.Build
 import android.view.View
 import com.upspa.mobile.BuildConfig
@@ -108,6 +109,12 @@ internal fun verifyStudyForm(
             if (!packageManager.hasQualifiedFacebookLogin(component)) return null
             return verifyAssociatedNativeForm(structure, StudyNativeAssociation.FACEBOOK) { _, result ->
                 facebookSignInForm(result)
+            }
+        }
+        if (component.packageName == SPOTIFY_PACKAGE || component.packageName == ZOOM_PACKAGE) {
+            val recipe = packageManager.verifiedNativeStudyIdentifier(component) ?: return null
+            return verifyAssociatedNativeForm(structure, recipe.association) { root, result ->
+                recipe.matchForm(root, packageManager.getResourcesForApplication(component.packageName), result)
             }
         }
         if (component.packageName != STUDY_FIXTURE_PACKAGE) return null
@@ -246,6 +253,9 @@ internal fun PackageManager.studyFixtureSigner(): String? {
 
 internal fun ByteArray.sha256Fingerprint(): String =
     MessageDigest.getInstance("SHA-256").digest(this).joinToString("") { "%02x".format(it) }
+
+internal fun AssistStructure.ViewNode.hasCompiledStudyId(resources: Resources, packageName: String, name: String): Boolean =
+    idPackage == packageName && idEntry == name && resources.getResourceName(id) == "$packageName:id/$name"
 
 private fun hasOnlyNativeStudyNodes(root: AssistStructure.ViewNode?): Boolean =
     hasBoundedStudyTree(

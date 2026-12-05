@@ -119,7 +119,8 @@ published link handling only.
 | Native Autofill on the approved release | Proton Mail 7.12.4 (19338) for signup and sign-in, Reddit 2026.48.1 (2648030) for sign-in, LinkedIn 4.1.1280 (218800) for sign-in, and Facebook 589.0.0.103.55 (707827228) for sign-in. See the [Proton Mail](#proton-mail-in-the-study-app), [Reddit](#reddit-play-release), [LinkedIn](#linkedin-play-release), and [Facebook](#facebook-play-release) verification notes. |
 | Full sign-in Autofill in a Chrome tab opened by an approved app | GitHub Mobile 1.287.0 (958) for GitHub.com sign-in. See [GitHub Mobile](#github-mobile-play-release). |
 | First-step identifier Autofill in a Chrome tab opened by an approved app | Epic Games Store 1.7.6 (50115) and WordPress 28.0 (280030284). See [Epic Games Store](#epic-games-store-browser-handoff) and [WordPress](#wordpress-play-release). |
-| Verified launcher on an approved release | Zoom Workplace 7.2.5.45052 (6702050), Steam Mobile 3.10.11 (10928360), Spotify 9.2.4.2659 (148916405), Instagram 457.0.0.55.73 (386314341), Dropbox 501.2.2 (50120200), Quora 3.2.47 (30295), n11 19.11.2 (363), D&R 4.4.2 (4420), and Biletinial 3.2.2 (534). |
+| First-step native identifier Autofill on the approved release | Spotify 9.2.4.2659 (148916405) and Zoom Workplace 7.2.5.45052 (6702050). The password step in each app still needs qualification. |
+| Verified launcher on an approved release | Steam Mobile 3.10.11 (10928360), Instagram 457.0.0.55.73 (386314341), Dropbox 501.2.2 (50120200), Quora 3.2.47 (30295), n11 19.11.2 (363), D&R 4.4.2 (4420), and Biletinial 3.2.2 (534). |
 | Publisher listings | The other 8 services link to their publisher distributions. |
 | Detection only | Turkey e-Devlet. |
 
@@ -145,10 +146,11 @@ separate distribution from the Epic Games Play package.
 Zoom's current direct APK certificate matches the `get_login_creds` statement
 at the exact enrolled origin, `https://zoom.us`. On the Pixel 9 emulator the
 metadata probe observed `LoginActivity` with one native identifier field
-(`inputView`) and no explicit Autofill hints. The synthetic identifier did not
-reach a live password step. Zoom documents a separate identifier and password
-sequence. A future recipe needs evidence that the password step identifies the
-account selected in the identifier step.
+(`inputView`) and no explicit Autofill hints. The recipe checks that the focused
+field and its `viewLogin` and `edtUserName` containers match the signed app's
+compiled resources. Zoom documents a separate identifier and password sequence.
+The password step needs evidence that it belongs to the account selected in the
+first step.
 [Zoom credential association](https://zoom.us/.well-known/assetlinks.json) · [Zoom sign-in guidance](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0083521)
 
 Steam, GitHub and Asana publish link-handling associations at the enrolled
@@ -168,7 +170,7 @@ need the following evidence on an official release.
 | Apps | Evidence still needed |
 | --- | --- |
 | Instagram and Quora | Identify the exact password surface. Instagram’s generic activity is shared across account experiences. Quora opens an embedded WebView. |
-| Zoom, Dropbox, Spotify and WordPress | Capture the later password screen and verify that it belongs to the account selected on the identifier screen. The WordPress.com identifier is supported in the official app's Chrome Custom Tab. |
+| Zoom, Dropbox, Spotify and WordPress | Capture the later password screen and verify that it belongs to the account selected on the identifier screen. Zoom and Spotify support the native identifier step. WordPress.com supports the first step in the official app's Chrome Custom Tab. |
 | Box, Amazon Shopping, eBay and Jetpack | Verify each Play release on a compatible device and inspect its blank sign-in flow. |
 
 The statements for D&R, Steam, Netflix and Asana gave their official packages
@@ -293,8 +295,10 @@ on that emulator and returned both Play releases as launch-only.
 - Spotify's `com.spotify.login.loginflowimpl.LoginActivity` exposed a single blank,
   focused field with the `emailAddress` hint and no web metadata. The accessibility
   tree reported `username_text`, which the probe could not match to an installed
-  compiled resource identifier. The password step requires a separate observation
-  and evidence tying it to the selected account. [Spotify Play listing](https://play.google.com/store/apps/details?id=com.spotify.music) · [Spotify credential association](https://accounts.spotify.com/.well-known/assetlinks.json)
+  compiled resource identifier. The recipe checks the signed app's compiled
+  `login_activity_root` and `zero_navigation_container` hierarchy around its
+  focused email field. The password step requires a separate observation and
+  evidence tying it to the selected account. [Spotify Play listing](https://play.google.com/store/apps/details?id=com.spotify.music) · [Spotify credential association](https://accounts.spotify.com/.well-known/assetlinks.json)
 - Instagram's blank login exposed a text input with `emailAddress` and one focused
   password input with a `password` hint and one other hint category. Android's
   Autofill callback identified `com.instagram.modal.ModalActivity`, with no web
@@ -305,6 +309,35 @@ on that emulator and returned both Play releases as launch-only.
 
 The probe received these callbacks with empty inputs and returned empty responses.
 The emulator's Study Autofill provider was restored afterward.
+
+For Spotify and Zoom Workplace, a protected identifier request fetches the
+direct publisher statement from the enrolled origin, checks the exact package
+and signer, then offers **Fill username or email** for saved records from that
+origin. The Rust engine returns the identifier alone. Password delivery requires
+a separately qualified request with evidence from both steps.
+
+On the Pixel 9 API 36 emulator, the approved releases each received the exact
+saved synthetic email after UpSPA verified the live association and unlocked
+the disposable vault. The tests stopped before the participant's **Continue**
+or **Next** action. Canceling the protected sheet left the identifier field
+blank in both apps. The password screens still require separate device evidence.
+
+The checkpoint passed 246 JVM tests in each Android app variant, 20 fixture
+qualification tests, the Study and qualification APK builds, and all eight
+mobile security gates with their controls. A disposable mutation that skipped
+the compiled layout check failed the native form rejection test.
+The emulator had 316 MiB of free data space when Android rejected the regular
+APK update. The installed Study provider was restored after the disposable
+tests. Physical-phone qualification is pending.
+
+```bash
+./apps/android/gradlew -p apps/android --offline --no-daemon --console=plain \
+  "-PupspaStudyFixtureCertSha256=$fixture_cert_sha256" \
+  :app:testDebugUnitTest :app:testStudyUnitTest :app:assembleStudy :fixtures:testQualificationUnitTest
+python3 tools/security-gates/run_gates.py .
+python3 tools/security-gates/test_negative_fixtures.py
+python3 tools/security-gates/test_positive_fixtures.py
+```
 
 ### Dropbox Play release
 
