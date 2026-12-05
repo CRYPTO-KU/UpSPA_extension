@@ -611,6 +611,19 @@ cleared the disposable Spotify app data before restoring connectivity. The
 website identifier check used the same saved email.
 [Spotify Chrome verification](android-website-form-coverage.md#form-requirements-by-service)
 
+On 2026-12-05, a fresh Pixel 9 API 36 installation of the same Play-signed
+Spotify release followed **Sign up free → What's your email? → Continue**
+with an authorized study email. The app reached **Create a password** in
+`com.spotify.login.loginflowimpl.LoginActivity`. An Android Autofill probe
+that returned no dataset reported one editable native `input_password`
+field with the `newPassword` hint. It matched the request's focused field.
+The newest form reported no editable email or label with the exact study
+email. Returning to the preceding screen recovered the email in its editor.
+Repeating **Continue** reproduced the password-only callback. The current
+request provides no account binding for native signup Autofill. The test
+left the password blank and stopped before account creation.
+[Spotify signup guidance](https://support.spotify.com/dm/article/getting-started/)
+
 The email rule passed 280 unit tests in each app variant and 24 in the fixture
 qualification suite. The Study APK built. All eight mobile security gates and
 their fixture controls passed. Deliberately allowing legacy usernames in an
