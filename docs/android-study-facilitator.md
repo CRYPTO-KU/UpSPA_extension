@@ -16,6 +16,12 @@ The study profile uses an anonymous local identifier and a participant-chosen ma
 The Figma email and auto-generation controls are outside this checkpoint. The protected sheet
 shows the full verified destination, in addition to the design's password field and actions.
 
+The Figma **Save this login?** prompt and **Save to Vault** unlock screen are
+unimplemented. The tested Study workflow confirms a pending UpSPA-generated
+signup in the vault. Saving a password submitted outside UpSPA needs a reviewed
+storage format and an Android Autofill save flow. The current save callback
+does not read submitted credentials.
+
 ## Build and install
 
 Build from the repository root with JDK 17, Android SDK 35, NDK r27c (27.2.12479018), the pinned
