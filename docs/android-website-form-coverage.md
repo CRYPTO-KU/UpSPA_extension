@@ -605,6 +605,19 @@ The Overleaf control returned its expected sign-in callback before and after
 the check, and the original Autofill provider was restored.
 [Spotify signup client](https://www-growth.scdn.co/_next/static/chunks/pages/%5Blocale%5D/signup-7b736c00ee8cbd20.js) · [IANA example domains](https://www.iana.org/help/example-domains)
 
+On 2026-12-05, both Spotify email checks returned HTTP 200 for an authorized
+study inbox in Chrome 158.0.8127.107 on an isolated Pixel 9 API 36 emulator.
+After **Next**, the same HTTPS host reported an unnamed form with two fields.
+Android Autofill reported `username` as an invisible email field and
+`new-password` as a visible, focused password field. Desktop Chrome showed
+that the hidden email control retained the validated address in the DOM.
+The Android probe recorded field metadata and issued no dataset. The Overleaf
+control produced the expected login callback before and after Spotify. The next
+qualification check is whether Android exposes the exact current email and
+retains its Autofill identity after an authenticated email fill. The test stopped
+at the blank password field before account creation.
+[Spotify signup](https://www.spotify.com/signup)
+
 Chrome 158.0.8127.107 on the Pixel 9 API 36 emulator showed the same editable
 `username` field with `autocomplete=username` at both Spotify's `/login` and
 `/en/login`. The web player home page showed no credential form. Asana's
