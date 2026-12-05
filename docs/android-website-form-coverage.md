@@ -938,6 +938,21 @@ country selector and password control kept their initial values. The tests
 ended before any form submission and restored the regular Study provider.
 The later Amazon sign-in password still needs a separate account-binding check.
 
+On 2026-12-05, the standard Study APK on a disposable Pixel 9 API 36
+opened Amazon KDP signup from **Add account → Create a website account →
+Amazon → Open signup in Chrome**. The publisher route reached Amazon's blank
+`/ap/register` form in Chrome 158.0.8127.107. The tab went offline before
+the protected action. Canceling left all three inputs blank and created no
+Amazon vault record.
+
+A fresh tab on the same route opened protected account review. Entering the
+reserved synthetic email and choosing **Fill out the form** filled the exact
+email and Rust-derived password. The name stayed blank. A per-run HMAC
+matched the delivered password to the shared engine, and the vault held one
+new confirmable pending record at `https://www.amazon.com` with the original
+eight records unchanged. The test closed the tab before submitting signup.
+[KDP signup](https://kdp.amazon.com/signup)
+
 The standard Study APK built. Both Android app variants passed 267 unit tests
 each, and 23 fixture qualification tests passed. All eight mobile security
 gates passed with their controls. An isolated signup-host match allowing
