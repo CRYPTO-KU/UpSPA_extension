@@ -159,9 +159,11 @@ The Study build offered the protected identifier action on the live form.
 With outbound requests blocked in each test tab, cancellation kept all three
 fields blank and unlocking filled the exact saved synthetic identifier while
 both helpers stayed blank. The test closed both tabs without submitting the
-form. The direct Gmail entry still needs a device check. The later `Passwd`
-field documented by the study registry needs separate Android evidence after
-the account is selected.
+form. Gmail's landing page on the same emulator published a sign-in link at
+`accounts.google.com` with `service=mail`. It reached the same identifier form.
+The Study build repeated the cancellation and synthetic fill checks on that
+route with outbound requests blocked. The later `Passwd` field documented by
+the study registry needs separate Android evidence after the account is selected.
 [Google sign-in guidance](https://support.google.com/accounts/answer/76194?hl=en) · [Qualification build and reporting](android-browser-study-parity.md#overleaf-metadata-preflight)
 
 `testDebugUnitTest` and `testStudyUnitTest` passed 279 tests each.
@@ -174,7 +176,9 @@ Android Autofill metadata from `https://accounts.google.com` for the name and
 basic-information steps. Overleaf produced callbacks before and after the
 check. The signup check used synthetic details and remained on the
 basic-information screen after **Next**. The Gmail address and new-password
-steps still need live Android evidence. The check ended before account creation.
+steps still need live Android evidence. Opening the basic-information URL in a
+fresh tab redirected to Google's signup error page, so the account-creation
+session must reach that stage through the signup flow.
 [Google Account signup guidance](https://support.google.com/accounts/answer/27441)
 
 n11's `/giris-yap` groups `email` and `password` into one unnamed Chrome

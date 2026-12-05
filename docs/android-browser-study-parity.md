@@ -13,7 +13,7 @@ and the live pilot in `docs/USER_STUDY.md`.
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
 | Study websites | The coverage count is 30 of 54 signup and sign-in flows across 20 websites. Overleaf, Biletinial, D&R, Stack Overflow, LinkedIn, Instagram, Facebook, GitHub, n11, and Box have recipes for both flows. Facebook uses Chrome's Desktop site mode for both forms. LinkedIn and Instagram signup also use it. Apple Account, Steam, Reddit, and Quora have sign-in recipes. Apple Account sign-in was verified with a seeded Study record. eBay, Netflix, Adobe, Epic Games, Dropbox, and Amazon have signup recipes. Amazon, Proton, Adobe, Asana, eBay, Epic Games, Google Account, Spotify, WordPress.com, and Zoom have identifier Autofill on the first sign-in step. See device results for each form and route. [Website form coverage and verification](android-website-form-coverage.md) |
-| Official Android apps | 7 of 24 app integrations have verified password Autofill. Proton Mail has native signup and sign-in recipes. Dropbox has a native signup recipe. Facebook, LinkedIn, and Reddit have native password sign-in recipes. GitHub Mobile sign-in and Epic Games Store signup use Chrome Autofill. The Study vault can open eighteen verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
+| Official Android apps | 7 of 24 app integrations have verified password Autofill. Proton Mail has native signup and sign-in recipes. Dropbox has a native signup recipe. Facebook, LinkedIn, and Reddit have native password sign-in recipes. GitHub Mobile sign-in and Epic Games Store signup use Chrome Autofill. The Study vault can open 19 verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
 [Study facilitator guide](android-study-facilitator.md) · [Overleaf supported browsers](https://docs.overleaf.com/troubleshooting-and-support/supported-browsers)
@@ -129,8 +129,8 @@ checks still need an available release from an Apple-linked store.
 | Password Autofill in a Chrome tab opened by an approved app | GitHub Mobile 1.287.0 (958) for GitHub.com sign-in and Epic Games Store 1.7.6 (50115) for Epic Games signup. See [GitHub Mobile](#github-mobile-play-release) and [Epic Games Store](#epic-games-store-browser-handoff). |
 | First-step identifier Autofill in a Chrome tab opened by an approved app | Epic Games Store 1.7.6 (50115) and WordPress 28.0 (280030284). See [Epic Games Store](#epic-games-store-browser-handoff) and [WordPress](#wordpress-play-release). |
 | First-step native identifier Autofill on the approved release | Spotify 9.2.4.2659 (148916405) and Zoom Workplace 7.2.5.45052 (6702050). The password step in each app still needs qualification. |
-| Verified launcher on an approved release | Steam Mobile 3.10.11 (10928360), Instagram 457.0.0.55.73 (386314341), Instagram Lite 540.0.0.10.104 (1123078070), Adobe Acrobat Reader 25.12.1.42780 (1931242780), Quora 3.2.47 (30295), n11 19.11.2 (363), D&R 4.4.2 (4420), and Biletinial 3.2.2 (534). |
-| Publisher listings | The other 7 services link to their publisher distributions. |
+| Verified launcher on an approved release | Gmail 2025.03.02.732962214.Release (65012164), Steam Mobile 3.10.11 (10928360), Instagram 457.0.0.55.73 (386314341), Instagram Lite 540.0.0.10.104 (1123078070), Adobe Acrobat Reader 25.12.1.42780 (1931242780), Quora 3.2.47 (30295), n11 19.11.2 (363), D&R 4.4.2 (4420), and Biletinial 3.2.2 (534). |
+| Publisher listings | The other 6 services link to their publisher distributions. |
 | Detection only | Turkey e-Devlet. |
 
 The verified Facebook and LinkedIn app cards open their qualified signup forms
@@ -226,16 +226,26 @@ The original provider selections were restored and the probe was removed.
 
 ### Google account setup on Android
 
-Gmail directs users to **Add another account → Google**. To inspect the Android
-account setup surface, the emulator test opened Settings' add-account intent
-filtered to Google and focused the blank identifier field. Google Play services'
-`com.google.android.gms/.auth.uiflows.minutemaid.MinuteMaidActivity` sent an
-Android Autofill request to the no-fill probe. Overleaf produced its known
-request before and after the check. The test stopped at the identifier and
-restored the Study provider. The exact enrolled origin `https://accounts.google.com`
-published no credential-sharing relation for Gmail or Google Play services.
-Gmail remains unsupported for Android Autofill.
+The Study vault can open Gmail 2025.03.02.732962214.Release (65012164) from
+the Pixel 9 API 36 Google Play system image. The Android SDK verified the APK's
+single current Google signer and the exported `ConversationListActivityGmail`
+alias to `com.google.android.gm.ui.MailActivityGmail`. The ordinary Study build
+discovered the launch-only candidate and opened Gmail to its account setup screen.
+
+In Gmail, **Add an email address → Google** handed off to Google Play services'
+`com.google.android.gms/.auth.uiflows.minutemaid.MinuteMaidActivity`. The earlier
+Settings-based add-account check reached the same activity, where focusing the
+blank identifier sent Android Autofill metadata to the no-fill probe. Overleaf
+provided the expected Chrome callbacks before and after that check. The
+enrolled origin `https://accounts.google.com` publishes no credential-sharing
+relation for Gmail or Google Play services. Gmail's Android account-setup form
+still needs a verified credential destination before UpSPA can fill it.
 [Gmail account setup](https://support.google.com/mail/answer/8494?co=GENIE.Platform%3DAndroid&hl=en-3) · [Android add-account intent](https://developer.android.com/reference/android/provider/Settings.html#ACTION_ADD_ACCOUNT) · [Google Accounts statement](https://accounts.google.com/.well-known/assetlinks.json)
+
+The Gmail launcher checkpoint built `assembleStudy` and passed 279 tests in
+each Android app variant, 24 qualification tests, and all eight mobile security
+gates with their fixture controls. Replacing the Gmail certificate pin in an
+isolated source copy caused the launcher regression to fail.
 
 ### Epic Games Store browser handoff
 

@@ -15,6 +15,7 @@ import com.upspa.mobile.study.StudyWebsiteAction.SIGN_UP
 internal const val EPIC_GAMES_STORE_PACKAGE = "com.epicgames.portal"
 internal const val ACROBAT_READER_PACKAGE = "com.adobe.reader"
 internal const val INSTAGRAM_LITE_PACKAGE = "com.instagram.lite"
+internal const val GMAIL_PACKAGE = "com.google.android.gm"
 
 internal enum class StudyAndroidAppStatus(val label: String) {
     PUBLISHER_LISTING("Publisher listing"),
@@ -44,7 +45,7 @@ private val chromeAccountActions = listOf(SIGN_UP, SIGN_IN)
 
 /** Public distribution links. Installed Autofill eligibility is checked by StudyAppDiscovery. */
 internal val studyAndroidServices = listOf(
-    androidService("google", playRelease("Gmail", "com.google.android.gm")),
+    androidService("google", playRelease("Gmail", GMAIL_PACKAGE), status = StudyAndroidAppStatus.VERIFIED_LAUNCHER),
     androidService(
         "facebook",
         playRelease("Facebook", FACEBOOK_PACKAGE),

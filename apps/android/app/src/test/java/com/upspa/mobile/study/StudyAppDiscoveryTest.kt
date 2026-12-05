@@ -22,6 +22,11 @@ class StudyAppDiscoveryTest {
         "Proton Mail", PROTON_ACCOUNT_ORIGIN, PROTON_MAIL_PACKAGE, "$PROTON_MAIL_PACKAGE.RoutingActivity",
     )
     private val protonAliasTarget = "$PROTON_MAIL_PACKAGE.MainActivity"
+    private val gmailApp = StudyAppCandidate(
+        "Gmail", "https://accounts.google.com", "com.google.android.gm",
+        "com.google.android.gm.ConversationListActivityGmail", launchOnly = true,
+    )
+    private val gmailSigner = "f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83"
     private val zoomApp = StudyAppCandidate(
         "Zoom Workplace", "https://zoom.us", "us.zoom.videomeetings", "com.zipow.videobox.LauncherActivity",
         launchOnly = true,
@@ -169,6 +174,7 @@ class StudyAppDiscoveryTest {
     @Test
     fun `official launchers require the current signer and examined version`() {
         val releases = listOf(
+            Triple(gmailApp, 65012164L, gmailSigner),
             Triple(zoomApp, 6702050L, zoomSigner),
             Triple(steamApp, 10928360L, steamSigner),
             Triple(epicStoreApp, 50115L, epicStoreSigner),
@@ -200,6 +206,7 @@ class StudyAppDiscoveryTest {
     @Test
     fun `publisher launcher aliases must match the examined name and target exactly`() {
         val targets = mapOf(
+            gmailApp to "com.google.android.gm.ui.MailActivityGmail",
             spotifyApp to "com.spotify.music.SpotifyMainActivity",
             instagramApp to "com.instagram.mainactivity.InstagramMainActivity",
             redditApp to "com.reddit.launch.main.MainActivity",

@@ -19,6 +19,7 @@ import com.upspa.mobile.autofill.FACEBOOK_ORIGIN
 import com.upspa.mobile.autofill.FACEBOOK_PACKAGE
 import com.upspa.mobile.autofill.FACEBOOK_SIGNER
 import com.upspa.mobile.autofill.FACEBOOK_VERSION
+import com.upspa.mobile.autofill.GOOGLE_ACCOUNT_ORIGIN
 import com.upspa.mobile.autofill.INSTAGRAM_ORIGIN
 import com.upspa.mobile.autofill.LINKEDIN_LOGIN_ACTIVITY
 import com.upspa.mobile.autofill.LINKEDIN_ORIGIN
@@ -80,6 +81,15 @@ private data class PinnedStudyLauncher(
 
 // These identities authorize opening the publisher launchers. Autofill verifies its own destinations.
 private val pinnedLaunchers = listOf(
+    PinnedStudyLauncher(
+        StudyAppCandidate(
+            "Gmail", GOOGLE_ACCOUNT_ORIGIN, GMAIL_PACKAGE,
+            "$GMAIL_PACKAGE.ConversationListActivityGmail", launchOnly = true,
+        ),
+        65012164L,
+        "f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83",
+        aliasTarget = "$GMAIL_PACKAGE.ui.MailActivityGmail",
+    ),
     PinnedStudyLauncher(
         StudyAppCandidate(
             "Zoom Workplace", ZOOM_ORIGIN, ZOOM_PACKAGE,
