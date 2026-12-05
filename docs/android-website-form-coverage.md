@@ -1045,8 +1045,12 @@ and binds it to the selected saved record.
 After creating and signing out of a disposable Dropbox Basic account, Chrome
 opened the live `/login` password step. The page DOM exposed a blank, visible
 `login_password` input with `current-password` and a hidden `autofill-email`
-input with `username`. The hidden input had a value. The password step still
-requires Android Autofill evidence that binds the request to the saved account.
+input with `username`. The hidden input had a value in the page. On the same
+Pixel 9 API 36 emulator, Android Autofill reported the focused password and
+its hidden email helper together in an unnamed HTTPS form, with the exact
+Dropbox host on both fields. The framework reported no text value for the
+hidden email. UpSPA still needs evidence that binds this password request to
+the saved account.
 
 On 2026-12-05, Chrome 158.0.8127.107 on a disposable Pixel 9 API 36
 opened fresh tabs at both `/login` and `/register`. With outbound requests
