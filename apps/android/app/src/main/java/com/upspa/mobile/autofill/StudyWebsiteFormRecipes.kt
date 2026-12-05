@@ -62,6 +62,7 @@ internal fun matchChromeStudyForm(
 ): VerifiedChromeStudyRecipe? {
     if (host != OVERLEAF_HOST) {
         return matchAdditionalChromeStudySignIn(host, formName, fields)
+            ?: matchChromeStudyIdentifier(host, formName, fields)
             ?: matchAdobeStudySignUp(host, formName, fields)
             ?: matchStackOverflowStudySignUp(host, formName, fields)
             ?: matchBiletinialStudySignUp(host, formName, fields)
@@ -76,7 +77,6 @@ internal fun matchChromeStudyForm(
             ?: matchLinkedInStudySignUp(host, formName, fields)
             ?: matchN11StudySignUp(host, formName, fields)
             ?: matchNetflixStudySignUp(host, formName, fields)
-            ?: matchProtonChromeIdentifier(host, formName, fields)
             ?: matchRedditStudySignIn(host, formName, fields)
             ?: matchSteamStudySignIn(host, formName, fields)
     }

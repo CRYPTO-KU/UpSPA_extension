@@ -130,6 +130,55 @@ class ChromeStudyAutofillTest {
         rejected.forEach { assertNull(matchFocusedChromeStudyForm(it)) }
     }
 
+    @Test
+    fun `Box identifier fill is tied to the enrolled account host and exact login form`() {
+        val boxHost = "account.box.com"
+        val field = input("login-email", "username").copy(
+            host = boxHost,
+            focused = true,
+            attributes = listOf("name" to "login", "id" to "login-email", "type" to "text"),
+        )
+        val form = login.copy(host = boxHost, attributes = listOf("name" to "login-form"), children = listOf(field))
+        val matched = matchFocusedChromeStudyForm(root(form)) ?: error("Expected the enrolled Box identifier form")
+        assertEquals(StudyDestination(BOX_ORIGIN, StudyFillPurpose.IDENTIFIER_ONLY), matched.recipe.destination)
+        assertEquals(listOf("login-email"), matched.ids)
+        assertEquals(listOf(FieldClassifier.Role.USERNAME), matched.recipe.fieldRoles)
+
+        val otherHost = "app.box.com"
+        val otherForm = form.copy(host = otherHost, children = listOf(field.copy(host = otherHost)))
+        assertNull(matchFocusedChromeStudyForm(root(otherForm)))
+        assertNull(matchFocusedChromeStudyForm(root(form.copy(children = listOf(field.copy(id = null))))))
+    }
+
+    @Test
+    fun `Adobe EmailForm qualifies the email and excludes the hidden password`() {
+        val adobeHost = "auth.services.adobe.com"
+        val email = input("email", "email").copy(
+            host = adobeHost,
+            focused = true,
+            attributes = listOf("name" to "username", "id" to "EmailPage-EmailField", "type" to "email"),
+            hints = listOf("email", "webauthn"),
+        )
+        val hidden = password.copy(
+            host = adobeHost,
+            visible = false,
+            attributes = listOf("name" to "passwd", "id" to "", "type" to "password", "visibility" to "invisible"),
+        )
+        val form = login.copy(
+            host = adobeHost, attributes = listOf("name" to "EmailForm"), children = listOf(email, hidden),
+        )
+        val matched = matchFocusedChromeStudyForm(root(form)) ?: error("Expected the Adobe identifier form")
+        assertEquals(StudyDestination(ADOBE_ORIGIN, StudyFillPurpose.IDENTIFIER_ONLY), matched.recipe.destination)
+        assertEquals(listOf("email", "password"), matched.ids)
+        assertEquals(listOf(FieldClassifier.Role.EMAIL, FieldClassifier.Role.UNKNOWN), matched.recipe.fieldRoles)
+
+        val visiblePassword = form.copy(children = listOf(email, hidden.copy(visible = true)))
+        val passwordFocused = form.copy(children = listOf(email.copy(focused = false), hidden.copy(focused = true)))
+        assertNull(matchFocusedChromeStudyForm(root(visiblePassword)))
+        assertNull(matchFocusedChromeStudyForm(root(passwordFocused)))
+        assertNull(matchFocusedChromeStudyForm(root(form.copy(children = listOf(email)))))
+    }
+
     private val email = input("email", "username").copy(focused = true)
     private val password = input("password", "current-password")
     private val login = ChromeStudyNode(

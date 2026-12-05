@@ -5,10 +5,13 @@ import com.upspa.mobile.autofill.FieldClassifier.Role
 private const val ADOBE_HOST = "auth.services.adobe.com"
 internal const val ADOBE_ORIGIN = "https://$ADOBE_HOST"
 
+internal val adobeHiddenPassword = ChromeFormField(
+    "", "passwd", "password", listOf("current-password"), eligible = false, explicitlyHidden = true,
+)
+
 private val signupFields = listOf(
     ChromeFormField("Signup-EmailField", "username", "email", listOf("email", "webauthn")),
-    ChromeFormField("", "passwd", "password", listOf("current-password"),
-        eligible = false, explicitlyHidden = true),
+    adobeHiddenPassword,
     ChromeFormField("Signup-PasswordField", "password", "password", listOf("new-password")),
 )
 

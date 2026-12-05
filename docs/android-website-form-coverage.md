@@ -55,8 +55,8 @@ timeout failure from the test environment. A dash marks an unavailable action.
 | Discord | Verify email or username and current password. | Verify email, username and new password. Leave display name and birth date to the participant. | Open Discord's account area. | No reply / No reply / No reply |
 | Zoom | Check the email or account identifier first and qualify the password step separately. | Leave birth-year and account verification stages to the participant. | Open the profile page. | 200 / 200 / 200 |
 | Dropbox | Verify the email-first flow and the separate current-password screen. | Verify email and the actual new-password step. | Open account security settings. | 200 / 200 / 200 |
-| Box | Verify email and any later password field. | Review the account type and plan before proceeding. Leave name, CAPTCHA and consent alone. | Open the Box account page. | 200 / 200 / 200 |
-| Adobe | Qualify the identifier and password screens separately. The registry uses hash routes. | Verify the actual email and password screens after the sign-in method is selected. | Review `account.adobe.com` independently of the authentication origin. | 200 / 200 / 200 |
+| Box | Fill the saved identifier at `account.box.com`. Verify the later password step separately. | Review the account type and plan before proceeding. Leave name, CAPTCHA and consent alone. | Open the Box account page. | 200 / 200 / 200 |
+| Adobe | Fill the saved email on `EmailForm`. Verify the later password step separately. | Match the qualified signup form reached through Acrobat. | Review `account.adobe.com` independently of the authentication origin. | 200 / 200 / 200 |
 | Spotify | Verify the email or username step and later current password. | Verify the signup stages on `www.spotify.com` separately from the login origin. | Qualify the account password form separately. | 200 / 200 / 200 |
 | Netflix | Qualify the password step separately from the initial identifier and code flow. | Use the observed email and new-password form after the plan and account setup screens. Leave subscriptions, verification, and payment to the participant. | Open the password settings route. | 200 / 200 / 200 |
 | Amazon | Verify the identifier and password from separate steps when shown. | Verify signup on the registry's configured account route. | Open the account security entry. Leave all purchasing actions to the participant. | 200 / 200 / 404 |
@@ -148,6 +148,13 @@ native Proton Mail app. Rust returns the identifier alone and Android receives
 no continuation for a password request. This is partial coverage of Proton's
 sign-in. The later password step still needs the two-request capture.
 
+Proton's published web client sends the identifier to its account-type check
+to select password or SSO sign-in. Its password screen creates a separate
+hidden username input. The loopback control above shows why a replacement
+input needs fresh live Android evidence before a password release can be bound
+to the original Autofill selection.
+[Proton account-type check](https://raw.githubusercontent.com/ProtonMail/WebClients/2c6b60879b9819e4cf20f9e2faab52d12ed1e5d0/applications/account/src/app/public-app/sign-in/steps/credentials/state-machine/credentialsActors.ts) · [Proton password screen](https://raw.githubusercontent.com/ProtonMail/WebClients/2c6b60879b9819e4cf20f9e2faab52d12ed1e5d0/applications/account/src/app/public-app/sign-in/steps/credentials/screens/AutoPasswordScreen.tsx)
+
 The Pixel 9 API 36 device check in Chrome 158 filled the exact saved synthetic
 identifier on the public first step. Cancellation left the form blank. A
 pending Proton record and a saved record for another origin were both
@@ -158,6 +165,25 @@ Android app variants passed 236 JVM tests each, the qualification suite passed
 eight mobile security gates and their fixture controls. Removing the hostname
 check in an isolated copy failed the new rejection test. The signed native
 fixture also filled both steps after separate protected unlocks on the emulator.
+
+Box and Adobe use the same identifier-only delivery. On the Pixel 9 API 36
+emulator, Chrome 158 showed `login-form` at `account.box.com` with the single
+`login-email` field. Box's published `app.box.com/login` link produced the same
+first-step form at that separate host. The enabled recipe uses the enrolled
+`account.box.com` origin. For Adobe, the Study URL and Acrobat's **Sign in**
+action both reported `EmailForm` at `auth.services.adobe.com`, with the visible
+`EmailPage-EmailField` and an explicitly hidden `passwd` control. Only the email
+field is fillable in the Adobe recipe. Box and Adobe password delivery both
+require a separate two-request capture.
+[Box sign-in guide](https://support.box.com/hc/en-us/articles/20727423579155-Getting-Started-Box-User-Basics) · [Adobe Acrobat sign-in guide](https://helpx.adobe.com/acrobat/web/get-set-up/access-the-app/access-acrobat-on-web.html)
+
+Device checks filled the exact saved synthetic identifier for each service and
+left Adobe's hidden password field empty. Cancellation and reopening the pages
+left the forms blank. UpSPA declined the matching form on `app.box.com`.
+Both Android app variants passed 238 JVM tests each, the qualification suite
+passed 20, and the Study APK passed all eight security gates and their fixture
+controls. Adding the other Box hostname and dropping Adobe's hidden-field
+requirement in an isolated copy failed both corresponding regressions.
 
 ## Allowlisted form recipes
 
