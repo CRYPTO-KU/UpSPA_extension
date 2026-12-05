@@ -667,6 +667,16 @@ an account** from the developer entry opened the developer site and showed
 no editable password field. The checks ended before any identifier was entered.
 [Amazon sign-in guidance](https://digprjsurvey.amazon.com/csad/help/node/GAM5QWMWMTFCHEQT) · [Kindle account setup](https://digprjsurvey.amazon.com/csad/help/node/TsL8upN90bk0D62a9E) · [Amazon developer account guide](https://www.developer.amazon.com/docs/app-submission/manage-account-and-permissions) · [Amazon Payment Services](https://paymentservices.amazon.com/support-center/faq?kw=payment-method)
 
+A separate blank Chrome profile followed Amazon's current Kindle and Business
+links. Kindle account creation reached `/ax/claim` on `www.amazon.com` with
+`ap_email_login` and the hidden `auth-credential-autofill-hint` field.
+Business sign-in reached `/ap/signin` with `ap_email` and a different hidden
+password hint. Business signup showed a work email field. The checks stopped
+before entering any account details. Amazon's guide describes both password
+and passwordless accounts. A disposable password-enabled account is needed
+to verify the later sign-in request on Android.
+[2026 Kindle setup](https://digprjsurvey.amazon.com/csad/help/node/TzQnxbovrIfFuBiCrA) · [Amazon Business accounts](https://business.amazon.com/en/register) · [Amazon sign-in options](https://digprjsurvey.amazon.com/csad/help/node/GAM5QWMWMTFCHEQT)
+
 eBay's `/signin` and the legacy `/ws/eBayISAPI.dll?SignIn` both used `signin-form`
 with a visible `userid` control and a hidden `pass` control. On the Pixel 9 API 36
 emulator, a disposable Study APK filled the exact saved synthetic identifier
