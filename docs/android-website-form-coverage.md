@@ -1042,6 +1042,12 @@ A later Android check must establish whether its request carries that email
 and binds it to the selected saved record.
 [Dropbox login](https://www.dropbox.com/login) · [Dropbox registration](https://www.dropbox.com/register) · [Dropbox public sign-in client](https://cfl.dropboxstatic.com/static/atlas/signup_signin/login_page_edison_rspb_fallback/e_atlas__signup_signin__static__login_page_edison-vflliS9Bl.js)
 
+After creating and signing out of a disposable Dropbox Basic account, Chrome
+opened the live `/login` password step. The page DOM exposed a blank, visible
+`login_password` input with `current-password` and a hidden `autofill-email`
+input with `username`. The hidden input had a value. The password step still
+requires Android Autofill evidence that binds the request to the saved account.
+
 On 2026-12-05, Chrome 158.0.8127.107 on a disposable Pixel 9 API 36
 opened fresh tabs at both `/login` and `/register`. With outbound requests
 blocked and the tabs offline, each route passed cancellation and fill checks.

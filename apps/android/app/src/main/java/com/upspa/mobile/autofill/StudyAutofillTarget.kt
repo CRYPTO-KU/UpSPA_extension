@@ -31,7 +31,11 @@ internal enum class StudyFillPurpose(val screenIntent: FieldClassifier.ScreenInt
 /** The exact enrolled HTTPS origin and operation authorized for this verified form. */
 internal data class StudyDestination(val origin: String, val purpose: StudyFillPurpose) {
     val requiresEmailIdentifier: Boolean
-        get() = purpose == StudyFillPurpose.IDENTIFIER_ONLY && (origin == SPOTIFY_ORIGIN || origin == DROPBOX_ORIGIN)
+        get() = when (purpose) {
+            StudyFillPurpose.IDENTIFIER_ONLY -> origin == SPOTIFY_ORIGIN || origin == DROPBOX_ORIGIN
+            StudyFillPurpose.SIGN_IN -> origin == DROPBOX_ORIGIN
+            else -> false
+        }
 
     fun acceptsAccountIdentifier(accountId: String): Boolean {
         if (!requiresEmailIdentifier) return true
@@ -126,6 +130,7 @@ internal fun verifyStudyForm(
             return verifyAssociatedNativeForm(structure, StudyNativeAssociation.DROPBOX) { root, result ->
                 val resources = packageManager.getResourcesForApplication(DROPBOX_PACKAGE)
                 NativeStudyIdentifier.DROPBOX.matchForm(root, resources, result)
+                    ?: dropboxNativeSignInForm(root, resources, result)
                     ?: dropboxNativeSignupForm(result, hasDropboxSignupLayout(root, resources, result.fields))
             }
         }

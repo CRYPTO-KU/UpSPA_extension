@@ -32,9 +32,12 @@ class StudyAutofillTargetTest {
     }
 
     @Test
-    fun `Spotify and Dropbox identifier fill require a saved email-shaped value`() {
-        for (origin in listOf(SPOTIFY_ORIGIN, DROPBOX_ORIGIN)) {
-            val destination = StudyDestination(origin, StudyFillPurpose.IDENTIFIER_ONLY)
+    fun `Spotify and Dropbox email forms require a saved email-shaped value`() {
+        for (destination in listOf(
+            StudyDestination(SPOTIFY_ORIGIN, StudyFillPurpose.IDENTIFIER_ONLY),
+            StudyDestination(DROPBOX_ORIGIN, StudyFillPurpose.IDENTIFIER_ONLY),
+            StudyDestination(DROPBOX_ORIGIN, StudyFillPurpose.SIGN_IN),
+        )) {
             assertTrue(destination.requiresEmailIdentifier)
             assertTrue(destination.acceptsAccountIdentifier("Study+example@example.invalid"))
             assertTrue(destination.acceptsAccountIdentifier("étude@exemple.invalid"))

@@ -13,7 +13,7 @@ and the live pilot in `docs/USER_STUDY.md`.
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
 | Study websites | The coverage count is 30 of 54 signup and sign-in flows across 20 websites. Overleaf, Biletinial, D&R, Stack Overflow, LinkedIn, Instagram, Facebook, GitHub, n11, and Box have recipes for both flows. Facebook uses Chrome's Desktop site mode for both forms. LinkedIn and Instagram signup also use it. Apple Account, Steam, Reddit, and Quora have sign-in recipes. Apple Account sign-in was verified with a seeded Study record. eBay, Netflix, Adobe, Epic Games, Dropbox, and Amazon have signup recipes. Amazon, Proton, Adobe, Asana, Dropbox, eBay, Epic Games, Google Account, Netflix, Spotify, WordPress.com, and Zoom have identifier Autofill on the first sign-in step. See device results for each form and route. [Website form coverage and verification](android-website-form-coverage.md) |
-| Official Android apps | 7 of 24 app integrations have verified password Autofill. Proton Mail has native signup and sign-in recipes. Dropbox has a native signup recipe. Facebook, LinkedIn, and Reddit have native password sign-in recipes. GitHub Mobile sign-in and Epic Games Store signup use Chrome Autofill. The Study vault can open 23 verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
+| Official Android apps | 7 of 24 app integrations have verified password Autofill. Proton Mail and Dropbox have native signup and sign-in recipes. Facebook, LinkedIn, and Reddit have native password sign-in recipes. GitHub Mobile sign-in and Epic Games Store signup use Chrome Autofill. The Study vault can open 23 verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
 [Study facilitator guide](android-study-facilitator.md) · [Overleaf supported browsers](https://docs.overleaf.com/troubleshooting-and-support/supported-browsers)
@@ -125,10 +125,10 @@ checks still need an available release from an Apple-linked store.
 
 | Capability | Services |
 | --- | --- |
-| Native Autofill on the approved release | Proton Mail 7.12.4 (19338) for signup and sign-in, Dropbox 501.2.2 (50120200) for signup, Reddit 2026.48.1 (2648030) for sign-in, LinkedIn 4.1.1280 (218800) for sign-in, and Facebook 589.0.0.103.55 (707827228) for sign-in. See the [Proton Mail](#proton-mail-in-the-study-app), [Dropbox](#dropbox-play-release), [Reddit](#reddit-play-release), [LinkedIn](#linkedin-play-release), and [Facebook](#facebook-play-release) verification notes. |
+| Native Autofill on the approved release | Proton Mail 7.12.4 (19338) and Dropbox 501.2.2 (50120200) for signup and sign-in, Reddit 2026.48.1 (2648030) for sign-in, LinkedIn 4.1.1280 (218800) for sign-in, and Facebook 589.0.0.103.55 (707827228) for sign-in. See the [Proton Mail](#proton-mail-in-the-study-app), [Dropbox](#dropbox-play-release), [Reddit](#reddit-play-release), [LinkedIn](#linkedin-play-release), and [Facebook](#facebook-play-release) verification notes. |
 | Password Autofill in a Chrome tab opened by an approved app | GitHub Mobile 1.287.0 (958) for GitHub.com sign-in and Epic Games Store 1.7.6 (50115) for Epic Games signup. See [GitHub Mobile](#github-mobile-play-release) and [Epic Games Store](#epic-games-store-browser-handoff). |
 | First-step identifier Autofill in a Chrome tab opened by an approved app | Epic Games Store 1.7.6 (50115), WordPress 28.0 (280030284), and Jetpack 28.1 (281030402). See [Epic Games Store](#epic-games-store-browser-handoff), [WordPress](#wordpress-play-release), and [Jetpack](#jetpack-direct-release). |
-| First-step native identifier Autofill on the approved release | Dropbox 501.2.2 (50120200), Spotify 9.2.4.2659 (148916405), and Zoom Workplace 7.2.5.45052 (6702050). Their sign-in password steps still need qualification. |
+| First-step native identifier Autofill on the approved release | Dropbox 501.2.2 (50120200), Spotify 9.2.4.2659 (148916405), and Zoom Workplace 7.2.5.45052 (6702050). The Spotify and Zoom password steps still need qualification. |
 | Verified launcher on an approved release | Gmail 2025.03.02.732962214.Release (65012164), Steam Mobile 3.10.11 (10928360), Instagram 457.0.0.55.73 (386314341), Instagram Lite 540.0.0.10.104 (1123078070), Adobe Acrobat Reader 25.12.1.42780 (1931242780), Box 7.7.687 (7070687), Amazon Shopping 32.20.2.100 (1243262206), eBay 6.284.0.2 (6284002), Quora 3.2.47 (30295), n11 19.11.2 (363), D&R 4.4.2 (4420), and Biletinial 3.2.2 (534). |
 | Publisher listings | The other 3 services link to their publisher distributions. |
 | Detection only | Turkey e-Devlet. |
@@ -207,13 +207,12 @@ and [Jetpack direct release](#jetpack-direct-release) have separate signer and l
 On 2026-12-05, direct HTTPS requests to the 24 enrolled origins returned a
 `get_login_creds` statement for the listed Android package for 13 services.
 Five of those services now have qualified native password recipes. The table
-shows the outstanding evidence for the other eight and for native Dropbox
-sign-in.
+shows the outstanding evidence for the other eight.
 
 | Apps | Evidence still needed |
 | --- | --- |
 | Instagram and Quora | Identify the exact password surface. Instagram’s generic activity is shared across account experiences. Quora opens an embedded WebView. |
-| Zoom, Dropbox, Spotify, WordPress and Jetpack | Capture the later password screen and verify that it belongs to the account selected on the identifier screen. Zoom, Dropbox, and Spotify support the native identifier step. WordPress and Jetpack support the WordPress.com identifier step in their Chrome Custom Tabs. |
+| Zoom, Spotify, WordPress and Jetpack | Capture the later password screen and verify that it belongs to the account selected on the identifier screen. Zoom and Spotify support the native identifier step. WordPress and Jetpack support the WordPress.com identifier step in their Chrome Custom Tabs. |
 | Box | The signed release opens an embedded WebView. Verify the destination and the later password step before enabling app Autofill. |
 | Amazon Shopping | Verify its embedded sign-in destination and later password step. The signed ARM64 release opens the Amazon.com identifier screen. |
 | eBay | The signed ARM64 release opens native sign-in and signup screens. Qualify a password request and its account binding. |
@@ -741,8 +740,32 @@ The qualification APK recognizes the exact Dropbox Play signer and the named
 `DbappLoginActivity` and `DbappLoginModalActivity` screens. It can report up to
 three compiled parent resource IDs for each input. In the signed APK,
 `auth_enter_password_fragment` contains a `login_password_text_view` input with
-the `password` hint under `enter_password_input`. The live sign-in password
-layout and its link to the selected email still need verification.
+the `password` hint under `enter_password_input`.
+
+A separate live check created an authorized disposable account from the
+qualified Dropbox form in Chrome. **Continue with Basic** reached Dropbox
+onboarding. In the signed Android app, **Log in** accepted the same address
+and opened a blank password field while keeping the entered email visible.
+Android reported one native window in `DbappLoginActivity` with eight nodes.
+Two virtual editable fields shared the compiled `action_bar_root`, `rootView`,
+and `fragment_container` ancestors. The email announced `emailAddress`. The
+focused password announced `password` and used input type `0x81`. The signed
+app submits the current email and password together. Study matches that exact
+pair and fills both fields from the selected saved account after fresh unlock
+and live Dropbox credential-sharing verification. The initial email-only
+form remains available on both entry routes.
+[Dropbox signup guidance](https://help.dropbox.com/account-access/create-account) · [Dropbox sign-in guidance](https://help.dropbox.com/account-access/sign-in-out)
+
+On the disposable Pixel 9 API 36 emulator, canceling the protected sign-in
+kept the password blank. A second request verified `https://www.dropbox.com`
+before disconnecting the emulator. Protected unlock filled the exact email
+from the synthetic vault record and a nonempty masked password in the same
+form. The device check ended before sign-in submission. The test cleared the
+app data while offline and restored connectivity. The Study APK built, both
+Android app variants passed 287 JVM tests each, and the fixture qualification
+suite passed 24. All eight mobile security gates passed with their controls.
+Weakening the paired field metadata check in an isolated build failed the
+targeted regression.
 
 On the Pixel 9 API 36 emulator, **Sign up** followed by **Continue with email**
 and an address from a reserved domain reached **Sign up for Dropbox** after
