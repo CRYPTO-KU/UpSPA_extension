@@ -184,6 +184,16 @@ The password step needs a live callback and evidence that it belongs to the
 account selected in the first step.
 [Zoom credential association](https://zoom.us/.well-known/assetlinks.json) · [Zoom sign-in guidance](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0083521)
 
+Zoom's archived Android release 6.6.11.35438 (6606110) has the same
+credential-sharing signer as the qualified release. On a fresh Android API 36
+emulator, **Sign in** opened `LoginActivity` and Android Autofill reported
+one focused native `inputView` under `viewLogin`, `viewLogin` and
+`edtUserName`. The archived package defines its account password field in
+`zm_fragment_password_login`, a separate layout. The device check stopped at
+the blank identifier screen. Qualifying the older release would still require
+a live password callback and account-binding evidence.
+[Zoom release notes](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0061222) · [Zoom credential association](https://zoom.us/.well-known/assetlinks.json)
+
 Steam, GitHub and Asana publish link-handling associations at the enrolled
 origins. The Epic Games origin rejected the anonymous association request.
 Facebook, Instagram, Spotify, Dropbox, WordPress and Jetpack publish credential-sharing

@@ -654,6 +654,11 @@ A follow-up normal HTTPS check from the development host found a certificate
 hostname mismatch on Discord's `/login`, `/register`, and the legacy
 `discordapp.com/register` entry. [Discord registration](https://discord.com/register)
 
+A stock Chrome 158 retry on the disposable Pixel 9 API 36 emulator still
+reported a certificate name error at `/login`. The registration check also
+failed to load a trusted page. The Overleaf control showed both editable
+sign-in fields on the same device. [Discord sign-in](https://discord.com/login) · [Discord registration](https://discord.com/register) · [Overleaf sign-in](https://www.overleaf.com/login)
+
 Stock Chrome 158 reported one `account-form` when the blank Proton signup
 password was focused on `/signup` and `/mail/signup`. Chrome grouped a hidden
 username placeholder and the visible new-password field at
@@ -943,6 +948,16 @@ before entering any account details. Amazon's guide describes both password
 and passwordless accounts. A disposable password-enabled account is needed
 to verify the later sign-in request on Android.
 [2026 Kindle setup](https://digprjsurvey.amazon.com/csad/help/node/TzQnxbovrIfFuBiCrA) · [Amazon Business accounts](https://business.amazon.com/en/register) · [Amazon sign-in options](https://digprjsurvey.amazon.com/csad/help/node/GAM5QWMWMTFCHEQT)
+
+In stock Chrome 158 on the disposable Pixel 9 API 36 emulator, **Check your
+Amazon Pay orders**, **Sign in** from Associates Central, and **Sign in**
+from KDP each reached `https://www.amazon.com/ap/signin`. The Pay and
+Associates routes rendered an editable `ap_email_login` text input and a
+hidden password helper. KDP rendered an editable email input with the same
+ID, a hidden password helper, and a hidden registration form. The checks
+read the blank pages before entering any account details. The initial
+step exposed only the identifier for editing.
+[Amazon Pay account guidance](https://pay.amazon.com/help/201754680) · [Associates Central](https://affiliate-program.amazon.com/) · [KDP](https://kdp.amazon.com/)
 
 The KDP signup link reached `https://www.amazon.com/ap/register` in Chrome 158
 on the Pixel 9 API 36 emulator. Amazon documents that this route uses the same
