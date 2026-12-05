@@ -57,7 +57,7 @@ timeout failure from the test environment. A dash marks an unavailable action.
 | Stack Overflow | Verify the email and current-password pair. | Verify the separate signup email and new password. | Open account information. Exclude site search. | 200 / 403 / 404 |
 | Reddit | Match the paired username and current password in Chrome's reported form. Leave verification controls alone. | Verify the email, username and new-password stages. | Open account settings. | 200 / 200 / 200 |
 | Discord | Verify email or username and current password. | Verify email, username and new password. Leave display name and birth date to the participant. | Open Discord's account area. | No reply / No reply / No reply |
-| Zoom | Match the first email form at `zoom.us`. Live Study email delivery and the password step still need verification. | Leave birth-year and account verification stages to the participant. | Open the profile page. | 200 / 200 / 200 |
+| Zoom | Fill the saved email at `zoom.us`. The password step still needs qualification. | Leave birth-year and account verification stages to the participant. | Open the profile page. | 200 / 200 / 200 |
 | Dropbox | Qualify the current-password screen after Dropbox accepts the account email. | Match the editable email and new password on the registration form after Dropbox checks the address. | Open account security settings. | 200 / 200 / 200 |
 | Box | Fill the saved email and current password on `/login/popup` at `account.box.com`. Standard `/login` supports the email step. | Fill email and new password on the personal signup form. Leave the name and verification controls to the participant. | Open the Box account page. | 200 / 200 / 200 |
 | Adobe | Fill the saved email on `EmailForm`. Verify the later password step separately. | Match the qualified signup form reached through Acrobat. | Review `account.adobe.com` independently of the authentication origin. | 200 / 200 / 200 |
@@ -778,9 +778,15 @@ On the Pixel 9 API 36 emulator, Chrome 158 reported an unnamed HTTPS form at
 `password` control. Both fields reported the `off` hint. The recipe targets
 the saved email from the same enrolled origin used by Zoom Workplace. The
 hidden control receives no value and the request issues no password
-continuation. The signup birth-year field has no recipe. On the temporary
-secondary display, Overleaf showed the locked entry in the disposable Study
-build. Zoom's live Study offer and email delivery remain unverified.
+continuation. The signup birth-year field has no recipe.
+
+On the emulator's main display, dismissing Zoom's cookie panel exposed the email
+field. The regular Study build showed the locked Autofill offer. The device
+test opened the live form in two fresh Chrome tabs and blocked outbound requests
+before focusing the email input. Cancelling the protected action left the email
+and hidden password blank. Unlocking with a synthetic Study record filled the
+exact saved email and left the hidden password blank. The test closed each tab
+without submitting the form.
 [Zoom sign-in](https://zoom.us/signin) · [Zoom Workplace coverage](android-browser-study-parity.md#native-app-coverage)
 
 In separate Chrome tabs, the test blocked outbound requests before entering
