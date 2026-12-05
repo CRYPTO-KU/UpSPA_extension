@@ -45,7 +45,7 @@ timeout failure from the test environment. A dash marks an unavailable action.
 
 | Service | Sign-in form | Signup form | Password or account settings | Signed-out HTTP status |
 | --- | --- | --- | --- | --- |
-| Google / Gmail | Fill the saved identifier on the Google Account sign-in page at `accounts.google.com`. The current-password step still needs qualification. | Name and birth date can precede the identifier and password. | Establish the account and complete reauthentication first. The settings page uses `myaccount.google.com`. | 200 / 200 / 200 |
+| Google / Gmail | Fill the saved identifier on the Google Account sign-in page at `accounts.google.com`. The current-password step still needs qualification. | Use Chrome Desktop site mode and enter the same email in the protected UpSPA sheet. UpSPA fills both new-password fields. | Establish the account and complete reauthentication first. The settings page uses `myaccount.google.com`. | 200 / 200 / 200 |
 | Apple Account / iCloud | Apple Developer's Account page opens the paired identifier and current-password form at `idmsa.apple.com`. The record uses `https://account.apple.com`. | Email, new password and confirmation are in an embedded form with different form and field hosts. | Open the Apple Account management page. | 200 / 200 / 200 |
 | Facebook | Match the email or phone and current password on the Desktop site login form at `www.facebook.com`. | Match the email or phone and new password in the four-control Desktop site form. UpSPA enrolls an email address. | Open the security settings entry. | 400 / 400 / 400 |
 | Instagram | Verify username or email and current password. | Identify email, username and new password. Leave full name and any verification controls to the participant. | Review the password change form separately. | 200 / 200 / 404 |
@@ -186,11 +186,27 @@ emulator selected a Google-suggested Gmail address through the ordinary
 signup screen. **Next** opened `/lifecycle/steps/signup/password` on
 `https://accounts.google.com`. The page showed blank `Passwd` and
 `PasswdAgain` inputs with `autocomplete=off`. The selected Gmail address
-was absent from the visible page. Touching the password field and focusing
-the confirmation field produced no new Android Autofill callback in these
-checks. The same profile and probe reported Overleaf's paired sign-in fields
-in a separate control. Google signup remains unqualified. The test stopped
-before password entry.
+was absent from the visible page. The earlier probe produced no report on
+the mobile password form. The same profile and probe reported Overleaf's
+paired sign-in fields in a separate control. The test stopped before password
+entry.
+
+A follow-up on Chrome 158.0.8127.107 used **Desktop site** from the start of
+signup. Focusing the blank **Confirm** field produced an Android Autofill
+callback from `accounts.google.com` with both password controls eligible.
+The callback omitted the address that Google collected on the preceding step
+and reported a third, hidden CAPTCHA response field. The exact signup recipe
+matches all three controls and fills only the two password fields for a new
+pending record. The participant enters the email they chose on Google in the
+protected UpSPA signup sheet.
+
+On the Pixel 9 API 36 emulator, the regular Study APK filled both Google
+password fields in Chrome Desktop site mode. A per-run HMAC confirmed that
+both matched the Rust-derived password. The CAPTCHA field's fingerprint was
+identical before and after, and the vault held one confirmable pending record
+for `https://accounts.google.com`. A separate cancellation check left both
+fields and the empty vault untouched. The tab stayed offline during the fill
+and the test ended before submission.
 [Google Account signup guidance](https://support.google.com/accounts/answer/27441)
 
 n11's `/giris-yap` groups `email` and `password` into one unnamed Chrome

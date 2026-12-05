@@ -2,7 +2,7 @@ package com.upspa.mobile.autofill
 
 import com.upspa.mobile.autofill.FieldClassifier.Role
 
-private const val GOOGLE_ACCOUNT_HOST = "accounts.google.com"
+internal const val GOOGLE_ACCOUNT_HOST = "accounts.google.com"
 internal const val GOOGLE_ACCOUNT_ORIGIN = "https://$GOOGLE_ACCOUNT_HOST"
 
 private data class IdentifierForm(

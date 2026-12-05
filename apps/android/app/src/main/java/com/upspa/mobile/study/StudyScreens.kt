@@ -76,6 +76,7 @@ import com.upspa.mobile.autofill.biletinialStudySignupPolicy
 import com.upspa.mobile.autofill.drStudySignupPolicy
 import com.upspa.mobile.autofill.dropboxSignupPolicy
 import com.upspa.mobile.autofill.githubStudySignupPolicy
+import com.upspa.mobile.autofill.googleStudySignupPolicy
 import com.upspa.mobile.autofill.isN11StudySignInEmail
 import com.upspa.mobile.autofill.isSyntheticStagedAccount
 import com.upspa.mobile.autofill.matchesDropboxPendingSignupPolicy
@@ -435,7 +436,7 @@ internal fun StudyAutofillUnlock(
     val emailOnly = origin in setOf(
         OVERLEAF_ORIGIN, BILETINIAL_ORIGIN, DR_ORIGIN, N11_ORIGIN, STACK_OVERFLOW_ORIGIN, LINKEDIN_ORIGIN, EBAY_ORIGIN,
         INSTAGRAM_ORIGIN, FACEBOOK_ORIGIN, NETFLIX_ORIGIN, BOX_ORIGIN, GITHUB_ORIGIN,
-        ADOBE_ORIGIN, AMAZON_ORIGIN, DROPBOX_ORIGIN, EPIC_GAMES_ORIGIN,
+        ADOBE_ORIGIN, AMAZON_ORIGIN, DROPBOX_ORIGIN, EPIC_GAMES_ORIGIN, GOOGLE_ACCOUNT_ORIGIN,
     )
     val signupPolicy = when (origin) {
         PROTON_ACCOUNT_ORIGIN -> alphanumericStudyPolicy(20u)
@@ -444,6 +445,7 @@ internal fun StudyAutofillUnlock(
         BOX_ORIGIN -> alphanumericStudyPolicy(BOX_SIGNUP_MAX_PASSWORD_LENGTH)
         DR_ORIGIN -> drStudySignupPolicy
         GITHUB_ORIGIN -> githubStudySignupPolicy
+        GOOGLE_ACCOUNT_ORIGIN -> googleStudySignupPolicy
         DROPBOX_ORIGIN -> dropboxSignupPolicy(nativeAssociation)
         LINKEDIN_ORIGIN, EBAY_ORIGIN, ADOBE_ORIGIN, AMAZON_ORIGIN, EPIC_GAMES_ORIGIN ->
             alphanumericStudyPolicy(20u)
@@ -457,7 +459,11 @@ internal fun StudyAutofillUnlock(
     }
 
     fun matchesSignupPolicy(record: StudyAccountV1): Boolean =
-        !signup || origin != DROPBOX_ORIGIN || matchesDropboxPendingSignupPolicy(nativeAssociation, record.policy)
+        !signup || when (origin) {
+            DROPBOX_ORIGIN -> matchesDropboxPendingSignupPolicy(nativeAssociation, record.policy)
+            GOOGLE_ACCOUNT_ORIGIN -> record.policy == googleStudySignupPolicy
+            else -> true
+        }
 
     fun fill(record: StudyAccountV1) {
         if (!mayProceed() || !matchesSignupPolicy(record) ||
@@ -523,6 +529,7 @@ internal fun StudyAutofillUnlock(
             if (origin == N11_ORIGIN) Text("Enter the same email address you use on n11.")
             if (origin == INSTAGRAM_ORIGIN) Text("Choose your Instagram username on the website.")
             if (origin == GITHUB_ORIGIN) Text("Choose your GitHub username on the website.")
+            if (origin == GOOGLE_ACCOUNT_ORIGIN) Text("Enter the same full email address you chose on Google.")
             if (signupPolicy == null) {
                 Text("Signup is unavailable for this form.")
                 StudySheetCancel(onCancel)
@@ -579,7 +586,12 @@ internal fun StudyAutofillUnlock(
                     },
                 )
             }
-            if (available.isNotEmpty()) Subheading(if (signup) "Resume a pending signup" else "Choose an account")
+            if (available.isNotEmpty()) {
+                Subheading(if (signup) "Resume a pending signup" else "Choose an account")
+                if (signup && origin == GOOGLE_ACCOUNT_ORIGIN) {
+                    Text("Choose the same email address you selected on Google.")
+                }
+            }
             available.forEach { account ->
                 Button(enabled = !work.busy, onClick = { fill(account) }) { Text(account.reference.accountId) }
             }

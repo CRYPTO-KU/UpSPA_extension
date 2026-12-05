@@ -149,8 +149,13 @@ class StudyWebsitesTest {
 
     @Test
     fun `desktop site guidance is limited to qualified desktop routes`() {
+        val google = studyWebsites.single { it.id == "google" }
         assertEquals(
-            setOf("facebook", "instagram", "linkedin"),
+            "Turn on Desktop site in Chrome, reopen signup, then tap the Confirm password field to show UpSPA.",
+            google.signupInstructions,
+        )
+        assertEquals(
+            setOf("facebook", "google", "instagram", "linkedin"),
             studyWebsites.filter { it.signupRequiresDesktop }.map { it.id }.toSet(),
         )
         assertEquals(

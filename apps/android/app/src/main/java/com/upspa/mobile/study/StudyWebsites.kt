@@ -29,6 +29,8 @@ internal data class StudyWebsite(
 ) {
     val signupInstructions: String?
         get() = when {
+            id == "google" && signupRequiresDesktop ->
+                "Turn on Desktop site in Chrome, reopen signup, then tap the Confirm password field to show UpSPA."
             signupRequiresDesktop -> "Turn on Desktop site in Chrome, then open signup again."
             id == "github" -> "Choose Create an account on the GitHub sign-in page."
             id == "adobe" -> "Choose Create a free account on Adobe Acrobat's page."
@@ -65,6 +67,7 @@ internal val studyWebsites = listOf(
         loginUrl = "$GOOGLE_ACCOUNT_ORIGIN/signin",
         signupUrl = "$GOOGLE_ACCOUNT_ORIGIN/signup",
         passwordSettingsUrl = "https://myaccount.google.com/signinoptions/password",
+        signupRequiresDesktop = true,
     ),
     StudyWebsite(
         id = "apple",
