@@ -133,6 +133,10 @@ internal fun verifyStudyForm(
                     ?: dropboxNativeSignupForm(result, hasDropboxSignupLayout(root, resources, result.fields))
             }
         }
+        if (component.packageName == EBAY_PACKAGE) {
+            if (!packageManager.hasQualifiedEbayIdentifierActivity(component)) return null
+            return verifyEbayNativeIdentifier(structure)
+        }
         if (component.packageName == SPOTIFY_PACKAGE || component.packageName == ZOOM_PACKAGE) {
             val recipe = packageManager.verifiedNativeStudyIdentifier(component) ?: return null
             return verifyAssociatedNativeForm(structure, recipe.association) { root, result ->

@@ -221,6 +221,29 @@ class StudyNativeAssociationTest {
         relation: String = "delegate_permission/common.get_login_creds",
     ): String = statement(signer, targetPackage, relation)
 
+    @Test
+    fun `eBay requires credential sharing at the exact sign-in origin`() {
+        val origin = Origin("https", "signin.ebay.com", 443)
+        val signer = "85b4015497154dfa89de308771a9fc61a64b19af1a3fb03256e8cc3a795567e5"
+        val association = StudyNativeAssociation.EBAY
+        val publisherStatement = statement(signer, "com.ebay.mobile")
+        val exact = FakeAssetLinkFetcher.withJson(origin, publisherStatement)
+        assertTrue(verifyStudyNativeAssociation(association, exact))
+        assertEquals(listOf(origin), exact.recordedRequests)
+
+        for (fetcher in listOf(
+            FakeAssetLinkFetcher.withJson(Origin("https", "www.ebay.com", 443), publisherStatement),
+            FakeAssetLinkFetcher.withJson(origin, statement(signer, "com.ebay.mobile.beta")),
+            FakeAssetLinkFetcher.withJson(origin, statement(otherSigner, "com.ebay.mobile")),
+            FakeAssetLinkFetcher.withJson(origin, statement(
+                signer, "com.ebay.mobile", "delegate_permission/common.handle_all_urls",
+            )),
+        )) {
+            assertFalse(verifyStudyNativeAssociation(association, fetcher))
+            assertEquals(listOf(origin), fetcher.recordedRequests)
+        }
+    }
+
     private fun statement(
         signer: String? = PROTON_MAIL_SIGNER,
         targetPackage: String = "ch.protonmail.android",

@@ -17,6 +17,9 @@ import com.upspa.mobile.autofill.DROPBOX_PACKAGE
 import com.upspa.mobile.autofill.DROPBOX_SIGNER
 import com.upspa.mobile.autofill.DROPBOX_VERSION
 import com.upspa.mobile.autofill.EBAY_ORIGIN
+import com.upspa.mobile.autofill.EBAY_PACKAGE
+import com.upspa.mobile.autofill.EBAY_SIGNER
+import com.upspa.mobile.autofill.EBAY_VERSION
 import com.upspa.mobile.autofill.EPIC_GAMES_ORIGIN
 import com.upspa.mobile.autofill.FACEBOOK_ORIGIN
 import com.upspa.mobile.autofill.FACEBOOK_PACKAGE
@@ -173,8 +176,8 @@ private val pinnedLaunchers = listOf(
             "eBay", EBAY_ORIGIN, EBAY_PACKAGE,
             "$EBAY_PACKAGE.home.impl.main.MainActivity", launchOnly = true,
         ),
-        6284002L,
-        "85b4015497154dfa89de308771a9fc61a64b19af1a3fb03256e8cc3a795567e5",
+        EBAY_VERSION,
+        EBAY_SIGNER,
     ),
     PinnedStudyLauncher(
         StudyAppCandidate(

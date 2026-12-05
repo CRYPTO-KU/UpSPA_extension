@@ -128,7 +128,7 @@ checks still need an available release from an Apple-linked store.
 | Native Autofill on the approved release | Proton Mail 7.12.4 (19338), Dropbox 501.2.2 (50120200), and LinkedIn 4.1.1280 (218800) for signup and sign-in. Reddit 2026.48.1 (2648030) and Facebook 589.0.0.103.55 (707827228) for sign-in. See the [Proton Mail](#proton-mail-in-the-study-app), [Dropbox](#dropbox-play-release), [Reddit](#reddit-play-release), [LinkedIn](#linkedin-play-release), and [Facebook](#facebook-play-release) verification notes. |
 | Password Autofill in a Chrome tab opened by an approved app | GitHub Mobile 1.287.0 (958) for GitHub.com sign-in and Epic Games Store 1.7.6 (50115) for Epic Games signup. See [GitHub Mobile](#github-mobile-play-release) and [Epic Games Store](#epic-games-store-browser-handoff). |
 | First-step identifier Autofill in a Chrome tab opened by an approved app | Epic Games Store 1.7.6 (50115), WordPress 28.0 (280030284), and Jetpack 28.1 (281030402). See [Epic Games Store](#epic-games-store-browser-handoff), [WordPress](#wordpress-play-release), and [Jetpack](#jetpack-direct-release). |
-| First-step native identifier Autofill on the approved release | Dropbox 501.2.2 (50120200), Spotify 9.2.4.2659 (148916405), and Zoom Workplace 7.2.5.45052 (6702050). The Spotify and Zoom password steps still need qualification. |
+| First-step native identifier Autofill on the approved release | Dropbox 501.2.2 (50120200), Spotify 9.2.4.2659 (148916405), Zoom Workplace 7.2.5.45052 (6702050), and eBay 6.284.0.2 (6284002). The eBay, Spotify, and Zoom password steps still need qualification. |
 | Verified launcher on an approved release | Gmail 2025.03.02.732962214.Release (65012164), Steam Mobile 3.10.11 (10928360), Instagram 457.0.0.55.73 (386314341), Instagram Lite 540.0.0.10.104 (1123078070), Adobe Acrobat Reader 25.12.1.42780 (1931242780), Box 7.7.687 (7070687), Amazon Shopping 32.20.2.100 (1243262206), eBay 6.284.0.2 (6284002), Quora 3.2.47 (30295), n11 19.11.2 (363), D&R 4.4.2 (4420), and Biletinial 3.2.2 (534). |
 | Publisher listings | The other 3 services link to their publisher distributions. |
 | Detection only | Turkey e-Devlet. |
@@ -411,6 +411,25 @@ returned HTTP 200 for eBay sign-in and both publisher association files, and
 HTTP 403 for personal registration. The test submitted no password and did
 not establish whether an eBay account exists for the address.
 [eBay sign-in guide](https://www.ebay.com/help/account/signing-account/signing-account?id=4189)
+
+For eBay's first native sign-in screen on Android 16, select UpSPA in the
+**Email or username** field and unlock to use a saved eBay record. The
+protected sheet verifies the publisher's credential association at
+`https://signin.ebay.com`. It fills the saved identifier in the exact signed
+release's verified sign-in window. Android's request focus must match that
+field. The password step remains unqualified and receives no continuation.
+
+On the disposable Pixel 9 API 36 emulator, cancellation returned to an empty
+eBay identifier. In a fresh session, UpSPA verified the same publisher
+association before the test disconnected the emulator. Protected unlock then
+filled the exact saved synthetic identifier. The app remained on its initial
+sign-in screen and the test submitted no form.
+
+The Study APK assembled, both app variants passed 304 JVM tests each, and the
+fixture qualification suite passed 24. All eight mobile security gates and
+their fixture controls passed. In an isolated build, removing the window-title
+check failed the eBay rejection regression. The focused tests passed again
+after restoring the check.
 
 Amazon Shopping 32.20.2.100 (1243262206) passed signature verification for its
 base, ARM64, and density APKs. Android opened the exported

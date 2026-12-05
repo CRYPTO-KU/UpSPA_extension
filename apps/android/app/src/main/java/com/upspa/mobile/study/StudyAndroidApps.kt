@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import com.upspa.mobile.autofill.DROPBOX_PACKAGE
+import com.upspa.mobile.autofill.EBAY_PACKAGE
 import com.upspa.mobile.autofill.FACEBOOK_PACKAGE
 import com.upspa.mobile.autofill.LINKEDIN_PACKAGE
 import com.upspa.mobile.autofill.REDDIT_PACKAGE
@@ -19,7 +20,6 @@ internal const val GMAIL_PACKAGE = "com.google.android.gm"
 internal const val JETPACK_PACKAGE = "com.jetpack.android"
 internal const val BOX_PACKAGE = "com.box.android"
 internal const val AMAZON_SHOPPING_PACKAGE = "com.amazon.mShop.android.shopping"
-internal const val EBAY_PACKAGE = "com.ebay.mobile"
 
 internal enum class StudyAndroidAppStatus(val label: String) {
     PUBLISHER_LISTING("Publisher listing"),
