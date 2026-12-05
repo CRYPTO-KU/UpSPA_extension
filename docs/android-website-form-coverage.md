@@ -217,6 +217,11 @@ fields and the empty vault untouched. The tab stayed offline during the fill
 and the test ended before submission.
 [Google Account signup guidance](https://support.google.com/accounts/answer/27441)
 
+For Google sign-in, two authorized test addresses each stayed at
+`/v3/signin/identifier` after the normal **Next** action. Chrome displayed an
+identifier-screen error and exposed no current-password control. The later
+password step still needs an existing password-enabled Google test account.
+
 n11's `/giris-yap` groups `email` and `password` into one unnamed Chrome
 form. The first request fills the email while the password is hidden. The site
 reveals the password locally for an email address and retains the same input
@@ -773,6 +778,14 @@ the Pixel 9 using incremental installation. All eight security gates and
 their controls passed. Changing the Asana hostname in an isolated source copy
 failed the form-recipe regression.
 
+The individual Asana signup route at `https://asana.com/create-account` reported
+one unnamed HTTPS form with a visible, focused `email-input` field, name `email`,
+type `email`, and empty Autofill hints in Chrome 158. The ordinary email advance
+opened `/thankyou` and displayed a six-digit email verification field with
+`autocomplete=one-time-code`. The check stopped at the blank verification field.
+The password step needs verification with the disposable inbox.
+[Asana account signup guide](https://help.asana.com/s/article/your-asana-account?language=en_US)
+
 On the Pixel 9 API 36 emulator, stock Chrome 158 redirected Proton's documented
 `/signin` entry to `/login`. The blank `loginForm` exposed one editable
 username in mobile and Desktop site modes. Opening `account.proton.me/account`,
@@ -793,6 +806,10 @@ A stock Chrome 158 retry on the disposable Pixel 9 API 36 emulator still
 reported a certificate name error at `/login`. The registration check also
 failed to load a trusted page. The Overleaf control showed both editable
 sign-in fields on the same device. [Discord sign-in](https://discord.com/login) · [Discord registration](https://discord.com/register) · [Overleaf sign-in](https://www.overleaf.com/login)
+
+The official Discord Public Test Build and Canary web routes also failed to
+display a trusted editable login form on the disposable emulator. The stable
+route stayed at Chrome's security warning. [Discord testing channels](https://support.discord.com/hc/en-us/articles/360035675191-Discord-Testing-Clients)
 
 Stock Chrome 158 reported one `account-form` when the blank Proton signup
 password was focused on `/signup` and `/mail/signup`. Chrome grouped a hidden
