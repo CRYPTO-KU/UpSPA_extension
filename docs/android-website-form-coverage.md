@@ -148,7 +148,15 @@ registry and still needs a live Android capture after the account is selected.
 On the Pixel 9's temporary secondary display, Chrome 158 showed the blank
 and focused Google identifier. The metadata probe received no Google form
 callback during that check. The Overleaf controls produced callbacks before
-and after it. Google's Android form evidence still needs to be captured.
+and after it. Google sign-in still needs Android form evidence.
+
+On the same emulator with stock Chrome 158, Google's public signup returned
+Android Autofill metadata from `https://accounts.google.com` for the name and
+basic-information steps. Overleaf produced callbacks before and after the
+check. The signup check used synthetic details and remained on the
+basic-information screen after **Next**. The Gmail address and new-password
+steps still need live Android evidence. The check ended before account creation.
+[Google Account signup guidance](https://support.google.com/accounts/answer/27441)
 
 n11's `/giris-yap` groups `email` and `password` into one unnamed Chrome
 form. The first request fills the email while the password is hidden. The site
