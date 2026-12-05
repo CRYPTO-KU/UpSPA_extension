@@ -66,6 +66,11 @@ class StudyAppDiscoveryTest {
         launchOnly = true,
     )
     private val boxSigner = "5e6e4b828299ca01d7a492211fcc88fa68050baaa25a50ea69596fd2a3e6b366"
+    private val amazonShoppingApp = StudyAppCandidate(
+        "Amazon Shopping", "https://www.amazon.com", "com.amazon.mShop.android.shopping",
+        "com.amazon.mShop.home.HomeActivity", launchOnly = true,
+    )
+    private val amazonShoppingSigner = "2f19adeb284eb36f7f07786152b9a1d14b21653203ad0b04ebbf9c73ab6d7625"
     private val acrobatApp = StudyAppCandidate(
         "Adobe Acrobat Reader", "https://auth.services.adobe.com", "com.adobe.reader", "com.adobe.reader.AdobeReader",
         launchOnly = true,
@@ -193,6 +198,7 @@ class StudyAppDiscoveryTest {
             Triple(instagramLiteApp, 1123078070L, instagramLiteSigner),
             Triple(dropboxApp, 50120200L, dropboxSigner),
             Triple(boxApp, 7070687L, boxSigner),
+            Triple(amazonShoppingApp, 1243262206L, amazonShoppingSigner),
             Triple(acrobatApp, 1931242780L, acrobatSigner),
             Triple(redditApp, 2648030L, redditSigner),
             Triple(linkedInApp, 218800L, linkedInSigner),
@@ -225,6 +231,7 @@ class StudyAppDiscoveryTest {
             linkedInApp to "com.linkedin.android.infra.navigation.MainActivity",
             facebookApp to "com.facebook.katana.activity.FbMainTabActivity",
             n11App to "com.dmall.mfandroid.activity.base.SplashActivity",
+            amazonShoppingApp to "com.amazon.mShop.splashscreen.StartupActivity",
         )
         for ((app, expectedTarget) in targets) {
             fun matches(

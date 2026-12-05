@@ -13,7 +13,7 @@ and the live pilot in `docs/USER_STUDY.md`.
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
 | Study websites | The coverage count is 30 of 54 signup and sign-in flows across 20 websites. Overleaf, Biletinial, D&R, Stack Overflow, LinkedIn, Instagram, Facebook, GitHub, n11, and Box have recipes for both flows. Facebook uses Chrome's Desktop site mode for both forms. LinkedIn and Instagram signup also use it. Apple Account, Steam, Reddit, and Quora have sign-in recipes. Apple Account sign-in was verified with a seeded Study record. eBay, Netflix, Adobe, Epic Games, Dropbox, and Amazon have signup recipes. Amazon, Proton, Adobe, Asana, Dropbox, eBay, Epic Games, Google Account, Netflix, Spotify, WordPress.com, and Zoom have identifier Autofill on the first sign-in step. See device results for each form and route. [Website form coverage and verification](android-website-form-coverage.md) |
-| Official Android apps | 7 of 24 app integrations have verified password Autofill. Proton Mail has native signup and sign-in recipes. Dropbox has a native signup recipe. Facebook, LinkedIn, and Reddit have native password sign-in recipes. GitHub Mobile sign-in and Epic Games Store signup use Chrome Autofill. The Study vault can open 21 verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
+| Official Android apps | 7 of 24 app integrations have verified password Autofill. Proton Mail has native signup and sign-in recipes. Dropbox has a native signup recipe. Facebook, LinkedIn, and Reddit have native password sign-in recipes. GitHub Mobile sign-in and Epic Games Store signup use Chrome Autofill. The Study vault can open 22 verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
 [Study facilitator guide](android-study-facilitator.md) · [Overleaf supported browsers](https://docs.overleaf.com/troubleshooting-and-support/supported-browsers)
@@ -104,7 +104,7 @@ qualification. The installed APK signer and delivery surfaces still need device 
 
 **Vault → Add account → Find installed apps** separates verified installed
 releases from publisher listings. The directory covers 25 of the 28 browser-study
-services. It has 31 publisher links because some services have multiple products or
+services. It has 32 publisher links because some services have multiple products or
 distribution channels. Apple Account, Overleaf, and Stack Overflow have no current
 Android app in the roster. e-Devlet is detection-only and has no directory actions.
 
@@ -129,8 +129,8 @@ checks still need an available release from an Apple-linked store.
 | Password Autofill in a Chrome tab opened by an approved app | GitHub Mobile 1.287.0 (958) for GitHub.com sign-in and Epic Games Store 1.7.6 (50115) for Epic Games signup. See [GitHub Mobile](#github-mobile-play-release) and [Epic Games Store](#epic-games-store-browser-handoff). |
 | First-step identifier Autofill in a Chrome tab opened by an approved app | Epic Games Store 1.7.6 (50115), WordPress 28.0 (280030284), and Jetpack 28.1 (281030402). See [Epic Games Store](#epic-games-store-browser-handoff), [WordPress](#wordpress-play-release), and [Jetpack](#jetpack-direct-release). |
 | First-step native identifier Autofill on the approved release | Dropbox 501.2.2 (50120200), Spotify 9.2.4.2659 (148916405), and Zoom Workplace 7.2.5.45052 (6702050). Their sign-in password steps still need qualification. |
-| Verified launcher on an approved release | Gmail 2025.03.02.732962214.Release (65012164), Steam Mobile 3.10.11 (10928360), Instagram 457.0.0.55.73 (386314341), Instagram Lite 540.0.0.10.104 (1123078070), Adobe Acrobat Reader 25.12.1.42780 (1931242780), Box 7.7.687 (7070687), Quora 3.2.47 (30295), n11 19.11.2 (363), D&R 4.4.2 (4420), and Biletinial 3.2.2 (534). |
-| Publisher listings | The other 5 services link to their publisher distributions. |
+| Verified launcher on an approved release | Gmail 2025.03.02.732962214.Release (65012164), Steam Mobile 3.10.11 (10928360), Instagram 457.0.0.55.73 (386314341), Instagram Lite 540.0.0.10.104 (1123078070), Adobe Acrobat Reader 25.12.1.42780 (1931242780), Box 7.7.687 (7070687), Amazon Shopping 32.20.2.100 (1243262206), Quora 3.2.47 (30295), n11 19.11.2 (363), D&R 4.4.2 (4420), and Biletinial 3.2.2 (534). |
+| Publisher listings | The other 4 services link to their publisher distributions. |
 | Detection only | Turkey e-Devlet. |
 
 The verified Facebook and LinkedIn app cards open their qualified signup forms
@@ -369,6 +369,23 @@ Amazon.com as the marketplace. In both requests, the WebView root reported
 and an invisible `auth-credential-autofill-hint` password helper. Both inputs
 lacked independent host or scheme evidence. The test stopped before entering
 an identifier.
+
+In the Study vault, **Add an account → Find installed apps → Amazon Shopping**
+offers **Open Amazon Shopping** for the verified release. Study checks the
+launcher alias and its exact target, `com.amazon.mShop.splashscreen.StartupActivity`.
+**Open signup in Chrome** opens KDP's publisher link for the qualified Amazon
+registration form. Autofill in Amazon Shopping's embedded page still needs
+destination and password-step evidence.
+[Amazon website form coverage](android-website-form-coverage.md#form-requirements-by-service)
+
+On the disposable emulator, the regular Study build found the signed release,
+rejected the direct startup target and launched the exported alias. The
+Chrome action reached the blank name, email, and new-password fields of the
+Amazon registration form at `https://www.amazon.com/ap/register`. Both app
+JVM suites passed 283 tests each, the qualification suite passed 24, and
+the Study APK built. All eight mobile security gates passed with their fixture
+controls. Substituting the main activity as the alias target in an isolated
+copy failed the launcher regression.
 
 ### Box Android preflight
 

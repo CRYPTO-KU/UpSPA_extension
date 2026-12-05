@@ -15,6 +15,7 @@
         <package android:name="com.instagram.lite" />
         <package android:name="com.dropbox.android" />
         <package android:name="com.box.android" />
+        <package android:name="com.amazon.mShop.android.shopping" />
         <package android:name="com.adobe.reader" />
         <package android:name="com.reddit.frontpage" />
         <package android:name="com.linkedin.android" />

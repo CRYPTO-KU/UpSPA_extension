@@ -18,6 +18,7 @@ internal const val INSTAGRAM_LITE_PACKAGE = "com.instagram.lite"
 internal const val GMAIL_PACKAGE = "com.google.android.gm"
 internal const val JETPACK_PACKAGE = "com.jetpack.android"
 internal const val BOX_PACKAGE = "com.box.android"
+internal const val AMAZON_SHOPPING_PACKAGE = "com.amazon.mShop.android.shopping"
 
 internal enum class StudyAndroidAppStatus(val label: String) {
     PUBLISHER_LISTING("Publisher listing"),
@@ -135,7 +136,12 @@ internal val studyAndroidServices = listOf(
         status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
     ),
     androidService("netflix", playRelease("Netflix", "com.netflix.mediaclient")),
-    androidService("amazon", playRelease("Amazon Shopping", "com.amazon.mShop.android.shopping")),
+    androidService(
+        "amazon",
+        playRelease("Amazon Shopping", AMAZON_SHOPPING_PACKAGE),
+        status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
+        websiteActions = listOf(SIGN_UP),
+    ),
     androidService("ebay", playRelease("eBay", "com.ebay.mobile")),
     androidService(
         "dr",
