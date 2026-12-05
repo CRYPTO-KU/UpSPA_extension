@@ -214,8 +214,11 @@ class CredentialAuthActivity : ComponentActivity() {
         value: ByteArray?,
     ) {
         try {
-            val purpose = binding.studyDestination?.purpose ?: return cancelAndFinish()
-            if (account.accountId.isEmpty() || account.origin != binding.studyDestination.origin) {
+            val destination = binding.studyDestination ?: return cancelAndFinish()
+            val purpose = destination.purpose
+            if (account.accountId.isEmpty() || account.origin != destination.origin ||
+                !destination.acceptsAccountIdentifier(account.accountId)
+            ) {
                 cancelAndFinish()
                 return
             }

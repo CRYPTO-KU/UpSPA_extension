@@ -51,7 +51,7 @@ private val identifierForms = mapOf(
     "accounts.spotify.com" to IdentifierForm(
         SPOTIFY_ORIGIN,
         "",
-        listOf(ChromeFormField("username", "username", "text", listOf("username")) to Role.USERNAME),
+        listOf(ChromeFormField("username", "username", "text", listOf("username")) to Role.EMAIL),
     ),
     "zoom.us" to IdentifierForm(
         ZOOM_ORIGIN,

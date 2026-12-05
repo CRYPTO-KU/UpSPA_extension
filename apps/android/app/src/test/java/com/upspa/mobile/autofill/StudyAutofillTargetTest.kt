@@ -32,6 +32,23 @@ class StudyAutofillTargetTest {
     }
 
     @Test
+    fun `Spotify identifier fill requires a saved email-shaped value`() {
+        val spotify = StudyDestination(SPOTIFY_ORIGIN, StudyFillPurpose.IDENTIFIER_ONLY)
+        assertTrue(spotify.requiresEmailIdentifier)
+        assertTrue(spotify.acceptsAccountIdentifier("Study+spotify@example.invalid"))
+        assertTrue(spotify.acceptsAccountIdentifier("étude@exemple.invalid"))
+        for (accountId in listOf(
+            "legacy-user", "@example.invalid", "study@", "study@@example.invalid",
+            "study@example.invalid ", "study\n@example.invalid",
+        )) {
+            assertFalse(spotify.acceptsAccountIdentifier(accountId))
+        }
+        val wordPress = StudyDestination("https://wordpress.com", StudyFillPurpose.IDENTIFIER_ONLY)
+        assertFalse(wordPress.requiresEmailIdentifier)
+        assertTrue(wordPress.acceptsAccountIdentifier("legacy-user"))
+    }
+
+    @Test
     fun `origin and signer mismatches cannot qualify a fixture`() {
         assertNull(destination(origin = null))
         assertNull(destination(origin = STUDY_FIXTURE_ORIGIN.replace("https", "http")))

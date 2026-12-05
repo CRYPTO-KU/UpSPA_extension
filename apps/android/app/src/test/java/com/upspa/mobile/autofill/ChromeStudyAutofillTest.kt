@@ -318,7 +318,7 @@ class ChromeStudyAutofillTest {
         val form = login.copy(host = host, attributes = listOf("name" to ""), children = listOf(username))
         val match = checkNotNull(matchFocusedChromeStudyForm(root(form)))
         assertEquals(StudyDestination(SPOTIFY_ORIGIN, StudyFillPurpose.IDENTIFIER_ONLY), match.recipe.destination)
-        assertEquals(listOf(FieldClassifier.Role.USERNAME), match.recipe.fieldRoles)
+        assertEquals(listOf(FieldClassifier.Role.EMAIL), match.recipe.fieldRoles)
         assertEquals(listOf("username"), match.ids)
         assertNull(match.stagedIdentifierId)
 

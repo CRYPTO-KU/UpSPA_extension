@@ -29,7 +29,17 @@ internal enum class StudyFillPurpose(val screenIntent: FieldClassifier.ScreenInt
 }
 
 /** The exact enrolled HTTPS origin and operation authorized for this verified form. */
-internal data class StudyDestination(val origin: String, val purpose: StudyFillPurpose)
+internal data class StudyDestination(val origin: String, val purpose: StudyFillPurpose) {
+    val requiresEmailIdentifier: Boolean
+        get() = origin == SPOTIFY_ORIGIN && purpose == StudyFillPurpose.IDENTIFIER_ONLY
+
+    fun acceptsAccountIdentifier(accountId: String): Boolean {
+        if (!requiresEmailIdentifier) return true
+        val separator = accountId.indexOf('@')
+        return separator in 1 until accountId.lastIndex && separator == accountId.lastIndexOf('@') &&
+            accountId.none { it.isWhitespace() || it.isISOControl() }
+    }
+}
 
 internal data class VerifiedStudyForm(
     val destination: StudyDestination,

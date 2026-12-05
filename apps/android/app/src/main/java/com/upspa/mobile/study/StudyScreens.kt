@@ -69,6 +69,7 @@ import com.upspa.mobile.autofill.STACK_OVERFLOW_SIGNUP_EMAIL_MAX_LENGTH
 import com.upspa.mobile.autofill.STUDY_FIXTURE_LABEL
 import com.upspa.mobile.autofill.STUDY_FIXTURE_ORIGIN
 import com.upspa.mobile.autofill.StudyAutofillAccount
+import com.upspa.mobile.autofill.StudyDestination
 import com.upspa.mobile.autofill.StudyFillPurpose
 import com.upspa.mobile.autofill.StudyNativeAssociation
 import com.upspa.mobile.autofill.biletinialStudySignupPolicy
@@ -417,9 +418,12 @@ internal fun StudyAutofillUnlock(
     }
 
     val signup = purpose == StudyFillPurpose.SIGN_UP
+    val destination = StudyDestination(origin, purpose)
     val unlockTitle = when (purpose) {
         StudyFillPurpose.SIGN_UP -> "Unlock UpSPA"
-        StudyFillPurpose.IDENTIFIER_ONLY -> "Fill username or email"
+        StudyFillPurpose.IDENTIFIER_ONLY -> {
+            if (destination.requiresEmailIdentifier) "Fill email" else "Fill username or email"
+        }
         StudyFillPurpose.USERNAME_STEP -> if (origin == N11_ORIGIN) "Fill email" else "Sign in"
         StudyFillPurpose.PASSWORD_STEP -> if (origin == N11_ORIGIN) "Fill password" else "Sign in"
         else -> "Sign in"
@@ -453,7 +457,9 @@ internal fun StudyAutofillUnlock(
         !signup || origin != DROPBOX_ORIGIN || matchesDropboxPendingSignupPolicy(nativeAssociation, record.policy)
 
     fun fill(record: StudyAccountV1) {
-        if (!mayProceed() || !matchesSignupPolicy(record)) {
+        if (!mayProceed() || !matchesSignupPolicy(record) ||
+            !destination.acceptsAccountIdentifier(record.reference.accountId)
+        ) {
             onCancel()
             return
         }
@@ -480,6 +486,7 @@ internal fun StudyAutofillUnlock(
                     work.expectAccounts(result) { listed ->
                         val matching = listed.filter { record ->
                             record.reference.enrolledOrigin == origin && record.pending == signup &&
+                                destination.acceptsAccountIdentifier(record.reference.accountId) &&
                                 matchesSignupPolicy(record) && when (purpose) {
                                 StudyFillPurpose.USERNAME_STEP -> when (origin) {
                                     N11_ORIGIN -> isN11StudySignInEmail(record.reference.accountId)
@@ -559,7 +566,12 @@ internal fun StudyAutofillUnlock(
                 }
             }
         } else {
-            if (!signup && available.isEmpty()) Text("No saved accounts for this form.")
+            if (!signup && available.isEmpty()) {
+                Text(
+                    if (destination.requiresEmailIdentifier) "No saved Spotify email address."
+                    else "No saved accounts for this form.",
+                )
+            }
             if (available.isNotEmpty()) Subheading(if (signup) "Resume a pending signup" else "Choose an account")
             available.forEach { account ->
                 Button(enabled = !work.busy, onClick = { fill(account) }) { Text(account.reference.accountId) }

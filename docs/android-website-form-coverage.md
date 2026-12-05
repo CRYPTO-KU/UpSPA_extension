@@ -61,7 +61,7 @@ timeout failure from the test environment. A dash marks an unavailable action.
 | Dropbox | Qualify the current-password screen after Dropbox accepts the account email. | Match the editable email and new password on the registration form after Dropbox checks the address. | Open account security settings. | 200 / 200 / 200 |
 | Box | Fill the saved email and current password on `/login/popup` at `account.box.com`. Standard `/login` supports the email step. | Fill email and new password on the personal signup form. Leave the name and verification controls to the participant. | Open the Box account page. | 200 / 200 / 200 |
 | Adobe | Fill the saved email on `EmailForm`. Verify the later password step separately. | Match the qualified signup form reached through Acrobat. | Review `account.adobe.com` independently of the authentication origin. | 200 / 200 / 200 |
-| Spotify | Fill the saved email or username at `accounts.spotify.com`. Verify the later current-password field separately. | Verify the signup stages on `www.spotify.com` separately from the login origin. | Qualify the account password form separately. | 200 / 200 / 200 |
+| Spotify | Fill the saved account email at `accounts.spotify.com`. Verify the later current-password field separately. | Verify the signup stages on `www.spotify.com` separately from the login origin. | Qualify the account password form separately. | 200 / 200 / 200 |
 | Netflix | Qualify the password step separately from the initial identifier and code flow. | Use the observed email and new-password form after the plan and account setup screens. Leave subscriptions, verification, and payment to the participant. | Open the password settings route. | 200 / 200 / 200 |
 | Amazon | Fill the saved email on the first step. The later password step still needs qualification. | Open KDP's signup link and fill the email and new password on `www.amazon.com/ap/register`. The participant enters their name and handles verification. | Open the account security entry. Leave all purchasing actions to the participant. | 200 / 200 / 404 |
 | eBay | Fill the saved identifier on `signin.ebay.com`. Qualify the later password step separately. | Match email and new password on the separate signup origin. | Open the account settings origin separately. | 403 / 403 / 403 |
@@ -572,25 +572,23 @@ fields. Qualifying either sign-in requires observing the password screen reached
 by a disposable account and verifying how it retains the selected identifier.
 [Spotify account sign-in](https://accounts.spotify.com/login) · [Asana sign-in](https://app.asana.com/-/login)
 
-On the Pixel 9 API 36 emulator, Android Autofill reported Spotify's unnamed
-HTTPS form at `accounts.spotify.com` with one focused text field. Chrome
-reported `username` as its ID, name, and hint. The recipe fills a saved
-identifier for the same enrolled origin used by the official Spotify app and
-issues no password continuation. A disposable Study build showed the locked
-Autofill offer on Spotify's blank sign-in form in Chrome 158.0.8127.107. The
-Overleaf offer appeared before and after the Spotify check. The test used a
-temporary secondary display, left the primary notification prompt pending, and
-restored the regular Study provider afterward. Live identifier delivery and
-the password step still need verification. The follow-up check opened the
-protected sheet and confirmed it showed `accounts.spotify.com`. The test
-automation could not complete either fill or cancellation on the temporary
-display. The regular Study APK built successfully, but the emulator rejected
-its update for insufficient storage. `:app:testDebugUnitTest` and
-`:app:testStudyUnitTest` passed 249 tests each. The qualification suite
-`:fixtures:testQualificationUnitTest` passed 22. `:app:assembleStudy` succeeded.
-All eight mobile security gates and their positive and negative controls
-passed on the tracked source. Changing the Spotify hostname in an isolated
-copy failed the form-recipe regression.
+Android Autofill reported Spotify's unnamed HTTPS form at
+`accounts.spotify.com` with one focused text field. Chrome reported
+`username` as its ID, name, and hint. Spotify requires email sign-in from
+2026-09-01, so the recipe opens **Fill email** and offers saved email-shaped
+identifiers enrolled at the exact same origin. Legacy username records remain
+in the Study vault and are excluded from this Autofill request.
+[Spotify sign-in change](https://support.spotify.com/us/article/changing-how-you-log-into-spotify/) · [Spotify sign-in change for Türkiye](https://support.spotify.com/tr-en/article/changing-how-you-log-into-spotify/)
+
+On 2026-12-05, stock Chrome 158.0.8127.107 on a disposable Pixel 9 API 36
+emulator loaded Spotify's real `/login` entry. After blocking outbound requests
+and switching the tab offline, the Study profile held both a synthetic email
+and a legacy username. The protected **Fill email** sheet showed
+`accounts.spotify.com`. Cancel left the page blank. Unlock filled the exact
+saved email, and the password fields stayed untouched. The test closed the
+tabs without submitting the form. This qualifies the identifier step. The
+later password step still needs a disposable password-enabled account and
+evidence that the password form belongs to the selected account.
 
 On the same emulator Android Autofill reported one field in Asana's
 `loginEmailForm`. The form and focused `lui_0` input both reported HTTPS and

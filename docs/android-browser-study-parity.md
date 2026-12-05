@@ -418,8 +418,10 @@ on that emulator and returned both Play releases as launch-only.
   tree reported `username_text`, which the probe could not match to an installed
   compiled resource identifier. The recipe checks the signed app's compiled
   `login_activity_root` and `zero_navigation_container` hierarchy around its
-  focused email field. The password step requires a separate observation and
-  evidence tying it to the selected account. [Spotify Play listing](https://play.google.com/store/apps/details?id=com.spotify.music) · [Spotify credential association](https://accounts.spotify.com/.well-known/assetlinks.json)
+  focused email field. Spotify requires the account email for sign-in. UpSPA
+  offers only saved email-shaped identifiers from `https://accounts.spotify.com`
+  for this field. The password step requires a separate observation and
+  evidence tying it to the selected account. [Spotify Play listing](https://play.google.com/store/apps/details?id=com.spotify.music) · [Spotify credential association](https://accounts.spotify.com/.well-known/assetlinks.json) · [Spotify sign-in change](https://support.spotify.com/us/article/changing-how-you-log-into-spotify/)
 - Instagram's blank login exposed a text input with `emailAddress` and one focused
   password input with a `password` hint and one other hint category. Android's
   Autofill callback identified `com.instagram.modal.ModalActivity`, with no web
@@ -427,6 +429,23 @@ on that emulator and returned both Play releases as launch-only.
   associations for the Instagram package and signer. The generic modal and fields
   leave the account origin unresolved. The APK's legacy signer for
   Android API 32 and earlier was outside this device check. [Instagram Play listing](https://play.google.com/store/apps/details?id=com.instagram.android) · [Instagram credential association](https://www.instagram.com/.well-known/assetlinks.json) · [Facebook credential association](https://www.facebook.com/.well-known/assetlinks.json) · [Meta Account rollout](https://about.fb.com/news/2026/04/meta-account/)
+
+On 2026-12-05, Spotify 9.2.4.2659 (148916405) on a disposable Pixel 9 API 36
+emulator opened the protected **Fill email** sheet from the signed-out app.
+UpSPA verified Spotify's publisher association and displayed
+`https://accounts.spotify.com`. Cancel returned to the blank field. In a
+fresh app session, the same Study profile held a synthetic email and a legacy
+username. After verifying the association, the emulator switched offline.
+Unlock filled the exact saved email without selecting **Continue**. The test
+cleared the disposable Spotify app data before restoring connectivity. The
+website identifier check used the same saved email.
+[Spotify Chrome verification](android-website-form-coverage.md#form-requirements-by-service)
+
+The email rule passed 280 unit tests in each app variant and 24 in the fixture
+qualification suite. The Study APK built. All eight mobile security gates and
+their fixture controls passed. Deliberately allowing legacy usernames in an
+isolated build failed the Spotify regression. The focused test passed again
+after restoring the rule.
 
 The follow-up probe on the same Instagram release found no compiled form
 landmark in the login request. The ordinary Play launcher reached the generic
