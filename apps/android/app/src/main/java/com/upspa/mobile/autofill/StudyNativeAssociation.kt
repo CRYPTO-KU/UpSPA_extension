@@ -30,6 +30,7 @@ internal enum class StudyNativeAssociation(
     FACEBOOK(FACEBOOK_ORIGIN, FACEBOOK_PACKAGE, FACEBOOK_SIGNER, "Facebook"),
     SPOTIFY(SPOTIFY_ORIGIN, SPOTIFY_PACKAGE, SPOTIFY_SIGNER, "Spotify"),
     ZOOM(ZOOM_ORIGIN, ZOOM_PACKAGE, ZOOM_SIGNER, "Zoom Workplace"),
+    DROPBOX(DROPBOX_ORIGIN, DROPBOX_PACKAGE, DROPBOX_SIGNER, "Dropbox"),
 }
 
 /** The caller qualifies the installed package and current signer before selecting an association. */

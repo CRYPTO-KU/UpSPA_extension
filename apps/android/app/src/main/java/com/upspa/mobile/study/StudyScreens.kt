@@ -69,11 +69,14 @@ import com.upspa.mobile.autofill.STUDY_FIXTURE_LABEL
 import com.upspa.mobile.autofill.STUDY_FIXTURE_ORIGIN
 import com.upspa.mobile.autofill.StudyAutofillAccount
 import com.upspa.mobile.autofill.StudyFillPurpose
+import com.upspa.mobile.autofill.StudyNativeAssociation
 import com.upspa.mobile.autofill.biletinialStudySignupPolicy
 import com.upspa.mobile.autofill.drStudySignupPolicy
+import com.upspa.mobile.autofill.dropboxSignupPolicy
 import com.upspa.mobile.autofill.githubStudySignupPolicy
 import com.upspa.mobile.autofill.isN11StudySignInEmail
 import com.upspa.mobile.autofill.isSyntheticStagedAccount
+import com.upspa.mobile.autofill.matchesDropboxPendingSignupPolicy
 import com.upspa.mobile.autofill.n11StudySignupPolicy
 import com.upspa.mobile.autofill.stackOverflowStudySignupPolicy
 import kotlinx.coroutines.CoroutineScope
@@ -396,6 +399,7 @@ private fun ImportDestinationPicker(
 internal fun StudyAutofillUnlock(
     origin: String,
     purpose: StudyFillPurpose,
+    nativeAssociation: StudyNativeAssociation?,
     stagedAccount: StudyAutofillAccount?,
     destinationLabel: String,
     mayProceed: () -> Boolean,
@@ -432,7 +436,8 @@ internal fun StudyAutofillUnlock(
         BOX_ORIGIN -> alphanumericStudyPolicy(BOX_SIGNUP_MAX_PASSWORD_LENGTH)
         DR_ORIGIN -> drStudySignupPolicy
         GITHUB_ORIGIN -> githubStudySignupPolicy
-        LINKEDIN_ORIGIN, EBAY_ORIGIN, ADOBE_ORIGIN, AMAZON_ORIGIN, DROPBOX_ORIGIN, EPIC_GAMES_ORIGIN ->
+        DROPBOX_ORIGIN -> dropboxSignupPolicy(nativeAssociation)
+        LINKEDIN_ORIGIN, EBAY_ORIGIN, ADOBE_ORIGIN, AMAZON_ORIGIN, EPIC_GAMES_ORIGIN ->
             alphanumericStudyPolicy(20u)
         FACEBOOK_ORIGIN -> alphanumericStudyPolicy(FACEBOOK_SIGNUP_MAX_PASSWORD_LENGTH.toUInt())
         INSTAGRAM_ORIGIN -> alphanumericStudyPolicy(INSTAGRAM_SIGNUP_MAX_PASSWORD_LENGTH.toUInt())
@@ -443,8 +448,11 @@ internal fun StudyAutofillUnlock(
         else -> null
     }
 
+    fun matchesSignupPolicy(record: StudyAccountV1): Boolean =
+        !signup || origin != DROPBOX_ORIGIN || matchesDropboxPendingSignupPolicy(nativeAssociation, record.policy)
+
     fun fill(record: StudyAccountV1) {
-        if (!mayProceed()) {
+        if (!mayProceed() || !matchesSignupPolicy(record)) {
             onCancel()
             return
         }
@@ -470,7 +478,8 @@ internal fun StudyAutofillUnlock(
                     val result = studyExecute(context, StudyCommandV1.ListAccounts(secret))
                     work.expectAccounts(result) { listed ->
                         val matching = listed.filter { record ->
-                            record.reference.enrolledOrigin == origin && record.pending == signup && when (purpose) {
+                            record.reference.enrolledOrigin == origin && record.pending == signup &&
+                                matchesSignupPolicy(record) && when (purpose) {
                                 StudyFillPurpose.USERNAME_STEP -> when (origin) {
                                     N11_ORIGIN -> isN11StudySignInEmail(record.reference.accountId)
                                     STUDY_FIXTURE_ORIGIN -> isSyntheticStagedAccount(record.reference.accountId)
@@ -533,7 +542,9 @@ internal fun StudyAutofillUnlock(
                         }
                         val listed = studyExecute(context, StudyCommandV1.ListAccounts(attempt))
                         work.expectAccounts(listed) { refreshed ->
-                            val matching = refreshed.filter { it.reference.enrolledOrigin == origin && it.pending }
+                            val matching = refreshed.filter {
+                                it.reference.enrolledOrigin == origin && it.pending && matchesSignupPolicy(it)
+                            }
                             candidates = matching
                             enteringNewAccount = false
                             matching.singleOrNull { it.reference.accountId == accountId }?.let(::fill)

@@ -414,22 +414,56 @@ The qualification APK recognizes the exact Dropbox Play signer and the named
 `DbappLoginActivity` and `DbappLoginModalActivity` screens. It can report up to
 three compiled parent resource IDs for each input. In the signed APK,
 `auth_enter_password_fragment` contains a `login_password_text_view` input with
-the `password` hint under `enter_password_input`. The repeated checks with the
-built probe did not produce a fresh Dropbox callback or reach a distinct signup
-screen. The live password layout and its link to the selected email still need
-verification. The tests sent empty Autofill responses and restored the regular
-Study provider.
+the `password` hint under `enter_password_input`. The live sign-in password
+layout and its link to the selected email still need verification.
+
+On the Pixel 9 API 36 emulator, **Sign up** followed by **Continue with email**
+and an address from a reserved domain reached **Sign up for Dropbox** after
+the email lookup. The qualification callback came from
+`com.dropbox.dbapp.auth.login.DbappLoginActivity` and reported no web metadata.
+It reported the following compiled input IDs in order, each under
+`new_account_scroll_view`, `container`, and its input-specific parent.
+
+| Input ID | Input-specific parent ID |
+| --- | --- |
+| `new_account_first_name_edit` | `new_account_first_name` |
+| `new_account_last_name_edit` | `new_account_last_name` |
+| `signup_email_text_view` | `new_account_email` |
+| `signup_password_text_view` | `new_account_password` |
+
+The password field received focus and stayed empty. The probe returned an empty
+Autofill response, and the test stopped before **Agree and Sign up**. The regular
+Study provider was restored. The signed APK's submit validator requires at least
+eight characters, including a letter, a decimal digit, and a punctuation
+character or symbol. The Android recipe uses the existing Rust encoder with a
+16–20 character policy that requires a symbol. Chrome signup still uses the
+browser study's alphanumeric policy. UpSPA compares the stored policy before
+offering or resuming a pending Dropbox signup on either form. Both use
+`https://www.dropbox.com` for enrollment and derivation.
+
+The direct HTTPS Dropbox association returned `get_login_creds` for the
+pinned Play signer. On the Pixel 9 API 36 emulator the disposable Study APK
+returned a locked response for the native signup form. Selecting it opened
+protected unlock. A diagnostic build verified the live association and the
+request binding, while the secondary display continued showing **Verifying
+Dropbox**. Password delivery and native sign-in still need device checks.
+The app directory keeps its verified launcher status pending delivery verification.
+
+The standard Study APK built. Both Android variants passed 271 unit tests each
+and the fixture qualification suite passed 23. All eight mobile security gates
+and their controls passed. An isolated build with the native symbol requirement
+removed failed the policy separation regression.
 
 The verified installed Dropbox card also offers **Open signup in Chrome**.
 On the Pixel 9 API 36 emulator, the app card action opened
 `https://www.dropbox.com/register` in stock Chrome. Protected password
 Autofill was verified on that website after Dropbox checked the synthetic
-email. The native app still needs a password-form check.
+email.
 [Dropbox website form coverage](android-website-form-coverage.md#form-requirements-by-service)
 
 `testQualificationUnitTest` passed all 23 tests. `assembleQualification` and
-`assembleDebug` succeeded. Only the qualification APK includes the Dropbox
-package query and probe service. All eight mobile security gates and their
+`assembleDebug` succeeded. The probe service runs only in the qualification
+APK. All eight mobile security gates and their
 positive and negative controls passed. Substituting Spotify's signer in an
 isolated copy failed the Dropbox qualification test.
 

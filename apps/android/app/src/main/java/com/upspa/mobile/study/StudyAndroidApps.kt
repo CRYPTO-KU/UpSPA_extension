@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import com.upspa.mobile.autofill.DROPBOX_PACKAGE
 import com.upspa.mobile.autofill.FACEBOOK_PACKAGE
 import com.upspa.mobile.autofill.LINKEDIN_PACKAGE
 import com.upspa.mobile.autofill.REDDIT_PACKAGE
@@ -98,7 +99,7 @@ internal val studyAndroidServices = listOf(
     ),
     androidService(
         "dropbox",
-        playRelease("Dropbox", "com.dropbox.android"),
+        playRelease("Dropbox", DROPBOX_PACKAGE),
         status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
         websiteActions = listOf(SIGN_UP),
     ),

@@ -119,6 +119,7 @@ class CredentialAuthActivity : ComponentActivity() {
                     StudyAutofillUnlock(
                         origin = destination.origin,
                         purpose = destination.purpose,
+                        nativeAssociation = nativeAssociation,
                         stagedAccount = (binding.step as? StudySignInRequest.Password)?.account,
                         destinationLabel = binding.chromeIdentity?.hostname ?: destination.origin,
                         mayProceed = { canDeliver(token, binding) },
