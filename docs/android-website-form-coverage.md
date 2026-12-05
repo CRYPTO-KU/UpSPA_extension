@@ -612,7 +612,7 @@ stayed on the email step, with outbound account submissions blocked. The later
 password form still needs device evidence from a disposable study address.
 The browser study policy also uses any letter and either a digit or a symbol.
 The maintained encoder represents required character classes individually.
-Spotify's native sign-in qualification covers a separate form in the Android app.
+Spotify's native Android sign-in qualification covers the first email step.
 [Spotify signup](https://www.spotify.com/signup) · [Spotify signup client](https://www-growth.scdn.co/_next/static/chunks/pages/%5Blocale%5D/signup-7b736c00ee8cbd20.js) · [Native app coverage](android-browser-study-parity.md#native-app-coverage)
 
 The signup client starts its reachability check after the participant enters an

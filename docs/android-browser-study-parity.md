@@ -663,6 +663,14 @@ request provides no account binding for native signup Autofill. The test
 left the password blank and stopped before account creation.
 [Spotify signup guidance](https://support.spotify.com/dm/article/getting-started/)
 
+A separate sign-in attempt with a study email reached Spotify's message that
+the address had no account. The ordinary **Create account** action led to
+email and password entry, then to the date-of-birth screen. The disposable
+signup session stopped there for the tester to complete the requested profile
+information. Account creation remained pending. The sign-in password step
+still requires a controlled account.
+[Spotify signup guidance](https://support.spotify.com/us/article/getting-started/) · [Spotify terms](https://www.spotify.com/legal/end-user-agreement/)
+
 The email rule passed 280 unit tests in each app variant and 24 in the fixture
 qualification suite. The Study APK built. All eight mobile security gates and
 their fixture controls passed. Deliberately allowing legacy usernames in an
