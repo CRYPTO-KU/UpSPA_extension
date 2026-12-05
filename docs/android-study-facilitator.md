@@ -84,8 +84,8 @@ The study package is `com.upspa.mobile.study`. The separate fixture package is
    The Google / Gmail import binds the account to `https://accounts.google.com`. A synthetic
    Rust test verifies that an imported value stays exact across master rotation and an
    engine restart using in-memory storage. It rejects a different origin and the previous
-   master password. A device check still needs to reopen a Keystore-backed record after
-   process restart and confirm that a missing key leaves the profile unavailable.
+   master password. The [Android storage qualification](#exact-record-storage-qualification)
+   also exercised process restart and missing-key rejection with Android Keystore.
    After approval, use a disposable qualified service that lets the participant change the
    website password, or seed a stale fixture record with a qualification harness. The fixture's
    participant forms currently support account creation and sign-in.
@@ -302,3 +302,29 @@ provider record-binding tests each fail when the corresponding check is removed.
   next revision, verifies the replacement unlock before committing, and retains the profile
   secrets that protect existing accounts. The study exercises a single provider on one phone.
   Distributed 2-of-3 operation remains a separate milestone.
+
+### Exact-record storage qualification
+
+On the Pixel 9 API 36 emulator, background instrumentation exercised the current
+`StudyStore` and Rust provider in separately signed, disposable QA packages. The
+storage adapter matched the repository source. The exact-record switch was enabled
+only in that isolated test build. The regular Study installation and Autofill
+provider stayed selected throughout.
+
+Each phase started a fresh QA process. The test imported two synthetic records at
+`https://accounts.google.com`, rejected `https://myaccount.google.com` as a fill
+target, and recovered the exact entered values from the Keystore-backed snapshot.
+Refreshing one record invalidated its previous reference. After another restart,
+the replacement master recovered the updated value, the previous master failed,
+and the other value stayed byte-for-byte identical. The snapshot used a non-exportable
+Android Keystore AES key and contained none of the synthetic input strings.
+
+Changing the encrypted snapshot's authenticated revision caused `STORAGE_UNAVAILABLE`.
+Restoring the original snapshot restored access. Deleting the test package's key
+with its snapshot still present also returned `STORAGE_UNAVAILABLE` on both status
+and setup. The key stayed absent and the snapshot stayed byte-identical. Both QA
+packages were removed.
+
+This is emulator storage evidence for the independent review. Participant import
+and refresh remain disabled pending that review. Study-phone verification and
+live Google password-form qualification remain open.
