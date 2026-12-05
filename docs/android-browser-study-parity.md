@@ -290,6 +290,17 @@ package. The help and login origins returned HTTP 404. Credential sharing still
 needs verification, so the Android app remains launch-only.
 [Steam Mobile guide](https://help.steampowered.com/en/faqs/view/6891-E071-C9D9-0134) · [Steam store association](https://store.steampowered.com/.well-known/assetlinks.json) · [Steam community association](https://steamcommunity.com/.well-known/assetlinks.json)
 
+On 2026-12-05, Valve's standalone Steam Mobile 3.10.11 (10928360) on a
+disposable Pixel 9 API 36 opened `https://store.steampowered.com/join/`
+in stock Chrome when the tester chose **Don't have a Steam account?**.
+The Steam Store's own **Sign in** link reached the qualified blank paired
+form at `/login/`. With the tab offline, focusing the password showed
+UpSPA's protected sheet for `store.steampowered.com`. Cancel returned to
+Chrome with both fields blank. The browser path is verified from the
+app's signed-out screen. Native password Autofill and a browser sign-in
+that returns an authenticated session to the app still need evidence.
+[Valve's standalone Android download](https://store.steampowered.com/mobile/) · [Steam Store sign-in](https://store.steampowered.com/login/)
+
 ### eBay and Amazon Shopping preflight
 
 The exact enrolled origins, `https://signin.ebay.com` and `https://www.amazon.com`,
