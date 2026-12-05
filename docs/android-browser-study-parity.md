@@ -13,7 +13,7 @@ and the live pilot in `docs/USER_STUDY.md`.
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
 | Study websites | The coverage count is 30 of 54 signup and sign-in flows across 20 websites. Overleaf, Biletinial, D&R, Stack Overflow, LinkedIn, Instagram, Facebook, GitHub, n11, and Box have recipes for both flows. Facebook uses Chrome's Desktop site mode for both forms. LinkedIn and Instagram signup also use it. Apple Account, Steam, Reddit, and Quora have sign-in recipes. Apple Account sign-in was verified with a seeded Study record. eBay, Netflix, Adobe, Epic Games, Dropbox, and Amazon have signup recipes. Amazon, Proton, Adobe, Asana, eBay, Epic Games, Spotify, and WordPress.com have identifier Autofill on the first sign-in step. Zoom's identifier recipe matches the Android metadata and still needs a live Study offer. See device results for each form and route. [Website form coverage and verification](android-website-form-coverage.md) |
-| Official Android apps | 7 of 24 app integrations have verified password Autofill. Proton Mail has native signup and sign-in recipes. Dropbox has a native signup recipe. Facebook, LinkedIn, and Reddit have native password sign-in recipes. GitHub Mobile sign-in and Epic Games Store signup use Chrome Autofill. The Study vault can open seventeen verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
+| Official Android apps | 7 of 24 app integrations have verified password Autofill. Proton Mail has native signup and sign-in recipes. Dropbox has a native signup recipe. Facebook, LinkedIn, and Reddit have native password sign-in recipes. GitHub Mobile sign-in and Epic Games Store signup use Chrome Autofill. The Study vault can open eighteen verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
 [Study facilitator guide](android-study-facilitator.md) · [Overleaf supported browsers](https://docs.overleaf.com/troubleshooting-and-support/supported-browsers)
@@ -36,7 +36,7 @@ study require a separate compatibility decision before reuse.
 | Google / Gmail | `https://accounts.google.com` | Gmail [`com.google.android.gm`](https://play.google.com/store/apps/details?id=com.google.android.gm) |
 | Apple Account / iCloud | `https://account.apple.com` | Apple documents browser access. [Apple Support](https://support.apple.com/en-us/111001) |
 | Facebook | `https://www.facebook.com` | [`com.facebook.katana`](https://play.google.com/store/apps/details?id=com.facebook.katana) |
-| Instagram | `https://www.instagram.com` | [`com.instagram.android`](https://play.google.com/store/apps/details?id=com.instagram.android) |
+| Instagram | `https://www.instagram.com` | [Instagram](https://play.google.com/store/apps/details?id=com.instagram.android) and [Instagram Lite](https://play.google.com/store/apps/details?id=com.instagram.lite) |
 | Overleaf | `https://www.overleaf.com` | Overleaf directs mobile users to its website. [Overleaf mobile guidance](https://www.overleaf.com/learn/how-to/Can_I_use_Overleaf_on_an_iPad_or_other_mobile_devices%3F) |
 | LinkedIn | `https://www.linkedin.com` | [`com.linkedin.android`](https://play.google.com/store/apps/details?id=com.linkedin.android) |
 | GitHub | `https://github.com` | [`com.github.android`](https://play.google.com/store/apps/details?id=com.github.android) |
@@ -104,7 +104,7 @@ qualification. The installed APK signer and delivery surfaces still need device 
 
 **Vault → Add account → Find installed apps** separates verified installed
 releases from publisher listings. The directory covers 25 of the 28 browser-study
-services. It has 29 publisher links because some services have multiple products or
+services. It has 31 publisher links because some services have multiple products or
 distribution channels. Apple Account, Overleaf, and Stack Overflow have no current
 Android app in the roster. e-Devlet is detection-only and has no directory actions.
 
@@ -122,7 +122,7 @@ published link handling only.
 | Password Autofill in a Chrome tab opened by an approved app | GitHub Mobile 1.287.0 (958) for GitHub.com sign-in and Epic Games Store 1.7.6 (50115) for Epic Games signup. See [GitHub Mobile](#github-mobile-play-release) and [Epic Games Store](#epic-games-store-browser-handoff). |
 | First-step identifier Autofill in a Chrome tab opened by an approved app | Epic Games Store 1.7.6 (50115) and WordPress 28.0 (280030284). See [Epic Games Store](#epic-games-store-browser-handoff) and [WordPress](#wordpress-play-release). |
 | First-step native identifier Autofill on the approved release | Spotify 9.2.4.2659 (148916405) and Zoom Workplace 7.2.5.45052 (6702050). The password step in each app still needs qualification. |
-| Verified launcher on an approved release | Steam Mobile 3.10.11 (10928360), Instagram 457.0.0.55.73 (386314341), Adobe Acrobat Reader 25.12.1.42780 (1931242780), Quora 3.2.47 (30295), n11 19.11.2 (363), D&R 4.4.2 (4420), and Biletinial 3.2.2 (534). |
+| Verified launcher on an approved release | Steam Mobile 3.10.11 (10928360), Instagram 457.0.0.55.73 (386314341), Instagram Lite 540.0.0.10.104 (1123078070), Adobe Acrobat Reader 25.12.1.42780 (1931242780), Quora 3.2.47 (30295), n11 19.11.2 (363), D&R 4.4.2 (4420), and Biletinial 3.2.2 (534). |
 | Publisher listings | The other 7 services link to their publisher distributions. |
 | Detection only | Turkey e-Devlet. |
 
@@ -390,9 +390,45 @@ modal, which also opened Instagram's signup screen. Google Play installed
 Instagram Lite `540.0.0.10.104 (1123078070)` on the same emulator. Its APK
 verified with one current signer on API 36. Both the Instagram and Facebook
 credential-sharing statements list that signer for `com.instagram.lite`.
-The official `com.facebook.lite.MainActivity` launcher reached Android's
-notification choice. Lite's sign-in form still needs inspection after that
-choice. [Instagram Lite Play listing](https://play.google.com/store/apps/details?id=com.instagram.lite) · [Instagram credential association](https://www.instagram.com/.well-known/assetlinks.json) · [Facebook credential association](https://www.facebook.com/.well-known/assetlinks.json)
+The direct, exported launcher is `com.facebook.lite.MainActivity`. The Android
+SDK verified the installed release's current signer fingerprint,
+`5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305`.
+[Instagram Lite Play listing](https://play.google.com/store/apps/details?id=com.instagram.lite) · [Instagram credential association](https://www.instagram.com/.well-known/assetlinks.json) · [Facebook credential association](https://www.facebook.com/.well-known/assetlinks.json)
+
+The cached Play APK opened a blank username and password form after **Log in**
+on a disposable Pixel 9 API 36 emulator. Focusing the password produced an
+Autofill request from `com.facebook.lite.MainActivity`. Android reported one
+text field without a hint and one password field with `passwordAuto` under
+the generic `root_layout` and `main_layout` containers. Both lacked compiled
+field IDs and web origins. The adjacent **Create new account** action opened
+a Meta Account contact step. Overleaf produced expected Autofill callbacks
+before and after the Lite probe. Lite's native credential destination remains
+ambiguous, so its Study card opens the signed app and provides separate Chrome
+signup and sign-in actions for the qualified Instagram website forms.
+With the normal Study provider restored, focusing the blank native password
+field returned `unverified-study-target` and displayed no UpSPA offer.
+
+On the disposable emulator, the card opened the exact Lite launcher, the
+Instagram sign-in page in mobile Chrome and the email signup page with
+Chrome's Desktop site mode enabled. In mobile mode, Instagram redirected the
+signup route to its phone signup page. The card gives the mode instructions
+beside the corresponding actions.
+
+The Study APK assembled and the Debug and Study unit suites each passed
+278 tests. The qualification fixture suite passed 23 tests. All eight mobile
+security gates passed with their positive and negative fixture controls.
+Replacing the Lite signer with the full Instagram app's signer in an
+isolated copy failed the two launcher identity regressions.
+
+```sh
+./apps/android/gradlew -p apps/android --offline --no-daemon --console=plain \
+  -PupspaStudyFixtureCertSha256="$fixture_cert_sha256" \
+  :app:testDebugUnitTest :app:testStudyUnitTest :app:assembleStudy \
+  :fixtures:testQualificationUnitTest
+python3 tools/security-gates/run_gates.py .
+python3 tools/security-gates/test_positive_fixtures.py
+python3 tools/security-gates/test_negative_fixtures.py
+```
 
 The probe received these callbacks with empty inputs and returned empty responses.
 The emulator's Study Autofill provider was restored afterward.

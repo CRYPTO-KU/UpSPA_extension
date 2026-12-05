@@ -19,6 +19,7 @@ import com.upspa.mobile.autofill.FACEBOOK_ORIGIN
 import com.upspa.mobile.autofill.FACEBOOK_PACKAGE
 import com.upspa.mobile.autofill.FACEBOOK_SIGNER
 import com.upspa.mobile.autofill.FACEBOOK_VERSION
+import com.upspa.mobile.autofill.INSTAGRAM_ORIGIN
 import com.upspa.mobile.autofill.LINKEDIN_LOGIN_ACTIVITY
 import com.upspa.mobile.autofill.LINKEDIN_ORIGIN
 import com.upspa.mobile.autofill.LINKEDIN_PACKAGE
@@ -114,12 +115,20 @@ private val pinnedLaunchers = listOf(
     ),
     PinnedStudyLauncher(
         StudyAppCandidate(
-            "Instagram", "https://www.instagram.com", "com.instagram.android",
+            "Instagram", INSTAGRAM_ORIGIN, "com.instagram.android",
             "com.instagram.android.activity.MainTabActivity", launchOnly = true,
         ),
         386314341L,
         "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
         aliasTarget = "com.instagram.mainactivity.InstagramMainActivity",
+    ),
+    PinnedStudyLauncher(
+        StudyAppCandidate(
+            "Instagram Lite", INSTAGRAM_ORIGIN, INSTAGRAM_LITE_PACKAGE,
+            "com.facebook.lite.MainActivity", launchOnly = true,
+        ),
+        1123078070L,
+        "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305",
     ),
     PinnedStudyLauncher(
         StudyAppCandidate(

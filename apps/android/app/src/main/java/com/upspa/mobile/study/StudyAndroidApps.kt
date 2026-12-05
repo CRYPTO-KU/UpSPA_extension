@@ -14,6 +14,7 @@ import com.upspa.mobile.study.StudyWebsiteAction.SIGN_UP
 
 internal const val EPIC_GAMES_STORE_PACKAGE = "com.epicgames.portal"
 internal const val ACROBAT_READER_PACKAGE = "com.adobe.reader"
+internal const val INSTAGRAM_LITE_PACKAGE = "com.instagram.lite"
 
 internal enum class StudyAndroidAppStatus(val label: String) {
     PUBLISHER_LISTING("Publisher listing"),
@@ -53,6 +54,7 @@ internal val studyAndroidServices = listOf(
     androidService(
         "instagram",
         playRelease("Instagram", "com.instagram.android"),
+        playRelease("Instagram Lite", INSTAGRAM_LITE_PACKAGE),
         status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
         websiteActions = chromeAccountActions,
     ),

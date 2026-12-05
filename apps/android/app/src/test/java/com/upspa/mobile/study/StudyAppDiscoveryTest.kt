@@ -47,6 +47,11 @@ class StudyAppDiscoveryTest {
         launchOnly = true,
     )
     private val instagramSigner = "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014"
+    private val instagramLiteApp = StudyAppCandidate(
+        "Instagram Lite", "https://www.instagram.com", "com.instagram.lite", "com.facebook.lite.MainActivity",
+        launchOnly = true,
+    )
+    private val instagramLiteSigner = "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
     private val dropboxApp = StudyAppCandidate(
         "Dropbox", "https://www.dropbox.com", "com.dropbox.android", "com.dropbox.android.activity.DropboxBrowser",
     )
@@ -169,6 +174,7 @@ class StudyAppDiscoveryTest {
             Triple(epicStoreApp, 50115L, epicStoreSigner),
             Triple(spotifyApp, 148916405L, spotifySigner),
             Triple(instagramApp, 386314341L, instagramSigner),
+            Triple(instagramLiteApp, 1123078070L, instagramLiteSigner),
             Triple(dropboxApp, 50120200L, dropboxSigner),
             Triple(acrobatApp, 1931242780L, acrobatSigner),
             Triple(redditApp, 2648030L, redditSigner),
@@ -220,10 +226,15 @@ class StudyAppDiscoveryTest {
     }
 
     @Test
-    fun `Instagram launcher discovery rejects the legacy signer`() {
-        val legacy = "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
-        assertNull(installedPinnedStudyLauncher(instagramApp.launcherPackage, 386314341L, legacy) {
-            error("The legacy signing identity must skip launch lookup")
+    fun `Instagram and Instagram Lite require their own pinned package signer`() {
+        assertNull(installedPinnedStudyLauncher(instagramApp.launcherPackage, 386314341L, instagramLiteSigner) {
+            error("The legacy Instagram signer must skip launch lookup")
+        })
+        assertNull(installedPinnedStudyLauncher(instagramLiteApp.launcherPackage, 1123078070L, instagramSigner) {
+            error("The other Instagram product's signer must skip Lite launch lookup")
+        })
+        assertNull(installedPinnedStudyLauncher("com.facebook.lite", 1123078070L, instagramLiteSigner) {
+            error("Facebook Lite must skip Instagram Lite launch lookup")
         })
     }
 
@@ -246,7 +257,7 @@ class StudyAppDiscoveryTest {
     @Test
     fun `only each direct enabled exported publisher launcher qualifies`() {
         val apps = listOf(
-            zoomApp, steamApp, epicStoreApp, dropboxApp, acrobatApp, quoraApp,
+            zoomApp, steamApp, epicStoreApp, instagramLiteApp, dropboxApp, acrobatApp, quoraApp,
             gitHubApp, drApp, biletinialApp, wordPressApp,
         )
         for (app in apps) {

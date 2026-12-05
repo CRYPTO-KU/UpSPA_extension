@@ -11,6 +11,7 @@
         <package android:name="com.epicgames.portal" />
         <package android:name="com.spotify.music" />
         <package android:name="com.instagram.android" />
+        <package android:name="com.instagram.lite" />
         <package android:name="com.dropbox.android" />
         <package android:name="com.adobe.reader" />
         <package android:name="com.reddit.frontpage" />

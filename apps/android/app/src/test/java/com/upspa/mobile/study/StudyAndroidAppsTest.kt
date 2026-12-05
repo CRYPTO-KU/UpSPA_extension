@@ -97,10 +97,25 @@ class StudyAndroidAppsTest {
     }
 
     @Test
+    fun `Instagram Lite shares Instagram's two Chrome routes and has its own Play listing`() {
+        val instagram = checkNotNull(studyAndroidServiceForInstalledPackage("com.instagram.lite"))
+        assertEquals("instagram", instagram.id)
+        assertEquals(StudyAndroidAppStatus.VERIFIED_LAUNCHER, instagram.status)
+        assertEquals(studyAndroidServiceForInstalledPackage("com.instagram.android"), instagram)
+        assertEquals(listOf(StudyWebsiteAction.SIGN_UP, StudyWebsiteAction.SIGN_IN), instagram.websiteActions)
+        assertEquals(
+            "https://play.google.com/store/apps/details?id=com.instagram.lite",
+            studyAndroidPublisherUrl(instagram.id, "com.instagram.lite"),
+        )
+        assertNull(studyAndroidPublisherUrl("facebook", "com.instagram.lite"))
+    }
+
+    @Test
     fun `services with multiple products or channels keep their separate publisher links`() {
         val multiReleaseServices = studyAndroidServices.filter { it.releases.size > 1 }
         val expectedReleases = mapOf(
             "adobe" to setOf("com.adobe.reader", "com.adobe.spark.post", "acrobat-reader-direct"),
+            "instagram" to setOf("com.instagram.android", "com.instagram.lite"),
             "wordpress" to setOf("com.jetpack.android", "org.wordpress.android"),
             "epicgames" to setOf("com.epicgames.ega", "epic-games-store"),
             "zoom" to setOf("us.zoom.videomeetings", "zoom-direct"),
@@ -120,7 +135,7 @@ class StudyAndroidAppsTest {
         val links = studyAndroidServices.flatMap { service ->
             service.releases.map { release -> service.id to release }
         }
-        assertEquals(30, links.size)
+        assertEquals(31, links.size)
         assertEquals(links.size, links.map { it.second.id }.toSet().size)
         for ((serviceId, release) in links) {
             assertEquals(release.publisherUrl, studyAndroidPublisherUrl(serviceId, release.id))

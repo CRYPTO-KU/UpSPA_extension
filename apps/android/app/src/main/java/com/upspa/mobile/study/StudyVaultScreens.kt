@@ -329,11 +329,13 @@ private fun InstalledApps(
             if (installedService != null && installedService.websiteActions.isNotEmpty()) {
                 var websiteLaunchFailed by remember(installed) { mutableStateOf(false) }
                 val website = studyWebsites.single { it.id == installedService.id }
-                if (StudyWebsiteAction.SIGN_UP in installedService.websiteActions) {
-                    website.signupInstructions?.let { VaultDescription(it) }
-                }
                 installedService.websiteActions.forEach { action ->
                     VaultTextButton(action.label, { websiteLaunchFailed = !onOpenWebsite(website.id, action) })
+                    when (action) {
+                        StudyWebsiteAction.SIGN_UP -> website.signupInstructions?.let { VaultDescription(it) }
+                        StudyWebsiteAction.SIGN_IN -> website.signInInstructions?.let { VaultDescription(it) }
+                        StudyWebsiteAction.PASSWORD_SETTINGS -> Unit
+                    }
                 }
                 if (websiteLaunchFailed) VaultLaunchError("Chrome could not open the selected page.")
             }
