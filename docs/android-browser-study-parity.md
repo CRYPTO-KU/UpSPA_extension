@@ -530,6 +530,15 @@ and crash data. The Adobe ID form's owning activity and origin still need captur
 The Express statement grants link handling for this signer.
 [Adobe Express App Links](https://express.adobe.com/.well-known/assetlinks.json) · [Adobe Express Android sign-in](https://helpx.adobe.com/express/mobile/get-started/install.html)
 
+On a fresh Pixel 9 API 36 emulator, the same Express release opened a signed
+Chrome 158.0.8127.107 Custom Tab through **Sign in → Continue with Apple**.
+The tab displayed `appleid.apple.com` and asked for an email or phone number
+to sign in to Adobe. It showed no editable password field at this step. The
+qualified Apple Account Chrome recipe covers the distinct `idmsa.apple.com`
+form reached from Apple Developer. The test stopped at the blank Apple form.
+It submitted no credentials and did not exercise the authenticated return to
+Express. [Apple sign-in for other platforms](https://developer.apple.com/documentation/signinwithapple/incorporating-sign-in-with-apple-into-other-platforms)
+
 ### WordPress Play release
 
 Google Play installed `org.wordpress.android` 28.0 (280030284) on the Pixel 9
