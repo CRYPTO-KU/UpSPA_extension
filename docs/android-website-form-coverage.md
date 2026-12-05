@@ -585,6 +585,17 @@ stayed unchanged. The vault held one new confirmable pending record at
 fingerprint. The test closed the tab before signup submission.
 [Epic Games Store Custom Tab verification](android-browser-study-parity.md#epic-games-store-browser-handoff)
 
+On 2026-12-05, a separate live enrollment in stock Chrome 158.0.8127.107
+on a disposable Pixel 9 API 36 emulator followed the same guided route.
+After submitting the form with an authorized study email and optional marketing
+mail disabled, Epic showed six blank email verification code inputs at
+`https://www.epicgames.com/id/register`. The check stopped at email verification,
+pending entry of the code through the emulator. Epic's documented flow completes
+enrollment after verification and the platform-linking choice. Qualifying password
+sign-in still requires observing the blank password step for the verified account
+and checking whether Android Autofill retains the exact email binding.
+[Epic enrollment guide](https://www.epicgames.com/help/c-45487929/a22838604) · [Epic sign-in guide](https://www.epicgames.com/help/c-45487929/c-40721840/a26578797)
+
 Spotify's public signup entry showed only an email field. The signup client
 posts the entered email to its account validation and address reachability
 endpoints before continuing to the password step. Both checks returned HTTP
