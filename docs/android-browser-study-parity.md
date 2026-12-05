@@ -324,6 +324,21 @@ app's signed-out screen. Native password Autofill and a browser sign-in
 that returns an authenticated session to the app still need evidence.
 [Valve's standalone Android download](https://store.steampowered.com/mobile/) · [Steam Store sign-in](https://store.steampowered.com/login/)
 
+Valve's separate Steam Chat 1.1 APK (10167321) also has a signed-out password
+screen. Android verified the publisher-signed download. On the disposable Pixel
+9 API 36 emulator, its own `com.valvesoftware.android.steam.friendsui.MainActivity`
+showed two editable fields, including a password, with no embedded web view or
+browser sign-in action on that screen. Neither the enrolled Store origin nor
+the Community origin delegates credential sharing to Steam Chat. The check
+left both inputs blank. [Valve's Steam Chat download](https://store.steampowered.com/mobile/) · [Steam Store association](https://store.steampowered.com/.well-known/assetlinks.json) · [Steam Community association](https://steamcommunity.com/.well-known/assetlinks.json)
+
+Steam Chat's **Create a new account** opened the Steam Store signup page in
+stock Chrome 158. The Store's **Sign in** link reached the qualified paired
+form at `https://store.steampowered.com/login/`. With the tab offline, the
+protected sheet showed `store.steampowered.com`. Cancel returned to both
+blank fields. The browser route is verified through cancellation. Steam Chat
+session authentication still needs a device check. [Steam Store sign-in](https://store.steampowered.com/login/)
+
 ### eBay and Amazon Shopping preflight
 
 The exact enrolled origins, `https://signin.ebay.com` and `https://www.amazon.com`,
@@ -904,6 +919,14 @@ handling for the exact signer. Native Autofill still needs a
 `get_login_creds` association for that installed release. The blank native
 password input showed no UpSPA offer during this check.
 [D&R Play listing](https://play.google.com/store/apps/details?id=tr.com.dr.android) · [D&R association](https://www.dr.com.tr/.well-known/assetlinks.json)
+
+D&R documents a separate partner sign-in for its e-books in Kobo Books.
+The Turkish Kobo web store's **More sign-in options → D&R** link opened
+`authorize.kobo.com/tr/en/signin/signin/dandr` in Chrome 158. The address stayed
+on Kobo's HTTPS origin and the page rendered the blank Kobo username and
+password fields. The direct D&R control returned its paired form at the enrolled
+`https://www.dr.com.tr` origin. The Kobo Books Android handoff still needs a
+separate device check with the official Play release. [D&R e-book guide](https://www.dr.com.tr/e-kitap-yardim) · [Kobo partner sign-in](https://help.kobo.com/hc/en-us/articles/360043718533-Link-and-unlink-your-Kobo-account-to-a-partner-bookstore)
 
 The Debug and Study app suites passed 208 tests each, and the qualification
 suite passed 13. Device instrumentation discovered and opened the launcher

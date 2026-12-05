@@ -596,6 +596,15 @@ The maintained encoder represents required character classes individually.
 Spotify's native sign-in qualification covers a separate form in the Android app.
 [Spotify signup](https://www.spotify.com/signup) · [Spotify signup client](https://www-growth.scdn.co/_next/static/chunks/pages/%5Blocale%5D/signup-7b736c00ee8cbd20.js) · [Native app coverage](android-browser-study-parity.md#native-app-coverage)
 
+The signup client starts its reachability check after the participant enters an
+address, before **Next**. A second Chrome 158 test allowed only the two email
+checks once the blank signup page loaded. With an address at the reserved
+`example.com` domain, account validation returned HTTP 200 and reachability
+returned HTTP 400. Android Autofill still reported just the focused email field.
+The Overleaf control returned its expected sign-in callback before and after
+the check, and the original Autofill provider was restored.
+[Spotify signup client](https://www-growth.scdn.co/_next/static/chunks/pages/%5Blocale%5D/signup-7b736c00ee8cbd20.js) · [IANA example domains](https://www.iana.org/help/example-domains)
+
 Chrome 158.0.8127.107 on the Pixel 9 API 36 emulator showed the same editable
 `username` field with `autocomplete=username` at both Spotify's `/login` and
 `/en/login`. The web player home page showed no credential form. Asana's
