@@ -226,6 +226,14 @@ private val pinnedLaunchers = listOf(
     ),
     PinnedStudyLauncher(
         StudyAppCandidate(
+            "Jetpack", "https://wordpress.com", JETPACK_PACKAGE,
+            "org.wordpress.android.ui.WPLaunchActivity", launchOnly = true,
+        ),
+        281030402L,
+        "f2d7acc12614750009514a0932bf0b0aa9c11829a66e862ce4572bced344e76e",
+    ),
+    PinnedStudyLauncher(
+        StudyAppCandidate(
             "WordPress", "https://wordpress.com", "org.wordpress.android",
             "org.wordpress.android.ui.WPLaunchActivity", launchOnly = true,
         ),

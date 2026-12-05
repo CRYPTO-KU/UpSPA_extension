@@ -16,6 +16,7 @@ internal const val EPIC_GAMES_STORE_PACKAGE = "com.epicgames.portal"
 internal const val ACROBAT_READER_PACKAGE = "com.adobe.reader"
 internal const val INSTAGRAM_LITE_PACKAGE = "com.instagram.lite"
 internal const val GMAIL_PACKAGE = "com.google.android.gm"
+internal const val JETPACK_PACKAGE = "com.jetpack.android"
 
 internal enum class StudyAndroidAppStatus(val label: String) {
     PUBLISHER_LISTING("Publisher listing"),
@@ -143,8 +144,15 @@ internal val studyAndroidServices = listOf(
     ),
     androidService(
         "wordpress",
-        playRelease("Jetpack", "com.jetpack.android"),
+        playRelease("Jetpack", JETPACK_PACKAGE),
         playRelease("WordPress", "org.wordpress.android"),
+        StudyAndroidAppRelease(
+            id = "jetpack-direct",
+            packageName = JETPACK_PACKAGE,
+            label = "Jetpack",
+            publisherUrl = "https://github.com/wordpress-mobile/WordPress-Android/releases/tag/28.1",
+            publisherLabel = "Automattic releases",
+        ),
         status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
     ),
     androidService("edevlet", status = StudyAndroidAppStatus.DETECTION_ONLY),

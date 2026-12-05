@@ -119,7 +119,7 @@ class StudyAndroidAppsTest {
         val expectedReleases = mapOf(
             "adobe" to setOf("com.adobe.reader", "com.adobe.spark.post", "acrobat-reader-direct"),
             "instagram" to setOf("com.instagram.android", "com.instagram.lite"),
-            "wordpress" to setOf("com.jetpack.android", "org.wordpress.android"),
+            "wordpress" to setOf("com.jetpack.android", "org.wordpress.android", "jetpack-direct"),
             "epicgames" to setOf("com.epicgames.ega", "epic-games-store"),
             "zoom" to setOf("us.zoom.videomeetings", "zoom-direct"),
             "steam" to setOf("com.valvesoftware.android.steam.community", "steam-direct"),
@@ -138,7 +138,7 @@ class StudyAndroidAppsTest {
         val links = studyAndroidServices.flatMap { service ->
             service.releases.map { release -> service.id to release }
         }
-        assertEquals(31, links.size)
+        assertEquals(32, links.size)
         assertEquals(links.size, links.map { it.second.id }.toSet().size)
         for ((serviceId, release) in links) {
             assertEquals(release.publisherUrl, studyAndroidPublisherUrl(serviceId, release.id))
@@ -152,6 +152,7 @@ class StudyAndroidAppsTest {
                 "zoom-direct" -> "https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0060407"
                 "steam-direct" -> "https://store.steampowered.com/mobile/?show=steamapp"
                 "acrobat-reader-direct" -> "https://get.adobe.com/jp/reader/otherversions/"
+                "jetpack-direct" -> "https://github.com/wordpress-mobile/WordPress-Android/releases/tag/28.1"
                 else -> "https://play.google.com/store/apps/details?id=${release.id}"
             }
             assertEquals(expectedLocation, release.publisherUrl)

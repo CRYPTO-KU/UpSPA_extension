@@ -110,6 +110,11 @@ class StudyAppDiscoveryTest {
         "org.wordpress.android.ui.WPLaunchActivity", launchOnly = true,
     )
     private val wordPressSigner = "b026087f08da58ef18573241cc81107aa2aa9783a38051f6d6f0eb01544e146e"
+    private val jetpackApp = StudyAppCandidate(
+        "Jetpack", "https://wordpress.com", "com.jetpack.android",
+        "org.wordpress.android.ui.WPLaunchActivity", launchOnly = true,
+    )
+    private val jetpackSigner = "f2d7acc12614750009514a0932bf0b0aa9c11829a66e862ce4572bced344e76e"
 
     @Test
     fun `the pinned fixture lists its verified origin and direct launcher`() {
@@ -192,6 +197,7 @@ class StudyAppDiscoveryTest {
             Triple(drApp, 4420L, drSigner),
             Triple(biletinialApp, 534L, biletinialSigner),
             Triple(wordPressApp, 280030284L, wordPressSigner),
+            Triple(jetpackApp, 281030402L, jetpackSigner),
         )
         for ((app, version, pinnedSigner) in releases) {
             val packageName = app.launcherPackage
@@ -265,7 +271,7 @@ class StudyAppDiscoveryTest {
     fun `only each direct enabled exported publisher launcher qualifies`() {
         val apps = listOf(
             zoomApp, steamApp, epicStoreApp, instagramLiteApp, dropboxApp, acrobatApp, quoraApp,
-            gitHubApp, drApp, biletinialApp, wordPressApp,
+            gitHubApp, drApp, biletinialApp, wordPressApp, jetpackApp,
         )
         for (app in apps) {
             fun matches(
@@ -304,8 +310,11 @@ class StudyAppDiscoveryTest {
         assertNull(installedPinnedStudyLauncher("com.linkedin.android.learning", 218800L, linkedInSigner) {
             error("LinkedIn Learning has no pinned route")
         })
-        assertNull(installedPinnedStudyLauncher("com.jetpack.android", 280030284L, wordPressSigner) {
-            error("Jetpack has no pinned WordPress launcher")
+        assertNull(installedPinnedStudyLauncher(jetpackApp.launcherPackage, 281030402L, wordPressSigner) {
+            error("The WordPress signer cannot qualify Jetpack's launcher")
+        })
+        assertNull(installedPinnedStudyLauncher(wordPressApp.launcherPackage, 280030284L, jetpackSigner) {
+            error("The Jetpack signer cannot qualify WordPress's launcher")
         })
     }
 
