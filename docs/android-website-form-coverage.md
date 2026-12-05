@@ -252,6 +252,14 @@ the username step. The test ended before password entry or submission.
 Overleaf produced its expected form request before and after the check.
 [Proton account-type check](https://raw.githubusercontent.com/ProtonMail/WebClients/2c6b60879b9819e4cf20f9e2faab52d12ed1e5d0/applications/account/src/app/public-app/sign-in/steps/credentials/state-machine/credentialsActors.ts) · [Proton password screen](https://raw.githubusercontent.com/ProtonMail/WebClients/2c6b60879b9819e4cf20f9e2faab52d12ed1e5d0/applications/account/src/app/public-app/sign-in/steps/credentials/screens/AutoPasswordScreen.tsx)
 
+On a follow-up with an authorized disposable Proton account, stock Chrome
+158.0.8127.107 showed the blank password step without an inbox challenge. The
+signed Chrome request on Pixel 9 API 36 contained one window and one
+`loginForm` at `https://account.proton.me`. It contained a hidden `username`
+helper followed by the visible, focused `password` field with the
+`current-password` hint. Android supplied no Autofill value for the
+hidden username. No password was entered or submitted during this check.
+
 The Pixel 9 API 36 device check in Chrome 158 filled the exact saved synthetic
 identifier on the public first step. Cancellation left the form blank. A
 pending Proton record and a saved record for another origin were both
@@ -889,6 +897,14 @@ Pixel 9 API 36 emulator. The page exposed `EmailForm` with the editable
 control (`current-password`). The check ended at the email step without
 submitting a form. Adobe sign-in remains pending capture of the later password
 step and its account binding.
+
+The signed-out Adobe Account entry, `https://account.adobe.com`, redirected to
+`auth.services.adobe.com/en_US/deeplink.html` on the Pixel 9 API 36 emulator
+with stock Chrome 158.0.8127.107. One attempt with a reserved synthetic email
+left the page on `EmailForm`. The **Continue** button became disabled and the
+current-password control stayed hidden. This attempt did not establish the
+shape of an existing account's password screen.
+[Adobe account sign-in guide](https://helpx.adobe.com/account/individual/sign-in-and-security/sign-in-methods/sign-in-to-adobe-account.html)
 
 On the Pixel 9 API 36 emulator, the Study vault's Adobe signup action opened
 Acrobat in Chrome 158. The protected flow filled a synthetic email and the
