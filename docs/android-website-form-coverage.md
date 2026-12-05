@@ -617,6 +617,14 @@ a hidden email input and visible frames from `account-api.proton.me`. These
 routes did not establish a same-origin email and new-password form.
 [Proton accounts with an existing email](https://proton.me/support/external-accounts) · [Proton Drive signup](https://account.proton.me/drive/signup) · [Proton Pass signup](https://account.proton.me/pass/signup)
 
+Proton's free Lumo plan also links to the shared account signup host. Chrome
+158 reported a hidden email placeholder and a visible new-password field at
+`account.proton.me`, along with the visible email field in the
+`account-api.proton.me` frame. The no-fill probe received the expected Overleaf
+callbacks before and after this check. The Lumo route supplies the same
+mixed-origin form evidence as the other Proton signup routes.
+[Official free-plan signup entry](https://proton.me/lumo/pricing)
+
 Following GitHub's published **Create an account** link from sign-in opened
 `/signup?source=login` in stock Chrome 158. Android reported the three visible
 credential fields and three explicitly hidden ancillary fields. The last field
@@ -714,6 +722,13 @@ the email step and kept the password hidden. Its Desktop site signup exposed the
 birth year field. These checks ended with all fields blank. The later password
 steps still need qualification.
 [Quora email signup](https://www.quora.com/) · [Reddit signup guide](https://support.reddithelp.com/hc/en-us/articles/360060420092-How-do-I-sign-up-for-a-Reddit-account) · [Asana signup](https://asana.com/create-account) · [Zoom signup guidance](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0061316)
+
+Reddit's business signup link redirected to `https://ads.reddit.com/register/`.
+Chrome 158 showed an email field and an unrelated search field. The check
+focused the blank email field. The published client can send an invitation
+when the participant continues, so the test stopped at the blank form. The
+password form still needs Android evidence.
+[Reddit account setup for Ads](https://business.reddithelp.com/articles/Knowledge/Create-and-manage-your-Reddit-Ads-account) · [Published signup client](https://www.redditstatic.com/campaign-management/2686.181f19c.737d01458b74293b.js)
 
 On the Pixel 9 API 36 emulator, Chrome 158 reported an unnamed HTTPS form at
 `zoom.us` with the focused `email` text input named `account` and the hidden
