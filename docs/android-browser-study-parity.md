@@ -892,6 +892,18 @@ advanced to an email-only screen. Continuing with a reserved synthetic email
 left that screen open with **No Internet connection**. A live password-stage
 callback and evidence tying it to the email are required for native signup.
 
+On 2026-12-05, a fresh Pixel 9 API 36 emulator ran the same signed LinkedIn
+release. The offline names screen exposed the compiled email and password
+nodes to the metadata probe, but both were hidden and had no size under their
+parent containers. After entering a reserved synthetic email and reconnecting,
+the ordinary **Continue** action reached **Set your password** in `MainActivity`.
+The screen showed the synthetic email, a blank password field, and a separate
+**Remember me** checkbox. No signup was submitted. Moving focus between the
+email and password did not produce a new request. The password context menu's
+**Autofill** action did produce a framework request, which the no-fill probe
+rejected because it contained more than one window. Native signup still needs
+verification of the form and the additional windows in that request.
+
 After a cold boot restored the emulator's DNS, the normal Study APK opened the
 protected sheet with the verified `https://www.linkedin.com` origin. A separate
 QA build used a disposable local record and filled the expected synthetic email
