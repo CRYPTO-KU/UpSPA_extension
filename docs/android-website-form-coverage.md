@@ -180,6 +180,17 @@ month and gender and the exact day and year let **Next** advance from basic
 information to `/lifecycle/steps/signup/username`. The check stopped before
 choosing a Gmail address. Qualifying the new-password form still requires a
 live Android Autofill request from the later step.
+
+A fresh signed-out Chrome 158.0.8127.107 profile on the Pixel 9 API 36
+emulator selected a Google-suggested Gmail address through the ordinary
+signup screen. **Next** opened `/lifecycle/steps/signup/password` on
+`https://accounts.google.com`. The page showed blank `Passwd` and
+`PasswdAgain` inputs with `autocomplete=off`. The selected Gmail address
+was absent from the visible page. Touching the password field and focusing
+the confirmation field produced no new Android Autofill callback in these
+checks. The same profile and probe reported Overleaf's paired sign-in fields
+in a separate control. Google signup remains unqualified. The test stopped
+before password entry.
 [Google Account signup guidance](https://support.google.com/accounts/answer/27441)
 
 n11's `/giris-yap` groups `email` and `password` into one unnamed Chrome
