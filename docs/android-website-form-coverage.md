@@ -228,6 +228,20 @@ The no-fill Android probe captured the exact Google HTTPS origin, the focused
 `identifierId` field with `username` and `webauthn` hints, and an invisible
 password helper. Neither address reached a visible password editor.
 
+A subsequent authorized signup in stock Chrome 158 used the supplied study
+profile and a disposable external address. It reached Google's
+`/lifecycle/steps/signup/verifyemail` page with a blank code field. The prompt
+matched the intended address. The code was absent from that signed-in Proton
+mailbox's Inbox, Spam, and All Mail when checked. The account and the
+sign-in password stage remain unverified.
+[Google Account signup guidance](https://support.google.com/accounts/answer/27441)
+
+A separate Chrome tab followed Google's new Gmail-address path with the
+authorized profile and reached its ordinary paired new-password screen. After
+that step, Google required scanning a verification QR code with a phone. The
+page offered no alternate verification action, and the check stopped there.
+[Google account verification guidance](https://support.google.com/accounts/answer/114129)
+
 n11's `/giris-yap` groups `email` and `password` into one unnamed Chrome
 form. The first request fills the email while the password is hidden. The site
 reveals the password locally for an email address and retains the same input
@@ -448,6 +462,12 @@ email confirmation, country and challenge controls. Chrome rendered no password
 field in this step. Account-name and password entry after email verification
 still need qualification. [Steam signup](https://store.steampowered.com/join/) · [Steam Support](https://help.steampowered.com/en/faqs/view/1DED-79C6-0568-A72C)
 
+A fresh check found a visible CAPTCHA and an unchecked combined age and
+agreement checkbox before the email verification request. Android reported
+the two blank email inputs, country selector, and hidden CAPTCHA helpers in
+`create_account`. The check stopped at that page. Steam's eventual account
+name is separate from the contact email entered here.
+
 On the Pixel 9 API 36 emulator, a disposable Study build opened protected
 sign-in at the Steam Store's exact enrolled host. Canceling the first request
 left both fields blank. A fresh request filled the synthetic account name
@@ -608,6 +628,14 @@ A follow-up on the official `/log-in` form advanced once with an authorized
 study address. WordPress.com reported **User does not exist** and kept the
 password hidden and blank. The test stopped at that message. A registered
 WordPress.com study account is needed to reach its password step.
+
+The official account-only entry `/start/account/user/` redirected to
+`/start/account/user-social`. Chrome displayed only the email field for the
+standalone signup. The authorized test submitted that stage once and reached
+the WordPress.com homepage. There was no account confirmation in the browser,
+and the study inbox showed no matching confirmation email. Account creation
+and password sign-in remain unverified.
+[WordPress.com email confirmation](https://wordpress.com/support/confirm-your-email-address/)
 
 The Epic Games and WordPress.com identifier steps each appear as an unnamed
 Chrome form with the identifier and a password control. The password still
@@ -1030,6 +1058,22 @@ by a tap. The checks found no editable password or one-time-code field. An
 existing password-enabled Adobe account is still needed to qualify the later
 step.
 
+An approved free signup through Acrobat used the study profile and reached
+Adobe's signed-in account page. The profile matched the chosen display name
+and disposable address. A separate signed-out Chrome session recognized the
+account and offered email verification before password entry. Adobe reported
+sending one code and displayed a single code field. The message had not
+appeared in the study inbox when checked, and no password field was exposed.
+[Adobe two-step verification](https://helpx.adobe.com/account/individual/sign-in-and-security/security-and-recovery/set-up-two-step-verification.html)
+
+The signed-in profile also exposed a separate reauthentication prompt under
+**Security → Password → Change**. Chrome 158 displayed the account identifier
+as page text. In the Android request, `PasswordChangeCurrentPassword` contained
+only the focused, blank `PasswordChange-PasswordField` at the exact HTTPS host.
+Android reported a `current-password` hint, one fill context, and no client
+state or account field. The test returned no dataset and left the password blank.
+[Adobe password reset guidance](https://helpx.adobe.com/account/individual/sign-in-and-security/security-and-recovery/reset-adobe-password.html)
+
 On the Pixel 9 API 36 emulator, the Study vault's Adobe signup action opened
 Acrobat in Chrome 158. The protected flow filled a synthetic email and the
 exact Rust-derived password, left the hidden field unchanged and staged one
@@ -1053,6 +1097,16 @@ the email step and kept the password hidden. Its Desktop site signup exposed the
 birth year field. These checks ended with all fields blank. The later password
 steps still need qualification.
 [Quora email signup](https://www.quora.com/) · [Reddit signup guide](https://support.reddithelp.com/hc/en-us/articles/360060420092-How-do-I-sign-up-for-a-Reddit-account) · [Asana signup](https://asana.com/create-account) · [Zoom signup guidance](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0061316)
+
+A subsequent authorized Reddit signup at `www.reddit.com/register/` reached
+one visible six-digit `one-time-code` input after the email step. The code
+was absent from the study Inbox, Spam, and All Mail checks. The username
+and new-password form remains unqualified.
+
+A neutral delivery control from another authorized Proton test account
+arrived in Inbox and All Mail for the same recipient used in the Adobe,
+Reddit, and WordPress.com checks. The cause of the missing provider messages
+remains unresolved.
 
 Reddit's business signup link redirected to `https://ads.reddit.com/register/`.
 Chrome 158 showed an email field and an unrelated search field. The check
