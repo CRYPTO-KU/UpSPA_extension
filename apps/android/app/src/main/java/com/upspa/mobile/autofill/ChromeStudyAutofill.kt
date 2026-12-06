@@ -161,6 +161,7 @@ internal fun verifyChromeStudyForm(packageManager: PackageManager, structure: As
 
 internal fun chromeToolbarPasswordRole(destination: StudyDestination): FieldClassifier.Role? = when (destination) {
     StudyDestination(SPOTIFY_ORIGIN, StudyFillPurpose.SIGN_IN) -> FieldClassifier.Role.PASSWORD_CURRENT
+    StudyDestination(ASANA_ORIGIN, StudyFillPurpose.SIGN_UP),
     StudyDestination(QUORA_ORIGIN, StudyFillPurpose.SIGN_UP) -> FieldClassifier.Role.PASSWORD_NEW
     else -> null
 }

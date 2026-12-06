@@ -44,6 +44,7 @@ import com.upspa.mobile.autofill.ADOBE_ORIGIN
 import com.upspa.mobile.autofill.AMAZON_ORIGIN
 import com.upspa.mobile.autofill.AMAZON_SIGNUP_EMAIL_MAX_LENGTH
 import com.upspa.mobile.autofill.APPLE_ACCOUNT_ORIGIN
+import com.upspa.mobile.autofill.ASANA_ORIGIN
 import com.upspa.mobile.autofill.BILETINIAL_ORIGIN
 import com.upspa.mobile.autofill.BOX_ORIGIN
 import com.upspa.mobile.autofill.BOX_SIGNUP_MAX_PASSWORD_LENGTH
@@ -464,7 +465,7 @@ internal fun StudyAutofillUnlock(
         GITHUB_ORIGIN -> githubStudySignupPolicy
         GOOGLE_ACCOUNT_ORIGIN -> googleStudySignupPolicy
         SPOTIFY_ORIGIN -> spotifyStudySignupPolicy
-        QUORA_ORIGIN, REDDIT_ORIGIN -> alphanumericStudyPolicy(20u)
+        ASANA_ORIGIN, QUORA_ORIGIN, REDDIT_ORIGIN -> alphanumericStudyPolicy(20u)
         DROPBOX_ORIGIN -> dropboxSignupPolicy(nativeAssociation)
         LINKEDIN_ORIGIN, EBAY_ORIGIN, ADOBE_ORIGIN, AMAZON_ORIGIN, EPIC_GAMES_ORIGIN ->
             alphanumericStudyPolicy(20u)
@@ -482,7 +483,7 @@ internal fun StudyAutofillUnlock(
             APPLE_ACCOUNT_ORIGIN -> record.policy == appleStudySignupPolicy
             DROPBOX_ORIGIN -> matchesDropboxPendingSignupPolicy(nativeAssociation, record.policy)
             GOOGLE_ACCOUNT_ORIGIN -> record.policy == googleStudySignupPolicy
-            QUORA_ORIGIN, REDDIT_ORIGIN -> record.policy == signupPolicy
+            ASANA_ORIGIN, QUORA_ORIGIN, REDDIT_ORIGIN -> record.policy == signupPolicy
             SPOTIFY_ORIGIN -> record.policy == spotifyStudySignupPolicy
             else -> true
         }
@@ -553,6 +554,7 @@ internal fun StudyAutofillUnlock(
             if (origin == INSTAGRAM_ORIGIN) Text("Choose your Instagram username on the website.")
             if (origin == GITHUB_ORIGIN) Text("Choose your GitHub username on the website.")
             if (origin == GOOGLE_ACCOUNT_ORIGIN) Text("Enter the same full email address you chose on Google.")
+            if (origin == ASANA_ORIGIN) Text("Enter the same email address you verified on Asana.")
             if (origin == QUORA_ORIGIN) Text("Enter the same email address you verified on Quora.")
             if (origin == REDDIT_ORIGIN) Text("Choose a Reddit username with 3–20 letters, numbers, underscores, or hyphens.")
             if (origin == SPOTIFY_ORIGIN) Text("Enter the same email address you entered on Spotify.")
@@ -640,6 +642,9 @@ internal fun StudyAutofillUnlock(
                 }
                 if (signup && origin == QUORA_ORIGIN) {
                     Text("Choose the same email address you verified on Quora.")
+                }
+                if (signup && origin == ASANA_ORIGIN) {
+                    Text("Choose the same email address you verified on Asana.")
                 }
                 if (signup && origin == AMAZON_ORIGIN && !fillsAccountIdentifier) {
                     Text("Choose the email address shown on Amazon.")

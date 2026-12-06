@@ -35,6 +35,7 @@ internal data class StudyWebsite(
             id == "github" -> "Choose Create an account on the GitHub sign-in page."
             id == "adobe" -> "Choose Create a free account on Adobe Acrobat's page."
             id == "epicgames" -> "Choose Sign Up, complete the age check, then choose Continue with email."
+            id == "asana" -> "Verify your email on Asana. Touch and hold the password field, then tap Autofill."
             id == "reddit" -> "Verify your email on Reddit, then open UpSPA on the username and password screen."
             id == "quora" -> "Choose Sign up with email and verify the code from Quora. Touch and hold the password field, then tap Autofill."
             id == "spotify" -> "Enter your email and tap Next. Open UpSPA on the Create a password screen."

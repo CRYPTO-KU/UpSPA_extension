@@ -12,7 +12,7 @@ and the live pilot in `docs/USER_STUDY.md`.
 | --- | --- |
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
-| Study websites | The coverage count is 39 of 54 signup and sign-in flows across 23 websites. Apple Account, Proton Mail, Overleaf, Biletinial, D&R, Stack Overflow, LinkedIn, Instagram, Facebook, GitHub, n11, Box, Dropbox, Spotify, Reddit, and Quora have recipes for both flows. Dropbox and Proton Mail require explicit account confirmation on the password screen. Facebook uses Chrome's Desktop site mode for both forms. Google Account, LinkedIn and Instagram signup also use it. Steam has a sign-in recipe. Apple Account sign-in was verified with a seeded Study record. eBay, Netflix, Adobe, Epic Games, Amazon, and Google Account have signup recipes. Amazon, Proton, Adobe, Asana, Dropbox, eBay, Epic Games, Google Account, Netflix, Spotify, WordPress.com, and Zoom have identifier Autofill on the first sign-in step. See device results for each form and route. [Website form coverage and verification](android-website-form-coverage.md) |
+| Study websites | The coverage count is 40 of 54 signup and sign-in flows across 24 websites. Apple Account, Proton Mail, Overleaf, Biletinial, D&R, Stack Overflow, LinkedIn, Instagram, Facebook, GitHub, n11, Box, Dropbox, Spotify, Reddit, and Quora have recipes for both flows. Dropbox and Proton Mail require explicit account confirmation on the password screen. Facebook uses Chrome's Desktop site mode for both forms. Google Account, LinkedIn and Instagram signup also use it. Steam has a sign-in recipe. Apple Account sign-in was verified with a seeded Study record. eBay, Netflix, Adobe, Epic Games, Amazon, Google Account, and Asana have signup recipes. Amazon, Proton, Adobe, Asana, Dropbox, eBay, Epic Games, Google Account, Netflix, Spotify, WordPress.com, and Zoom have identifier Autofill on the first sign-in step. See device results for each form and route. [Website form coverage and verification](android-website-form-coverage.md) |
 | Official Android apps | 8 of 24 app integrations have verified password Autofill. Proton Mail, Dropbox, and LinkedIn have native signup and sign-in recipes. Facebook, Facebook Lite, Reddit, and Spotify have native password sign-in recipes. GitHub Mobile sign-in and signup from either Epic Games release use Chrome Autofill. The Study vault can open 30 verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
@@ -313,9 +313,11 @@ the installed card offers **Open Asana**. The initial launcher check stopped
 at the signed-out screen.
 [Asana Android distribution](https://asana.com/download) · [Asana App Links statement](https://app.asana.com/.well-known/assetlinks.json) · [Android signing lineage](https://developer.android.com/tools/apksigner)
 
-The installed card also offers **Open sign-in in Chrome**. It opens
-`https://app.asana.com/-/login`, where UpSPA can fill the saved email. The
-participant enters the password on Asana.
+The installed card offers **Open signup in Chrome** and **Open sign-in in
+Chrome**. Signup begins at `https://asana.com/create-account`. After email
+verification, UpSPA can generate and fill the password on the registration
+form. At `https://app.asana.com/-/login`, UpSPA can fill the saved email.
+The participant enters the password on Asana.
 [Asana website form coverage](android-website-form-coverage.md#form-requirements-by-service)
 
 On the regular Study APK, device instrumentation found one launch-only

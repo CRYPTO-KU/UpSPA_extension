@@ -73,7 +73,7 @@ timeout failure from the test environment. A dash marks an unavailable action.
 | Quora | Fill the saved email and current password on `/login`. | Open **Sign up with email** on Quora's homepage and verify the code. Touch and hold the blank password field, then tap **Autofill**. In UpSPA, enter the same verified email. UpSPA fills only the new password. | Open account settings. | 403 / 403 / 403 |
 | Steam | Verify the account-name and current-password form. Leave QR and Steam Guard alone. | Verify the email verification stage and later account-name and password stage independently. | Open Steam account settings. | 200 / 200 / 200 |
 | Epic Games | Fill the saved email at `/id/login`. Qualify the later password step separately. | Open `/id/login`, choose **Sign Up**, complete Epic's onboarding and age check, then choose **Continue with email**. Match the email and new-password fields on the resulting form. | Open Epic's password settings. | 403 / 403 / 403 |
-| Asana | Fill the saved email in `loginEmailForm`. Verify the later current-password field separately. | Review the email-first signup on `asana.com` separately from `app.asana.com`. | Open profile settings. | 200 / 200 / 200 |
+| Asana | Fill the saved email in `loginEmailForm`. Verify the later current-password field separately. | Start at `asana.com/create-account` and verify the email. On `app.asana.com`, touch and hold the blank password field and choose **Autofill**. Enter the same verified email in UpSPA to fill the new password. | Open profile settings. | 200 / 200 / 200 |
 
 ## Chrome Autofill policy for this study
 
@@ -833,8 +833,8 @@ both fields with exact HTTPS evidence at `accounts.spotify.com` and the
 password field focused. The second Android window was the framework floating
 toolbar. For this exact form in stock Chrome on Android 16, UpSPA validates the
 toolbar's bounds, compiled marker and lack of editable or web content. It
-binds the request to the focused password field. The exact Quora signup form
-also allows that verified toolbar, with its new-password field focused.
+binds the request to the focused password field. The exact Quora and Asana
+signup forms also allow that verified toolbar, with the new-password field focused.
 
 The regular signed Study APK showed `accounts.spotify.com` in the protected
 prompt and Cancel returned to Chrome with the password field blank. On the
@@ -847,8 +847,8 @@ confirmation. [Spotify native sign-in verification](android-browser-study-parity
 On the same emulator Android Autofill reported one field in Asana's
 `loginEmailForm`. The form and focused `lui_0` input both reported HTTPS and
 `app.asana.com`. The recipe fills only a saved email for
-`https://app.asana.com` and issues no password continuation. Asana signup and
-the later password request still need qualification.
+`https://app.asana.com` and issues no password continuation. The later
+sign-in password request still needs qualification.
 
 A disposable Study profile filled the exact saved synthetic email on the real
 Asana page in Chrome 158. A separate cancellation left the field blank. The
@@ -866,11 +866,24 @@ opened `/thankyou` and displayed a six-digit email verification field with
 `autocomplete=one-time-code`. The check stopped at the blank verification field.
 [Asana account signup guide](https://help.asana.com/s/article/your-asana-account?language=en_US)
 
-The Asana prompt's recipient matched the signed-in Proton test address. The
-original resend returned HTTP 200. A fresh signup request on 2026-12-06 opened
-the six-digit challenge again for the same recipient. The verification message
-was absent from Inbox, Spam, and All Mail when checked after both attempts.
-The password step remains unqualified pending code delivery.
+The first two challenges did not deliver a message during the checks. A fresh
+request on 2026-12-06 delivered the code, which opened
+`https://app.asana.com/app/asana/-/register`. Stock Chrome `158.0.8127.107`
+reported an exact HTTPS `dialog_form` with the hidden email, visible name and
+focused password fields. UpSPA asks for the same verified email and uses the
+browser study's 16–20-character alphanumeric policy. The new password is the
+only value sent to the form.
+
+On Pixel 9 API 36, cancellation left the password blank and the disposable
+vault empty. A new protected request filled the exact Rust-derived password
+while the tab was offline and left the email and name fields unchanged. A
+one-use comparison verified the password and the pending signup record. The
+test closed the tab before final registration submission.
+
+Both Android app variants passed 356 unit tests each and the fixture
+qualification suite passed 27. The Study APK built. All eight mobile security
+gates and their fixture controls passed on isolated tracked sources. Making
+the name field fillable in an isolated copy failed two signup regressions.
 
 On the Pixel 9 API 36 emulator, stock Chrome 158 redirected Proton's documented
 `/signin` entry to `/login`. The blank `loginForm` exposed one editable

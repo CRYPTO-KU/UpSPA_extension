@@ -35,7 +35,7 @@ class QuoraStudySignUpTest {
     }
 
     @Test
-    fun `the verified toolbar is confined to the exact Quora signup and Spotify sign-in`() {
+    fun `the verified toolbar allows Quora signup and Spotify sign-in for their exact purposes`() {
         assertEquals(Role.PASSWORD_NEW, chromeToolbarPasswordRole(signup))
         assertEquals(Role.PASSWORD_CURRENT, chromeToolbarPasswordRole(StudyDestination(SPOTIFY_ORIGIN, StudyFillPurpose.SIGN_IN)))
         assertNull(chromeToolbarPasswordRole(signup.copy(purpose = StudyFillPurpose.SIGN_IN)))

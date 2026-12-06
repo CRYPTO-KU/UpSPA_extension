@@ -184,6 +184,10 @@ signup, turn on **Desktop site** and reopen signup from the card. The Reddit
 and Quora cards also offer Chrome signup and sign-in. For Quora signup, choose
 **Sign up with email**, verify the emailed code, touch and hold the password
 field, and choose **Autofill**. Enter the same verified Quora email in UpSPA.
+For Asana signup, choose **Open signup in Chrome** and verify your email.
+Touch and hold the password field and choose **Autofill**. Enter the same
+verified Asana email in UpSPA, then complete registration on Asana and confirm
+the pending record in the vault.
 The Steam card offers Chrome sign-in. Use **Open app** to open the installed
 native release.
 

@@ -73,6 +73,7 @@ internal fun matchChromeStudyForm(
             ?: matchAmazonStudyIdentifier(host, formName, fields)
             ?: matchAdobeStudySignUp(host, formName, fields)
             ?: matchAmazonStudySignUp(host, formName, fields)
+            ?: matchAsanaStudySignUp(host, formName, fields)
             ?: matchStackOverflowStudySignUp(host, formName, fields)
             ?: matchBiletinialStudySignUp(host, formName, fields)
             ?: matchBoxStudySignIn(host, formName, fields)

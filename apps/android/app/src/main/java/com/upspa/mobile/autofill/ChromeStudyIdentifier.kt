@@ -30,8 +30,8 @@ private val identifierForms = mapOf(
             adobeHiddenPassword to Role.UNKNOWN,
         ),
     ),
-    "app.asana.com" to IdentifierForm(
-        "https://app.asana.com",
+    ASANA_HOST to IdentifierForm(
+        ASANA_ORIGIN,
         "loginEmailForm",
         listOf(ChromeFormField("lui_0", "e", "email", listOf("username")) to Role.EMAIL),
     ),

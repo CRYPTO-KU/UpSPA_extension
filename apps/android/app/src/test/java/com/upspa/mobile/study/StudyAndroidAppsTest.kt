@@ -69,6 +69,7 @@ class StudyAndroidAppsTest {
                 "spotify" to "https://www.spotify.com/signup",
                 "netflix" to "https://www.netflix.com/signup/regform",
                 "quora" to "https://www.quora.com/",
+                "asana" to "https://asana.com/create-account",
             ),
             offered.associate { it.id to studyWebsiteUrl(it.id, StudyWebsiteAction.SIGN_UP) },
         )
@@ -80,7 +81,7 @@ class StudyAndroidAppsTest {
         assertEquals(
             setOf(
                 "google", "epicgames", "facebook", "github", "instagram", "linkedin", "adobe", "spotify", "netflix",
-                "reddit", "quora",
+                "reddit", "quora", "asana",
             ),
             websites.filter { !it.signupInstructions.isNullOrBlank() }.map { it.id }.toSet(),
         )
@@ -124,11 +125,11 @@ class StudyAndroidAppsTest {
     }
 
     @Test
-    fun `Asana offers the email-only Chrome sign-in from its verified app card`() {
+    fun `Asana offers Chrome signup and email-only sign-in from its verified app card`() {
         val asana = checkNotNull(studyAndroidServiceForInstalledPackage("com.asana.app"))
         assertEquals("asana", asana.id)
         assertEquals(StudyAndroidAppStatus.VERIFIED_LAUNCHER, asana.status)
-        assertEquals(listOf(StudyWebsiteAction.SIGN_IN), asana.websiteActions)
+        assertEquals(listOf(StudyWebsiteAction.SIGN_UP, StudyWebsiteAction.SIGN_IN), asana.websiteActions)
         assertEquals(
             "Use UpSPA to fill your saved email. Enter your password on Asana.",
             studyWebsites.single { it.id == asana.id }.signInInstructions,
