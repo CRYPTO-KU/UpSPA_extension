@@ -62,7 +62,7 @@ timeout failure from the test environment. A dash marks an unavailable action.
 | Dropbox | Fill a saved Dropbox email on the initial screen. On the password screen, choose and confirm that email in UpSPA to fill the password. | Match the editable email and new password after Dropbox checks the address. The initial screen can fill a saved Dropbox email. | Open account security settings. | 200 / 200 / 200 |
 | Box | Fill the saved email and current password on `/login/popup` at `account.box.com`. Standard `/login` supports the email step. | Fill email and new password on the personal signup form. Leave the name and verification controls to the participant. | Open the Box account page. | 200 / 200 / 200 |
 | Adobe | Fill the saved email on `EmailForm`. Verify the later password step separately. | Match the qualified signup form reached through Acrobat. | Review `account.adobe.com` independently of the authentication origin. | 200 / 200 / 200 |
-| Spotify | Fill the saved account email at `accounts.spotify.com`. Verify the later current-password field separately. | Enter the same email on `www.spotify.com` and in the protected UpSPA sheet. UpSPA fills the visible new password. | Qualify the account password form separately. | 200 / 200 / 200 |
+| Spotify | Fill the saved account email at `accounts.spotify.com`. After **Continue**, the email-code screen offers **Log in with a password**. Android password Autofill for the resulting form still needs qualification. | Enter the same email on `www.spotify.com` and in the protected UpSPA sheet. UpSPA fills the visible new password. | Qualify the account password form separately. | 200 / 200 / 200 |
 | Netflix | Fill the saved identifier on the initial sign-in form at `www.netflix.com`. Qualify the later password step separately. | Use the observed email and new-password form after the plan and account setup screens. Leave subscriptions, verification, and payment to the participant. | Open the password settings route. | 200 / 200 / 200 |
 | Amazon | Fill the saved email on the first step, including the Amazon Music sign-in handoff in Chrome Desktop site mode. The later password step still needs qualification. | Open KDP's signup link and fill the email and new password on `www.amazon.com/ap/register`. The participant enters their name and handles verification. | Open the account security entry. Leave all purchasing actions to the participant. | 200 / 200 / 404 |
 | eBay | Fill the saved identifier on `signin.ebay.com`. Qualify the later password step separately. | Match email and new password on the separate signup origin. | Open the account settings origin separately. | 403 / 403 / 403 |
@@ -821,6 +821,17 @@ saved email, and the password fields stayed untouched. The test closed the
 tabs without submitting the form. This qualifies the identifier step. The
 later password step still needs a disposable password-enabled account and
 evidence that the password form belongs to the selected account.
+
+On 2026-12-06, the authorized Spotify study account reached the email-code
+step after **Continue** in signed Chrome 158 on two Pixel 9 API 36
+emulators. **Log in with a password** returned to an unnamed form at
+`accounts.spotify.com`. Browser inspection found an editable `username` input
+containing the exact study email and an editable, blank `password` input with
+`current-password` autocomplete. The signed Android no-fill probe captured
+the first-step identifier request. Focusing the password and trying the
+manual Autofill menu produced no usable Android password-field metadata.
+Both checks stopped at the blank password. The website password recipe
+remains unqualified.
 
 On the same emulator Android Autofill reported one field in Asana's
 `loginEmailForm`. The form and focused `lui_0` input both reported HTTPS and
