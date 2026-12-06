@@ -11,7 +11,8 @@ import androidx.annotation.RequiresApi
 import com.upspa.mobile.autofill.FieldClassifier.Role
 import com.upspa.mobile.autofill.FieldClassifier.ScreenIntent
 
-internal const val DISCORD_ORIGIN = "https://discord.com"
+internal const val DISCORD_HOST = "discord.com"
+internal const val DISCORD_ORIGIN = "https://$DISCORD_HOST"
 internal const val DISCORD_PACKAGE = "com.discord"
 internal const val DISCORD_VERSION = 356011L
 internal const val DISCORD_SIGNER = "3c39d23cf9367849a5c699395647fe0e5bfea5a1f1f40d8c717ddc70f8bfa113"

@@ -48,6 +48,8 @@ import com.upspa.mobile.autofill.ASANA_ORIGIN
 import com.upspa.mobile.autofill.BILETINIAL_ORIGIN
 import com.upspa.mobile.autofill.BOX_ORIGIN
 import com.upspa.mobile.autofill.BOX_SIGNUP_MAX_PASSWORD_LENGTH
+import com.upspa.mobile.autofill.DISCORD_MAX_PASSWORD_LENGTH
+import com.upspa.mobile.autofill.DISCORD_ORIGIN
 import com.upspa.mobile.autofill.DR_ORIGIN
 import com.upspa.mobile.autofill.DROPBOX_ORIGIN
 import com.upspa.mobile.autofill.EBAY_ORIGIN
@@ -469,6 +471,7 @@ internal fun StudyAutofillUnlock(
         OVERLEAF_ORIGIN -> alphanumericStudyPolicy(OVERLEAF_MAX_PASSWORD_LENGTH.toUInt())
         BILETINIAL_ORIGIN -> biletinialStudySignupPolicy
         BOX_ORIGIN -> alphanumericStudyPolicy(BOX_SIGNUP_MAX_PASSWORD_LENGTH)
+        DISCORD_ORIGIN -> alphanumericStudyPolicy(DISCORD_MAX_PASSWORD_LENGTH.toUInt())
         DR_ORIGIN -> drStudySignupPolicy
         GITHUB_ORIGIN -> githubStudySignupPolicy
         GOOGLE_ACCOUNT_ORIGIN -> googleStudySignupPolicy
@@ -491,7 +494,7 @@ internal fun StudyAutofillUnlock(
             APPLE_ACCOUNT_ORIGIN -> record.policy == appleStudySignupPolicy
             DROPBOX_ORIGIN -> matchesDropboxPendingSignupPolicy(nativeAssociation, record.policy)
             GOOGLE_ACCOUNT_ORIGIN -> record.policy == googleStudySignupPolicy
-            ASANA_ORIGIN, QUORA_ORIGIN, REDDIT_ORIGIN -> record.policy == signupPolicy
+            ASANA_ORIGIN, DISCORD_ORIGIN, QUORA_ORIGIN, REDDIT_ORIGIN -> record.policy == signupPolicy
             SPOTIFY_ORIGIN -> record.policy == spotifyStudySignupPolicy
             else -> true
         }

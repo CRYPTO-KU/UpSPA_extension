@@ -9,6 +9,62 @@ class StudyWebsiteFormRecipesTest {
     private val email = ChromeFormField("email", "email", "email", listOf("username"))
     private val current = ChromeFormField("password", "password", "password", listOf("current-password"))
     private val replacement = current.copy(hints = listOf("new-password"))
+    private val discordLogin = listOf(
+        ChromeFormField("uid_13", "email", "text", listOf("username", "webauthn"), maxLength = 999),
+        ChromeFormField("uid_15", "password", "password", listOf("current-password")),
+    )
+    private val discordSignup = listOf(
+        ChromeFormField("uid_12", "email", "email", listOf("username")),
+        ChromeFormField("uid_13", "global_name", "text", listOf("off"), maxLength = 32),
+        ChromeFormField("uid_14", "username", "text", listOf("off")),
+        ChromeFormField("uid_15", "password", "password", listOf("new-password")),
+    )
+
+    @Test fun `matches Discord login and limits signup to email and password`() {
+        assertEquals(
+            VerifiedChromeStudyRecipe(
+                StudyDestination("https://discord.com", StudyFillPurpose.SIGN_IN),
+                listOf(FieldClassifier.Role.USERNAME, FieldClassifier.Role.PASSWORD_CURRENT),
+            ),
+            matchChromeStudyForm("discord.com", "", discordLogin),
+        )
+        assertEquals(
+            VerifiedChromeStudyRecipe(
+                StudyDestination("https://discord.com", StudyFillPurpose.SIGN_UP),
+                listOf(FieldClassifier.Role.EMAIL, FieldClassifier.Role.UNKNOWN, FieldClassifier.Role.UNKNOWN,
+                    FieldClassifier.Role.PASSWORD_NEW),
+            ),
+            matchChromeStudyForm("discord.com", "", discordSignup),
+        )
+    }
+
+    @Test fun `matches a fresh Discord login with different generated field IDs`() {
+        val fresh = listOf(discordLogin[0].copy(id = "uid_10"), discordLogin[1].copy(id = "uid_12"))
+        assertEquals(
+            matchChromeStudyForm("discord.com", "", discordLogin),
+            matchChromeStudyForm("discord.com", "", fresh),
+        )
+    }
+
+    @Test fun `rejects Discord lookalikes and changed form shapes`() {
+        for (fields in listOf(discordLogin, discordSignup)) {
+            assertNull(matchChromeStudyForm("www.discord.com", "", fields))
+            assertNull(matchChromeStudyForm("discord.com:8443", "", fields))
+            assertNull(matchChromeStudyForm("discord.com", null, fields))
+            assertNull(matchChromeStudyForm("discord.com", "", fields.reversed()))
+            assertNull(matchChromeStudyForm("discord.com", "", fields + email))
+            val otherPasswords = listOf(
+                fields.last().copy(id = "lookalike_password"),
+                fields.last().copy(id = fields.first().id),
+                fields.last().copy(maxLength = 19),
+                fields.last().copy(eligible = false),
+                fields.last().copy(hints = emptyList()),
+            )
+            for (password in otherPasswords) {
+                assertNull(matchChromeStudyForm("discord.com", "", fields.dropLast(1) + password))
+            }
+        }
+    }
 
     @Test fun `matches the public Overleaf password forms with their separate purposes`() {
         val login = matchChromeStudyForm(host, "loginForm", listOf(email, current))

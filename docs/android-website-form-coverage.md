@@ -57,7 +57,7 @@ timeout failure from the test environment. A dash marks an unavailable action.
 | Biletinial | Verify the email and current-password pair. | Verify email, new password and confirmation. Leave birth date, phone and CAPTCHA alone. | Open the site's password change route. | 200 / 200 / 200 |
 | Stack Overflow | Verify the email and current-password pair. | Verify the separate signup email and new password. | Open account information. Exclude site search. | 200 / 403 / 404 |
 | Reddit | Match the paired username and current password in Chrome's reported form. Leave verification controls alone. | Verify the email on Reddit. Open UpSPA on the username and password form to fill a username and generated password. | Open account settings. | 200 / 200 / 200 |
-| Discord | Verify email or username and current password. | Verify email, username and new password. Leave display name and birth date to the participant. | Open Discord's account area. | No reply / No reply / No reply |
+| Discord | Match the saved email and current password on `/login`. | Match email and new password on `/register`. Leave the username, display name, birth date, and consent to the participant. | Open Discord's account area. | 200 / 200 / No reply |
 | Zoom | Fill the saved email at `zoom.us`. The password step still needs qualification. | Leave birth-year and account verification stages to the participant. | Open the profile page. | 200 / 200 / 200 |
 | Dropbox | Fill a saved Dropbox email on the initial screen. On the password screen, choose and confirm that email in UpSPA to fill the password. | Match the editable email and new password after Dropbox checks the address. The initial screen can fill a saved Dropbox email. | Open account security settings. | 200 / 200 / 200 |
 | Box | Fill the saved email and current password on `/login/popup` at `account.box.com`. Standard `/login` supports the email step. | Fill email and new password on the personal signup form. Leave the name and verification controls to the participant. | Open the Box account page. | 200 / 200 / 200 |
@@ -1036,6 +1036,33 @@ documents. Neither tab advanced past the warning.
 The official Discord Public Test Build and Canary web routes also failed to
 display a trusted editable login form on the disposable emulator. The stable
 route stayed at Chrome's security warning. [Discord testing channels](https://support.discord.com/hc/en-us/articles/360035675191-Discord-Testing-Clients)
+
+### Discord sign-in and signup
+
+On the disposable Pixel 9 API 36 emulator, Android Private DNS resolved the
+previous certificate mismatch. Stock Chrome `158.0.8127.107` opened `/login` and
+`/register` over HTTPS with normal certificate validation. Both unnamed forms
+exposed generated `uid_` field IDs whose numeric suffixes changed across loads.
+The recipe checks the exact `discord.com` host and the ordered field names,
+types, and Autofill hints. Sign-in uses the saved email and current password.
+Signup uses the browser study's 16–20 character alphanumeric policy and fills
+only the email and new password.
+[Discord sign-in](https://discord.com/login) · [Discord signup](https://discord.com/register)
+
+The regular Study APK showed a protected offer on each live form. Canceling
+left the email and password empty. In a separate Study vault, each form
+received the expected synthetic email and a password that matched the shared
+Rust derivation in a one-use comparison. Signup left the display name and
+username blank and created one confirmable pending record at
+`https://discord.com`. Autofill ran offline and neither form was submitted.
+
+For this checkpoint, the Debug and Study unit suites passed 376 tests each,
+and the fixture Qualification suite passed 27. The Study and Qualification
+APKs assembled. All eight mobile security gates and their positive and
+negative fixtures passed. Removing the Discord hostname check in an
+isolated copy caused the lookalike-form rejection test to fail.
+
+### Proton mixed-origin form
 
 Stock Chrome 158 reported one `account-form` when the blank Proton signup
 password was focused on `/signup` and `/mail/signup`. Chrome grouped a hidden
