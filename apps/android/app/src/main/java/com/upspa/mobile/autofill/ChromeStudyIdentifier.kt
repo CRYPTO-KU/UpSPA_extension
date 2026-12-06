@@ -94,13 +94,12 @@ private val identifierForms = mapOf(
             ) to Role.UNKNOWN,
         ),
     ),
-    "wordpress.com" to IdentifierForm(
-        "https://wordpress.com",
+    WORDPRESS_HOST to IdentifierForm(
+        WORDPRESS_ORIGIN,
         "",
         listOf(
-            ChromeFormField("usernameOrEmail", "usernameOrEmail", "text", listOf("username")) to Role.USERNAME,
-            ChromeFormField(
-                "password", "password", "password", listOf("current-password"),
+            wordPressIdentifier to Role.USERNAME,
+            wordPressCurrentPassword.copy(
                 eligible = false, revealedAfterSnapshot = true,
             ) to Role.UNKNOWN,
         ),

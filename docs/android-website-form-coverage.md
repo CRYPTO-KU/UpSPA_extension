@@ -68,12 +68,12 @@ timeout failure from the test environment. A dash marks an unavailable action.
 | eBay | Fill the saved identifier on `signin.ebay.com`. Qualify the later password step separately. | Match email and new password on the separate signup origin. | Open the account settings origin separately. | 403 / 403 / 403 |
 | D&R | Match the sign-in form's email and `#password`. | Match the registration form's email and `#passwordNew`. Leave profile and consent controls alone. | Use `/sifredegistir`. The profile page is a separate flow. | 200 / 200 / 200 |
 | Proton Mail | Fill the saved username or email on the first step. Select and confirm that account in UpSPA on the later password screen. | Open `/mail/signup` and fill only the new password. Enter the same username or email on the website and in the UpSPA sheet. | Open the account security page. | 200 / 200 / 200 |
-| WordPress.com | Fill the saved username or email at `/log-in`. Qualify the later password step separately. | Review the onboarding flow to identify email, username and any password stage. | Open WordPress.com security settings. | 403 / 200 / 200 |
+| WordPress.com | Fill the saved username or email at `/log-in`. On the password screen, select and explicitly confirm the same saved account in UpSPA. | Complete WordPress.com's email-only signup and set a password through its account controls. | Open WordPress.com security settings. | 403 / 200 / 200 |
 | Turkey e-Devlet | Structural study reference only. | Registration is unavailable for this study. | The Android directory exposes no credential or navigation actions for this entry. | 200 / — / — (public login URL inspected) |
 | Quora | Fill the saved email and current password on `/login`. | Open **Sign up with email** on Quora's homepage and verify the code. Touch and hold the blank password field, then tap **Autofill**. In UpSPA, enter the same verified email. UpSPA fills only the new password. | Open account settings. | 403 / 403 / 403 |
 | Steam | Verify the account-name and current-password form. Leave QR and Steam Guard alone. | Verify the email verification stage and later account-name and password stage independently. | Open Steam account settings. | 200 / 200 / 200 |
 | Epic Games | Fill the saved email at `/id/login`. Qualify the later password step separately. | Open `/id/login`, choose **Sign Up**, complete Epic's onboarding and age check, then choose **Continue with email**. Match the email and new-password fields on the resulting form. | Open Epic's password settings. | 403 / 403 / 403 |
-| Asana | Fill the saved email in `loginEmailForm`. Verify the later current-password field separately. | Start at `asana.com/create-account` and verify the email. On `app.asana.com`, touch and hold the blank password field and choose **Autofill**. Enter the same verified email in UpSPA to fill the new password. | Open profile settings. | 200 / 200 / 200 |
+| Asana | Fill the saved email in `loginEmailForm`. On the password screen, select and explicitly confirm the same saved email in UpSPA. | Start at `asana.com/create-account` and verify the email. On `app.asana.com`, touch and hold the blank password field and choose **Autofill**. Enter the same verified email in UpSPA to fill the new password. | Open profile settings. | 200 / 200 / 200 |
 
 ## Chrome Autofill policy for this study
 
@@ -668,8 +668,16 @@ with an invisible `usernameOrEmail` input and the focused `password` input.
 The hidden identifier had no Autofill value. A second check selected a
 temporary email-only dataset on the first step. The later password request
 carried neither the first request's client state nor the account value. The
-test left the password blank. UpSPA still fills only the first-step
-identifier. [WordPress.com password sign-in](https://wordpress.com/support/log-in-to-wordpress-com/) · [WordPress.com password setup](https://wordpress.com/support/passwords/)
+probe left the password blank. UpSPA uses a fresh password request and asks
+the participant to confirm the WordPress.com username or email before filling.
+[WordPress.com password sign-in](https://wordpress.com/support/log-in-to-wordpress-com/) · [WordPress.com password setup](https://wordpress.com/support/passwords/)
+
+On Pixel 9 API 36 with Chrome `158.0.8127.107`, the isolated Study build
+required selection followed by confirmation even with one matching WordPress.com
+account. Cancellation left the password blank. A fresh request filled the
+exact Rust-derived password and preserved the entered identifier. Wi-Fi
+and mobile data were disabled during both requests. The test closed the
+filled tab before restoring connectivity.
 
 The public `/wp-login.php?action=register` and `/wp-signup.php` entries also
 redirected to `/start`. The pinned publisher source uses an email-only
@@ -859,8 +867,7 @@ confirmation. [Spotify native sign-in verification](android-browser-study-parity
 On the same emulator Android Autofill reported one field in Asana's
 `loginEmailForm`. The form and focused `lui_0` input both reported HTTPS and
 `app.asana.com`. The recipe fills only a saved email for
-`https://app.asana.com` and issues no password continuation. The later
-sign-in password request still needs qualification.
+`https://app.asana.com` and issues no automatic password continuation.
 
 A disposable Study profile filled the exact saved synthetic email on the real
 Asana page in Chrome 158. A separate cancellation left the field blank. The
@@ -902,8 +909,20 @@ verification link. The same account reached the blank sign-in password field
 in a fresh Chrome `158.0.8127.107` session. Android reported one unnamed
 HTTPS form at `app.asana.com` with the hidden username input and the focused
 current-password input. Android supplied no value for the hidden username.
-The no-fill probe left the password blank. Asana sign-in in UpSPA still
-fills only the first-step email while account binding is unresolved.
+The no-fill probe left the password blank. UpSPA verifies the fresh password
+request independently and requires the participant to confirm the saved
+Asana email before releasing the password.
+
+In signed Chrome `158.0.8127.107`, canceling after selecting the only saved
+Asana account left the password and retained email unchanged. Confirming in a
+fresh request filled the exact Rust-derived password while the tab was
+offline. The test closed the tab with the network blocked.
+
+The Asana and WordPress.com confirmation checkpoint passed 359 unit tests
+in each Android app variant and 27 fixture qualification tests. The signed
+Study APK built. All eight mobile security gates and their fixture controls
+passed against the tracked-source copy. A temporary change assigning a username
+role to the hidden identifier failed the form regression.
 
 On the Pixel 9 API 36 emulator, stock Chrome 158 redirected Proton's documented
 `/signin` entry to `/login`. The blank `loginForm` exposed one editable

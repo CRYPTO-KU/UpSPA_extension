@@ -191,10 +191,16 @@ the pending record in the vault.
 The Steam card offers Chrome sign-in. Use **Open app** to open the installed
 native release.
 
-For Amazon Shopping, Asana, Adobe Acrobat Reader, or Adobe Express, choose
+For Amazon Shopping, Adobe Acrobat Reader, or Adobe Express, choose
 **Open sign-in in Chrome** from the verified installed card and use UpSPA on
-the email field. Complete the remaining sign-in steps on the website. Use
-**Open Discord** to launch its verified Android release. Discord Autofill
+the email field. Complete the remaining sign-in steps on the website.
+For Asana and WordPress.com in Chrome, continue with the account identifier.
+On the password screen, unlock UpSPA, select the same saved account, check it
+on the confirmation screen, and tap **Fill this password**. For a new
+WordPress.com account, complete email confirmation and use WordPress.com's
+own password setup before using password sign-in. [WordPress.com password setup](https://wordpress.com/support/passwords/)
+
+Use **Open Discord** to launch its verified Android release. Discord Autofill
 still needs qualification.
 
 For GitHub, choose **Open signup in Chrome** from its installed card, then

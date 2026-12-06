@@ -73,6 +73,7 @@ import com.upspa.mobile.autofill.STACK_OVERFLOW_ORIGIN
 import com.upspa.mobile.autofill.STACK_OVERFLOW_SIGNUP_EMAIL_MAX_LENGTH
 import com.upspa.mobile.autofill.STUDY_FIXTURE_LABEL
 import com.upspa.mobile.autofill.STUDY_FIXTURE_ORIGIN
+import com.upspa.mobile.autofill.WORDPRESS_ORIGIN
 import com.upspa.mobile.autofill.StudyAutofillAccount
 import com.upspa.mobile.autofill.StudyDestination
 import com.upspa.mobile.autofill.StudyFillPurpose
@@ -430,11 +431,14 @@ internal fun StudyAutofillUnlock(
     val signup = purpose == StudyFillPurpose.SIGN_UP
     val confirmPassword = purpose == StudyFillPurpose.CONFIRM_PASSWORD
     val proton = origin == PROTON_ACCOUNT_ORIGIN
-    val confirmationIdentifier = if (proton) "username or email" else "email"
+    val confirmationIdentifier = if (proton || origin == WORDPRESS_ORIGIN) "username or email" else "email"
     val confirmationService = when (origin) {
+        ASANA_ORIGIN -> "Asana"
+        DROPBOX_ORIGIN -> "Dropbox"
         PROTON_ACCOUNT_ORIGIN -> "Proton Mail"
         SPOTIFY_ORIGIN -> "Spotify"
-        else -> "Dropbox"
+        WORDPRESS_ORIGIN -> "WordPress.com"
+        else -> destinationLabel
     }
     val destination = StudyDestination(origin, purpose)
     val unlockTitle = when (purpose) {
@@ -619,9 +623,7 @@ internal fun StudyAutofillUnlock(
             if (!signup && available.isEmpty()) {
                 Text(
                     when {
-                        origin == DROPBOX_ORIGIN && destination.requiresEmailIdentifier ->
-                            "No saved Dropbox email address."
-                        destination.requiresEmailIdentifier -> "No saved Spotify email address."
+                        destination.requiresEmailIdentifier -> "No saved $confirmationService email address."
                         else -> "No saved accounts for this form."
                     },
                 )

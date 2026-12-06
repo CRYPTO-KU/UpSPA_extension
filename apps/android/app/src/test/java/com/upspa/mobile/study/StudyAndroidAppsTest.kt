@@ -125,13 +125,13 @@ class StudyAndroidAppsTest {
     }
 
     @Test
-    fun `Asana offers Chrome signup and email-only sign-in from its verified app card`() {
+    fun `Asana offers Chrome signup and explicit sign-in confirmation from its verified app card`() {
         val asana = checkNotNull(studyAndroidServiceForInstalledPackage("com.asana.app"))
         assertEquals("asana", asana.id)
         assertEquals(StudyAndroidAppStatus.VERIFIED_LAUNCHER, asana.status)
         assertEquals(listOf(StudyWebsiteAction.SIGN_UP, StudyWebsiteAction.SIGN_IN), asana.websiteActions)
         assertEquals(
-            "Use UpSPA to fill your saved email. Enter your password on Asana.",
+            "Continue with your email. In UpSPA, confirm the same saved email on the password screen.",
             studyWebsites.single { it.id == asana.id }.signInInstructions,
         )
         assertNull(studyAndroidServiceForInstalledPackage("com.asana.app.example"))
