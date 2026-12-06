@@ -238,7 +238,7 @@ internal val studyAndroidServices = listOf(
             publisherLabel = "Epic Games website",
         ),
         status = StudyAndroidAppStatus.CHROME_SIGN_UP,
-        websiteActions = listOf(SIGN_UP),
+        websiteActions = chromeAccountActions,
     ),
     androidService(
         "asana",

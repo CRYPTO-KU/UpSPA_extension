@@ -98,12 +98,17 @@ class StudyAndroidAppsTest {
     }
 
     @Test
-    fun `both Epic Games packages offer qualified browser signup`() {
+    fun `both Epic Games packages lead to qualified signup and sign-in in Chrome`() {
         val epicGames = checkNotNull(studyAndroidServiceForInstalledPackage("com.epicgames.portal"))
         assertEquals("epicgames", epicGames.id)
         assertEquals(StudyAndroidAppStatus.CHROME_SIGN_UP, epicGames.status)
-        assertEquals(listOf(StudyWebsiteAction.SIGN_UP), epicGames.websiteActions)
+        assertEquals(listOf(StudyWebsiteAction.SIGN_UP, StudyWebsiteAction.SIGN_IN), epicGames.websiteActions)
         assertEquals("https://www.epicgames.com/id/login", studyWebsiteUrl(epicGames.id, StudyWebsiteAction.SIGN_UP))
+        assertEquals("https://www.epicgames.com/id/login", studyWebsiteUrl(epicGames.id, StudyWebsiteAction.SIGN_IN))
+        assertEquals(
+            "Continue with your email. In UpSPA, confirm the same saved email on the password screen.",
+            studyWebsites.single { it.id == epicGames.id }.signInInstructions,
+        )
         assertEquals(epicGames, studyAndroidServiceForInstalledPackage("com.epicgames.ega"))
         assertNull(studyAndroidServiceForInstalledPackage("epic-games-store"))
         assertNull(studyAndroidServiceForInstalledPackage("com.epicgames.portal.example"))
@@ -176,6 +181,7 @@ class StudyAndroidAppsTest {
                 "amazon" to "https://www.amazon.com/gp/sign-in.html?openid.return_to=https%3A%2F%2Fwww.amazon.com%2F",
                 "quora" to "https://www.quora.com/login",
                 "steam" to "https://store.steampowered.com/login/",
+                "epicgames" to "https://www.epicgames.com/id/login",
                 "asana" to "https://app.asana.com/-/login",
             ),
             offered.associate { it.id to studyWebsiteUrl(it.id, StudyWebsiteAction.SIGN_IN) },
@@ -185,7 +191,8 @@ class StudyAndroidAppsTest {
             offered.filter { it.status == StudyAndroidAppStatus.QUALIFIED_RELEASE }.map { it.id },
         )
         assertTrue(offered.all {
-            it.status == StudyAndroidAppStatus.VERIFIED_LAUNCHER || it.status == StudyAndroidAppStatus.QUALIFIED_RELEASE
+            it.status == StudyAndroidAppStatus.VERIFIED_LAUNCHER || it.status == StudyAndroidAppStatus.QUALIFIED_RELEASE ||
+                (it.id == "epicgames" && it.status == StudyAndroidAppStatus.CHROME_SIGN_UP)
         })
     }
 

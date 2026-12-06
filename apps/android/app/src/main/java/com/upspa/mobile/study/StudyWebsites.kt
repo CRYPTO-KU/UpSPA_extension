@@ -50,7 +50,8 @@ internal data class StudyWebsite(
             id == "instagram" -> "Turn off Desktop site in Chrome for Instagram sign-in."
             id == "adobe" -> "Use UpSPA to fill your saved email. Complete the remaining sign-in steps on Adobe."
             id == "amazon" -> "Use UpSPA to fill your saved email. Enter your password yourself on Amazon."
-            id == "asana" -> "Continue with your email. In UpSPA, confirm the same saved email on the password screen."
+            id == "asana" || id == "epicgames" ->
+                "Continue with your email. In UpSPA, confirm the same saved email on the password screen."
             id == "wordpress" -> "Continue with your username or email. Confirm the same saved account in UpSPA on the password screen."
             id == "spotify" -> "Continue with your email and choose Log in with a password. Touch and hold the password field, then tap Autofill."
             else -> null

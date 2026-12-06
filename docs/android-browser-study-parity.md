@@ -476,12 +476,23 @@ The test closed the tab before Epic received a signup submission. The
 authenticated return to the Android app remains unverified.
 [Epic account creation guide](https://www.epicgames.com/help/c-45487929/a22838604)
 
-The verified Epic Games Store card in the Study vault offers **Open signup in
-Chrome**. The installed package `com.epicgames.portal` resolves to the same
-directory service as the separate publisher listings. The Pixel 9 API 36 test
-selected the verified card, saw its signup instructions, and opened
-`https://www.epicgames.com/id/login` in Chrome 158. The signup sequence reached
-from this URL has a verified password fill. [Epic Games website form coverage](android-website-form-coverage.md#form-requirements-by-service)
+The verified Epic Games Store and Epic Games Play cards in the Study vault
+offer **Open signup in Chrome** and **Open sign-in in Chrome**. Both actions
+open `https://www.epicgames.com/id/login`. For signup, choose **Sign Up** and
+follow Epic's email signup steps. For sign-in, continue with the account email,
+then confirm the same saved email in UpSPA on the password screen. The two
+actions use the qualified stock Chrome forms. They open in Chrome directly,
+without an Epic app callback. [Epic Games website form coverage](android-website-form-coverage.md#form-requirements-by-service)
+
+On Pixel 9 API 36, test instrumentation ran the installed-app card's
+discovery and navigation functions in the signed Study APK. It found each
+pinned Epic release, rejected an absent release and an unknown website ID,
+and delivered the exact sign-in URL to stock Chrome 158 without credential
+data in the intent. In a signed-out Chrome profile, each action reached the
+Epic email and password fields with both blank. The route test submitted no
+form. Debug and Study passed 372 unit tests each, the fixture suite passed
+27, and both APKs built. All eight mobile security gates and their fixture
+controls passed.
 
 The app card checkpoint passed 255 tests in each app JVM variant and 23 fixture
 qualification tests. The standard Study APK built and all eight security gates
