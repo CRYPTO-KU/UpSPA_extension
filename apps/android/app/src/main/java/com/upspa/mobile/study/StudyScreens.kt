@@ -477,7 +477,7 @@ internal fun StudyAutofillUnlock(
         GITHUB_ORIGIN -> githubStudySignupPolicy
         GOOGLE_ACCOUNT_ORIGIN -> googleStudySignupPolicy
         SPOTIFY_ORIGIN -> spotifyStudySignupPolicy
-        ASANA_ORIGIN, QUORA_ORIGIN, REDDIT_ORIGIN, STEAM_ORIGIN -> alphanumericStudyPolicy(20u)
+        ASANA_ORIGIN, QUORA_ORIGIN, REDDIT_ORIGIN, STEAM_ORIGIN, ZOOM_ORIGIN -> alphanumericStudyPolicy(20u)
         DROPBOX_ORIGIN -> dropboxSignupPolicy(nativeAssociation)
         LINKEDIN_ORIGIN, EBAY_ORIGIN, ADOBE_ORIGIN, AMAZON_ORIGIN, EPIC_GAMES_ORIGIN ->
             alphanumericStudyPolicy(20u)
@@ -495,7 +495,8 @@ internal fun StudyAutofillUnlock(
             APPLE_ACCOUNT_ORIGIN -> record.policy == appleStudySignupPolicy
             DROPBOX_ORIGIN -> matchesDropboxPendingSignupPolicy(nativeAssociation, record.policy)
             GOOGLE_ACCOUNT_ORIGIN -> record.policy == googleStudySignupPolicy
-            ASANA_ORIGIN, DISCORD_ORIGIN, QUORA_ORIGIN, REDDIT_ORIGIN, STEAM_ORIGIN -> record.policy == signupPolicy
+            ASANA_ORIGIN, DISCORD_ORIGIN, QUORA_ORIGIN, REDDIT_ORIGIN, STEAM_ORIGIN, ZOOM_ORIGIN ->
+                record.policy == signupPolicy
             SPOTIFY_ORIGIN -> record.policy == spotifyStudySignupPolicy
             else -> true
         }
@@ -568,6 +569,7 @@ internal fun StudyAutofillUnlock(
             if (origin == GOOGLE_ACCOUNT_ORIGIN) Text("Enter the same full email address you chose on Google.")
             if (origin == ASANA_ORIGIN) Text("Enter the same email address you verified on Asana.")
             if (origin == QUORA_ORIGIN) Text("Enter the same email address you verified on Quora.")
+            if (origin == ZOOM_ORIGIN) Text("Enter the same email address you verified on Zoom.")
             if (discordAppSignup) Text("Enter the same email address you used in Discord.")
             if (origin == REDDIT_ORIGIN) Text("Choose a Reddit username with 3–20 letters, numbers, underscores, or hyphens.")
             if (origin == SPOTIFY_ORIGIN) Text("Enter the same email address you entered on Spotify.")
@@ -656,6 +658,9 @@ internal fun StudyAutofillUnlock(
                 }
                 if (signup && origin == QUORA_ORIGIN) {
                     Text("Choose the same email address you verified on Quora.")
+                }
+                if (signup && origin == ZOOM_ORIGIN) {
+                    Text("Choose the same email address you verified on Zoom.")
                 }
                 if (signup && origin == ASANA_ORIGIN) {
                     Text("Choose the same email address you verified on Asana.")

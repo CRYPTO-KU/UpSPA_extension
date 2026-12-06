@@ -42,7 +42,7 @@ internal data class StudyDestination(
             StudyFillPurpose.CONFIRM_PASSWORD -> origin == ASANA_ORIGIN || origin == DROPBOX_ORIGIN ||
                 origin == BOX_ORIGIN || origin == EPIC_GAMES_ORIGIN || origin == SPOTIFY_ORIGIN || origin == ZOOM_ORIGIN
             StudyFillPurpose.SIGN_UP -> origin == ASANA_ORIGIN || origin == DISCORD_ORIGIN ||
-                origin == QUORA_ORIGIN || origin == SPOTIFY_ORIGIN
+                origin == QUORA_ORIGIN || origin == SPOTIFY_ORIGIN || origin == ZOOM_ORIGIN
             StudyFillPurpose.SIGN_IN -> origin == DISCORD_ORIGIN || origin == DROPBOX_ORIGIN ||
                 origin == QUORA_ORIGIN || origin == SPOTIFY_ORIGIN
             else -> false
@@ -177,6 +177,13 @@ internal fun verifyStudyForm(
             val resources = packageManager.getResourcesForApplication(ZOOM_PACKAGE)
             return verifyAssociatedNativeForm(structure, StudyNativeAssociation.ZOOM) { root, result ->
                 matchZoomNativePasswordForm(root, resources, result)
+            }
+        }
+        if (component.packageName == ZOOM_PACKAGE && component.className == ZOOM_SIGNUP_ACTIVITY) {
+            if (!packageManager.hasVerifiedStudyNativeActivity(component, NativeStudyIdentifier.ZOOM)) return null
+            val resources = packageManager.getResourcesForApplication(ZOOM_PACKAGE)
+            return verifyAssociatedNativeForm(structure, StudyNativeAssociation.ZOOM) { root, result ->
+                matchZoomNativeSignupForm(root, resources, result)
             }
         }
         if (component.packageName == SPOTIFY_PACKAGE || component.packageName == ZOOM_PACKAGE) {

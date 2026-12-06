@@ -13,7 +13,7 @@ and the live pilot in `docs/USER_STUDY.md`.
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
 | Study websites | The coverage count is 47 of 54 signup and sign-in flows across 27 websites. Apple Account, Proton Mail, Overleaf, Biletinial, D&R, Stack Overflow, LinkedIn, Instagram, Facebook, GitHub, n11, Box, Dropbox, Spotify, Reddit, Quora, Asana, Epic Games, Discord, and Steam have recipes for both flows. Asana, Dropbox, Epic Games, Proton Mail, WordPress.com, and Zoom require explicit account confirmation on the password screen. Facebook uses Chrome's Desktop site mode for both forms. Google Account, LinkedIn and Instagram signup also use it. Steam signup Autofill passed on the public completion form. The CAPTCHA and email transition still need verification. WordPress.com and Zoom have sign-in recipes. Apple Account sign-in was verified with a seeded Study record. eBay, Netflix, Adobe, Amazon, and Google Account have signup recipes. Amazon, Proton, Adobe, Asana, Dropbox, eBay, Epic Games, Google Account, Netflix, Spotify, WordPress.com, and Zoom have identifier Autofill on the first sign-in step. See device results for each form and route. [Website form coverage and verification](android-website-form-coverage.md) |
-| Official Android apps | 15 of 24 services with Android app integrations have verified password Autofill. Proton Mail, Dropbox, LinkedIn, and Discord have native signup and sign-in recipes. Facebook, Facebook Lite, Reddit, Spotify, and Zoom Workplace have native password sign-in recipes. Amazon Shopping has signup password generation in its signed app WebView. Box supports signup and password sign-in in its signed app WebView. Quora supports password sign-in in its signed app WebView. Sign-in from Asana, GitHub Mobile, WordPress, and Jetpack uses Chrome Autofill. Both Epic Games releases use Chrome Autofill for signup and sign-in. The Study vault can open 30 verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
+| Official Android apps | 15 of 24 services with Android app integrations have verified password Autofill. Proton Mail, Dropbox, LinkedIn, Discord, and Zoom Workplace have native signup and sign-in recipes. Facebook, Facebook Lite, Reddit, and Spotify have native password sign-in recipes. Amazon Shopping has signup password generation in its signed app WebView. Box supports signup and password sign-in in its signed app WebView. Quora supports password sign-in in its signed app WebView. Sign-in from Asana, GitHub Mobile, WordPress, and Jetpack uses Chrome Autofill. Both Epic Games releases use Chrome Autofill for signup and sign-in. The Study vault can open 30 verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
 [Study facilitator guide](android-study-facilitator.md) · [Overleaf supported browsers](https://docs.overleaf.com/troubleshooting-and-support/supported-browsers)
@@ -131,7 +131,7 @@ checks still need an available release from an Apple-linked store.
 
 | Capability | Services |
 | --- | --- |
-| Native Autofill on the approved release | Proton Mail 7.12.4 (19338), Dropbox 501.2.2 (50120200), LinkedIn 4.1.1280 (218800), and Discord 356.11 Stable (356011) for signup and sign-in. Reddit 2026.48.1 (2648030), Facebook 589.0.0.103.55 (707827228), Facebook Lite 540.0.0.10.104 (517602160), Spotify 9.2.4.2659 (148916405), and Zoom Workplace 7.2.5.45052 (6702050) for sign-in. See the [Proton Mail](#proton-mail-in-the-study-app), [Dropbox](#dropbox-play-release), [Reddit](#reddit-play-release), [LinkedIn](#linkedin-play-release), [Facebook](#facebook-play-release), [Facebook Lite](#facebook-lite-play-listed-release), [Spotify](#spotify-and-instagram-play-releases), [Zoom Workplace](#zoom-workplace-password-sign-in), and [Discord](#discord-launcher) verification notes. |
+| Native Autofill on the approved release | Proton Mail 7.12.4 (19338), Dropbox 501.2.2 (50120200), LinkedIn 4.1.1280 (218800), and Discord 356.11 Stable (356011) for signup and sign-in. Reddit 2026.48.1 (2648030), Facebook 589.0.0.103.55 (707827228), Facebook Lite 540.0.0.10.104 (517602160), and Spotify 9.2.4.2659 (148916405) for sign-in. Zoom Workplace 7.2.5.45052 (6702050) supports [signup](#zoom-workplace-password-signup) and [sign-in](#zoom-workplace-password-sign-in). See the [Proton Mail](#proton-mail-in-the-study-app), [Dropbox](#dropbox-play-release), [Reddit](#reddit-play-release), [LinkedIn](#linkedin-play-release), [Facebook](#facebook-play-release), [Facebook Lite](#facebook-lite-play-listed-release), [Spotify](#spotify-and-instagram-play-releases), [Zoom Workplace](#zoom-workplace-password-sign-in), and [Discord](#discord-launcher) verification notes. |
 | Password Autofill in a WebView inside the approved app | Box 7.7.687 (7070687) for personal signup and password sign-in after explicit email confirmation. Quora 3.2.47 (30295) for paired email and password sign-in. Amazon Shopping 32.20.2.100 (1243262206) for signup password generation. See [Amazon Shopping](#ebay-and-amazon-shopping-preflight), [Box](#box-android-preflight) and [Quora](#quora-play-release). |
 | Password Autofill in a Chrome tab opened by an approved app | GitHub Mobile 1.287.0 (958) for GitHub.com sign-in. Asana 26.27.2 (26270201), WordPress 28.0 (280030284), and Jetpack 28.1 (281030402) for sign-in with account confirmation. Epic Games Store 1.7.6 (50115) and Epic Games Play 1.7.4 (3113) for signup and sign-in. Epic sign-in uses account confirmation. See [Asana](#asana-launcher), [GitHub Mobile](#github-mobile-play-release), [WordPress](#wordpress-play-release), [Jetpack](#jetpack-direct-release), [Epic Games Store](#epic-games-store-browser-handoff), and [Epic Games Play](#epic-games-play-app-browser-handoff). |
 | First-step identifier Autofill in a Chrome tab opened by an approved app | Epic Games Store 1.7.6 (50115). See [Epic Games Store](#epic-games-store-browser-handoff). |
@@ -2316,8 +2316,36 @@ On 2026-12-06, the publisher-signed Zoom Workplace release opened its native
 signup flow on a separate Pixel 9 API 36 emulator. After the age and email
 steps, Zoom opened `VerificationActivity` with a code prompt. The authorized
 test mailbox had no Zoom message in Inbox, Spam, or All Mail at the time of the
-check. The blank verification screen was left open. The next password form
-still needs Android Autofill evidence.
+check. The blank verification screen was left open.
+
+#### Zoom Workplace password signup
+
+On 2026-12-07, Zoom Workplace 7.2.5.45052 accepted the email verification
+code on Pixel 9 API 36 and opened the signed `CreateAccountActivity`.
+Android reported a single native window with 13 nodes. It exposed the
+compiled `txtFirstName`, `txtLastName`, and focused `txtPassword` editors,
+alongside the compiled show-password button and disabled Create account
+button. The password used input type `0x81`, the `passwordAuto` hint, and
+Autofill importance `YES`. The preceding activity handled email verification.
+[Zoom mobile signup guidance](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0063582)
+
+UpSPA verifies the pinned release, its signing certificate, and the direct
+publisher association before opening the protected sheet. The participant
+enters the same email they verified in Zoom. UpSPA binds the three editor
+IDs to the request and fills only the new password. In the isolated
+Study build, canceling left the name and password fields blank and
+created no pending record. Focusing the first-name field showed no
+UpSPA offer. A fresh password request filled the exact Rust-derived
+value for the pending account. A one-use HMAC verified the value with
+the emulator offline. The name fields stayed blank, and the test
+closed Zoom before restoring connectivity. The app's signup form was
+left unsubmitted.
+
+Both Android app suites passed 398 tests each, the fixture suite passed
+27, and the Study APK built for both ABIs. All eight security gates and
+their fixture controls passed on an isolated checkout. Removing the
+signup password-hint check failed the dedicated rejection test. The
+Study suite and APK build passed after restoring the check.
 
 #### Zoom Workplace password sign-in
 
