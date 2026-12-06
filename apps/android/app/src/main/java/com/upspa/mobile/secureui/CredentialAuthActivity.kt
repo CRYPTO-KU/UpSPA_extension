@@ -199,6 +199,7 @@ class CredentialAuthActivity : ComponentActivity() {
                 chromeIdentity = verified?.chromeIdentity,
                 step = step,
                 nativeAssociation = verified?.nativeAssociation,
+                webViewFieldIds = verified?.webViewFieldIds,
             )
         } catch (_: RuntimeException) {
             null

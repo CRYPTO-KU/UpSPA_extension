@@ -36,9 +36,9 @@ internal data class StudyDestination(val origin: String, val purpose: StudyFillP
         get() = when (purpose) {
             StudyFillPurpose.IDENTIFIER_ONLY,
             StudyFillPurpose.CONFIRM_PASSWORD -> origin == ASANA_ORIGIN || origin == DROPBOX_ORIGIN ||
-                origin == EPIC_GAMES_ORIGIN || origin == SPOTIFY_ORIGIN
+                origin == BOX_ORIGIN || origin == EPIC_GAMES_ORIGIN || origin == SPOTIFY_ORIGIN
             StudyFillPurpose.SIGN_UP -> origin == ASANA_ORIGIN || origin == QUORA_ORIGIN || origin == SPOTIFY_ORIGIN
-            StudyFillPurpose.SIGN_IN -> origin == DROPBOX_ORIGIN || origin == SPOTIFY_ORIGIN
+            StudyFillPurpose.SIGN_IN -> origin == DROPBOX_ORIGIN || origin == QUORA_ORIGIN || origin == SPOTIFY_ORIGIN
             else -> false
         }
 
@@ -58,6 +58,7 @@ internal data class VerifiedStudyForm(
     val stagedAccountId: String? = null,
     val nativeAssociation: StudyNativeAssociation? = null,
     val requiredRequestFocus: AutofillId? = null,
+    val webViewFieldIds: List<AutofillId>? = null,
 )
 
 internal data class StudyForm(
@@ -107,6 +108,9 @@ internal fun verifyStudyForm(
         val component = structure.activityComponent ?: return null
         val packageManager = context.packageManager
         if (component.packageName == STUDY_CHROME_PACKAGE) return verifyChromeStudyForm(packageManager, structure)
+        if (component.packageName == BOX_PACKAGE || component.packageName == QUORA_PACKAGE) {
+            return verifyStudyWebViewSignIn(packageManager, structure)
+        }
         if (component.packageName == PROTON_MAIL_PACKAGE) {
             val purpose = packageManager.protonMailPurpose(component) ?: return null
             return verifyAssociatedNativeForm(structure, StudyNativeAssociation.PROTON_MAIL) { _, result ->

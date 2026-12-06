@@ -33,6 +33,8 @@ internal enum class StudyNativeAssociation(
     SPOTIFY(SPOTIFY_ORIGIN, SPOTIFY_PACKAGE, SPOTIFY_SIGNER, "Spotify"),
     ZOOM(ZOOM_ORIGIN, ZOOM_PACKAGE, ZOOM_SIGNER, "Zoom Workplace"),
     DROPBOX(DROPBOX_ORIGIN, DROPBOX_PACKAGE, DROPBOX_SIGNER, "Dropbox"),
+    BOX(BOX_ORIGIN, BOX_PACKAGE, BOX_SIGNER, "Box"),
+    QUORA(QUORA_ORIGIN, QUORA_PACKAGE, QUORA_SIGNER, "Quora"),
 }
 
 /** The caller qualifies the installed package and current signer before selecting an association. */

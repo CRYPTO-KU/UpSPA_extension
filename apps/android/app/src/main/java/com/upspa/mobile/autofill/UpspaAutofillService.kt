@@ -112,6 +112,7 @@ class UpspaAutofillService : AutofillService() {
                     chromeIdentity = verified?.chromeIdentity,
                     step = step,
                     nativeAssociation = verified?.nativeAssociation,
+                    webViewFieldIds = verified?.webViewFieldIds,
                 ),
                 authDeadline,
             )

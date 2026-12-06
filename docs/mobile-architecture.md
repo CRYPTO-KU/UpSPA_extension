@@ -134,6 +134,19 @@ confirms that email in UpSPA, even with one saved account. The one-use request
 fills only the current-password field and uses the selected record's enrolled
 origin. [Spotify native form and device results](android-browser-study-parity.md#spotify-and-instagram-play-releases)
 
+The Android Study build has a separate approved WebView exception for the
+exact Box and Quora password forms. Android reports the form's HTTPS hostname
+without its port or individual field origins. UpSPA requires the pinned installed
+release, signer, activity, compiled layout, one window, one origin, and the
+observed ordered fields with the password focused. It checks the publisher's
+direct HTTPS `get_login_creds` association and repeats the form checks when
+the framework opens the protected activity and before it returns a result.
+The one-use request binds all matched field IDs, including the helpers UpSPA
+leaves untouched. Box asks the participant to confirm the same saved email
+and fills the password only. Quora fills the saved email and password together.
+Both use the existing enrolled origins for Rust derivation.
+[Box and Quora Android device checks](android-browser-study-parity.md#box-android-preflight)
+
 ## Secrets, metadata and persistence
 
 Never persist or log the master password, reusable derived LS credential, password-state key,

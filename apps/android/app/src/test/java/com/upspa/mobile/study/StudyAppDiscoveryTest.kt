@@ -72,7 +72,6 @@ class StudyAppDiscoveryTest {
     private val dropboxSigner = "3467b909be2a577043bb77406388320df882276c937d09689c4d894193984c01"
     private val boxApp = StudyAppCandidate(
         "Box", "https://account.box.com", "com.box.android", "com.box.android.auth.AuthenticationActivity",
-        launchOnly = true,
     )
     private val boxSigner = "5e6e4b828299ca01d7a492211fcc88fa68050baaa25a50ea69596fd2a3e6b366"
     private val amazonShoppingApp = StudyAppCandidate(
@@ -115,7 +114,7 @@ class StudyAppDiscoveryTest {
     private val facebookLiteSigner = "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
     private val quoraApp = StudyAppCandidate(
         "Quora", "https://www.quora.com", "com.quora.android",
-        "com.quora.android.components.activities.LauncherActivity", launchOnly = true,
+        "com.quora.android.components.activities.LauncherActivity",
     )
     private val quoraSigner = "a0e40ba626dd2e403e2463cc82f3caaf02bb59943b3b1f06eafabaaa8d43984c"
     private val gitHubApp = StudyAppCandidate(

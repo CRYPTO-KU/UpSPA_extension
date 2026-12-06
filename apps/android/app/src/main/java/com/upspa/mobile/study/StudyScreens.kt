@@ -434,6 +434,7 @@ internal fun StudyAutofillUnlock(
     val confirmationIdentifier = if (proton || origin == WORDPRESS_ORIGIN) "username or email" else "email"
     val confirmationService = when (origin) {
         ASANA_ORIGIN -> "Asana"
+        BOX_ORIGIN -> "Box"
         DROPBOX_ORIGIN -> "Dropbox"
         EPIC_GAMES_ORIGIN -> "Epic Games"
         PROTON_ACCOUNT_ORIGIN -> "Proton Mail"

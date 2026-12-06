@@ -4,11 +4,13 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import com.upspa.mobile.autofill.BOX_PACKAGE
 import com.upspa.mobile.autofill.DROPBOX_PACKAGE
 import com.upspa.mobile.autofill.EBAY_PACKAGE
 import com.upspa.mobile.autofill.FACEBOOK_LITE_PACKAGE
 import com.upspa.mobile.autofill.FACEBOOK_PACKAGE
 import com.upspa.mobile.autofill.LINKEDIN_PACKAGE
+import com.upspa.mobile.autofill.QUORA_PACKAGE
 import com.upspa.mobile.autofill.REDDIT_PACKAGE
 import com.upspa.mobile.autofill.STUDY_CHROME_PACKAGE
 import com.upspa.mobile.study.StudyWebsiteAction.SIGN_IN
@@ -21,7 +23,6 @@ internal const val ADOBE_EXPRESS_PACKAGE = "com.adobe.spark.post"
 internal const val INSTAGRAM_LITE_PACKAGE = "com.instagram.lite"
 internal const val GMAIL_PACKAGE = "com.google.android.gm"
 internal const val JETPACK_PACKAGE = "com.jetpack.android"
-internal const val BOX_PACKAGE = "com.box.android"
 internal const val AMAZON_SHOPPING_PACKAGE = "com.amazon.mShop.android.shopping"
 internal const val ASANA_PACKAGE = "com.asana.app"
 internal const val DISCORD_PACKAGE = "com.discord"
@@ -133,7 +134,7 @@ internal val studyAndroidServices = listOf(
     androidService(
         "box",
         playRelease("Box", BOX_PACKAGE),
-        status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
+        status = StudyAndroidAppStatus.QUALIFIED_RELEASE,
         websiteActions = chromeAccountActions,
     ),
     androidService(
@@ -201,8 +202,8 @@ internal val studyAndroidServices = listOf(
     androidService("edevlet", status = StudyAndroidAppStatus.DETECTION_ONLY),
     androidService(
         "quora",
-        playRelease("Quora", "com.quora.android"),
-        status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
+        playRelease("Quora", QUORA_PACKAGE),
+        status = StudyAndroidAppStatus.QUALIFIED_RELEASE,
         websiteActions = chromeAccountActions,
     ),
     androidService(

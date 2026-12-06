@@ -14,6 +14,7 @@ internal data class AuthRequestBinding(
     val chromeIdentity: ChromeStudyIdentity? = null,
     val step: StudySignInRequest? = null,
     val nativeAssociation: StudyNativeAssociation? = null,
+    val webViewFieldIds: List<AutofillId>? = null,
 )
 
 internal sealed interface StudySignInRequest {

@@ -11,6 +11,9 @@ import com.upspa.mobile.autofill.ADOBE_ORIGIN
 import com.upspa.mobile.autofill.AMAZON_ORIGIN
 import com.upspa.mobile.autofill.BILETINIAL_ORIGIN
 import com.upspa.mobile.autofill.BOX_ORIGIN
+import com.upspa.mobile.autofill.BOX_PACKAGE
+import com.upspa.mobile.autofill.BOX_SIGNER
+import com.upspa.mobile.autofill.BOX_VERSION
 import com.upspa.mobile.autofill.DR_ORIGIN
 import com.upspa.mobile.autofill.DROPBOX_ORIGIN
 import com.upspa.mobile.autofill.DROPBOX_PACKAGE
@@ -40,6 +43,10 @@ import com.upspa.mobile.autofill.N11_ORIGIN
 import com.upspa.mobile.autofill.NETFLIX_ORIGIN
 import com.upspa.mobile.autofill.PROTON_ACCOUNT_ORIGIN
 import com.upspa.mobile.autofill.PROTON_MAIL_PACKAGE
+import com.upspa.mobile.autofill.QUORA_ORIGIN
+import com.upspa.mobile.autofill.QUORA_PACKAGE
+import com.upspa.mobile.autofill.QUORA_SIGNER
+import com.upspa.mobile.autofill.QUORA_VERSION
 import com.upspa.mobile.autofill.REDDIT_ORIGIN
 import com.upspa.mobile.autofill.REDDIT_PACKAGE
 import com.upspa.mobile.autofill.REDDIT_SIGNER
@@ -178,10 +185,10 @@ private val pinnedLaunchers = listOf(
     PinnedStudyLauncher(
         StudyAppCandidate(
             "Box", BOX_ORIGIN, BOX_PACKAGE,
-            "$BOX_PACKAGE.auth.AuthenticationActivity", launchOnly = true,
+            "$BOX_PACKAGE.auth.AuthenticationActivity",
         ),
-        7070687L,
-        "5e6e4b828299ca01d7a492211fcc88fa68050baaa25a50ea69596fd2a3e6b366",
+        BOX_VERSION,
+        BOX_SIGNER,
     ),
     PinnedStudyLauncher(
         StudyAppCandidate(
@@ -250,11 +257,11 @@ private val pinnedLaunchers = listOf(
     ),
     PinnedStudyLauncher(
         StudyAppCandidate(
-            "Quora", "https://www.quora.com", "com.quora.android",
-            "com.quora.android.components.activities.LauncherActivity", launchOnly = true,
+            "Quora", QUORA_ORIGIN, QUORA_PACKAGE,
+            "$QUORA_PACKAGE.components.activities.LauncherActivity",
         ),
-        30295L,
-        "a0e40ba626dd2e403e2463cc82f3caaf02bb59943b3b1f06eafabaaa8d43984c",
+        QUORA_VERSION,
+        QUORA_SIGNER,
     ),
     PinnedStudyLauncher(
         StudyAppCandidate(
