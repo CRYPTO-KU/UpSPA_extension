@@ -68,7 +68,7 @@ timeout failure from the test environment. A dash marks an unavailable action.
 | eBay | Fill the saved identifier on `signin.ebay.com`. Qualify the later password step separately. | Match email and new password on the separate signup origin. | Open the account settings origin separately. | 403 / 403 / 403 |
 | D&R | Match the sign-in form's email and `#password`. | Match the registration form's email and `#passwordNew`. Leave profile and consent controls alone. | Use `/sifredegistir`. The profile page is a separate flow. | 200 / 200 / 200 |
 | Proton Mail | Fill the saved username or email on the first step. Select and confirm that account in UpSPA on the later password screen. | Open `/mail/signup` and fill only the new password. Enter the same username or email on the website and in the UpSPA sheet. | Open the account security page. | 200 / 200 / 200 |
-| WordPress.com | Fill the saved username or email at `/log-in`. On the password screen, select and explicitly confirm the same saved account in UpSPA. | Open `/start/user`, enter the email on WordPress.com and follow its confirmation link. WordPress.com handles this passwordless signup. | Open WordPress.com security settings separately to manage an account password. | 403 / 200 / 200 |
+| WordPress.com | Fill the saved username or email at `/log-in`. On the password screen, select and explicitly confirm the same saved account in UpSPA. | Open `/start/account/user/`, enter the email on WordPress.com and follow its confirmation link. WordPress.com handles this passwordless signup. | Open `https://my.wordpress.com/me/security/password` to set the password on WordPress.com. | 403 / 200 / 200 |
 | Turkey e-Devlet | Structural study reference only. | Registration is unavailable for this study. | The Android directory exposes no credential or navigation actions for this entry. | 200 / — / — (public login URL inspected) |
 | Quora | Fill the saved email and current password on `/login`. | Open **Sign up with email** on Quora's homepage and verify the code. Touch and hold the blank password field, then tap **Autofill**. In UpSPA, enter the same verified email. UpSPA fills only the new password. | Open account settings. | 403 / 403 / 403 |
 | Steam | Fill the saved account name and current password. Leave QR and Steam Guard alone. | In the password stage, enter the same Steam account name in UpSPA. UpSPA fills the generated password and its confirmation. The normal CAPTCHA and email transition still needs qualification. | Open Steam account settings. | 200 / 200 / 200 |
@@ -815,19 +815,26 @@ passwordless submit for both the legacy account step and the email layouts of
 the onboarding step. These routes supplied no signup password editor.
 [Legacy signup source](https://github.com/Automattic/wp-calypso/blob/dc1045278497074332c23d3e882d2233c92201a1/client/signup/steps/user/index.jsx#L559-L593) · [Onboarding signup source](https://github.com/Automattic/wp-calypso/blob/dc1045278497074332c23d3e882d2233c92201a1/client/blocks/signup-form/signup-form-social-first.tsx#L243-L272)
 
-The Study website card opens `/start/user` and directs the participant to
-enter an email address on WordPress.com and follow the confirmation link.
+The Study website card opens the tested account-only `/start/account/user/`
+entry. After following the email confirmation link, the participant can use
+**Open account settings in Chrome** to set a password on WordPress.com.
 The publisher's current signup component uses its passwordless email form.
 Both versions of the authenticated account dashboard use one new-password
 control and submit the same account settings update for a first password
 and later changes. The publisher also offers a separate recovery flow for
 any account. The existing qualified password sign-in remains available.
-Generated first-password setup needs a blank Android Autofill capture from a
-freshly confirmed email-only account and a returning account's password
-settings. Require signed Chrome to expose the account identifier and a
-reliable distinction between first setup and replacement. The settings
-editor validates the password remotely as it changes, so any later
-synthetic fill must run offline.
+On Pixel 9 API 36 with signed Chrome 158, a fresh email-only account opened
+the authenticated password settings. The probe received one window and one
+context with an unnamed form at `https://my.wordpress.com`. Its only
+field was the focused blank password, with no Autofill hint or identifier.
+After WordPress set the account's first password with its built-in
+generator, the same blank settings view produced the same observed request
+structure. The no-fill probe returned no dataset in both cases. The settings
+editor validates passwords remotely as they change. UpSPA leaves the settings
+field for the participant. Generated first-password Autofill needs a
+trustworthy account identifier and a signal that distinguishes first setup.
+The regular Study APK opened the exact settings URL from the website
+card, declined the signed settings request and left the password blank.
 [Signup component](https://github.com/Automattic/wp-calypso/blob/e1ac9359d3cbce78ca6af0790cb3b7b70dd4e78a/client/blocks/signup-form/index.jsx#L751-L812) · [Dashboard password settings](https://github.com/Automattic/wp-calypso/blob/e1ac9359d3cbce78ca6af0790cb3b7b70dd4e78a/client/dashboard/me/security-password/index.tsx#L22-L81) · [Legacy password settings](https://github.com/Automattic/wp-calypso/blob/e1ac9359d3cbce78ca6af0790cb3b7b70dd4e78a/client/me/account-password/index.jsx#L109-L152) · [Password recovery](https://wordpress.com/support/passwords/#reset-a-lost-password)
 
 The tested first-password link opened `resetpassform` at `wordpress.com`.
@@ -1762,6 +1769,16 @@ the retail and KDP sign-in forms each received the saved email. The hidden
 country selector and password control kept their initial values. The tests
 ended before any form submission and restored the regular Study provider.
 The later Amazon sign-in password still needs a separate account-binding check.
+
+The publisher's device-link route `https://www.amazon.com/code` returned
+HTTP 503 on the first Chrome 158 visit on Pixel 9 API 36. A normal retry
+reached `/ap/signin` at the enrolled host. The only editable credential
+control was the blank email field `ap_email_login` in `ap_login_form`.
+The check stopped before entering an identifier or device code. The next
+qualification still needs a recognized password-enabled study account to
+reach the returning password form.
+[Fire TV setup](https://digprjsurvey.amazon.com/csad/help/node/GFH3K8GVLXYTBZ63) · [Amazon code-based linking](https://developer.amazon.com/docs/login-with-amazon/documentation-overview.html#login-with-amazon-for-tvs-game-consoles-and-other-devices)
+
 
 On 2026-12-06, Amazon retail sign-in accepted an authorized study address and
 offered **Proceed to create an account** on `/ax/claim/intent`. Chrome 158 on

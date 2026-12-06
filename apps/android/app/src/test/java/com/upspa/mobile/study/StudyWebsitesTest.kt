@@ -150,9 +150,9 @@ class StudyWebsitesTest {
     @Test
     fun `WordPress signup guides email verification and keeps password routes separate`() {
         val wordPress = studyWebsites.single { it.id == "wordpress" }
-        assertEquals("https://wordpress.com/start/user", studyWebsiteUrl(wordPress.id, SIGN_UP))
+        assertEquals("https://wordpress.com/start/account/user/", studyWebsiteUrl(wordPress.id, SIGN_UP))
         assertEquals(
-            "Enter your email address on WordPress.com, then follow the link in its confirmation email.",
+            "Confirm your email on WordPress.com. Then open account settings in Chrome and set your WordPress password there.",
             wordPress.signupInstructions,
         )
         assertEquals("https://wordpress.com/log-in", studyWebsiteUrl(wordPress.id, SIGN_IN))
@@ -160,7 +160,7 @@ class StudyWebsitesTest {
             "Continue with your username or email. Confirm the same saved account in UpSPA on the password screen.",
             wordPress.signInInstructions,
         )
-        assertEquals("https://wordpress.com/me/security", studyWebsiteUrl(wordPress.id, PASSWORD_SETTINGS))
+        assertEquals("https://my.wordpress.com/me/security/password", studyWebsiteUrl(wordPress.id, PASSWORD_SETTINGS))
     }
 
     @Test

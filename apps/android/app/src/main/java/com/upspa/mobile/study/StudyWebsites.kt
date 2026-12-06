@@ -41,7 +41,8 @@ internal data class StudyWebsite(
             id == "spotify" -> "Enter your email and tap Next. Open UpSPA on the Create a password screen."
             id == "netflix" -> "Follow Netflix’s signup steps to the Create a password screen, then open UpSPA."
             id == "steam" -> "Complete Steam’s CAPTCHA and email verification. Use UpSPA on the signup password form."
-            id == "wordpress" -> "Enter your email address on WordPress.com, then follow the link in its confirmation email."
+            id == "wordpress" ->
+                "Confirm your email on WordPress.com. Then open account settings in Chrome and set your WordPress password there."
             else -> null
         }
 
@@ -238,8 +239,8 @@ internal val studyWebsites = listOf(
         id = "wordpress",
         label = "WordPress.com",
         loginUrl = "https://wordpress.com/log-in",
-        signupUrl = "https://wordpress.com/start/user",
-        passwordSettingsUrl = "https://wordpress.com/me/security",
+        signupUrl = "https://wordpress.com/start/account/user/",
+        passwordSettingsUrl = "https://my.wordpress.com/me/security/password",
     ),
     StudyWebsite(
         id = "edevlet",
