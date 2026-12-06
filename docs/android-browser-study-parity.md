@@ -604,6 +604,19 @@ Cancel returned to Chrome with both fields blank. The check left the existing
 Study vault records untouched. The native form still requires a publisher
 credential-sharing association. [Valve's Android downloads](https://store.steampowered.com/mobile/) · [Steam Chat Play listing](https://play.google.com/store/apps/details?id=com.valvesoftware.android.steam.friendsui)
 
+On 2026-12-06, device checks completed Autofill from both publisher app links
+on Pixel 9 API 36 with Chrome `158.0.8127.107`. From Steam Mobile's
+**Don't have a Steam account?** and Steam Chat's **Create a new account**,
+each test followed the Steam Store's own **Sign in** link to the qualified
+form. The test took each tab offline and blocked outbound requests before
+opening the protected UpSPA sheet. Each form received the exact synthetic
+Steam account name and a password that matched the Rust derivation in a
+one-use HMAC comparison. Both tabs closed before submission. The Study build
+used a separate application ID for the disposable vault. The checks qualify
+the Store browser flow reached from the two apps. Native app authentication
+and an authenticated return to either app remain unverified.
+[Steam Store sign-in](https://store.steampowered.com/login/) · [Steam Guard sign-in](https://help.steampowered.com/en/faqs/view/7EFD-3CAE-64D3-1C31)
+
 The two app JVM suites passed 328 tests each, the qualification suite passed
 27, and the Study APK built. All eight mobile security gates and their
 fixture controls passed. Changing just the Steam Chat signer in an isolated
