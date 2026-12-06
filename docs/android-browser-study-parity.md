@@ -1849,6 +1849,18 @@ request from its blank mobile-number field produced an unverified-target refusal
 Facebook Lite signup remains available through the qualified Facebook website in
 Chrome Desktop site mode.
 
+The pinned Lite app's **Create new account** flow reached **Create a
+password** through email signup on Pixel 9 API 36. Its one-window Autofill
+request contained 28 nodes beneath the signed `root_layout` and
+`main_layout`. The sole focused editor used input type `0x80081`, ordered
+hints `newPassword` and `passwordAuto`, and generated view ID `0x1b`.
+Android's snapshot supplied neither the signup title nor an account field.
+On a follow-up, a scoped provider filled the exact disposable email and
+issued an opaque client-state marker. The password request carried two
+contexts, with no matching earlier email request or marker. The test left
+the password blank. Lite signup needs trusted signup and account-binding
+evidence before password delivery can be enabled.
+
 After the protected publisher check, the test disconnected the emulator before
 unlocking the disposable local Study profile. Autofill populated the synthetic
 account and current password in the signed Lite app. A one-use HMAC matched
@@ -1910,6 +1922,15 @@ fields blank. Unlocking filled the exact synthetic email and the exact
 Rust-derived password, verified with a one-use HMAC in the destination field.
 The app closed before connectivity was restored. Quora signup still uses the
 separate Chrome route.
+
+A separate device check opened **Sign up with email** in the pinned Quora
+app. Its name and email form and the subsequent confirmation-code screen
+remained in the embedded WebView in `FullScreenActivity`. Android reported
+the focused confirmation-code editor below the compiled Quora WebView
+layout. The probe did not establish exact HTTPS evidence for that signup
+request. The authorized study mailbox showed no matching Quora message in
+Inbox, All Mail, or Spam after the one request. The native signup password
+step still needs a verified email session and a fresh form capture.
 
 The Box and Quora checkpoint used a separate application ID and synthetic
 vault for the device checks. Both app JVM variants passed 366 tests. The
