@@ -222,6 +222,12 @@ For Google sign-in, two authorized test addresses each stayed at
 identifier-screen error and exposed no current-password control. The later
 password step still needs an existing password-enabled Google test account.
 
+On 2026-12-06, two additional authorized study addresses each reached the
+same identifier error after one **Next** action in independent Chrome tabs.
+The no-fill Android probe captured the exact Google HTTPS origin, the focused
+`identifierId` field with `username` and `webauthn` hints, and an invisible
+password helper. Neither address reached a visible password editor.
+
 n11's `/giris-yap` groups `email` and `password` into one unnamed Chrome
 form. The first request fills the email while the password is hidden. The site
 reveals the password locally for an email address and retains the same input
@@ -1017,11 +1023,12 @@ current-password control stayed hidden. This attempt did not establish the
 shape of an existing account's password screen.
 [Adobe account sign-in guide](https://helpx.adobe.com/account/individual/sign-in-and-security/sign-in-methods/sign-in-to-adobe-account.html)
 
-On 2026-12-06 the same official route kept the authorized disposable address
-on the email step after **Continue**. The `passwd` helper in `EmailForm` stayed
-blank and could not be reached by a tap. The check found no editable password
-or one-time-code field. An existing password-enabled Adobe account is still
-needed to qualify the later step.
+On 2026-12-06 the same official route kept three authorized disposable
+addresses on the email step after **Continue**, each tested in its own Chrome
+tab. The `passwd` helper in `EmailForm` stayed blank and could not be reached
+by a tap. The checks found no editable password or one-time-code field. An
+existing password-enabled Adobe account is still needed to qualify the later
+step.
 
 On the Pixel 9 API 36 emulator, the Study vault's Adobe signup action opened
 Acrobat in Chrome 158. The protected flow filled a synthetic email and the
