@@ -1142,6 +1142,15 @@ editable current-password field. The test restored the original provider and
 removed the disposable probe.
 [Adobe Express mobile sign-in](https://helpx.adobe.com/express/mobile/get-started/install.html) · [Adobe authentication host association](https://auth.services.adobe.com/.well-known/assetlinks.json) · [Adobe Express App Links](https://express.adobe.com/.well-known/assetlinks.json)
 
+Inspection of the two pinned APKs found that Express opts into the Adobe
+SDK's Custom Tab only for **Continue with Apple**. Acrobat Reader can use
+the SDK's first-party Adobe Account Custom Tab when its app-management
+check recognizes Intune or an Android device or profile owner. To qualify
+that route, use an authorized managed test profile, capture the actual
+password form and Chrome's origin evidence, then verify Acrobat's return.
+The unmanaged consumer test used the embedded sign-in surface.
+[Adobe's Android Intune enrollment guide](https://helpx.adobe.com/acrobat/mobile/preferences/enroll-in-intune.html)
+
 ### WordPress Play release
 
 Google Play installed `org.wordpress.android` 28.0 (280030284) on the Pixel 9
@@ -1780,6 +1789,19 @@ a synthetic adult date on the disconnected emulator stayed at the birthday
 step after **Next**. The signup test ended there, and the app's data was cleared
 before the emulator reconnected. The live password form still needs qualification.
 
+On a read-only Pixel 9 API 36 emulator with the same publisher-signed
+release, the online signup advanced past the birthday and profile steps to
+**Create a password**. Two no-fill requests came from the same private
+activity used for sign-in. Android reported one window with 15 nodes and a
+single blank, focused password editor with input type `0x80081`, Autofill
+importance `YES`, and ordered hints `newPassword` and `passwordAuto`.
+The signup title was visible in the app UI. Android's Autofill snapshot
+supplied no copy of that title, verified resource ID, account value, or
+client state. The new-password hint alone cannot distinguish this step from
+password reset in the same activity. The test stopped at the blank editor
+without submitting the form. A signup-specific structure or verified
+account continuation is still needed.
+
 The installed Study APK opened protected unlock with the verified Facebook
 origin, and a separate QA build filled a synthetic identifier and masked
 password. Restarting Facebook cleared both inputs. The test submitted no form
@@ -1997,6 +2019,16 @@ had an identifier and a password. The exact enrolled origin returned
 HTTP 404 for its association file. Native Autofill still needs a
 credential-sharing association and Android Autofill form evidence.
 [Biletinial Play listing](https://play.google.com/store/apps/details?id=com.DijitalSahne.Biletinial) · [Biletinial association endpoint](https://biletinial.com/.well-known/assetlinks.json)
+
+The signed APK contains the publisher's Wallet URL. Opening that URL in a
+signed-out browser redirects to `/tr-tr/WebLogin`, which has the qualified
+website sign-in form. The app first displayed a temporary service error on
+the disposable emulator. A fresh launch after Android validated Private DNS
+reached the signed-out home after manual city selection. **Profil** opened
+the blank native login, and the checked public menu showed no Wallet control.
+An authenticated test session is needed to check whether the in-app Wallet
+opens the qualified form in signed Chrome.
+[Biletinial Wallet](https://biletinial.com/tr-tr/MyWallet)
 
 Device instrumentation discovered and opened the exact launcher through the
 normal Study functions. Both Android app JVM suites passed 209 tests each,
