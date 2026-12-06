@@ -451,8 +451,16 @@ On the Pixel 9 API 36 emulator, **Get started** in the Play app opened a stock
 Chrome 158 Custom Tab at `https://www.epicgames.com/id/login`. The form showed
 a blank email input and kept its password input outside the viewport. The
 regular Study provider offered protected identifier Autofill when the email
-field received focus. This check entered no values. Password sign-in and the
-authenticated return to the Play app still need verification.
+field received focus. This check entered no values.
+
+From the Play app's Custom Tab, **Create an account** and **Continue with
+email** reached the password signup form at
+`https://www.epicgames.com/id/register`. Focusing the blank password field
+displayed **Unlock UpSPA**. The protected sheet showed
+`www.epicgames.com`. Cancel returned to the same Custom Tab with its
+email and password fields blank. Generated password fill from this Play app
+route, password sign-in, and the authenticated return to the Play app still
+need verification.
 [Epic website form coverage](android-website-form-coverage.md#form-requirements-by-service)
 
 The final signed Study APK discovered the installed Play release, rejected
