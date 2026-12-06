@@ -532,6 +532,16 @@ request. The card's **Open signup in Chrome** action remains the qualified
 signup route.
 [Asana Android sign-in guide](https://help.asana.com/s/article/android-basics?language=en_US) · [Asana website form verification](android-website-form-coverage.md#form-requirements-by-service)
 
+On 2026-12-07, the same signed release accepted a fresh disposable email
+verification on the Pixel 9 API 36 emulator. The verified registration opened
+in Chrome 158.0.8127.107 with a prefilled, disabled email and a blank
+`password_input` field. The Custom Tab's **Open in browser** action moved the
+verified session into full Chrome and preserved the registration form. The
+offline check did not surface a protected UpSPA offer after the handoff, so
+password delivery and the return to Asana remain unverified for this route.
+For the next check, verify a control password request in the same Chrome
+profile, then capture the request from this form with its password focused.
+
 ### Android Credential Manager check
 
 On the Pixel 9 API 36 emulator, an enabled disposable password provider received
