@@ -13,7 +13,7 @@ and the live pilot in `docs/USER_STUDY.md`.
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
 | Study websites | The coverage count is 47 of 54 signup and sign-in flows across 27 websites. Apple Account, Proton Mail, Overleaf, Biletinial, D&R, Stack Overflow, LinkedIn, Instagram, Facebook, GitHub, n11, Box, Dropbox, Spotify, Reddit, Quora, Asana, Epic Games, Discord, and Steam have recipes for both flows. Asana, Dropbox, Epic Games, Proton Mail, WordPress.com, and Zoom require explicit account confirmation on the password screen. Facebook uses Chrome's Desktop site mode for both forms. Google Account, LinkedIn and Instagram signup also use it. Steam signup Autofill passed on the public completion form. The CAPTCHA and email transition still need verification. WordPress.com and Zoom have sign-in recipes. Apple Account sign-in was verified with a seeded Study record. eBay, Netflix, Adobe, Amazon, and Google Account have signup recipes. Amazon, Proton, Adobe, Asana, Dropbox, eBay, Epic Games, Google Account, Netflix, Spotify, WordPress.com, and Zoom have identifier Autofill on the first sign-in step. See device results for each form and route. [Website form coverage and verification](android-website-form-coverage.md) |
-| Official Android apps | 16 of 24 services with Android app integrations have verified password Autofill, including managed Acrobat Reader signup through Chrome. 15 are verified on unmanaged devices. Proton Mail, Dropbox, LinkedIn, Discord, and Zoom Workplace have native signup and sign-in recipes. Facebook, Facebook Lite, Reddit, and Spotify have native password sign-in recipes. Amazon Shopping has signup password generation in its signed app WebView. Box supports signup and password sign-in in its signed app WebView. Quora supports password sign-in in its signed app WebView. Sign-in from Asana, GitHub Mobile, WordPress, and Jetpack uses Chrome Autofill. Both Epic Games releases use Chrome Autofill for signup and sign-in. The Study vault can open 30 verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
+| Official Android apps | 16 of 24 services with Android app integrations have verified password Autofill, including managed Acrobat Reader signup through Chrome. 15 are verified on unmanaged devices. Proton Mail, Dropbox, LinkedIn, Discord, and Zoom Workplace have native signup and sign-in recipes. Facebook, Facebook Lite, Reddit, and Spotify have native password sign-in recipes. Amazon Shopping has signup password generation in its signed app WebView. Box supports signup and password sign-in in its signed app WebView. Quora supports password sign-in in its signed app WebView. Sign-in from GitHub Mobile, WordPress, and Jetpack uses Chrome Autofill. Asana and both Epic Games releases use Chrome Autofill for signup and sign-in. The Study vault can open 30 verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
 [Study facilitator guide](android-study-facilitator.md) · [Overleaf supported browsers](https://docs.overleaf.com/troubleshooting-and-support/supported-browsers)
@@ -86,9 +86,8 @@ preflight and convey no Autofill eligibility.
 - **eBay** uses an approved signup host for the exact personal-account form. Its
   pending records use the sign-in origin. The later sign-in password step and
   account settings need qualification.
-- **Asana** fills the initial email field at `app.asana.com`. The sign-in
-  password step and the separate signup and account-settings routes still need
-  qualification.
+- **Asana** supports signup and sign-in in the Chrome tabs opened by the
+  signed app. Account-settings forms still need qualification.
 - Qualify each **Adobe** product independently. Adobe Account Access provides
   passwordless approval. [Adobe Account Access](https://helpx.adobe.com/account/individual/sign-in-and-security/sign-in-methods/set-up-passwordless-sign-in-with-adobe-account-access-app.html)
 
@@ -133,7 +132,7 @@ checks still need an available release from an Apple-linked store.
 | --- | --- |
 | Native Autofill on the approved release | Proton Mail 7.12.4 (19338), Dropbox 501.2.2 (50120200), LinkedIn 4.1.1280 (218800), and Discord 356.11 Stable (356011) for signup and sign-in. Reddit 2026.48.1 (2648030), Facebook 589.0.0.103.55 (707827228), Facebook Lite 540.0.0.10.104 (517602160), and Spotify 9.2.4.2659 (148916405) for sign-in. Zoom Workplace 7.2.5.45052 (6702050) supports [signup](#zoom-workplace-password-signup) and [sign-in](#zoom-workplace-password-sign-in). See the [Proton Mail](#proton-mail-in-the-study-app), [Dropbox](#dropbox-play-release), [Reddit](#reddit-play-release), [LinkedIn](#linkedin-play-release), [Facebook](#facebook-play-release), [Facebook Lite](#facebook-lite-play-listed-release), [Spotify](#spotify-and-instagram-play-releases), [Zoom Workplace](#zoom-workplace-password-sign-in), and [Discord](#discord-launcher) verification notes. |
 | Password Autofill in a WebView inside the approved app | Box 7.7.687 (7070687) for personal signup and password sign-in after explicit email confirmation. Quora 3.2.47 (30295) for paired email and password sign-in. Amazon Shopping 32.20.2.100 (1243262206) for signup password generation. See [Amazon Shopping](#ebay-and-amazon-shopping-preflight), [Box](#box-android-preflight) and [Quora](#quora-play-release). |
-| Password Autofill in a Chrome tab opened by an approved app | GitHub Mobile 1.287.0 (958) for GitHub.com sign-in. Asana 26.27.2 (26270201), WordPress 28.0 (280030284), and Jetpack 28.1 (281030402) for sign-in with account confirmation. Epic Games Store 1.7.6 (50115) and Epic Games Play 1.7.4 (3113) for signup and sign-in. Epic sign-in uses account confirmation. See [Asana](#asana-launcher), [GitHub Mobile](#github-mobile-play-release), [WordPress](#wordpress-play-release), [Jetpack](#jetpack-direct-release), [Epic Games Store](#epic-games-store-browser-handoff), and [Epic Games Play](#epic-games-play-app-browser-handoff). |
+| Password Autofill in a Chrome tab opened by an approved app | GitHub Mobile 1.287.0 (958) for GitHub.com sign-in. WordPress 28.0 (280030284) and Jetpack 28.1 (281030402) for sign-in with account confirmation. Asana 26.27.2 (26270201) for signup and sign-in. Epic Games Store 1.7.6 (50115) and Epic Games Play 1.7.4 (3113) for signup and sign-in. Epic sign-in uses account confirmation. See [Asana](#asana-launcher), [GitHub Mobile](#github-mobile-play-release), [WordPress](#wordpress-play-release), [Jetpack](#jetpack-direct-release), [Epic Games Store](#epic-games-store-browser-handoff), and [Epic Games Play](#epic-games-play-app-browser-handoff). |
 | Password Autofill in a Chrome tab opened by an approved app on a managed device | Acrobat Reader 25.12.1.42780 (1931242780) for Adobe Account signup. See [managed Acrobat Reader signup](#managed-acrobat-reader-signup). |
 | First-step identifier Autofill in a Chrome tab opened by an approved app | Epic Games Store 1.7.6 (50115). See [Epic Games Store](#epic-games-store-browser-handoff). |
 | First-step native identifier Autofill on the approved release | eBay 6.284.0.2 (6284002). Its password step still needs qualification. |
@@ -142,8 +141,8 @@ checks still need an available release from an Apple-linked store.
 | Verified launcher on an approved release | Gmail 2025.03.02.732962214.Release (65012164), Instagram 457.0.0.55.73 (386314341), Instagram Lite 540.0.0.10.104 (1123078070), Adobe Acrobat Reader 25.12.1.42780 (1931242780), Adobe Express 32.1.2 (967), eBay 6.284.0.2 (6284002), n11 19.11.2 (363), D&R 4.4.2 (4420), Biletinial 3.2.2 (534), Asana 26.27.2 (26270201), and Netflix 9.95.0 build 3 (74836). |
 | Detection only | Turkey e-Devlet. |
 
-The installed-app directory identifies signup and sign-in in Chrome for Epic
-Games. It identifies Chrome sign-in for Asana, WordPress, and Jetpack. The
+The installed-app directory identifies signup and sign-in in Chrome for Asana
+and Epic Games. It identifies Chrome sign-in for WordPress and Jetpack. The
 WordPress and Jetpack cards also offer **Open sign-in in Chrome** for the
 standalone WordPress.com sign-in page. The apps' own sign-in buttons are the
 entry points for the in-app browser handoffs.
@@ -529,8 +528,8 @@ in a Chrome Custom Tab. A disposable address passed Asana's email verification
 and reached the same registration form used by full Chrome. The Custom Tab's
 Android request included a second, Chrome-owned popup with focusable
 controls. UpSPA's window checks do not authorize password delivery on that
-request. The card's **Open signup in Chrome** action remains the qualified
-signup route.
+request. The card's **Open signup in Chrome** action can open the verified
+signup form directly.
 [Asana Android sign-in guide](https://help.asana.com/s/article/android-basics?language=en_US) · [Asana website form verification](android-website-form-coverage.md#form-requirements-by-service)
 
 On 2026-12-07, the same signed release accepted a fresh disposable email
@@ -540,8 +539,16 @@ in Chrome 158.0.8127.107 with a prefilled, disabled email and a blank
 verified session into full Chrome and preserved the registration form. The
 offline check did not surface a protected UpSPA offer after the handoff, so
 password delivery and the return to Asana remain unverified for this route.
-For the next check, verify a control password request in the same Chrome
-profile, then capture the request from this form with its password focused.
+On a later run on 2026-12-07, the pinned Asana 26.27.2 release opened the
+registration form in signed Chrome 158.0.8127.107 after normal email
+verification. The test initialized the isolated Study vault before requesting
+Autofill, then focused the blank `password_input` in the original Custom Tab.
+With the tab offline and its requests blocked, cancellation left the password
+blank and the vault empty. A fresh request filled the exact Rust-derived
+password and staged one pending record at `https://app.asana.com`. A one-use
+HMAC comparison confirmed the password and checked that the verified email and
+blank name stayed unchanged. The test closed the tab before submitting the
+form. The authenticated return to Asana remains unverified.
 
 ### Android Credential Manager check
 

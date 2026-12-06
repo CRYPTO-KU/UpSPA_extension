@@ -246,7 +246,7 @@ internal val studyAndroidServices = listOf(
     androidService(
         "asana",
         playRelease("Asana", ASANA_PACKAGE),
-        status = StudyAndroidAppStatus.CHROME_SIGN_IN,
+        status = StudyAndroidAppStatus.CHROME_SIGN_UP_AND_SIGN_IN,
         websiteActions = chromeAccountActions,
     ),
 )

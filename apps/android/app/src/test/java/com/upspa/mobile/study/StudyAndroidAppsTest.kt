@@ -37,11 +37,11 @@ class StudyAndroidAppsTest {
             studyAndroidServices.filter { it.status == StudyAndroidAppStatus.VERIFIED_LAUNCHER }.map { it.id }.toSet(),
         )
         assertEquals(
-            listOf("github", "wordpress", "asana"),
+            listOf("github", "wordpress"),
             studyAndroidServices.filter { it.status == StudyAndroidAppStatus.CHROME_SIGN_IN }.map { it.id },
         )
         assertEquals(
-            listOf("epicgames"),
+            listOf("epicgames", "asana"),
             studyAndroidServices.filter { it.status == StudyAndroidAppStatus.CHROME_SIGN_UP_AND_SIGN_IN }.map { it.id },
         )
         assertEquals(
@@ -138,7 +138,7 @@ class StudyAndroidAppsTest {
     fun `Asana offers Chrome signup and explicit sign-in confirmation from its verified app card`() {
         val asana = checkNotNull(studyAndroidServiceForInstalledPackage("com.asana.app"))
         assertEquals("asana", asana.id)
-        assertEquals(StudyAndroidAppStatus.CHROME_SIGN_IN, asana.status)
+        assertEquals(StudyAndroidAppStatus.CHROME_SIGN_UP_AND_SIGN_IN, asana.status)
         assertEquals(listOf(StudyWebsiteAction.SIGN_UP, StudyWebsiteAction.SIGN_IN), asana.websiteActions)
         assertEquals(
             "Continue with your email. In UpSPA, confirm the same saved email on the password screen.",
