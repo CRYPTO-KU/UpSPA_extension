@@ -41,6 +41,7 @@ import com.upspa.mobile.autofill.StudySignInRequest
 import com.upspa.mobile.autofill.authFields
 import com.upspa.mobile.autofill.autofillAuthRequests
 import com.upspa.mobile.autofill.isVerifiedChromeStudyCallerAlias
+import com.upspa.mobile.autofill.isVerifiedDiscordStudyCallerAlias
 import com.upspa.mobile.autofill.studyAutofillContinuations
 import com.upspa.mobile.autofill.verifyStudyForm
 import com.upspa.mobile.autofill.verifyStudyNativeAssociation
@@ -173,9 +174,9 @@ class CredentialAuthActivity : ComponentActivity() {
             } else {
                 null
             }
-            if (caller != target && !isVerifiedChromeStudyCallerAlias(
-                    packageManager, caller, target, verified?.chromeIdentity,
-                )
+            if (caller != target &&
+                !isVerifiedChromeStudyCallerAlias(packageManager, caller, target, verified?.chromeIdentity) &&
+                !packageManager.isVerifiedDiscordStudyCallerAlias(caller, target, verified?.nativeAssociation)
             ) return null
             val result = verified?.classified ?: FieldClassifier.classify(structure)
             val step = when (verified?.destination?.purpose) {

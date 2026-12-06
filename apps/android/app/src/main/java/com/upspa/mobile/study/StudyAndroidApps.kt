@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import com.upspa.mobile.autofill.BOX_PACKAGE
+import com.upspa.mobile.autofill.DISCORD_PACKAGE
 import com.upspa.mobile.autofill.DROPBOX_PACKAGE
 import com.upspa.mobile.autofill.EBAY_PACKAGE
 import com.upspa.mobile.autofill.FACEBOOK_LITE_PACKAGE
@@ -25,7 +26,6 @@ internal const val GMAIL_PACKAGE = "com.google.android.gm"
 internal const val JETPACK_PACKAGE = "com.jetpack.android"
 internal const val AMAZON_SHOPPING_PACKAGE = "com.amazon.mShop.android.shopping"
 internal const val ASANA_PACKAGE = "com.asana.app"
-internal const val DISCORD_PACKAGE = "com.discord"
 internal const val NETFLIX_PACKAGE = "com.netflix.mediaclient"
 internal const val STEAM_CHAT_PACKAGE = "com.valvesoftware.android.steam.friendsui"
 

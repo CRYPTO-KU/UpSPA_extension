@@ -279,15 +279,31 @@ examined signer, version, alias, and target.
 
 The normal **Log in** action opened a native screen with blank email or phone
 and password fields. Focusing the password gave Android Autofill one native
-window with two visible editors under `action_bar_root`. The two editors
-reported `username` and `password` hints. The direct publisher endpoint
-failed TLS validation on the test connection. Native Discord Autofill still
-needs a verified form recipe and a successful direct association check.
+window with 16 nodes and two visible editors under the compiled
+`action_bar_root`. The identifier reported `username`, and the password
+reported `password` and `passwordAuto`.
+Android reported `MainActivity` as the form owner and `MainDefault` as the caller
+in an Autofill handoff that returned no values. The Study recipe binds this
+specific activity pair, release signer, layout, focused editor, and the saved
+Discord email and password. The protected activity requires a direct
+`get_login_creds` statement from `https://discord.com` before showing unlock.
+The direct publisher endpoint failed TLS validation on the test connection.
+On the Pixel 9 API 36, the normal Study APK offered the protected entry.
+The association error kept the unlock control hidden and both Discord fields
+blank. Live Discord password Autofill remains unqualified.
 [Discord sign-in guidance](https://support.discord.com/hc/en-us/articles/360057027354-How-to-Log-In-to-your-Discord-Account) · [Discord publisher statement](https://discord.com/.well-known/assetlinks.json)
+
+An isolated build used a fixture response for the direct association. With
+Wi-Fi and mobile data disabled, the official app received the exact synthetic
+email and showed a masked password of the Rust-derived length. Discord kept
+the password masked, so the test could not compare its characters. The test
+stopped the app before restoring connectivity and sent no sign-in submission.
 
 The normal **Register** action started on the phone tab. The email tab had
 one blank editor and a disabled **Next** button. The check stopped there before
-entering an identifier. The native signup password step still needs evidence.
+entering an identifier. In a follow-up on the same signed release, entering an
+authorized disposable email advanced to a blank display-name step. The native
+signup password step still needs evidence.
 
 The standard Study APK found the exact installed release and opened Discord
 through the enabled alias. The test passed a candidate that named `MainActivity`
@@ -296,6 +312,12 @@ each, and the qualification suite passed 27. The signed APK contained both
 native ABIs. Replacing the examined signer with Discord's other published key
 in an isolated copy failed the measured release and signer rejection tests.
 All eight mobile security gates and their fixture controls passed.
+
+The paired-form checkpoint passed 372 tests in each Android app variant and
+27 qualification tests. The Study and qualification APKs built. All eight
+mobile security gates and their fixture controls passed. Broadening the
+allowed launcher alias in an isolated build failed the new caller-mapping
+regression. The focused suite passed with the exact matcher restored.
 
 ### Asana launcher
 

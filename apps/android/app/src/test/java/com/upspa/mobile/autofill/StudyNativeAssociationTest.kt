@@ -219,11 +219,12 @@ class StudyNativeAssociationTest {
     }
 
     @Test
-    fun `Spotify and Zoom identifiers use the exact enrolled credential association`() {
+    fun `Spotify Zoom and Discord use the exact enrolled credential association`() {
         val publishers = listOf(
             Triple(StudyNativeAssociation.SPOTIFY, Origin("https", "accounts.spotify.com", 443),
                 Origin("https", "www.spotify.com", 443)),
             Triple(StudyNativeAssociation.ZOOM, Origin("https", "zoom.us", 443), Origin("https", "zoom.com", 443)),
+            Triple(StudyNativeAssociation.DISCORD, Origin("https", "discord.com", 443), Origin("https", "www.discord.com", 443)),
         )
         for ((association, enrolled, other) in publishers) {
             val valid = statement(association.signer, association.packageName)
@@ -233,6 +234,8 @@ class StudyNativeAssociationTest {
             assertEquals(listOf(enrolled), fetcher.recordedRequests)
             assertFalse(verifyStudyNativeAssociation(association, FakeAssetLinkFetcher.withJson(other, valid)))
             assertFalse(verifyStudyNativeAssociation(association, FakeAssetLinkFetcher.withJson(enrolled, linkOnly)))
+            val wrongSigner = statement(otherSigner, association.packageName)
+            assertFalse(verifyStudyNativeAssociation(association, FakeAssetLinkFetcher.withJson(enrolled, wrongSigner)))
         }
     }
 

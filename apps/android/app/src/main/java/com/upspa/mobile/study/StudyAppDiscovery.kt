@@ -14,6 +14,12 @@ import com.upspa.mobile.autofill.BOX_ORIGIN
 import com.upspa.mobile.autofill.BOX_PACKAGE
 import com.upspa.mobile.autofill.BOX_SIGNER
 import com.upspa.mobile.autofill.BOX_VERSION
+import com.upspa.mobile.autofill.DISCORD_ACTIVITY
+import com.upspa.mobile.autofill.DISCORD_LAUNCHER
+import com.upspa.mobile.autofill.DISCORD_ORIGIN
+import com.upspa.mobile.autofill.DISCORD_PACKAGE
+import com.upspa.mobile.autofill.DISCORD_SIGNER
+import com.upspa.mobile.autofill.DISCORD_VERSION
 import com.upspa.mobile.autofill.DR_ORIGIN
 import com.upspa.mobile.autofill.DROPBOX_ORIGIN
 import com.upspa.mobile.autofill.DROPBOX_PACKAGE
@@ -330,12 +336,11 @@ private val pinnedLaunchers = listOf(
     ),
     PinnedStudyLauncher(
         StudyAppCandidate(
-            "Discord", "https://discord.com", DISCORD_PACKAGE,
-            "$DISCORD_PACKAGE.main.MainDefault", launchOnly = true,
+            "Discord", DISCORD_ORIGIN, DISCORD_PACKAGE, DISCORD_LAUNCHER, launchOnly = true,
         ),
-        356011L,
-        "3c39d23cf9367849a5c699395647fe0e5bfea5a1f1f40d8c717ddc70f8bfa113",
-        aliasTarget = "$DISCORD_PACKAGE.main.MainActivity",
+        DISCORD_VERSION,
+        DISCORD_SIGNER,
+        aliasTarget = DISCORD_ACTIVITY,
     ),
 ).associateBy { it.app.launcherPackage }
 

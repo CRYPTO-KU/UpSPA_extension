@@ -38,7 +38,8 @@ internal data class StudyDestination(val origin: String, val purpose: StudyFillP
             StudyFillPurpose.CONFIRM_PASSWORD -> origin == ASANA_ORIGIN || origin == DROPBOX_ORIGIN ||
                 origin == BOX_ORIGIN || origin == EPIC_GAMES_ORIGIN || origin == SPOTIFY_ORIGIN || origin == ZOOM_ORIGIN
             StudyFillPurpose.SIGN_UP -> origin == ASANA_ORIGIN || origin == QUORA_ORIGIN || origin == SPOTIFY_ORIGIN
-            StudyFillPurpose.SIGN_IN -> origin == DROPBOX_ORIGIN || origin == QUORA_ORIGIN || origin == SPOTIFY_ORIGIN
+            StudyFillPurpose.SIGN_IN -> origin == DISCORD_ORIGIN || origin == DROPBOX_ORIGIN ||
+                origin == QUORA_ORIGIN || origin == SPOTIFY_ORIGIN
             else -> false
         }
 
@@ -126,6 +127,13 @@ internal fun verifyStudyForm(
         if (component.packageName == LINKEDIN_PACKAGE) {
             if (!packageManager.hasQualifiedLinkedInAuthActivity(component)) return null
             return verifyLinkedInNativeForm(structure, packageManager.getResourcesForApplication(LINKEDIN_PACKAGE))
+        }
+        if (component.packageName == DISCORD_PACKAGE) {
+            if (!packageManager.hasQualifiedDiscordLogin(component)) return null
+            val resources = packageManager.getResourcesForApplication(DISCORD_PACKAGE)
+            return verifyAssociatedNativeForm(structure, StudyNativeAssociation.DISCORD) { root, result ->
+                matchDiscordNativeLogin(root, resources, result)
+            }
         }
         if (component.packageName == FACEBOOK_PACKAGE) {
             if (!packageManager.hasQualifiedFacebookLogin(component)) return null
