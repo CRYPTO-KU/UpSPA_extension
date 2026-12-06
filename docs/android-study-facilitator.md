@@ -171,8 +171,8 @@ website's own sign-in button after reviewing the fields.
 For publisher apps, open **Vault → Add account → Find installed apps**. The picker can
 launch the approved Proton Mail, Zoom Workplace, Steam Mobile, Epic Games Store,
 Spotify, Instagram, Dropbox, Reddit, LinkedIn, Facebook, Quora, GitHub, n11,
-D&R, Biletinial, and WordPress releases when installed. To create a Facebook or LinkedIn
-account, select its card under **Verified installed apps** and choose
+D&R, Biletinial, Discord, and WordPress releases when installed. To create a
+Facebook or LinkedIn account, select its card under **Verified installed apps** and choose
 **Open signup in Chrome**. Turn on **Desktop site** in Chrome, reopen the
 signup route from the card, and finish registration on the website. Return
 to UpSPA, unlock the vault and confirm the pending record. Then open the
@@ -183,6 +183,12 @@ choose **Open signup in Chrome** or **Open sign-in in Chrome**. For Instagram
 signup, turn on **Desktop site** and reopen signup from the card. For Reddit,
 Quora, or Steam, use **Open sign-in in Chrome**. These actions open the qualified website
 forms. Use **Open app** to open the installed native release.
+
+For Amazon Shopping, Asana, Adobe Acrobat Reader, or Adobe Express, choose
+**Open sign-in in Chrome** from the verified installed card and use UpSPA on
+the email field. Complete the remaining sign-in steps on the website. Use
+**Open Discord** to launch its verified Android release. Discord Autofill
+still needs qualification.
 
 For GitHub, choose **Open signup in Chrome** from its installed card, then
 choose **Create an account** on the sign-in page. After signup, reopen GitHub
@@ -217,7 +223,8 @@ For Spotify signup, enter your email on the website and tap **Next**. On
 same Spotify email in the protected sheet. UpSPA generates and fills the new
 password. After completing Spotify signup, confirm the pending record in the
 vault. The verified Spotify card in **Find installed apps** also offers
-**Open signup in Chrome**. The native Spotify password editor excludes Autofill.
+**Open signup in Chrome**. The native password step does not give UpSPA the
+account identifier needed for password Autofill.
 
 For Netflix signup, select **Open signup in Chrome** from the Netflix website
 entry or its verified card in **Find installed apps**. Follow Netflix's signup
