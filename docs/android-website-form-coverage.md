@@ -505,6 +505,14 @@ qualification suite passed 13, and the Study APK and all eight security gates
 passed. An isolated mutation that stored the signup origin failed the binding
 regression.
 
+A follow-up on the Pixel 9 API 36 in Chrome 158 accepted an authorized
+disposable email in the usual `signin-form`. After **Continue**, the page
+kept the email field visible and the password hidden. A separate signed-out
+visit to the published signup URL opened eBay's security challenge at
+`www.ebay.com/splashui/captcha` before the registration form. The check
+stopped there. It established neither a new account nor a password request.
+[eBay sign-in guide](https://www.ebay.com/help/account/signing-account/signing-account?id=4189) · [eBay registration guide](https://www.ebay.com/help/account/account-getting-started/setup-verify?id=4191)
+
 For Reddit, the normal Study APK opened the protected sign-in sheet on the blank
 page. A separate QA installation filled the expected synthetic identifier and a
 password of the configured length. Both one-time-code fields remained empty and a
