@@ -780,9 +780,33 @@ A separate sign-in attempt with a study email reached Spotify's message that
 the address had no account. The ordinary **Create account** action led to
 email and password entry, then to the date-of-birth screen. The disposable
 signup session stopped there for the tester to complete the requested profile
-information. Account creation remained pending. The sign-in password step
-still requires a controlled account.
+information. Account creation remained pending.
 [Spotify signup guidance](https://support.spotify.com/us/article/getting-started/) · [Spotify terms](https://www.spotify.com/legal/end-user-agreement/)
+
+On 2026-12-06, the pinned Spotify `9.2.4.2659 (148916405)` Android release
+accepted the authorized study profile through its registration steps. One free
+signup submission with both optional preferences unchecked returned **Account
+wasn't created**. A separate signup in signed Chrome 158 used Spotify's own
+`/tr-tr/signup` flow with the same study profile and optional choices unchecked.
+Chrome reached Spotify's Android download page after submission. The exact
+pinned app then accepted the study email in a fresh signed-out session and
+displayed its email-code step and **Log in with a password**. The password
+option opened directly. The test left the password field blank.
+[Spotify signup guidance](https://support.spotify.com/us/article/getting-started/) · [Spotify login methods](https://support.spotify.com/us/article/login-methods/)
+
+The password request came from the signed `LoginActivity` with one native
+window, nine nodes and one fill context. Its focused password editor was a
+virtual text input below `login_activity_root` and `zero_navigation_container`.
+Android reported input type `0x81`, Autofill importance `AUTO`, the `password`
+hint and the matching request focus. The editor lacked a compiled ID and the
+request carried no client state. A second no-fill request checked for the chosen
+email in view text, content descriptions and Autofill values. The exact match
+and email-shape checks were empty. Spotify's direct HTTPS credential association
+still matched the tested package and current signer. The restored Study provider
+returned `unverified-study-target` on this password step and left it blank.
+The native identifier step and the separate Chrome signup continue to be the
+qualified Spotify routes.
+[Spotify credential association](https://accounts.spotify.com/.well-known/assetlinks.json)
 
 The email rule passed 280 unit tests in each app variant and 24 in the fixture
 qualification suite. The Study APK built. All eight mobile security gates and
