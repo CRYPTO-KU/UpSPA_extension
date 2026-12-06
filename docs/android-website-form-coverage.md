@@ -1549,6 +1549,11 @@ logic shows how to validate a candidate before creating a pending record
 while preserving the shared password policy and derivation.
 [Zoom signup client](https://st1.zoom.us/fe-static/fe-signup-login-active-v3/js/ui.DHI-Q89p.js) · [Zoom password requirements](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0061483)
 
+The Study provider rejects ASCII whitespace when generating a signup password
+for the exact Zoom enrolled origin, including when a portable policy permits
+whitespace. The check runs before the provider creates a pending record.
+[Zoom password requirements](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0061483)
+
 Zoom's Virtual Agent accepted the authorized test address through its
 documented activation-email recovery action and reported refreshing delivery
 and sending a test email. The confirmed Proton inbox showed no Zoom message

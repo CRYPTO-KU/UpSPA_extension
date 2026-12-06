@@ -447,6 +447,7 @@ fn zoom_signup_password_matches(value: &[u8]) -> bool {
 
     value.is_ascii()
         && (8..=99).contains(&value.len())
+        && !value.iter().any(u8::is_ascii_whitespace)
         && value.iter().any(u8::is_ascii_uppercase)
         && value.iter().any(u8::is_ascii_lowercase)
         && value.iter().any(u8::is_ascii_digit)
@@ -696,6 +697,8 @@ mod tests {
             b"longqa12fixture",
             b"LONGQA12FIXTURE",
             b"LoNgQAfixture",
+            b"LoNgQA12 fixture",
+            b"LoNgQA12\tfixture",
             b"LoNgQAaAaA12fixture",
             b"LoNgQAaBcD12fixture",
             b"LoNgQAdCbA12fixture",
