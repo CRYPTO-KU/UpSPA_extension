@@ -53,6 +53,15 @@ private val signInRecipes = mapOf(
         ),
         minimumPasswordCapacity = 20,
     ),
+    "accounts.spotify.com" to SignInRecipe(
+        origin = SPOTIFY_ORIGIN,
+        formName = "",
+        fields = listOf(
+            ChromeFormField("username", "username", "text", listOf("username")),
+            ChromeFormField("password", "password", "password", listOf("current-password")),
+        ),
+        minimumPasswordCapacity = 20,
+    ),
     // Chrome groups Instagram's two standalone login controls into one unnamed form.
     "www.instagram.com" to SignInRecipe(
         origin = INSTAGRAM_ORIGIN,

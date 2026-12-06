@@ -36,6 +36,7 @@ class StudyAutofillTargetTest {
         for (destination in listOf(
             StudyDestination(SPOTIFY_ORIGIN, StudyFillPurpose.IDENTIFIER_ONLY),
             StudyDestination(SPOTIFY_ORIGIN, StudyFillPurpose.SIGN_UP),
+            StudyDestination(SPOTIFY_ORIGIN, StudyFillPurpose.SIGN_IN),
             StudyDestination(DROPBOX_ORIGIN, StudyFillPurpose.IDENTIFIER_ONLY),
             StudyDestination(DROPBOX_ORIGIN, StudyFillPurpose.SIGN_IN),
         )) {

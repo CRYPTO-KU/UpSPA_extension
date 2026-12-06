@@ -166,6 +166,7 @@ class StudyAndroidAppsTest {
                 "dr" to "https://www.dr.com.tr/login",
                 "box" to "https://account.box.com/login/popup",
                 "adobe" to "https://auth.services.adobe.com/en_US/deeplink.html#/signin",
+                "spotify" to "https://accounts.spotify.com/login",
                 "amazon" to "https://www.amazon.com/gp/sign-in.html?openid.return_to=https%3A%2F%2Fwww.amazon.com%2F",
                 "quora" to "https://www.quora.com/login",
                 "steam" to "https://store.steampowered.com/login/",

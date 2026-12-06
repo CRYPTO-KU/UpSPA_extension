@@ -48,6 +48,7 @@ internal data class StudyWebsite(
             id == "adobe" -> "Use UpSPA to fill your saved email. Complete the remaining sign-in steps on Adobe."
             id == "amazon" -> "Use UpSPA to fill your saved email. Enter your password yourself on Amazon."
             id == "asana" -> "Use UpSPA to fill your saved email. Enter your password on Asana."
+            id == "spotify" -> "Continue with your email and choose Log in with a password. Touch and hold the password field, then tap Autofill."
             else -> null
         }
 

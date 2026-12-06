@@ -153,6 +153,27 @@ private fun AssistStructure.ViewNode.popupEvidence(): LinkedInSignupPopupEvidenc
     clickable = isClickable,
 )
 
+/** A compact Android 16 floating toolbar may accompany a manual Autofill request. */
+internal fun isStudyFrameworkToolbar(
+    activity: AssistStructure.WindowNode,
+    popup: AssistStructure.WindowNode,
+): Boolean {
+    if (Build.VERSION.SDK_INT != QUALIFIED_POPUP_SDK || !popupTitle.matches(popup.title ?: return false)) return false
+    val activityBounds = LinkedInSignupWindow(
+        LinkedInSignupWindowKind.ACTIVITY, activity.displayId, activity.left, activity.top, activity.width, activity.height,
+    )
+    val popupBounds = LinkedInSignupWindow(
+        LinkedInSignupWindowKind.TOOLBAR, popup.displayId, popup.left, popup.top, popup.width, popup.height,
+    )
+    if (!activityBounds.isActivityBounds() || !popupBounds.isCompactInside(activityBounds)) return false
+    return linkedInSignupPopupKind(
+        popup.rootViewNode ?: return false,
+        evidence = { it.popupEvidence() },
+        childCount = { it.childCount },
+        childAt = { node, index -> node.getChildAt(index) },
+    ) == LinkedInSignupWindowKind.TOOLBAR
+}
+
 /** Checks all popup descendants, including hidden nodes. Popup titles alone establish no trust. */
 internal fun <Node : Any> linkedInSignupPopupKind(
     root: Node,

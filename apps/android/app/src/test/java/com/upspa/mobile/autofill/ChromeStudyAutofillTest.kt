@@ -374,10 +374,28 @@ class ChromeStudyAutofillTest {
         val signupHost = "www.spotify.com"
         val wrongHost = form.copy(host = signupHost, children = listOf(username.copy(host = signupHost)))
         val named = form.copy(attributes = listOf("name" to "signin"))
-        val withPassword = form.copy(children = listOf(username, password.copy(host = host)))
-        listOf(wrongHost, named, withPassword).forEach { candidate ->
+        val withHiddenPassword = form.copy(children = listOf(username, password.copy(host = host, visible = false)))
+        listOf(wrongHost, named, withHiddenPassword).forEach { candidate ->
             assertNull(matchFocusedChromeStudyForm(root(candidate)))
         }
+
+        val spotifyPassword = password.copy(
+            host = host,
+            focused = true,
+            attributes = listOf("name" to "password", "id" to "password", "type" to "password"),
+        )
+        val paired = form.copy(children = listOf(username.copy(focused = false), spotifyPassword))
+        val signIn = checkNotNull(matchFocusedChromeStudyForm(root(paired)))
+        assertEquals(StudyDestination(SPOTIFY_ORIGIN, StudyFillPurpose.SIGN_IN), signIn.recipe.destination)
+        assertEquals(listOf(FieldClassifier.Role.EMAIL, FieldClassifier.Role.PASSWORD_CURRENT), signIn.recipe.fieldRoles)
+        assertNull(matchFocusedChromeStudyForm(root(paired.copy(children = listOf(
+            username.copy(focused = false),
+            spotifyPassword.copy(host = signupHost),
+        )))))
+        assertNull(matchFocusedChromeStudyForm(root(paired.copy(children = listOf(
+            username.copy(focused = false),
+            spotifyPassword.copy(hints = listOf("new-password")),
+        )))))
     }
 
     @Test

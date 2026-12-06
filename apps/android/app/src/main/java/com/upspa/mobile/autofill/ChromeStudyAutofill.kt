@@ -72,7 +72,8 @@ internal fun matchesChromeStudyCallerAlias(
 @Suppress("DEPRECATION")
 internal fun verifyChromeStudyForm(packageManager: PackageManager, structure: AssistStructure): VerifiedStudyForm? {
     val component = structure.activityComponent ?: return null
-    if (component.packageName != STUDY_CHROME_PACKAGE || structure.windowNodeCount != 1) return null
+    val windowCount = structure.windowNodeCount
+    if (component.packageName != STUDY_CHROME_PACKAGE || windowCount !in 1..2) return null
     val activity = packageManager.getActivityInfo(component, 0)
     if (!activity.enabled || !activity.applicationInfo.enabled || activity.packageName != component.packageName ||
         activity.name != component.className
@@ -82,7 +83,11 @@ internal fun verifyChromeStudyForm(packageManager: PackageManager, structure: As
     val signer = info.signingInfo?.apkContentsSigners?.singleOrNull()?.toByteArray()?.sha256Fingerprint()
     if (!isStudyChrome(info.packageName, signer, info.versionName?.substringBefore('.')?.toIntOrNull())) return null
 
-    val root = structure.getWindowNodeAt(0).rootViewNode ?: return null
+    val window = structure.getWindowNodeAt(0)
+    if (windowCount == 2 &&
+        (component.className != CHROME_TABBED_ACTIVITY || !isStudyFrameworkToolbar(window, structure.getWindowNodeAt(1)))
+    ) return null
+    val root = window.rootViewNode ?: return null
     if (!hasBoundedStudyTree(
             root,
             acceptsNode = {
@@ -107,6 +112,13 @@ internal fun verifyChromeStudyForm(packageManager: PackageManager, structure: As
         )
     }
     val destination = match.recipe.destination
+    val spotifyToolbarPassword = if (windowCount == 2) {
+        if (destination != StudyDestination(SPOTIFY_ORIGIN, StudyFillPurpose.SIGN_IN)) return null
+        val passwordId = fields.singleOrNull { it.role == FieldClassifier.Role.PASSWORD_CURRENT }?.autofillId
+            ?: return null
+        if (root.findUniqueChromeIdentifier(passwordId)?.isFocused != true) return null
+        passwordId
+    } else null
     val identifierId = match.stagedIdentifierId
     val identifierValue = if (destination.purpose == StudyFillPurpose.PASSWORD_STEP ||
         destination.purpose == StudyFillPurpose.CONFIRM_PASSWORD
@@ -126,6 +138,7 @@ internal fun verifyChromeStudyForm(packageManager: PackageManager, structure: As
         else -> null
     }
     val requiredFocus = when {
+        spotifyToolbarPassword != null -> spotifyToolbarPassword
         match.mixedSignup != null -> match.mixedSignup.focusedFieldId
         destination.purpose == StudyFillPurpose.CONFIRM_PASSWORD -> fields
             .singleOrNull { it.role != FieldClassifier.Role.UNKNOWN }

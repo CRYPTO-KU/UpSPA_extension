@@ -62,7 +62,7 @@ timeout failure from the test environment. A dash marks an unavailable action.
 | Dropbox | Fill a saved Dropbox email on the initial screen. On the password screen, choose and confirm that email in UpSPA to fill the password. | Match the editable email and new password after Dropbox checks the address. The initial screen can fill a saved Dropbox email. | Open account security settings. | 200 / 200 / 200 |
 | Box | Fill the saved email and current password on `/login/popup` at `account.box.com`. Standard `/login` supports the email step. | Fill email and new password on the personal signup form. Leave the name and verification controls to the participant. | Open the Box account page. | 200 / 200 / 200 |
 | Adobe | Fill the saved email on `EmailForm`. Verify the later password step separately. | Match the qualified signup form reached through Acrobat. | Review `account.adobe.com` independently of the authentication origin. | 200 / 200 / 200 |
-| Spotify | Fill the saved account email at `accounts.spotify.com`. After **Continue**, the email-code screen offers **Log in with a password**. Android password Autofill for the resulting form still needs qualification. | Enter the same email on `www.spotify.com` and in the protected UpSPA sheet. UpSPA fills the visible new password. | Qualify the account password form separately. | 200 / 200 / 200 |
+| Spotify | Continue with your email at `accounts.spotify.com` and choose **Log in with a password**. Touch and hold the password field, then tap **Autofill**. UpSPA fills the saved email and current password together. | Enter the same email on `www.spotify.com` and in the protected UpSPA sheet. UpSPA fills the visible new password. | Qualify the account password form separately. | 200 / 200 / 200 |
 | Netflix | Fill the saved identifier on the initial sign-in form at `www.netflix.com`. Qualify the later password step separately. | Use the observed email and new-password form after the plan and account setup screens. Leave subscriptions, verification, and payment to the participant. | Open the password settings route. | 200 / 200 / 200 |
 | Amazon | Fill the saved email on the first step, including the Amazon Music sign-in handoff in Chrome Desktop site mode. The later password step still needs qualification. | Open KDP's signup link and fill the email and new password on `www.amazon.com/ap/register`. The participant enters their name and handles verification. | Open the account security entry. Leave all purchasing actions to the participant. | 200 / 200 / 404 |
 | eBay | Fill the saved identifier on `signin.ebay.com`. Qualify the later password step separately. | Match email and new password on the separate signup origin. | Open the account settings origin separately. | 403 / 403 / 403 |
@@ -386,6 +386,7 @@ Overleaf can reject common passwords and passwords similar to the email address.
 | Quora | Explicitly unnamed sign-in at `www.quora.com`. Chrome reports one synthesized form containing `email` with `username` and `password` with `current-password`. | The normal Study build offered protected sign-in and a disposable QA installation filled both fields in Chrome 158. [Quora sign-in](https://www.quora.com/login) |
 | Reddit | Unnamed sign-in at `www.reddit.com`. Chrome reports the username and password from Reddit's web components together with two hidden one-time-code fields and a hidden reCAPTCHA textarea. Only the visible sign-in pair can receive values. | Chrome 158 on the Pixel 9 API 36 emulator offered protected unlock and filled a disposable QA record. [Reddit sign-in](https://www.reddit.com/login/) |
 | Steam | Unnamed sign-in at `store.steampowered.com`. Requires the observed Unicode identifiers Chrome uses for both the field ID and its Autofill name. | Chrome 158 filled a synthetic account name and the exact Rust-derived password after protected unlock. Cancellation left both fields blank. [Steam sign-in](https://store.steampowered.com/login/) |
+| Spotify | Unnamed sign-in at `accounts.spotify.com` with the visible `username` and `password` fields and the `username` and `current-password` hints. Protected Autofill fills an email and the saved password together. | Chrome 158 on the Pixel 9 API 36 emulator filled the selected synthetic email and exact Rust-derived password in the offline form. [Spotify sign-in](https://accounts.spotify.com/login) |
 | Facebook | Named `login_form` and two measured unnamed signup layouts at `www.facebook.com`. The sign-in recipe requires the exact identifier and password, including the identifier's `username` and `webauthn` hints. Signup fills only the email and new password. | Chrome 158 filled both Desktop site forms using the same disposable record. Both passwords matched the Rust derivation. [Facebook sign-in](https://www.facebook.com/login/) · [Facebook signup](https://www.facebook.com/r.php) |
 | Instagram | Unnamed sign-in and signup at `www.instagram.com`. Mobile sign-in groups the standalone `username` and `password` inputs, both with an empty HTML ID and the `on` hint. Desktop site signup matches one of two exact ordered field sets and fills only the email and new password. | Chrome 158 filled both forms using the same disposable record. Both passwords matched the Rust derivation. [Instagram sign-in](https://www.instagram.com/accounts/login/) · [Instagram signup](https://www.instagram.com/accounts/emailsignup/) |
 | Netflix | Unnamed signup form at `www.netflix.com`. Accepts the exact ordered email and password fields in two observed layouts. Both controls have absent Autofill hints. | Chrome 158 filled the synthetic email and exact Rust-derived password on the Pixel 9 API 36 emulator. [Netflix signup](https://www.netflix.com/signup/regform) · [Netflix signup guide](https://help.netflix.com/en/node/112419) |
@@ -818,20 +819,27 @@ and switching the tab offline, the Study profile held both a synthetic email
 and a legacy username. The protected **Fill email** sheet showed
 `accounts.spotify.com`. Cancel left the page blank. Unlock filled the exact
 saved email, and the password fields stayed untouched. The test closed the
-tabs without submitting the form. This qualifies the identifier step. The
-later password step still needs a disposable password-enabled account and
-evidence that the password form belongs to the selected account.
+tabs without submitting the form. This qualified the initial identifier step.
 
 On 2026-12-06, the authorized Spotify study account reached the email-code
 step after **Continue** in signed Chrome 158 on two Pixel 9 API 36
 emulators. **Log in with a password** returned to an unnamed form at
 `accounts.spotify.com`. Browser inspection found an editable `username` input
 containing the exact study email and an editable, blank `password` input with
-`current-password` autocomplete. The signed Android no-fill probe captured
-the first-step identifier request. Focusing the password and trying the
-manual Autofill menu produced no usable Android password-field metadata.
-Both checks stopped at the blank password. The website password recipe
-remains unqualified.
+`current-password` autocomplete. The manual Android Autofill action reported
+both fields with exact HTTPS evidence at `accounts.spotify.com` and the
+password field focused. The second Android window was the framework floating
+toolbar. For this exact form in stock Chrome on Android 16, UpSPA validates the
+toolbar's bounds, compiled marker and lack of editable or web content. It
+binds the request to the focused password field. Other Chrome forms keep the
+single-window requirement.
+
+The regular signed Study APK showed `accounts.spotify.com` in the protected
+prompt and Cancel returned to Chrome with the password field blank. On the
+isolated emulator, the form went offline before unlock and received both the
+exact synthetic email and a password that matched the local Rust derivation
+in a one-use comparison. The test closed the offline tab without submitting.
+The native Spotify app still supports only the initial email step.
 
 On the same emulator Android Autofill reported one field in Asana's
 `loginEmailForm`. The form and focused `lui_0` input both reported HTTPS and
