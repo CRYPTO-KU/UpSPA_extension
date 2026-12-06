@@ -246,7 +246,7 @@ internal fun verifyStudyWebViewSignIn(packageManager: PackageManager, structure:
         FieldClassifier.Result(fields, FieldClassifier.ScreenIntent.LOGIN),
         nativeAssociation = recipe.association,
         requiredRequestFocus = ids[recipe.focusedFieldIndex],
-        webViewFieldIds = ids,
+        matchedFormFieldIds = ids,
     )
 }
 

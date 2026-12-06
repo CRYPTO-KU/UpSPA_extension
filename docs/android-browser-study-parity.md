@@ -13,7 +13,7 @@ and the live pilot in `docs/USER_STUDY.md`.
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
 | Study websites | The coverage count is 47 of 54 signup and sign-in flows across 27 websites. Apple Account, Proton Mail, Overleaf, Biletinial, D&R, Stack Overflow, LinkedIn, Instagram, Facebook, GitHub, n11, Box, Dropbox, Spotify, Reddit, Quora, Asana, Epic Games, Discord, and Steam have recipes for both flows. Asana, Dropbox, Epic Games, Proton Mail, WordPress.com, and Zoom require explicit account confirmation on the password screen. Facebook uses Chrome's Desktop site mode for both forms. Google Account, LinkedIn and Instagram signup also use it. Steam signup Autofill passed on the public completion form. The CAPTCHA and email transition still need verification. WordPress.com and Zoom have sign-in recipes. Apple Account sign-in was verified with a seeded Study record. eBay, Netflix, Adobe, Amazon, and Google Account have signup recipes. Amazon, Proton, Adobe, Asana, Dropbox, eBay, Epic Games, Google Account, Netflix, Spotify, WordPress.com, and Zoom have identifier Autofill on the first sign-in step. See device results for each form and route. [Website form coverage and verification](android-website-form-coverage.md) |
-| Official Android apps | 14 of 24 services with Android app integrations have verified password Autofill. Proton Mail, Dropbox, and LinkedIn have native signup and sign-in recipes. Facebook, Facebook Lite, Reddit, Spotify, Zoom Workplace, and Discord have native password sign-in recipes. Box and Quora have password sign-in in their signed app WebViews. Sign-in from Asana, GitHub Mobile, WordPress, and Jetpack uses Chrome Autofill. Both Epic Games releases use Chrome Autofill for signup and sign-in. The Study vault can open 30 verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
+| Official Android apps | 14 of 24 services with Android app integrations have verified password Autofill. Proton Mail, Dropbox, LinkedIn, and Discord have native signup and sign-in recipes. Facebook, Facebook Lite, Reddit, Spotify, and Zoom Workplace have native password sign-in recipes. Box and Quora have password sign-in in their signed app WebViews. Sign-in from Asana, GitHub Mobile, WordPress, and Jetpack uses Chrome Autofill. Both Epic Games releases use Chrome Autofill for signup and sign-in. The Study vault can open 30 verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
 [Study facilitator guide](android-study-facilitator.md) · [Overleaf supported browsers](https://docs.overleaf.com/troubleshooting-and-support/supported-browsers)
@@ -131,7 +131,7 @@ checks still need an available release from an Apple-linked store.
 
 | Capability | Services |
 | --- | --- |
-| Native Autofill on the approved release | Proton Mail 7.12.4 (19338), Dropbox 501.2.2 (50120200), and LinkedIn 4.1.1280 (218800) for signup and sign-in. Reddit 2026.48.1 (2648030), Facebook 589.0.0.103.55 (707827228), Facebook Lite 540.0.0.10.104 (517602160), Spotify 9.2.4.2659 (148916405), Zoom Workplace 7.2.5.45052 (6702050), and Discord 356.11 Stable (356011) for sign-in. See the [Proton Mail](#proton-mail-in-the-study-app), [Dropbox](#dropbox-play-release), [Reddit](#reddit-play-release), [LinkedIn](#linkedin-play-release), [Facebook](#facebook-play-release), [Facebook Lite](#facebook-lite-play-listed-release), [Spotify](#spotify-and-instagram-play-releases), [Zoom Workplace](#zoom-workplace-password-sign-in), and [Discord](#discord-launcher) verification notes. |
+| Native Autofill on the approved release | Proton Mail 7.12.4 (19338), Dropbox 501.2.2 (50120200), LinkedIn 4.1.1280 (218800), and Discord 356.11 Stable (356011) for signup and sign-in. Reddit 2026.48.1 (2648030), Facebook 589.0.0.103.55 (707827228), Facebook Lite 540.0.0.10.104 (517602160), Spotify 9.2.4.2659 (148916405), and Zoom Workplace 7.2.5.45052 (6702050) for sign-in. See the [Proton Mail](#proton-mail-in-the-study-app), [Dropbox](#dropbox-play-release), [Reddit](#reddit-play-release), [LinkedIn](#linkedin-play-release), [Facebook](#facebook-play-release), [Facebook Lite](#facebook-lite-play-listed-release), [Spotify](#spotify-and-instagram-play-releases), [Zoom Workplace](#zoom-workplace-password-sign-in), and [Discord](#discord-launcher) verification notes. |
 | Password Autofill in a WebView inside the approved app | Box 7.7.687 (7070687) for password sign-in after explicit email confirmation. Quora 3.2.47 (30295) for paired email and password sign-in. See [Box](#box-android-preflight) and [Quora](#quora-play-release). |
 | Password Autofill in a Chrome tab opened by an approved app | GitHub Mobile 1.287.0 (958) for GitHub.com sign-in. Asana 26.27.2 (26270201), WordPress 28.0 (280030284), and Jetpack 28.1 (281030402) for sign-in with account confirmation. Epic Games Store 1.7.6 (50115) and Epic Games Play 1.7.4 (3113) for signup and sign-in. Epic sign-in uses account confirmation. See [Asana](#asana-launcher), [GitHub Mobile](#github-mobile-play-release), [WordPress](#wordpress-play-release), [Jetpack](#jetpack-direct-release), [Epic Games Store](#epic-games-store-browser-handoff), and [Epic Games Play](#epic-games-play-app-browser-handoff). |
 | First-step identifier Autofill in a Chrome tab opened by an approved app | Epic Games Store 1.7.6 (50115). See [Epic Games Store](#epic-games-store-browser-handoff). |
@@ -389,8 +389,7 @@ state and one native window with 13 nodes. The focused username reported the
 Both were under the compiled `action_bar_root`. The request contained no
 value or label matching the earlier email. The probe returned no dataset, and
 the test left both fields blank and restored the previous Autofill service.
-Native signup still needs a way to bind the entered email to the new-password
-request and device verification on that form.
+This initial check did not establish the signup email in the password request.
 
 In a separate run, a temporary Android provider offered the same disposable
 email as an email-only dataset and attached a random client-state marker. The
@@ -400,6 +399,48 @@ had one fill context, no client state, and no previous email field, value, or
 label. Autofilling the first step therefore supplied no account binding on the
 later screen. The probe sent no password and was removed after the check.
 [Android Autofill client state](https://developer.android.com/reference/android/service/autofill/FillRequest#getClientState())
+
+The native signup matcher now recognizes the measured two-editor layout when
+the new-password field is focused. It uses the existing protected signup flow
+and publisher association check for the pinned Discord release. Both field IDs
+must match when the protected activity rechecks the request. On that screen,
+enter or select the same email used on Discord's earlier step. Autofill writes
+only the generated password and leaves the Discord username to the participant.
+Android's request does not establish the earlier email, so the participant
+matches it explicitly. The verified installed-app card explains how to reach
+this form through **Register → Email**.
+
+A fresh password-focused request on the pinned release reported 12 nodes.
+Both editors shared the compiled `action_bar_root` layout. The username
+reported input type `0x80090`, which lacks Android's text-class bit and
+must be treated as a username based on its explicit hint. The new password
+reported `0x81`. Study accepts the measured 12- and 13-node requests and
+still requires the exact second editor to match Android's request focus.
+The corrected APK offered UpSPA and opened the protected activity in a
+disposable emulator with the pinned publisher APK. The live publisher
+association could not be verified on the emulator's original DNS settings
+or after one retry with the resolver used in the earlier Discord check.
+An independent direct HTTPS request from the host also failed certificate
+verification before it received the publisher statement.
+Those attempts stopped before unlock and left both fields blank.
+
+The follow-up used the same pinned APK splits on a disposable Pixel 9 API 36
+emulator. Android validated Private DNS before Study started. A fresh
+`HttpEngine` request received the direct HTTPS statement, including the exact
+Discord signer and `get_login_creds` grant. Selecting the UpSPA offer opened
+the protected password sheet. The device then went offline before unlocking
+Study and generating a 20-character password. A redacted comparison confirmed
+that only the password editor changed. The Study engine found the corresponding
+pending Discord record and confirmed it was eligible for local confirmation.
+The test ended before submitting Discord's form. The device settings were
+restored and the disposable emulator was shut down.
+
+Debug and Study unit suites passed 398 tests each in the working tree with the
+current website candidates, and the Study APK built. The isolated Discord
+checkpoint passed its focused matcher tests. When the synthetic username input
+was interpreted as a password, the measured-form regression failed. The test
+passed again after restoring the exact matcher. The isolated source passed all
+eight mobile security gates.
 
 The standard Study APK found the exact installed release and opened Discord
 through the enabled alias. The test passed a candidate that named `MainActivity`

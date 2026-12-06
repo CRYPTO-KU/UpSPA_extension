@@ -65,7 +65,7 @@ internal data class VerifiedStudyForm(
     val stagedAccountId: String? = null,
     val nativeAssociation: StudyNativeAssociation? = null,
     val requiredRequestFocus: AutofillId? = null,
-    val webViewFieldIds: List<AutofillId>? = null,
+    val matchedFormFieldIds: List<AutofillId>? = null,
 )
 
 internal data class StudyForm(
@@ -137,10 +137,10 @@ internal fun verifyStudyForm(
             return verifyLinkedInNativeForm(structure, packageManager.getResourcesForApplication(LINKEDIN_PACKAGE))
         }
         if (component.packageName == DISCORD_PACKAGE) {
-            if (!packageManager.hasQualifiedDiscordLogin(component)) return null
+            if (!packageManager.hasQualifiedDiscordAuth(component)) return null
             val resources = packageManager.getResourcesForApplication(DISCORD_PACKAGE)
             return verifyAssociatedNativeForm(structure, StudyNativeAssociation.DISCORD) { root, result ->
-                matchDiscordNativeLogin(root, resources, result)
+                matchDiscordNativeAuth(root, resources, result)
             }
         }
         if (component.packageName == FACEBOOK_PACKAGE) {

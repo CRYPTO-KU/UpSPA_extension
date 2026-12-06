@@ -42,6 +42,38 @@ class DiscordNativeSignInTest {
     }
 
     @Test
+    fun `signup recognizes the measured fields and assigns only a new password fill role`() {
+        val signup = FieldClassifier(FieldClassifier.Policy.DEFAULT).classify(
+            listOf(
+                ViewNodeSnapshot(
+                    hasAutofillId = true, debugKey = identifier.debugKey,
+                    hints = listOf("username"), inputType = 0x80090,
+                ),
+                ViewNodeSnapshot(
+                    hasAutofillId = true, debugKey = password.debugKey,
+                    hints = listOf("newPassword", "passwordAuto"), inputType = 0x81,
+                ),
+            ),
+        )
+        assertFalse(signup.fields.first().passwordInput)
+        val form = checkNotNull(discordNativeSignupForm(signup))
+        assertEquals(StudyDestination(DISCORD_ORIGIN, StudyFillPurpose.SIGN_UP), form.destination)
+        assertEquals(listOf(Role.PASSWORD_NEW), form.classified.fillable.map { it.role })
+        assertEquals(Role.USERNAME, signup.fields.first().role)
+        assertTrue(form.destination.acceptsAccountIdentifier("study@example.invalid"))
+        assertFalse(form.destination.acceptsAccountIdentifier("display-name"))
+
+        assertNull(discordNativeSignInForm(signup))
+        assertNull(discordNativeSignupForm(observed))
+        assertNull(discordNativeSignupForm(signup.copy(fields = signup.fields.reversed())))
+        assertNull(discordNativeSignupForm(signup.copy(fields = signup.fields + identifier)))
+        assertNull(discordNativeSignupForm(signup.copy(fields = listOf(signup.fields.first(), password))))
+        assertNull(discordNativeSignupForm(signup.copy(
+            fields = listOf(signup.fields.first(), signup.fields.last().copy(htmlAutocomplete = "new-password")),
+        )))
+    }
+
+    @Test
     fun `the single measured release and one launcher-to-activity mapping qualify`() {
         assertTrue(matchesDiscordInstallation(DISCORD_PACKAGE, DISCORD_VERSION, DISCORD_SIGNER))
         assertFalse(matchesDiscordInstallation(DISCORD_PACKAGE, DISCORD_VERSION + 1, DISCORD_SIGNER))

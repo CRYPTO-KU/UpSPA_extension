@@ -433,6 +433,7 @@ internal fun StudyAutofillUnlock(
 
     val (origin, purpose) = destination
     val signup = purpose == StudyFillPurpose.SIGN_UP
+    val discordAppSignup = signup && nativeAssociation == StudyNativeAssociation.DISCORD
     val confirmPassword = purpose == StudyFillPurpose.CONFIRM_PASSWORD
     val proton = origin == PROTON_ACCOUNT_ORIGIN
     val confirmationIdentifier = if (proton || origin == WORDPRESS_ORIGIN) "username or email" else "email"
@@ -567,6 +568,7 @@ internal fun StudyAutofillUnlock(
             if (origin == GOOGLE_ACCOUNT_ORIGIN) Text("Enter the same full email address you chose on Google.")
             if (origin == ASANA_ORIGIN) Text("Enter the same email address you verified on Asana.")
             if (origin == QUORA_ORIGIN) Text("Enter the same email address you verified on Quora.")
+            if (discordAppSignup) Text("Enter the same email address you used in Discord.")
             if (origin == REDDIT_ORIGIN) Text("Choose a Reddit username with 3–20 letters, numbers, underscores, or hyphens.")
             if (origin == SPOTIFY_ORIGIN) Text("Enter the same email address you entered on Spotify.")
             if (origin == STEAM_ORIGIN) {
@@ -657,6 +659,9 @@ internal fun StudyAutofillUnlock(
                 }
                 if (signup && origin == ASANA_ORIGIN) {
                     Text("Choose the same email address you verified on Asana.")
+                }
+                if (discordAppSignup) {
+                    Text("Choose the same email address you used in Discord.")
                 }
                 if (signup && origin == STEAM_ORIGIN) {
                     Text("Choose the same account name you entered on Steam.")
