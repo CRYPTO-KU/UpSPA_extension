@@ -1017,6 +1017,12 @@ current-password control stayed hidden. This attempt did not establish the
 shape of an existing account's password screen.
 [Adobe account sign-in guide](https://helpx.adobe.com/account/individual/sign-in-and-security/sign-in-methods/sign-in-to-adobe-account.html)
 
+On 2026-12-06 the same official route kept the authorized disposable address
+on the email step after **Continue**. The `passwd` helper in `EmailForm` stayed
+blank and could not be reached by a tap. The check found no editable password
+or one-time-code field. An existing password-enabled Adobe account is still
+needed to qualify the later step.
+
 On the Pixel 9 API 36 emulator, the Study vault's Adobe signup action opened
 Acrobat in Chrome 158. The protected flow filled a synthetic email and the
 exact Rust-derived password, left the hidden field unchanged and staged one
