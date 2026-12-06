@@ -244,6 +244,14 @@ vault exposed one **Open Netflix** action for that signer, version and entry
 point. Instrumentation using the regular Study APK opened Netflix without
 account entry. Native Netflix sign-in still needs qualification.
 
+The verified Netflix card also offers **Open signup in Chrome**. It uses the
+existing Netflix signup route and shows where to invoke UpSPA in the browser.
+On Pixel 9 API 36, instrumentation against the regular Study APK found the
+installed launcher, rejected an unknown website ID, and sent
+`https://www.netflix.com/signup/regform` to Chrome without credential data. Chrome
+opened that exact route. The installed app remains eligible as a launcher.
+[Netflix signup form verification](android-website-form-coverage.md#additional-study-forms)
+
 The Debug and Study app variants passed 316 tests each, and the fixture
 qualification suite passed 27. The Study APK contained both native ABIs.
 The eight security gates and their test controls passed. Substituting the

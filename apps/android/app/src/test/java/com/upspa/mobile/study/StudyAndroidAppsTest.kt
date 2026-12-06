@@ -61,6 +61,7 @@ class StudyAndroidAppsTest {
                 "ebay" to "https://signup.ebay.com/pa/crte",
                 "adobe" to "https://acrobat.adobe.com/",
                 "spotify" to "https://www.spotify.com/signup",
+                "netflix" to "https://www.netflix.com/signup/regform",
             ),
             offered.associate { it.id to studyWebsiteUrl(it.id, StudyWebsiteAction.SIGN_UP) },
         )
@@ -70,7 +71,7 @@ class StudyAndroidAppsTest {
             websites.filter { it.signupRequiresDesktop }.map { it.id }.toSet(),
         )
         assertEquals(
-            setOf("epicgames", "facebook", "github", "instagram", "linkedin", "adobe", "spotify"),
+            setOf("epicgames", "facebook", "github", "instagram", "linkedin", "adobe", "spotify", "netflix"),
             websites.filter { !it.signupInstructions.isNullOrBlank() }.map { it.id }.toSet(),
         )
     }
@@ -106,11 +107,11 @@ class StudyAndroidAppsTest {
     }
 
     @Test
-    fun `Netflix offers a verified launcher without website Autofill actions on the app card`() {
+    fun `Netflix offers the qualified Chrome signup from its verified app card`() {
         val netflix = checkNotNull(studyAndroidServiceForInstalledPackage("com.netflix.mediaclient"))
         assertEquals("netflix", netflix.id)
         assertEquals(StudyAndroidAppStatus.VERIFIED_LAUNCHER, netflix.status)
-        assertTrue(netflix.websiteActions.isEmpty())
+        assertEquals(listOf(StudyWebsiteAction.SIGN_UP), netflix.websiteActions)
         assertNull(studyAndroidServiceForInstalledPackage("com.netflix.kids"))
         assertNull(studyAndroidServiceForInstalledPackage("com.netflix.mediaclient.example"))
     }

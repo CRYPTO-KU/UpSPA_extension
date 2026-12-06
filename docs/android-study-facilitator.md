@@ -216,6 +216,11 @@ password. After completing Spotify signup, confirm the pending record in the
 vault. The verified Spotify card in **Find installed apps** also offers
 **Open signup in Chrome**. The native Spotify password editor excludes Autofill.
 
+For Netflix signup, select **Open signup in Chrome** from the Netflix website
+entry or its verified card in **Find installed apps**. Follow Netflix's signup
+steps to **Create a password to start your membership**, then open UpSPA on the
+password field. Complete any plan selection and subscription steps yourself.
+
 For the first step of Amazon, Proton, Box, Adobe, eBay, Epic Games, or WordPress.com
 website sign-in, use **Fill username or email** in the UpSPA unlock sheet when
 you have a saved record for that service. Epic Games Store and WordPress also
