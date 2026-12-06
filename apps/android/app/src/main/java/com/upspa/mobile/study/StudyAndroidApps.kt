@@ -34,7 +34,8 @@ internal enum class StudyAndroidAppStatus(val label: String) {
     QUALIFIED_RELEASE("Autofill on qualified release"),
     CHROME_SIGN_IN("Sign in with UpSPA in Chrome"),
     CHROME_SIGN_UP_AND_SIGN_IN("Sign up and sign in with UpSPA in Chrome"),
-    CHROME_SIGN_IN_VIA_STORE("Steam Store sign-in in Chrome"),
+    CHROME_SIGN_IN_VIA_STORE("Steam Store Autofill in Chrome"),
+    IDENTIFIER_ONLY("Sign-in identifier Autofill"),
     VERIFIED_LAUNCHER("Verified launcher on approved release"),
     DETECTION_ONLY("Detection only"),
 }
@@ -174,7 +175,7 @@ internal val studyAndroidServices = listOf(
     androidService(
         "ebay",
         playRelease("eBay", EBAY_PACKAGE),
-        status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
+        status = StudyAndroidAppStatus.IDENTIFIER_ONLY,
         websiteActions = chromeAccountActions,
     ),
     androidService(
@@ -228,7 +229,7 @@ internal val studyAndroidServices = listOf(
             publisherLabel = "Steam website",
         ),
         status = StudyAndroidAppStatus.CHROME_SIGN_IN_VIA_STORE,
-        websiteActions = listOf(SIGN_IN),
+        websiteActions = chromeAccountActions,
     ),
     androidService(
         "epicgames",

@@ -169,11 +169,21 @@ regular Study provider verified the native sign-in origin and cancellation
 returned to blank inputs.
 
 Verified installed cards for D&R, n11, Biletinial, Instagram, and Quora open
-their qualified website signup and sign-in forms in Chrome. The Steam card
-opens its qualified Chrome sign-in form. Instagram's signup card gives
+their qualified website signup and sign-in forms in Chrome. Steam Mobile and
+Steam Chat open both Store routes in Chrome. The signup card directs the
+participant through Steam's CAPTCHA and email verification before using
+UpSPA on the qualified password completion form. The verification
+transition still needs an end-to-end check. The approved eBay release's card
+shows its native identifier Autofill status and directs the participant to
+enter the password in eBay. Instagram's signup card gives
 the Desktop site instruction. UpSPA uses the saved account for the exact origin
 shown on the card. **Open app** launches the verified native release.
 [Qualified website forms](android-website-form-coverage.md#allowlisted-form-recipes)
+
+On Pixel 9 API 36, the regular Study APK showed both Chrome actions on
+each signed Steam card and opened the exact Store signup URL from both.
+This smoke test stopped at the public signup page.
+
 
 On the Pixel 9 API 36 emulator, an empty-vault test build used the actual
 installed-app picker with the pinned D&R release. Its two actions opened
@@ -279,6 +289,15 @@ On 2026-12-06, the same pinned release reached its welcome screen in
 appeared. The regular Study service and a scoped no-fill probe received no
 Autofill request during their respective runs. These checks entered no account
 information and restored the regular Study provider.
+
+The same pinned Play release also exposed **Get Started**. Selecting it
+on the isolated Pixel 9 API 36 emulator opened Netflix's signup activity.
+The Netflix process then exited and Android returned to the existing
+Chrome tabs. The device showed no editable signup email field and opened
+no Netflix tab. This run entered no account data. Netflix documents a
+browser continuation by email on the Play release. A Play-certified
+physical Android device is the next check for that handoff.
+[Netflix Android signup guidance](https://help.netflix.com/en/node/112419)
 
 The pinned Netflix manifest declares the public paths `/yourAccountLite`,
 `/oAuth2Login`, and `/account/signup`. A signed-out request to the first

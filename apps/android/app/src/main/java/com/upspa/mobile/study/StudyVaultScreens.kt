@@ -334,6 +334,9 @@ private fun InstalledApps(
                     "On a managed device, choose Sign in with Adobe, then Create an account in Acrobat Reader. " +
                         "Use UpSPA when the signup form opens in Chrome.",
                 )
+                installedService?.status == StudyAndroidAppStatus.IDENTIFIER_ONLY -> VaultDescription(
+                    "Use UpSPA to fill your saved email or username. Enter your password in the app.",
+                )
                 installedService?.status == StudyAndroidAppStatus.CHROME_SIGN_IN ->
                     VaultDescription("Use UpSPA when this app opens its sign-in page in Chrome.")
                 installedService?.status == StudyAndroidAppStatus.CHROME_SIGN_UP_AND_SIGN_IN ->
@@ -383,8 +386,10 @@ private fun InstalledApps(
                 VaultDescription("Open an eligible release from Verified installed apps and use UpSPA on its Chrome signup or sign-in page.")
             StudyAndroidAppStatus.CHROME_SIGN_IN_VIA_STORE ->
                 VaultDescription(
-                    "Open an eligible release from Verified installed apps and use UpSPA on the Steam Store sign-in page in Chrome.",
+                    "Use UpSPA on the Steam Store sign-in or signup password form in Chrome.",
                 )
+            StudyAndroidAppStatus.IDENTIFIER_ONLY ->
+                VaultDescription("UpSPA fills the sign-in identifier on the approved release.")
             StudyAndroidAppStatus.VERIFIED_LAUNCHER ->
                 VaultDescription("Approved builds can be opened from Verified installed apps. Autofill qualification is pending.")
         }
@@ -421,13 +426,10 @@ private fun InstalledApps(
             }) {
                 VaultCardTitle(app.label)
                 val status = studyAndroidServiceForInstalledPackage(app.launcherPackage)?.status
-                VaultDescription(
-                    when {
-                        status == StudyAndroidAppStatus.CHROME_SIGN_IN_VIA_STORE -> status.label
-                        app.launchOnly -> "Verified launcher"
-                        else -> app.origin
-                    },
-                )
+                VaultDescription(when (status) {
+                    StudyAndroidAppStatus.CHROME_SIGN_IN_VIA_STORE, StudyAndroidAppStatus.IDENTIFIER_ONLY -> status.label
+                    else -> if (app.launchOnly) "Verified launcher" else app.origin
+                })
             }
         }
 

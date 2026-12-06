@@ -32,9 +32,13 @@ class StudyAndroidAppsTest {
         assertEquals(
             setOf(
                 "google", "instagram",
-                "n11", "dr", "biletinial", "adobe", "ebay", "netflix",
+                "n11", "dr", "biletinial", "adobe", "netflix",
             ),
             studyAndroidServices.filter { it.status == StudyAndroidAppStatus.VERIFIED_LAUNCHER }.map { it.id }.toSet(),
+        )
+        assertEquals(
+            listOf("ebay"),
+            studyAndroidServices.filter { it.status == StudyAndroidAppStatus.IDENTIFIER_ONLY }.map { it.id },
         )
         assertEquals(
             listOf("github", "wordpress"),
@@ -74,6 +78,7 @@ class StudyAndroidAppsTest {
                 "spotify" to "https://www.spotify.com/signup",
                 "netflix" to "https://www.netflix.com/signup/regform",
                 "quora" to "https://www.quora.com/",
+                "steam" to "https://store.steampowered.com/join/",
                 "asana" to "https://asana.com/create-account",
             ),
             offered.associate { it.id to studyWebsiteUrl(it.id, StudyWebsiteAction.SIGN_UP) },
@@ -86,7 +91,7 @@ class StudyAndroidAppsTest {
         assertEquals(
             setOf(
                 "google", "epicgames", "facebook", "github", "instagram", "linkedin", "adobe", "spotify", "netflix",
-                "reddit", "quora", "asana",
+                "reddit", "quora", "steam", "asana",
             ),
             websites.filter { !it.signupInstructions.isNullOrBlank() }.map { it.id }.toSet(),
         )
@@ -223,6 +228,7 @@ class StudyAndroidAppsTest {
             StudyAndroidAppStatus.CHROME_SIGN_IN,
             StudyAndroidAppStatus.CHROME_SIGN_UP_AND_SIGN_IN,
             StudyAndroidAppStatus.CHROME_SIGN_IN_VIA_STORE,
+            StudyAndroidAppStatus.IDENTIFIER_ONLY,
         )
         assertTrue(offered.all { it.status in eligibleStatuses })
     }
@@ -241,10 +247,10 @@ class StudyAndroidAppsTest {
     }
 
     @Test
-    fun `eBay app card offers signup and first-step identifier fill in Chrome`() {
+    fun `eBay app card reports native identifier fill and offers Chrome routes`() {
         val ebay = checkNotNull(studyAndroidServiceForInstalledPackage("com.ebay.mobile"))
         assertEquals("ebay", ebay.id)
-        assertEquals(StudyAndroidAppStatus.VERIFIED_LAUNCHER, ebay.status)
+        assertEquals(StudyAndroidAppStatus.IDENTIFIER_ONLY, ebay.status)
         assertEquals(listOf(StudyWebsiteAction.SIGN_UP, StudyWebsiteAction.SIGN_IN), ebay.websiteActions)
         assertEquals("https://signin.ebay.com/", studyWebsiteUrl(ebay.id, StudyWebsiteAction.SIGN_IN))
         assertEquals(
@@ -278,12 +284,13 @@ class StudyAndroidAppsTest {
     }
 
     @Test
-    fun `Steam Mobile and Steam Chat offer the verified Steam Store browser sign-in`() {
+    fun `Steam Mobile and Steam Chat offer the Steam Store signup and sign-in routes`() {
         val steam = checkNotNull(studyAndroidServiceForInstalledPackage("com.valvesoftware.android.steam.community"))
         assertEquals("steam", steam.id)
         assertEquals(steam, studyAndroidServiceForInstalledPackage(STEAM_CHAT_PACKAGE))
         assertEquals(StudyAndroidAppStatus.CHROME_SIGN_IN_VIA_STORE, steam.status)
-        assertEquals(listOf(StudyWebsiteAction.SIGN_IN), steam.websiteActions)
+        assertEquals(listOf(StudyWebsiteAction.SIGN_UP, StudyWebsiteAction.SIGN_IN), steam.websiteActions)
+        assertEquals("https://store.steampowered.com/join/", studyWebsiteUrl(steam.id, StudyWebsiteAction.SIGN_UP))
         assertEquals("https://store.steampowered.com/login/", studyWebsiteUrl(steam.id, StudyWebsiteAction.SIGN_IN))
         assertEquals(
             "https://play.google.com/store/apps/details?id=com.valvesoftware.android.steam.friendsui",
