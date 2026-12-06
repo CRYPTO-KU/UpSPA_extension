@@ -1867,6 +1867,15 @@ password reset in the same activity. The test stopped at the blank editor
 without submitting the form. A signup-specific structure or verified
 account continuation is still needed.
 
+On 2026-12-07, a no-fill probe tested Android's client-state continuation on
+the same signed release and emulator model. It issued an opaque marker on
+the native names screen. The normal signup then reached the blank password
+field after the email, birthday, and profile steps. The password request
+contained one window and one fill context. It carried neither the marker nor
+the earlier name or email context. The test ended without filling or submitting
+the password. Resume when a signed release preserves the signup context and
+verified account, or exposes an independently verifiable signup form.
+
 The installed Study APK opened protected unlock with the verified Facebook
 origin, and a separate QA build filled a synthetic identifier and masked
 password. Restarting Facebook cleared both inputs. The test submitted no form
