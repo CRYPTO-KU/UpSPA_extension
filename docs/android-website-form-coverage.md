@@ -1558,6 +1558,14 @@ logic shows how to validate a candidate before creating a pending record
 while preserving the shared password policy and derivation.
 [Zoom signup client](https://st1.zoom.us/fe-static/fe-signup-login-active-v3/js/ui.DHI-Q89p.js) · [Zoom password requirements](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0061483)
 
+On 2026-12-07, stock Chrome 158.0.8127.107 in Desktop site mode reached the
+verification screen on a disposable Pixel 9 API 36 emulator. A metadata-only
+Autofill provider received a single-window request for the initial email form
+with explicit HTTPS and `zoom.us` on both the form and email field. The code
+did not arrive in the authorized inbox, including Spam and All Mail, after
+one normal resend. Resume with a delivered verification code or a fresh verified
+Desktop site session to capture the actual new-password request.
+
 The Study provider rejects ASCII whitespace when generating a signup password
 for the exact Zoom enrolled origin, including when a portable policy permits
 whitespace. The check runs before the provider creates a pending record.
