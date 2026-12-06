@@ -122,11 +122,21 @@ internal fun PackageManager.verifiedNativeStudyIdentifier(component: ComponentNa
     val recipe = NativeStudyIdentifier.entries.singleOrNull {
         it.association.packageName == component.packageName && it.activity == component.className
     } ?: return null
+    return recipe.takeIf { hasVerifiedStudyNativeActivity(component, it) }
+}
+
+@RequiresApi(Build.VERSION_CODES.P)
+@Suppress("DEPRECATION")
+internal fun PackageManager.hasVerifiedStudyNativeActivity(
+    component: ComponentName,
+    release: NativeStudyIdentifier,
+): Boolean {
+    if (component.packageName != release.association.packageName) return false
     val activity = getActivityInfo(component, 0)
     if (activity.packageName != component.packageName || activity.name != component.className || !activity.enabled ||
         !activity.applicationInfo.enabled || activity.exported || activity.targetActivity != null
-    ) return null
+    ) return false
     val app = getPackageInfo(component.packageName, PackageManager.GET_SIGNING_CERTIFICATES)
     val signer = app.signingInfo?.apkContentsSigners?.singleOrNull()?.toByteArray()?.sha256Fingerprint()
-    return recipe.takeIf { it.matchesInstallation(app.packageName, app.longVersionCode, signer) }
+    return release.matchesInstallation(app.packageName, app.longVersionCode, signer)
 }

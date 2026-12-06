@@ -1326,6 +1326,18 @@ consecutive characters, which need to be reconciled with the browser study's
 password policy before enabling signup Autofill.
 [Zoom password requirements](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0061483)
 
+A follow-up on the Pixel 9 API 36 with Chrome 158 verified the email and
+reached Zoom's Basic signup password screen. Chrome's **Autofill using another
+service** setting was needed separately from Android's selected provider.
+After Chrome restarted, the probe received the initial email form. On the
+verified account-details screen, Chrome's DOM had the two name fields and
+prefilled email in one form and the blank `new-password` field in a second
+form. Focusing and holding the password produced no request for that field
+from Android. The test created a free disposable Zoom account with a
+temporary password and reached Zoom's onboarding screen. Website password
+Autofill for this signup remains unqualified.
+[Chrome Autofill settings](https://support.google.com/chrome/answer/142893?co=GENIE.Platform%3DAndroid) · [Zoom Basic signup](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0061316)
+
 In separate Chrome tabs, the test blocked outbound requests before entering
 a reserved synthetic identifier and activating **Next** or **Continue**.
 Zoom, eBay, and Dropbox retained the original identifier field without

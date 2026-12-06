@@ -69,6 +69,7 @@ import com.upspa.mobile.autofill.PROTON_ACCOUNT_ORIGIN
 import com.upspa.mobile.autofill.QUORA_ORIGIN
 import com.upspa.mobile.autofill.REDDIT_ORIGIN
 import com.upspa.mobile.autofill.SPOTIFY_ORIGIN
+import com.upspa.mobile.autofill.ZOOM_ORIGIN
 import com.upspa.mobile.autofill.STACK_OVERFLOW_ORIGIN
 import com.upspa.mobile.autofill.STACK_OVERFLOW_SIGNUP_EMAIL_MAX_LENGTH
 import com.upspa.mobile.autofill.STUDY_FIXTURE_LABEL
@@ -440,6 +441,7 @@ internal fun StudyAutofillUnlock(
         PROTON_ACCOUNT_ORIGIN -> "Proton Mail"
         SPOTIFY_ORIGIN -> "Spotify"
         WORDPRESS_ORIGIN -> "WordPress.com"
+        ZOOM_ORIGIN -> "Zoom"
         else -> destinationLabel
     }
     val destination = StudyDestination(origin, purpose)

@@ -134,6 +134,14 @@ confirms that email in UpSPA, even with one saved account. The one-use request
 fills only the current-password field and uses the selected record's enrolled
 origin. [Spotify native form and device results](android-browser-study-parity.md#spotify-and-instagram-play-releases)
 
+Zoom Workplace uses the approved confirmation flow on its pinned native
+`ZmAuthActivity` password screen. The Study provider verifies the signed
+release, exact activity, single native window, compiled layout, and one focused
+password field. Android omits the account label from the Autofill request. UpSPA
+checks the direct HTTPS credential association at `zoom.us` before the participant
+selects and confirms the same saved email. The result fills the password field
+only and uses the original enrolled origin. [Zoom Workplace device checks](android-browser-study-parity.md#zoom-workplace-password-sign-in)
+
 The Android Study build has a separate approved WebView exception for the
 exact Box and Quora password forms. Android reports the form's HTTPS hostname
 without its port or individual field origins. UpSPA requires the pinned installed

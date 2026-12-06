@@ -36,7 +36,7 @@ internal data class StudyDestination(val origin: String, val purpose: StudyFillP
         get() = when (purpose) {
             StudyFillPurpose.IDENTIFIER_ONLY,
             StudyFillPurpose.CONFIRM_PASSWORD -> origin == ASANA_ORIGIN || origin == DROPBOX_ORIGIN ||
-                origin == BOX_ORIGIN || origin == EPIC_GAMES_ORIGIN || origin == SPOTIFY_ORIGIN
+                origin == BOX_ORIGIN || origin == EPIC_GAMES_ORIGIN || origin == SPOTIFY_ORIGIN || origin == ZOOM_ORIGIN
             StudyFillPurpose.SIGN_UP -> origin == ASANA_ORIGIN || origin == QUORA_ORIGIN || origin == SPOTIFY_ORIGIN
             StudyFillPurpose.SIGN_IN -> origin == DROPBOX_ORIGIN || origin == QUORA_ORIGIN || origin == SPOTIFY_ORIGIN
             else -> false
@@ -155,6 +155,13 @@ internal fun verifyStudyForm(
         if (component.packageName == EBAY_PACKAGE) {
             if (!packageManager.hasQualifiedEbayIdentifierActivity(component)) return null
             return verifyEbayNativeIdentifier(structure)
+        }
+        if (component.packageName == ZOOM_PACKAGE && component.className == ZOOM_PASSWORD_ACTIVITY) {
+            if (!packageManager.hasVerifiedStudyNativeActivity(component, NativeStudyIdentifier.ZOOM)) return null
+            val resources = packageManager.getResourcesForApplication(ZOOM_PACKAGE)
+            return verifyAssociatedNativeForm(structure, StudyNativeAssociation.ZOOM) { root, result ->
+                matchZoomNativePasswordForm(root, resources, result)
+            }
         }
         if (component.packageName == SPOTIFY_PACKAGE || component.packageName == ZOOM_PACKAGE) {
             val recipe = packageManager.verifiedNativeStudyIdentifier(component) ?: return null
