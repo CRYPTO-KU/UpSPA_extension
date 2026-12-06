@@ -58,6 +58,7 @@ class StudyAndroidAppsTest {
                 "instagram" to "https://www.instagram.com/accounts/emailsignup/",
                 "n11" to "https://www.n11.com/uye-ol",
                 "biletinial" to "https://biletinial.com/tr-tr/WebLogin/Register?lang=tr",
+                "reddit" to "https://www.reddit.com/register/",
                 "dr" to "https://www.dr.com.tr/uyeol",
                 "epicgames" to "https://www.epicgames.com/id/login",
                 "dropbox" to "https://www.dropbox.com/register",
@@ -76,7 +77,10 @@ class StudyAndroidAppsTest {
             websites.filter { it.signupRequiresDesktop }.map { it.id }.toSet(),
         )
         assertEquals(
-            setOf("google", "epicgames", "facebook", "github", "instagram", "linkedin", "adobe", "spotify", "netflix"),
+            setOf(
+                "google", "epicgames", "facebook", "github", "instagram", "linkedin", "adobe", "spotify", "netflix",
+                "reddit",
+            ),
             websites.filter { !it.signupInstructions.isNullOrBlank() }.map { it.id }.toSet(),
         )
     }
@@ -197,11 +201,11 @@ class StudyAndroidAppsTest {
     }
 
     @Test
-    fun `Reddit offers its qualified website sign-in from the installed app card`() {
+    fun `Reddit offers both qualified website routes from the installed app card`() {
         val reddit = checkNotNull(studyAndroidServiceForInstalledPackage("com.reddit.frontpage"))
         assertEquals("reddit", reddit.id)
         assertEquals(StudyAndroidAppStatus.QUALIFIED_RELEASE, reddit.status)
-        assertEquals(listOf(StudyWebsiteAction.SIGN_IN), reddit.websiteActions)
+        assertEquals(listOf(StudyWebsiteAction.SIGN_UP, StudyWebsiteAction.SIGN_IN), reddit.websiteActions)
         assertNull(studyAndroidServiceForInstalledPackage("com.reddit.frontpage.example"))
     }
 

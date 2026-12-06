@@ -65,6 +65,7 @@ import com.upspa.mobile.autofill.NETFLIX_SIGNUP_MAX_PASSWORD_LENGTH
 import com.upspa.mobile.autofill.OVERLEAF_MAX_PASSWORD_LENGTH
 import com.upspa.mobile.autofill.OVERLEAF_ORIGIN
 import com.upspa.mobile.autofill.PROTON_ACCOUNT_ORIGIN
+import com.upspa.mobile.autofill.REDDIT_ORIGIN
 import com.upspa.mobile.autofill.SPOTIFY_ORIGIN
 import com.upspa.mobile.autofill.STACK_OVERFLOW_ORIGIN
 import com.upspa.mobile.autofill.STACK_OVERFLOW_SIGNUP_EMAIL_MAX_LENGTH
@@ -458,6 +459,7 @@ internal fun StudyAutofillUnlock(
         GITHUB_ORIGIN -> githubStudySignupPolicy
         GOOGLE_ACCOUNT_ORIGIN -> googleStudySignupPolicy
         SPOTIFY_ORIGIN -> spotifyStudySignupPolicy
+        REDDIT_ORIGIN -> alphanumericStudyPolicy(20u)
         DROPBOX_ORIGIN -> dropboxSignupPolicy(nativeAssociation)
         LINKEDIN_ORIGIN, EBAY_ORIGIN, ADOBE_ORIGIN, AMAZON_ORIGIN, EPIC_GAMES_ORIGIN ->
             alphanumericStudyPolicy(20u)
@@ -475,6 +477,7 @@ internal fun StudyAutofillUnlock(
             APPLE_ACCOUNT_ORIGIN -> record.policy == appleStudySignupPolicy
             DROPBOX_ORIGIN -> matchesDropboxPendingSignupPolicy(nativeAssociation, record.policy)
             GOOGLE_ACCOUNT_ORIGIN -> record.policy == googleStudySignupPolicy
+            REDDIT_ORIGIN -> record.policy == signupPolicy
             SPOTIFY_ORIGIN -> record.policy == spotifyStudySignupPolicy
             else -> true
         }
@@ -545,6 +548,7 @@ internal fun StudyAutofillUnlock(
             if (origin == INSTAGRAM_ORIGIN) Text("Choose your Instagram username on the website.")
             if (origin == GITHUB_ORIGIN) Text("Choose your GitHub username on the website.")
             if (origin == GOOGLE_ACCOUNT_ORIGIN) Text("Enter the same full email address you chose on Google.")
+            if (origin == REDDIT_ORIGIN) Text("Choose a Reddit username with 3–20 letters, numbers, underscores, or hyphens.")
             if (origin == SPOTIFY_ORIGIN) Text("Enter the same email address you entered on Spotify.")
             if (origin == AMAZON_ORIGIN && !fillsAccountIdentifier) {
                 Text("Enter the email address shown on Amazon.")
@@ -558,6 +562,7 @@ internal fun StudyAutofillUnlock(
                 work.busy,
                 signupPolicy,
                 emailOnly = emailOnly,
+                acceptsAccountIdentifier = destination::acceptsAccountIdentifier,
                 emailMaxLength = when (origin) {
                     AMAZON_ORIGIN -> AMAZON_SIGNUP_EMAIL_MAX_LENGTH
                     STACK_OVERFLOW_ORIGIN -> STACK_OVERFLOW_SIGNUP_EMAIL_MAX_LENGTH
@@ -565,7 +570,7 @@ internal fun StudyAutofillUnlock(
                     else -> null
                 },
             ) { accountId, important ->
-                if (!mayProceed()) {
+                if (!mayProceed() || !destination.acceptsAccountIdentifier(accountId)) {
                     onCancel()
                 } else {
                     val secret = unlockedMaster ?: return@SignupDetails
@@ -675,6 +680,7 @@ private fun SignupDetails(
     busy: Boolean,
     policy: NormalizedPasswordPolicy,
     emailOnly: Boolean,
+    acceptsAccountIdentifier: (String) -> Boolean,
     emailMaxLength: Int?,
     onSubmit: (String, Boolean) -> Unit,
 ) {
@@ -682,7 +688,7 @@ private fun SignupDetails(
     var important by remember { mutableStateOf(true) }
     var review by remember { mutableStateOf(false) }
     val exceededLimit = emailMaxLength?.takeIf { accountId.length > it }
-    val valid = exceededLimit == null && if (emailOnly) {
+    val valid = exceededLimit == null && acceptsAccountIdentifier(accountId) && if (emailOnly) {
         android.util.Patterns.EMAIL_ADDRESS.matcher(accountId).matches()
     } else {
         accountId.isNotBlank()

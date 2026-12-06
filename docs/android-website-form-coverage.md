@@ -56,7 +56,7 @@ timeout failure from the test environment. A dash marks an unavailable action.
 | n11 | Fill the saved email and the password in consecutive protected Autofill requests on `/giris-yap`. | Require email and new password in the observed `/uye-ol` form and fill only the password. | The registry has no reviewed account settings route for password changes. | 403 / 403 / — |
 | Biletinial | Verify the email and current-password pair. | Verify email, new password and confirmation. Leave birth date, phone and CAPTCHA alone. | Open the site's password change route. | 200 / 200 / 200 |
 | Stack Overflow | Verify the email and current-password pair. | Verify the separate signup email and new password. | Open account information. Exclude site search. | 200 / 403 / 404 |
-| Reddit | Match the paired username and current password in Chrome's reported form. Leave verification controls alone. | Verify the email, username and new-password stages. | Open account settings. | 200 / 200 / 200 |
+| Reddit | Match the paired username and current password in Chrome's reported form. Leave verification controls alone. | Verify the email on Reddit. Open UpSPA on the username and password form to fill a username and generated password. | Open account settings. | 200 / 200 / 200 |
 | Discord | Verify email or username and current password. | Verify email, username and new password. Leave display name and birth date to the participant. | Open Discord's account area. | No reply / No reply / No reply |
 | Zoom | Fill the saved email at `zoom.us`. The password step still needs qualification. | Leave birth-year and account verification stages to the participant. | Open the profile page. | 200 / 200 / 200 |
 | Dropbox | Fill a saved Dropbox email on the initial screen. On the password screen, choose and confirm that email in UpSPA to fill the password. | Match the editable email and new password after Dropbox checks the address. The initial screen can fill a saved Dropbox email. | Open account security settings. | 200 / 200 / 200 |
@@ -1156,9 +1156,24 @@ one visible six-digit `one-time-code` input after the email step. The code
 was absent from the study Inbox, Spam, and All Mail checks. A second attempt
 in Chrome `158.0.8127.107` with a separate authorized study inbox reached the
 same blank code input. The inbox and All Mail showed no Reddit verification
-message during the check. The native app accepted its separate verification
-code and reached password creation. The website's username and new-password
-steps still need qualification.
+message during that check. A retry with the study mailbox that received the
+native app's code received a fresh website code. After verification, signed
+Chrome `158.0.8127.107` reported one unnamed HTTPS form at `www.reddit.com`
+with editable username and new-password fields and five hidden controls.
+Only the username and password receive values. UpSPA uses the browser study's
+16–20-character alphanumeric policy and enrolls the chosen Reddit username.
+
+On the Pixel 9 API 36 emulator, canceling the protected offer left the website
+password blank and the disposable vault empty. A fresh protected request
+filled the chosen synthetic username and the exact Rust-derived password
+while the tab was offline. A one-use HMAC comparison confirmed the password
+and the expected pending record. The signup form was never submitted with
+the generated password.
+
+Both app variants passed 346 unit tests each, the fixture qualification suite
+passed 27, and the Study APK built. All eight mobile security gates and both
+fixture controls passed on an isolated copy of tracked source. Removing the
+username role in the isolated copy failed the exact-dataset regression.
 
 A neutral delivery control from another authorized Proton test account
 arrived in Inbox and All Mail for the same recipient used in the Adobe,
