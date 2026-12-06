@@ -207,9 +207,11 @@ For GitHub, choose **Open signup in Chrome** from its installed card, then
 choose **Create an account** on the sign-in page. After signup, reopen GitHub
 Mobile and choose **Sign in to GitHub.com**. The app opens a Chrome Custom Tab.
 Proton Mail has native signup and sign-in recipes. Reddit has a native password
-sign-in recipe for enrolled records. The WordPress launcher opens the official
-Android app. Its WordPress.com sign-in opens a Chrome tab and still needs password-step
-verification. The publisher directory includes Jetpack as a separate distribution.
+sign-in recipe for enrolled records. From the verified Jetpack 28.1 release,
+choose **Continue with WordPress.com**. After entering the username or email
+in the browser tab, select and confirm the same saved account in UpSPA on the
+password screen. The separate WordPress Play app has a verified first-step
+identifier fill.
 [Native app coverage](android-browser-study-parity.md#native-app-coverage)
 
 For the approved Spotify and Zoom Workplace releases, open the app from its
