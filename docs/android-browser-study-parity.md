@@ -847,6 +847,25 @@ and the Study APK contained both native ABIs. Removing the sign-in action in
 an isolated copy failed the two card regressions. All eight mobile security
 gates and their fixture controls passed.
 
+The official Login with Amazon Android SDK sample was built with the
+publisher's example configuration and tested on a read-only Pixel 9 API 36
+emulator. Its **Login with Amazon** button opened stock Chrome 158 at
+`https://na.account.amazon.com/ap/signin`. Android's signed-browser request
+reported an explicit HTTPS `signIn` form with three ordered fields. The
+focused, blank `ap_email_login` email field had the `webauthn` hint. The
+country selector and `ap-credential-autofill-hint` password helper were both
+invisible. The page exposed no editable password. The probe returned no
+datasets, and the test stopped before account entry or consent.
+
+Amazon describes this SDK browser flow as using Amazon.com account
+credentials. The handoff host's direct credential association endpoint
+returned HTTP 404. The enrolled `www.amazon.com` statement names the apex
+`amazon.com` as a web credential target and grants credential sharing to
+Amazon Shopping. It has no web credential relation for `na.account.amazon.com`.
+The sample identifies a separate browser handoff. Amazon Shopping's embedded
+password form and the sample's later password step remain unqualified.
+[Amazon's Android SDK browser flow](https://www.developer.amazon.com/docs/login-with-amazon/customer-experience-android.html) · [Amazon's sample guide](https://www.developer.amazon.com/docs/login-with-amazon/run-sample-app-android.html) · [Regional association endpoint](https://na.account.amazon.com/.well-known/assetlinks.json) · [Enrolled origin statement](https://www.amazon.com/.well-known/assetlinks.json)
+
 ### Box Android preflight
 
 The exact enrolled origin `https://account.box.com` returned direct HTTPS

@@ -88,7 +88,7 @@ See [staged sign-in evidence](#staged-sign-in-evidence-in-chrome) and
 | --- | --- |
 | Google Account | Further account creation and password sign-in testing are deferred. Resume with an existing password-enabled study account. [Google sign-in guidance](https://support.google.com/accounts/answer/76194?hl=en) |
 | Adobe | The registered study account reached email verification before the password, and the code did not arrive. Complete Adobe's offered verification and capture the following password step. The captured password under **Security → Password → Change** belongs to a separate reauthentication flow. [Adobe two-step verification](https://helpx.adobe.com/account/individual/sign-in-and-security/security-and-recovery/set-up-two-step-verification.html) |
-| Netflix | The unpaid account setup still led to a signup link on return. Use the primary identifier of an existing password-enabled study account, then choose **Get Help → Use password instead**. [Netflix sign-in guidance](https://help.netflix.com/en/node/311830241325668) |
+| Netflix | The unpaid account setup still led to a signup link on return. Use the primary identifier of a password-enabled study account that Netflix recognizes, such as a recently canceled account. Choose **Get Help → Use password instead** and stop at the blank password field, before any membership restart. [Netflix sign-in guidance](https://help.netflix.com/en/node/311830241325668) · [Netflix membership restart](https://help.netflix.com/en/node/2070) |
 | Amazon | Retail and KDP signup reached email verification without receiving a code. Continue with a verified password-enabled study account. The retail **Proceed to create an account** branch fills a newly generated password for enrollment. [Amazon sign-in options](https://digprjsurvey.amazon.com/csad/help/node/GAM5QWMWMTFCHEQT) |
 | eBay | Signup Autofill already fills the email and new password. The live registration then required phone verification. Use a verified study account and select **Continue** on the published sign-in form to reach its password step. [eBay registration guide](https://www.ebay.com/help/account/account-getting-started/setup-verify?id=4191) · [eBay sign-in guide](https://www.ebay.com/help/account/signing-account/signing-account?id=4189) |
 
@@ -798,6 +798,15 @@ any account. The existing qualified password sign-in remains available.
 Generated first-password setup still needs verified account binding in the
 authenticated settings flow.
 [Signup component](https://github.com/Automattic/wp-calypso/blob/e1ac9359d3cbce78ca6af0790cb3b7b70dd4e78a/client/blocks/signup-form/index.jsx#L751-L812) · [Dashboard password settings](https://github.com/Automattic/wp-calypso/blob/e1ac9359d3cbce78ca6af0790cb3b7b70dd4e78a/client/dashboard/me/security-password/index.tsx#L22-L81) · [Legacy password settings](https://github.com/Automattic/wp-calypso/blob/e1ac9359d3cbce78ca6af0790cb3b7b70dd4e78a/client/me/account-password/index.jsx#L109-L152) · [Password recovery](https://wordpress.com/support/passwords/#reset-a-lost-password)
+
+The tested first-password link opened `resetpassform` at `wordpress.com`.
+The form identifies its account in the HTML-hidden `user_login` field.
+Chromium excludes HTML-hidden inputs from Autofill form extraction. The
+reset form also serves existing accounts, so UpSPA cannot tell from the
+form whether it is setting the first password or replacing one. A later
+password setup flow needs an account identifier that the publisher exposes
+in a verified Android Autofill request.
+[WordPress reset form](https://github.com/WordPress/wordpress-develop/blob/trunk/src/wp-login.php#L919-L970) · [Chromium field extraction](https://github.com/chromium/chromium/blob/main/components/autofill/content/renderer/form_autofill_util.cc#L2247-L2307)
 
 The Epic Games and WordPress.com identifier steps each appear as an unnamed
 Chrome form with the identifier and a password control. The password still
@@ -1520,6 +1529,13 @@ threshold on the verified blank password form. UpSPA's existing Box signup
 logic shows how to validate a candidate before creating a pending record
 while preserving the shared password policy and derivation.
 [Zoom signup client](https://st1.zoom.us/fe-static/fe-signup-login-active-v3/js/ui.DHI-Q89p.js) · [Zoom password requirements](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0061483)
+
+Zoom's Virtual Agent accepted the authorized test address through its
+documented activation-email recovery action and reported refreshing delivery
+and sending a test email. The confirmed Proton inbox showed no Zoom message
+in the first delivery checks. The test left signup at verification and
+requested no additional signup code.
+[Zoom email delivery troubleshooting](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0060106)
 
 A separate signed-out sign-in in Chrome 158 on Pixel 9 API 36 advanced with
 the disposable Zoom account. Zoom showed the same email above the blank
