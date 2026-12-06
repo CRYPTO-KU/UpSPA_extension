@@ -881,6 +881,27 @@ form reached from Apple Developer. The test stopped at the blank Apple form.
 It submitted no credentials and did not exercise the authenticated return to
 Express. [Apple sign-in for other platforms](https://developer.apple.com/documentation/signinwithapple/incorporating-sign-in-with-apple-into-other-platforms)
 
+The first-party **Sign in** link under **Continue with email** in Express
+32.1.2 (967) opened `AdobeAuthSignInActivity` in the signed app. On Pixel 9
+API 36, a probe that returned no datasets observed one window and a WebView
+reporting `https://auth.services.adobe.com`. Its sign-in form had a visible
+`EmailPage-EmailField` and an invisible `passwd` password helper. **Create an
+account** showed a visible `Signup-EmailField`, the same invisible helper,
+and a visible `Signup-PasswordField`. The signup request had 14 nodes. The
+child controls on both forms supplied no independent origin metadata.
+
+Stock Chrome 158 on the QA emulator and a separate direct HTTPS check each
+received HTTP 403 for the exact authentication host's association file.
+`express.adobe.com` published link handling for the Express package. The
+`www.adobe.com` file contained no Express credential association. The regular
+Study APK returned `unverified-study-target` on the embedded signup form,
+and the password stayed blank. On a separate sign-in attempt, the authorized
+disposable email reached Adobe's verification-code entry. The code did not
+appear in Inbox, Spam, or All Mail during the check, and the app exposed no
+editable current-password field. The test restored the original provider and
+removed the disposable probe.
+[Adobe Express mobile sign-in](https://helpx.adobe.com/express/mobile/get-started/install.html) · [Adobe authentication host association](https://auth.services.adobe.com/.well-known/assetlinks.json) · [Adobe Express App Links](https://express.adobe.com/.well-known/assetlinks.json)
+
 ### WordPress Play release
 
 Google Play installed `org.wordpress.android` 28.0 (280030284) on the Pixel 9
