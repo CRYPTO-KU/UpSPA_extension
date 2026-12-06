@@ -31,7 +31,7 @@ class StudyAndroidAppsTest {
         )
         assertEquals(
             setOf(
-                "google", "zoom", "steam", "epicgames", "spotify", "instagram", "quora",
+                "google", "zoom", "steam", "spotify", "instagram", "quora",
                 "n11", "dr", "biletinial", "wordpress", "adobe", "box", "amazon", "ebay", "asana", "netflix", "discord",
             ),
             studyAndroidServices.filter { it.status == StudyAndroidAppStatus.VERIFIED_LAUNCHER }.map { it.id }.toSet(),
@@ -39,6 +39,10 @@ class StudyAndroidAppsTest {
         assertEquals(
             listOf("github"),
             studyAndroidServices.filter { it.status == StudyAndroidAppStatus.CHROME_SIGN_IN }.map { it.id },
+        )
+        assertEquals(
+            listOf("epicgames"),
+            studyAndroidServices.filter { it.status == StudyAndroidAppStatus.CHROME_SIGN_UP }.map { it.id },
         )
     }
 
@@ -88,11 +92,12 @@ class StudyAndroidAppsTest {
     }
 
     @Test
-    fun `Epic Games Store opens the qualified browser signup from its installed package`() {
+    fun `both Epic Games packages offer qualified browser signup`() {
         val epicGames = checkNotNull(studyAndroidServiceForInstalledPackage("com.epicgames.portal"))
         assertEquals("epicgames", epicGames.id)
-        assertEquals(StudyAndroidAppStatus.VERIFIED_LAUNCHER, epicGames.status)
+        assertEquals(StudyAndroidAppStatus.CHROME_SIGN_UP, epicGames.status)
         assertEquals(listOf(StudyWebsiteAction.SIGN_UP), epicGames.websiteActions)
+        assertEquals("https://www.epicgames.com/id/login", studyWebsiteUrl(epicGames.id, StudyWebsiteAction.SIGN_UP))
         assertEquals(epicGames, studyAndroidServiceForInstalledPackage("com.epicgames.ega"))
         assertNull(studyAndroidServiceForInstalledPackage("epic-games-store"))
         assertNull(studyAndroidServiceForInstalledPackage("com.epicgames.portal.example"))
