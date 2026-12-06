@@ -472,6 +472,11 @@ the two blank email inputs, country selector, and hidden CAPTCHA helpers in
 `create_account`. The check stopped at that page. Steam's eventual account
 name is separate from the contact email entered here.
 
+On 2026-12-06, a tester completed the visible challenge on the Pixel 9 API 36
+emulator. Chrome showed a completed challenge response. Steam rejected it
+when the signup form was submitted. The page stayed on the contact email form,
+with email verification and password entry still unreached.
+
 On the Pixel 9 API 36 emulator, a disposable Study build opened protected
 sign-in at the Steam Store's exact enrolled host. Canceling the first request
 left both fields blank. A fresh request filled the synthetic account name
