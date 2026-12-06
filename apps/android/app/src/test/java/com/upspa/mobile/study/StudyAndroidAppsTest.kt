@@ -110,11 +110,16 @@ class StudyAndroidAppsTest {
     }
 
     @Test
-    fun `Asana offers a verified launcher without website Autofill actions on the app card`() {
+    fun `Asana offers the email-only Chrome sign-in from its verified app card`() {
         val asana = checkNotNull(studyAndroidServiceForInstalledPackage("com.asana.app"))
         assertEquals("asana", asana.id)
         assertEquals(StudyAndroidAppStatus.VERIFIED_LAUNCHER, asana.status)
-        assertTrue(asana.websiteActions.isEmpty())
+        assertEquals(listOf(StudyWebsiteAction.SIGN_IN), asana.websiteActions)
+        assertEquals(
+            "Use UpSPA to fill your saved email. Enter your password on Asana.",
+            studyWebsites.single { it.id == asana.id }.signInInstructions,
+        )
+        assertNull(studyAndroidServiceForInstalledPackage("com.asana.app.example"))
     }
 
     @Test
@@ -141,6 +146,7 @@ class StudyAndroidAppsTest {
                 "amazon" to "https://www.amazon.com/gp/sign-in.html?openid.return_to=https%3A%2F%2Fwww.amazon.com%2F",
                 "quora" to "https://www.quora.com/login",
                 "steam" to "https://store.steampowered.com/login/",
+                "asana" to "https://app.asana.com/-/login",
             ),
             offered.associate { it.id to studyWebsiteUrl(it.id, StudyWebsiteAction.SIGN_IN) },
         )

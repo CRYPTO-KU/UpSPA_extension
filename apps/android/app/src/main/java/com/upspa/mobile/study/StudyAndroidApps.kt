@@ -232,7 +232,12 @@ internal val studyAndroidServices = listOf(
         status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
         websiteActions = listOf(SIGN_UP),
     ),
-    androidService("asana", playRelease("Asana", ASANA_PACKAGE), status = StudyAndroidAppStatus.VERIFIED_LAUNCHER),
+    androidService(
+        "asana",
+        playRelease("Asana", ASANA_PACKAGE),
+        status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
+        websiteActions = listOf(SIGN_IN),
+    ),
 )
 
 /** Navigation lookup for a package that StudyAppDiscovery has already verified. */

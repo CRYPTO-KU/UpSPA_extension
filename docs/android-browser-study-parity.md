@@ -271,9 +271,14 @@ Android SDK signature and lineage verification traced this key to Asana's
 earlier `ed4354b8965ea5c2b84a17e826c7cae97f99916a3df26252c421ce77eb738987`
 signer. Asana's direct association lists that earlier signer for link handling.
 Study discovery requires the exact current signer, version and launcher, and
-the installed card offers **Open Asana**. The signed-out device check stops
-before account entry. Native sign-in remains outside the qualified Autofill
-flows. [Asana Android distribution](https://asana.com/download) · [Asana App Links statement](https://app.asana.com/.well-known/assetlinks.json) · [Android signing lineage](https://developer.android.com/tools/apksigner)
+the installed card offers **Open Asana**. The signed-out launcher check stopped
+before account entry. Native sign-in still needs Autofill qualification.
+[Asana Android distribution](https://asana.com/download) · [Asana App Links statement](https://app.asana.com/.well-known/assetlinks.json) · [Android signing lineage](https://developer.android.com/tools/apksigner)
+
+The installed card also offers **Open sign-in in Chrome**. It opens
+`https://app.asana.com/-/login`, where UpSPA can fill the saved email. The
+participant enters the password on Asana.
+[Asana website form coverage](android-website-form-coverage.md#form-requirements-by-service)
 
 On the regular Study APK, device instrumentation found one launch-only
 Asana entry and verified that **Open Asana** brought the signed package to
@@ -282,6 +287,15 @@ the fixture qualification suite passed 27. The APK assembled with both
 native ABIs. All eight security gates passed on tracked sources. Replacing
 the current signer pin with the older key in an isolated copy failed the
 launcher regressions.
+
+On 2026-12-06, the standard Study APK discovered the exact signed Asana
+release on Pixel 9 API 36. Its sign-in action opened the blank email field
+at the expected URL in stock Chrome 158. The absence of the pinned app kept
+the card out of verified discovery, and an unknown website ID opened no
+browser intent. Debug and Study passed 339 tests each, the fixture suite
+passed 27, and the signed APK contained both native ABIs. Removing the new
+action in an isolated copy failed both relevant card tests. All eight mobile
+security gates and their fixture controls passed.
 
 ### Android Credential Manager check
 
