@@ -783,8 +783,13 @@ one unnamed HTTPS form with a visible, focused `email-input` field, name `email`
 type `email`, and empty Autofill hints in Chrome 158. The ordinary email advance
 opened `/thankyou` and displayed a six-digit email verification field with
 `autocomplete=one-time-code`. The check stopped at the blank verification field.
-The password step needs verification with the disposable inbox.
 [Asana account signup guide](https://help.asana.com/s/article/your-asana-account?language=en_US)
+
+The Asana prompt's recipient matched the signed-in Proton test address. The
+original resend returned HTTP 200. A fresh signup request on 2026-12-06 opened
+the six-digit challenge again for the same recipient. The verification message
+was absent from Inbox, Spam, and All Mail when checked after both attempts.
+The password step remains unqualified pending code delivery.
 
 On the Pixel 9 API 36 emulator, stock Chrome 158 redirected Proton's documented
 `/signin` entry to `/login`. The blank `loginForm` exposed one editable
