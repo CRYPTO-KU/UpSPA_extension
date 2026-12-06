@@ -654,10 +654,22 @@ WordPress.com study account is needed to reach its password step.
 The official account-only entry `/start/account/user/` redirected to
 `/start/account/user-social`. Chrome displayed only the email field for the
 standalone signup. The authorized test submitted that stage once and reached
-the WordPress.com homepage. There was no account confirmation in the browser,
-and the study inbox showed no matching confirmation email. Account creation
-and password sign-in remain unverified.
+the WordPress.com homepage. A fresh attempt on 2026-12-06 delivered an
+official confirmation email. The test confirmed the disposable account
+without publishing a site, then used the publisher's password reset flow to
+set its first password. The live email-only signup sequence itself showed
+no new-password control.
 [WordPress.com email confirmation](https://wordpress.com/support/confirm-your-email-address/)
+
+After setting a password, the disposable account reached the blank
+current-password field on `https://wordpress.com/log-in` in stock Chrome
+`158.0.8127.107` on Pixel 9 API 36. Android reported one unnamed HTTPS form
+with an invisible `usernameOrEmail` input and the focused `password` input.
+The hidden identifier had no Autofill value. A second check selected a
+temporary email-only dataset on the first step. The later password request
+carried neither the first request's client state nor the account value. The
+test left the password blank. UpSPA still fills only the first-step
+identifier. [WordPress.com password sign-in](https://wordpress.com/support/log-in-to-wordpress-com/) · [WordPress.com password setup](https://wordpress.com/support/passwords/)
 
 The public `/wp-login.php?action=register` and `/wp-signup.php` entries also
 redirected to `/start`. The pinned publisher source uses an email-only
