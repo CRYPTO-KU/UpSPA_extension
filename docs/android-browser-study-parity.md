@@ -279,6 +279,15 @@ appeared. The regular Study service and a scoped no-fill probe received no
 Autofill request during their respective runs. These checks entered no account
 information and restored the regular Study provider.
 
+The pinned Netflix manifest declares the public paths `/yourAccountLite`,
+`/oAuth2Login`, and `/account/signup`. A signed-out request to the first
+redirected to the standard `/login` page. The latter two returned a
+not-found page outside the app flow. The current publisher statement
+grants link handling only. A recognized, password-enabled study account
+is still needed to capture the blank Chrome password form via
+**Get Help → Use password instead**.
+[Netflix sign-in guidance](https://help.netflix.com/en/node/311830241325668) · [Netflix statement](https://www.netflix.com/.well-known/assetlinks.json)
+
 The verified Netflix card also offers **Open signup in Chrome**. It uses the
 existing Netflix signup route and shows where to invoke UpSPA in the browser.
 On Pixel 9 API 36, instrumentation against the regular Study APK found the
@@ -1357,6 +1366,14 @@ As a control, signed Chrome reported an explicit HTTPS form at
 native flows still lack evidence to bind a password to the Instagram origin.
 The probe returned no datasets, and the test submitted no forms or passwords.
 [Instagram web sign-in](https://www.instagram.com/accounts/login/)
+
+The APK manifest's `LoginViaAppIgActivity` and `LoginViaAppIgOwnTaskActivity`
+entries are disabled on the pinned release. Their configured handoff paths
+include Facebook as well as Instagram. The distinct next device check is
+**Add account → Log into an existing account** from an authenticated
+disposable Instagram profile. Capture the blank password request and look
+for explicit Instagram origin metadata or a signed Chrome handoff.
+[Instagram account-switching guidance](https://business.facebook.com/business/news/instagram/como-adicionar-e-trocar-de-contas-no-instagram/?locale=pt_BR)
 
 In the earlier Pixel 9 API 36 check, Google Play installed Instagram Lite
 `540.0.0.10.104 (1123078070)`. Its APK

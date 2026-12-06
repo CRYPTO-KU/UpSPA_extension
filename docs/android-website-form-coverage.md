@@ -736,9 +736,11 @@ control in an isolated build failed the new regression. The focused test
 passed after restoring the identifier-only recipe.
 
 The alternate WordPress.com `/wp-login.php` redirected to the same identifier
-step at `/log-in`. The `/start` link in the publisher's signup guide opened a
-form with only a visible email field in stock Chrome 158. The browser study's
-alternate `/setup/onboarding/user` also showed only an editable email field.
+step at `/log-in`. The publisher's signup guide describes email, username and
+password fields. On Pixel 9 API 36 with stock Chrome `158.0.8127.107`, its
+`/start` link redirected to the browser study's `/setup/onboarding/user`
+alternative. The only blank editable field was `signup-email`. No password
+editor appeared, and the public form was left unsubmitted.
 The publisher's source selects passwordless registration for the user step.
 Submitting this form can create an account and send an activation email. Any
 later password creation and the existing-account password sign-in step require
