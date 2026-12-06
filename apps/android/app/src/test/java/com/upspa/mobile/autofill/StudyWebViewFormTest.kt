@@ -186,6 +186,17 @@ class StudyWebViewFormTest {
     }
 
     @Test
+    fun `Quora package identity does not substitute for the active WebView HTTPS origin`() {
+        val unresolved = listOf(
+            quoraForm.copy(hostname = null, scheme = null),
+            quoraForm.copy(hostname = "", scheme = null),
+            quoraForm.copy(scheme = null),
+            quoraForm.copy(hostname = "www.quora.com/signup"),
+        )
+        unresolved.forEach { assertNull(matchStudyWebViewFields(quora, quoraTree(form = it))) }
+    }
+
+    @Test
     fun `missing conflicting or additional origin and layout evidence is rejected`() {
         val invalidBoxForms = listOf(
             boxForm.copy(hostname = "account.box.com:443"),

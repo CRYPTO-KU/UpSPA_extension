@@ -1959,6 +1959,23 @@ request. The authorized study mailbox showed no matching Quora message in
 Inbox, All Mail, or Spam after the one request. The native signup password
 step still needs a verified email session and a fresh form capture.
 
+On 2026-12-07, the same signed Quora release accepted a fresh code
+delivered to the disposable mailbox that had worked in Chrome. The signup
+reached its blank password field on Pixel 9 API 36 with Android System
+WebView 133.0.6943.137. The fresh Android request from
+`FullScreenActivity` had one window and 53 nodes. The active WebView
+contained a hidden confirmation-code control and the focused
+`new-password` input. Android reported no HTTPS scheme or recognizable
+Quora host for that WebView or either input. Long-pressing the password
+did not expose Android's manual Autofill action. The check stopped before
+entering a password or submitting signup.
+
+In-app signup requires a fresh Autofill request that reports the exact
+HTTPS origin, or an official handoff to the verified Chrome signup
+form. The Study card can already open that form directly. In an isolated
+copy, removing the WebView scheme and host check failed the Quora
+regression. Both Android variants passed after the check was restored.
+
 The Box and Quora checkpoint used a separate application ID and synthetic
 vault for the device checks. Both app JVM variants passed 366 tests. The
 fixture qualification suite passed 27 tests, the Study APK assembled, and
