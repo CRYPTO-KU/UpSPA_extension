@@ -1379,6 +1379,12 @@ temporary password and reached Zoom's onboarding screen. Website password
 Autofill for this signup remains unqualified.
 [Chrome Autofill settings](https://support.google.com/chrome/answer/142893?co=GENIE.Platform%3DAndroid) · [Zoom Basic signup](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0061316)
 
+On 2026-12-06, a separate stock Chrome 158 tab in Desktop site mode reached
+Zoom's email verification screen through `/signup`. A check of the authorized
+inbox, Spam and All Mail found no matching message. The session stayed at code
+verification, and the Desktop site password form still needs inspection.
+[Zoom Basic signup steps](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0061316)
+
 A separate signed-out sign-in in Chrome 158 on Pixel 9 API 36 advanced with
 the disposable Zoom account. Zoom showed the same email above the blank
 password field in the browser. The metadata probe received a fresh,
