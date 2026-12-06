@@ -299,11 +299,18 @@ email and showed a masked password of the Rust-derived length. Discord kept
 the password masked, so the test could not compare its characters. The test
 stopped the app before restoring connectivity and sent no sign-in submission.
 
-The normal **Register** action started on the phone tab. The email tab had
-one blank editor and a disabled **Next** button. The check stopped there before
-entering an identifier. In a follow-up on the same signed release, entering an
-authorized disposable email advanced to a blank display-name step. The native
-signup password step still needs evidence.
+The normal **Register** action started on the phone tab. On the email tab, an
+authorized disposable address advanced to the display-name step. After
+dismissing the keyboard's stylus tutorial and entering a synthetic display
+name, Discord showed blank username and new-password fields in the same signed
+activity. On Android 16, a no-fill probe received one context with no client
+state and one native window with 13 nodes. The focused username reported the
+`username` hint, and the new password reported `newPassword` and `passwordAuto`.
+Both were under the compiled `action_bar_root`. The request contained no
+value or label matching the earlier email. The probe returned no dataset, and
+the test left both fields blank and restored the previous Autofill service.
+Native signup still needs a way to bind the entered email to the new-password
+request and a successful direct publisher check.
 
 The standard Study APK found the exact installed release and opened Discord
 through the enabled alias. The test passed a candidate that named `MainActivity`
