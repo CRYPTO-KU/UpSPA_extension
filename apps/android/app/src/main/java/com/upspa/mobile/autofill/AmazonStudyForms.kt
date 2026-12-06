@@ -38,6 +38,14 @@ private val amazonIdentifierForms = listOf(
     ),
 )
 
+private val amazonMusicDesktopIdentifierFields = listOf(
+    ChromeFormField("ap_email", "email", "email", listOf("webauthn"), maxLength = 128),
+    ChromeFormField(
+        "ap-credential-autofill-hint", "password", "password", emptyList(),
+        maxLength = 1024, eligible = false, explicitlyHidden = true,
+    ),
+)
+
 internal fun matchAmazonStudySignUp(
     host: String,
     formName: String?,
@@ -56,10 +64,15 @@ internal fun matchAmazonStudyIdentifier(
     formName: String?,
     fields: List<ChromeFormField>,
 ): VerifiedChromeStudyRecipe? {
-    if (host != AMAZON_HOST || formName != "signIn" || fields !in amazonIdentifierForms) return null
+    if (host != AMAZON_HOST || formName != "signIn") return null
+    val roles = when (fields) {
+        amazonMusicDesktopIdentifierFields -> listOf(Role.EMAIL, Role.UNKNOWN)
+        in amazonIdentifierForms -> listOf(Role.UNKNOWN, Role.EMAIL, Role.UNKNOWN)
+        else -> return null
+    }
 
     return VerifiedChromeStudyRecipe(
         StudyDestination(AMAZON_ORIGIN, StudyFillPurpose.IDENTIFIER_ONLY),
-        listOf(Role.UNKNOWN, Role.EMAIL, Role.UNKNOWN),
+        roles,
     )
 }

@@ -29,6 +29,10 @@ class AmazonStudyFormsTest {
         retailSignIn[1].copy(type = "email", maxLength = 128),
         retailSignIn[2].copy(id = "ap-credential-autofill-hint", hints = listOf("current-password")),
     )
+    private val musicDesktopSignIn = listOf(
+        kdpSignIn[1].copy(id = "ap_email"),
+        kdpSignIn[2].copy(hints = emptyList()),
+    )
 
     @Test
     fun `Amazon signup fills only the enrolled email and new password`() {
@@ -81,6 +85,36 @@ class AmazonStudyFormsTest {
             listOf(email, password),
         )) {
             assertNull(matchChromeStudyForm(host, "signIn", rejected))
+        }
+    }
+
+    @Test
+    fun `Amazon Music Desktop sign-in offers only the saved email without a continuation`() {
+        assertEquals(
+            VerifiedChromeStudyRecipe(
+                StudyDestination(AMAZON_ORIGIN, StudyFillPurpose.IDENTIFIER_ONLY),
+                listOf(Role.EMAIL, Role.UNKNOWN),
+            ),
+            matchChromeStudyForm(host, "signIn", musicDesktopSignIn),
+        )
+    }
+
+    @Test
+    fun `Amazon Music Desktop sign-in requires the exact host and hidden helper`() {
+        for (otherHost in listOf("amazon.com", "www.amazon.com.tr", "music.amazon.com")) {
+            assertNull(matchChromeStudyForm(otherHost, "signIn", musicDesktopSignIn))
+        }
+        assertNull(matchChromeStudyForm(host, "register", musicDesktopSignIn))
+        val (email, helper) = musicDesktopSignIn
+        for (otherFields in listOf(
+            listOf(email),
+            listOf(helper, email),
+            listOf(email.copy(maxLength = 127), helper),
+            listOf(email, helper.copy(eligible = true, explicitlyHidden = false)),
+            listOf(email, helper.copy(hints = listOf("current-password"))),
+            musicDesktopSignIn + retailSignIn.first(),
+        )) {
+            assertNull(matchChromeStudyForm(host, "signIn", otherFields))
         }
     }
 }
