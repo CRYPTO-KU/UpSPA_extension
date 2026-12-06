@@ -1252,6 +1252,25 @@ to identify the account origin. All controls stayed blank and the regular Study
 provider was restored.
 [Instagram credential association](https://www.instagram.com/.well-known/assetlinks.json) · [Facebook credential association](https://www.facebook.com/.well-known/assetlinks.json) · [Meta Account rollout](https://about.fb.com/news/2026/04/meta-account/)
 
+A second no-fill check on Pixel 9 API 36 used the same signed release in a
+read-only QA emulator. Cold launch briefly opened `BloksSignedOutFragmentActivity`.
+Focusing the blank password field triggered Autofill in the private
+`com.instagram.modal.ModalActivity`. **Create new account** opened a Meta
+Account phone field inside that same activity. **I already have an account →
+Log in** returned to the same native sign-in form. Both login requests showed
+the same compiled containers and the two editors with `emailAddress` and
+`password` plus `passwordAuto` hints. The return added two request contexts
+and still supplied no field resource IDs or website origin. The clean
+signed-out screen showed no Facebook sign-in action. **Forgot password?**
+opened **Find your profile** in the same modal and yielded a single
+identifier field after the tester declined the contacts and phone permissions.
+
+As a control, signed Chrome reported an explicit HTTPS form at
+`www.instagram.com` and matching HTTPS evidence on both blank fields. The
+native flows still lack evidence to bind a password to the Instagram origin.
+The probe returned no datasets, and the test submitted no forms or passwords.
+[Instagram web sign-in](https://www.instagram.com/accounts/login/)
+
 In the earlier Pixel 9 API 36 check, Google Play installed Instagram Lite
 `540.0.0.10.104 (1123078070)`. Its APK
 verified with one current signer on API 36. Both the Instagram and Facebook
