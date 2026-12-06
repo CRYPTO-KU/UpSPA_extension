@@ -237,6 +237,15 @@ request returned no HTTP response. These results refer to the exact enrolled
 origins and do not establish the behavior of another origin or release.
 [Netflix statement](https://www.netflix.com/.well-known/assetlinks.json) · [Google Accounts statement](https://accounts.google.com/.well-known/assetlinks.json) · [Biletinial statement](https://biletinial.com/.well-known/assetlinks.json)
 
+On Pixel 9 API 36 with validated Private DNS, both Android HTTPS clients
+returned the same result for four remaining publishers. n11 and D&R returned
+HTTP 200 JSON with link handling for their respective Android packages and no
+`get_login_creds` relation. Biletinial returned HTTP 404, and Adobe's exact
+enrolled authentication origin returned HTTP 403. These are direct endpoint
+checks with redirects disabled. Coverage still needs a qualified Android
+sign-in path for these services.
+[n11 statement](https://www.n11.com/.well-known/assetlinks.json) · [D&R statement](https://www.dr.com.tr/.well-known/assetlinks.json) · [Biletinial statement](https://biletinial.com/.well-known/assetlinks.json) · [Adobe authentication statement](https://auth.services.adobe.com/.well-known/assetlinks.json)
+
 The Netflix 9.95.0 build 3 (74836) ARM64 split set passed Android SDK
 signature verification for API 36. Its APK signing lineage includes two older
 signers Netflix publishes for the app's link handling. The active API 36
