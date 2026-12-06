@@ -22,7 +22,7 @@ class StudyAndroidAppsTest {
             studyWebsites.map { it.id }.toSet() - expectedIds,
         )
         assertEquals(
-            setOf("proton", "reddit", "linkedin", "facebook", "dropbox", "spotify", "box", "quora", "zoom", "discord"),
+            setOf("proton", "reddit", "linkedin", "facebook", "dropbox", "spotify", "box", "quora", "zoom", "discord", "amazon"),
             studyAndroidServices.filter { it.status == StudyAndroidAppStatus.QUALIFIED_RELEASE }.map { it.id }.toSet(),
         )
         assertEquals(
@@ -32,7 +32,7 @@ class StudyAndroidAppsTest {
         assertEquals(
             setOf(
                 "google", "instagram",
-                "n11", "dr", "biletinial", "adobe", "amazon", "ebay", "netflix",
+                "n11", "dr", "biletinial", "adobe", "ebay", "netflix",
             ),
             studyAndroidServices.filter { it.status == StudyAndroidAppStatus.VERIFIED_LAUNCHER }.map { it.id }.toSet(),
         )
@@ -214,7 +214,7 @@ class StudyAndroidAppsTest {
             offered.associate { it.id to studyWebsiteUrl(it.id, StudyWebsiteAction.SIGN_IN) },
         )
         assertEquals(
-            listOf("reddit", "discord", "box", "spotify", "quora"),
+            listOf("reddit", "discord", "box", "spotify", "amazon", "quora"),
             offered.filter { it.status == StudyAndroidAppStatus.QUALIFIED_RELEASE }.map { it.id },
         )
         val eligibleStatuses = setOf(
@@ -231,7 +231,7 @@ class StudyAndroidAppsTest {
     fun `Amazon Shopping offers the email-only Chrome sign-in from its verified app card`() {
         val amazon = checkNotNull(studyAndroidServiceForInstalledPackage("com.amazon.mShop.android.shopping"))
         assertEquals("amazon", amazon.id)
-        assertEquals(StudyAndroidAppStatus.VERIFIED_LAUNCHER, amazon.status)
+        assertEquals(StudyAndroidAppStatus.QUALIFIED_RELEASE, amazon.status)
         assertEquals(listOf(StudyWebsiteAction.SIGN_UP, StudyWebsiteAction.SIGN_IN), amazon.websiteActions)
         assertEquals(
             "Use UpSPA to fill your saved email. Enter your password yourself on Amazon.",

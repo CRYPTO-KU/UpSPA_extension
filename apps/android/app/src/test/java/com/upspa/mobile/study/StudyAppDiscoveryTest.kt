@@ -75,7 +75,7 @@ class StudyAppDiscoveryTest {
     private val boxSigner = "5e6e4b828299ca01d7a492211fcc88fa68050baaa25a50ea69596fd2a3e6b366"
     private val amazonShoppingApp = StudyAppCandidate(
         "Amazon Shopping", "https://www.amazon.com", "com.amazon.mShop.android.shopping",
-        "com.amazon.mShop.home.HomeActivity", launchOnly = true,
+        "com.amazon.mShop.home.HomeActivity",
     )
     private val amazonShoppingSigner = "2f19adeb284eb36f7f07786152b9a1d14b21653203ad0b04ebbf9c73ab6d7625"
     private val ebayApp = StudyAppCandidate(

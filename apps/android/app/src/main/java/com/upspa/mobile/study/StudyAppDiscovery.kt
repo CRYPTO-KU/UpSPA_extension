@@ -202,7 +202,7 @@ private val pinnedLaunchers = listOf(
     PinnedStudyLauncher(
         StudyAppCandidate(
             "Amazon Shopping", AMAZON_ORIGIN, AMAZON_SHOPPING_PACKAGE,
-            "com.amazon.mShop.home.HomeActivity", launchOnly = true,
+            "com.amazon.mShop.home.HomeActivity",
         ),
         AMAZON_SHOPPING_VERSION,
         AMAZON_SHOPPING_SIGNER,

@@ -8,11 +8,41 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class StudyWebViewSignInTest {
-    private val amazon = StudyWebViewSignIn.AMAZON_SHOPPING
-    private val box = StudyWebViewSignIn.BOX
-    private val boxIdentifier = StudyWebViewSignIn.BOX_IDENTIFIER
-    private val quora = StudyWebViewSignIn.QUORA
+class StudyWebViewFormTest {
+    private val amazon = StudyWebViewForm.AMAZON_SHOPPING
+    private val amazonSignup = StudyWebViewForm.AMAZON_SHOPPING_SIGNUP
+    private val box = StudyWebViewForm.BOX
+    private val boxIdentifier = StudyWebViewForm.BOX_IDENTIFIER
+    private val quora = StudyWebViewForm.QUORA
+
+    @Test
+    fun `Amazon Shopping registration binds the publisher form and fills only the new password`() {
+        assertEquals(listOf("name", "new", "show"), matchStudyWebViewFields(amazonSignup, amazonTree(amazonSignupForm)))
+        assertEquals(AMAZON_ORIGIN, amazonSignup.destination.origin)
+        assertEquals(StudyFillPurpose.SIGN_UP, amazonSignup.destination.purpose)
+        assertEquals(listOf(Role.UNKNOWN, Role.PASSWORD_NEW, Role.UNKNOWN), amazonSignup.roles)
+        assertEquals(1, amazonSignup.focusedFieldIndex)
+        assertTrue(amazonSignup.destination.acceptsAccountIdentifier("study@example.invalid"))
+        assertFalse(amazonSignup.destination.acceptsAccountIdentifier("15550100000"))
+        assertNull(matchStudyWebViewFields(amazonSignup, amazonTree()))
+        assertNull(matchStudyWebViewFields(amazon, amazonTree(amazonSignupForm)))
+    }
+
+    @Test
+    fun `Amazon Shopping registration rejects a foreign form and an occupied or unfocused password`() {
+        val (name, password, show) = amazonSignupForm.children
+        val rejected = listOf(
+            amazonSignupForm.copy(hostname = "na.account.amazon.com"),
+            amazonSignupForm.copy(scheme = "http"),
+            amazonSignupForm.copy(attributes = listOf("name" to "signIn")),
+            amazonSignupForm.copy(children = listOf(name.copy(focused = true), password.copy(focused = false), show)),
+            amazonSignupForm.copy(children = listOf(name, password.copy(hasExistingValue = true), show)),
+            amazonSignupForm.copy(children = listOf(name, password.copy(hints = listOf("current-password")), show)),
+            amazonSignupForm.copy(children = listOf(name, password, show.copy(autofillType = View.AUTOFILL_TYPE_TEXT))),
+            amazonSignupForm.copy(children = listOf(name, password)),
+        )
+        rejected.forEach { assertNull(matchStudyWebViewFields(amazonSignup, amazonTree(it))) }
+    }
 
     @Test
     fun `Amazon Shopping binds its three controls and fills only the email`() {
@@ -44,7 +74,7 @@ class StudyWebViewSignInTest {
             amazonForm.copy(tag = "iframe"),
             amazonForm.copy(attributes = listOf("name" to "register")),
             amazonForm.copy(children = listOf(country, email.copy(hostname = AMAZON_ORIGIN), password)),
-            amazonForm.copy(children = listOf(country, email.copy(hasAccountValue = true), password)),
+            amazonForm.copy(children = listOf(country, email.copy(hasExistingValue = true), password)),
             amazonForm.copy(children = listOf(country, email.copy(focused = false), password.copy(focused = true))),
             amazonForm.copy(children = listOf(country, email, password.copy(visibility = View.VISIBLE))),
             amazonForm.copy(children = listOf(country, password, email)),
@@ -86,7 +116,7 @@ class StudyWebViewSignInTest {
             boxIdentifierForm.copy(hostname = "www.box.com"),
             boxIdentifierForm.copy(scheme = "http"),
             boxIdentifierForm.copy(tag = "iframe"),
-            boxIdentifierForm.copy(children = listOf(email.copy(hasAccountValue = true), auxiliary, helper)),
+            boxIdentifierForm.copy(children = listOf(email.copy(hasExistingValue = true), auxiliary, helper)),
             boxIdentifierForm.copy(children = listOf(email.copy(hints = listOf("off")), auxiliary, helper)),
             boxIdentifierForm.copy(children = listOf(email.copy(hints = listOf("current-password")), auxiliary, helper)),
             boxIdentifierForm.copy(children = listOf(email.copy(focused = false), auxiliary, helper.copy(focused = true))),
@@ -150,7 +180,7 @@ class StudyWebViewSignInTest {
     fun `changed fields or a different focused control cannot authorize password delivery`() {
         val (account, password, helper) = boxFields
         val rejected = listOf(
-            listOf(account.copy(hasAccountValue = true), password, helper),
+            listOf(account.copy(hasExistingValue = true), password, helper),
             listOf(account.copy(visibility = View.VISIBLE), password, helper),
             listOf(account, password.copy(focused = false), helper),
             listOf(account, password.copy(visibility = View.INVISIBLE), helper),
@@ -185,6 +215,18 @@ class StudyWebViewSignInTest {
     private val amazonForm = StudyWebViewNode(
         resource = "apwebview", className = "android.webkit.WebView", tag = "form",
         hostname = "www.amazon.com", scheme = "https", attributes = listOf("name" to "signIn"), children = amazonFields,
+    )
+
+    private val amazonSignupForm = amazonForm.copy(
+        attributes = listOf("name" to "register"),
+        children = listOf(
+            input("name", "ap_customer_name", "customerName", "text", "name", maxLength = "50"),
+            input("new", "ap_password", "password", "password", "new-password", focused = true, maxLength = "1024"),
+            input(
+                "show", "auth-register-show-password-checkbox", "auth-register-show-password-checkbox", "checkbox",
+                null, autofillType = View.AUTOFILL_TYPE_TOGGLE, maxLength = null,
+            ),
+        ),
     )
 
     private fun amazonTree(form: StudyWebViewNode<String> = amazonForm) = StudyWebViewNode(

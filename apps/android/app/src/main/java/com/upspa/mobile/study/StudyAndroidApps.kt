@@ -168,7 +168,7 @@ internal val studyAndroidServices = listOf(
     androidService(
         "amazon",
         playRelease("Amazon Shopping", AMAZON_SHOPPING_PACKAGE),
-        status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
+        status = StudyAndroidAppStatus.QUALIFIED_RELEASE,
         websiteActions = chromeAccountActions,
     ),
     androidService(

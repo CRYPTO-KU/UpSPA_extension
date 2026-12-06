@@ -118,7 +118,7 @@ internal fun verifyStudyForm(
         if (component.packageName == BOX_PACKAGE || component.packageName == QUORA_PACKAGE ||
             component.packageName == AMAZON_SHOPPING_PACKAGE
         ) {
-            return verifyStudyWebViewSignIn(packageManager, structure)
+            return verifyStudyWebViewForm(packageManager, structure)
         }
         if (component.packageName == PROTON_MAIL_PACKAGE) {
             val purpose = packageManager.protonMailPurpose(component) ?: return null

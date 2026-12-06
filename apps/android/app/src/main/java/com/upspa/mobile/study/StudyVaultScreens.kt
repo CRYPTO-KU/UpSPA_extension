@@ -38,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.upspa.mobile.autofill.AMAZON_SHOPPING_PACKAGE
 import com.upspa.mobile.autofill.DISCORD_PACKAGE
 import com.upspa.mobile.autofill.STUDY_FIXTURE_ORIGIN
 import uniffi.upspa_mobile_ffi.StudyAccountV1
@@ -323,6 +324,11 @@ private fun InstalledApps(
                 installed.launcherPackage == DISCORD_PACKAGE -> VaultDescription(
                     "To sign up in Discord, tap Register and choose Email. On the new-password screen, " +
                         "tap UpSPA and enter or choose the same email address.",
+                )
+                installed.launcherPackage == AMAZON_SHOPPING_PACKAGE -> VaultDescription(
+                    "To sign up in Amazon Shopping, choose Create an account and enter your email. " +
+                        "Open UpSPA on the new-password field and enter or choose the email Amazon shows. " +
+                        "For sign-in, UpSPA fills your saved email. Enter your password on Amazon.",
                 )
                 installedService?.status == StudyAndroidAppStatus.CHROME_SIGN_IN ->
                     VaultDescription("Use UpSPA when this app opens its sign-in page in Chrome.")

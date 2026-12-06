@@ -41,7 +41,7 @@ internal data class StudyWebViewInput(
     }
 }
 
-internal enum class StudyWebViewSignIn(
+internal enum class StudyWebViewForm(
     val association: StudyNativeAssociation,
     val activity: String,
     val version: Long,
@@ -66,6 +66,19 @@ internal enum class StudyWebViewSignIn(
             ),
         ),
         listOf(Role.UNKNOWN, Role.EMAIL, Role.UNKNOWN), StudyFillPurpose.IDENTIFIER_ONLY,
+    ),
+    AMAZON_SHOPPING_SIGNUP(
+        StudyNativeAssociation.AMAZON_SHOPPING, "com.amazon.identity.auth.device.AuthPortalUIActivity",
+        AMAZON_SHOPPING_VERSION, listOf("apparentlayout", "apwebview"),
+        listOf(
+            StudyWebViewInput("ap_customer_name", "customerName", "text", listOf("name"), maxLength = "50"),
+            StudyWebViewInput("ap_password", "password", "password", listOf("new-password"), maxLength = "1024"),
+            StudyWebViewInput(
+                "auth-register-show-password-checkbox", "auth-register-show-password-checkbox", "checkbox",
+                emptyList(), autofillType = View.AUTOFILL_TYPE_TOGGLE, maxLength = null,
+            ),
+        ),
+        listOf(Role.UNKNOWN, Role.PASSWORD_NEW, Role.UNKNOWN), StudyFillPurpose.SIGN_UP,
     ),
     BOX(
         StudyNativeAssociation.BOX, "$BOX_PACKAGE.activities.login.CustomOAuthActivity", BOX_VERSION,
@@ -105,10 +118,14 @@ internal enum class StudyWebViewSignIn(
     );
 
     val focusedFieldIndex: Int
-        get() = roles.indexOf(if (purpose == StudyFillPurpose.IDENTIFIER_ONLY) Role.EMAIL else Role.PASSWORD_CURRENT)
+        get() = roles.indexOf(when (purpose) {
+            StudyFillPurpose.IDENTIFIER_ONLY -> Role.EMAIL
+            StudyFillPurpose.SIGN_UP -> Role.PASSWORD_NEW
+            else -> Role.PASSWORD_CURRENT
+        })
 
     val destination: StudyDestination
-        get() = StudyDestination(association.origin, purpose, emailOnly = this == AMAZON_SHOPPING)
+        get() = StudyDestination(association.origin, purpose, emailOnly = association == StudyNativeAssociation.AMAZON_SHOPPING)
 
     fun matchesInstallation(packageName: String, activityName: String, installedVersion: Long, signer: String?) =
         packageName == association.packageName && activityName == activity &&
@@ -129,12 +146,12 @@ internal data class StudyWebViewNode<Id : Any>(
     val focused: Boolean = false,
     val focusable: Boolean = false,
     val autofillType: Int = View.AUTOFILL_TYPE_NONE,
-    val hasAccountValue: Boolean = false,
+    val hasExistingValue: Boolean = false,
     val children: List<StudyWebViewNode<Id>> = emptyList(),
 )
 
 /** Match the one publisher-signed WebView form whose exact HTTPS hostname Android reports. */
-internal fun <Id : Any> matchStudyWebViewFields(recipe: StudyWebViewSignIn, root: StudyWebViewNode<Id>): List<Id>? {
+internal fun <Id : Any> matchStudyWebViewFields(recipe: StudyWebViewForm, root: StudyWebViewNode<Id>): List<Id>? {
     val paths = mutableListOf<List<StudyWebViewNode<Id>>>()
     fun visit(node: StudyWebViewNode<Id>, ancestors: List<StudyWebViewNode<Id>>) {
         val path = ancestors + node
@@ -154,12 +171,17 @@ internal fun <Id : Any> matchStudyWebViewFields(recipe: StudyWebViewSignIn, root
     val ids = fields.map { it.id ?: return null }
     if (ids.distinct().size != ids.size) return null
     val nodes = paths.map { it.last() }
-    val boxIdentifier = recipe == StudyWebViewSignIn.BOX_IDENTIFIER
-    // Amazon's sign-in is a direct child of the signed portal's fixed, single WebView layout.
-    if (recipe == StudyWebViewSignIn.AMAZON_SHOPPING && (
+    val boxIdentifier = recipe == StudyWebViewForm.BOX_IDENTIFIER
+    val amazonFormName = when (recipe) {
+        StudyWebViewForm.AMAZON_SHOPPING -> "signIn"
+        StudyWebViewForm.AMAZON_SHOPPING_SIGNUP -> "register"
+        else -> null
+    }
+    // Amazon's forms are direct children of the signed portal's fixed, single WebView layout.
+    if (amazonFormName != null && (
             nodes.size != 8 || originPath.size != 3 || originPath[1].className != "android.widget.RelativeLayout" ||
                 originPath.any { !it.enabled } ||
-                form.attributes != listOf("name" to "signIn")
+                form.attributes != listOf("name" to amazonFormName)
         )
     ) return null
     if (boxIdentifier && (nodes.size != 8 || originPath.size != 4 || originPath.any { !it.enabled } ||
@@ -201,7 +223,7 @@ internal fun <Id : Any> matchStudyWebViewFields(recipe: StudyWebViewSignIn, root
             !field.enabled || field.autofillType != expected.autofillType || field.visibility != expected.visibility ||
             !validHints || attributes.size != expected.attributes.size || attributes.toMap() != expected.attributes ||
             field.focused != (index == recipe.focusedFieldIndex) ||
-            field.hasAccountValue
+            field.hasExistingValue
         ) return null
     }
     return ids
@@ -209,9 +231,9 @@ internal fun <Id : Any> matchStudyWebViewFields(recipe: StudyWebViewSignIn, root
 
 @RequiresApi(31)
 @Suppress("DEPRECATION")
-internal fun verifyStudyWebViewSignIn(packageManager: PackageManager, structure: AssistStructure): VerifiedStudyForm? {
+internal fun verifyStudyWebViewForm(packageManager: PackageManager, structure: AssistStructure): VerifiedStudyForm? {
     val component = structure.activityComponent ?: return null
-    val recipes = StudyWebViewSignIn.entries.filter {
+    val recipes = StudyWebViewForm.entries.filter {
         component.packageName == it.association.packageName && component.className == it.activity
     }
     if (recipes.isEmpty() || structure.windowNodeCount != 1) return null
@@ -239,11 +261,12 @@ internal fun verifyStudyWebViewSignIn(packageManager: PackageManager, structure:
         matchStudyWebViewFields(candidate, root.studyWebViewSnapshot(candidate, resources))?.let { candidate to it }
     }.singleOrNull() ?: return null
     val fields = ids.zip(recipe.roles).map { (id, role) ->
-        FieldClassifier.Field(id, "", emptyList(), null, role == Role.PASSWORD_CURRENT, "", role, 1)
+        val passwordInput = role == Role.PASSWORD_CURRENT || role == Role.PASSWORD_NEW
+        FieldClassifier.Field(id, "", emptyList(), null, passwordInput, "", role, 1)
     }
     return VerifiedStudyForm(
         recipe.destination,
-        FieldClassifier.Result(fields, FieldClassifier.ScreenIntent.LOGIN),
+        FieldClassifier.Result(fields, recipe.purpose.screenIntent),
         nativeAssociation = recipe.association,
         requiredRequestFocus = ids[recipe.focusedFieldIndex],
         matchedFormFieldIds = ids,
@@ -252,7 +275,7 @@ internal fun verifyStudyWebViewSignIn(packageManager: PackageManager, structure:
 
 @RequiresApi(31)
 private fun AssistStructure.ViewNode.studyWebViewSnapshot(
-    recipe: StudyWebViewSignIn,
+    recipe: StudyWebViewForm,
     resources: Resources,
 ): StudyWebViewNode<AutofillId> {
     val html = htmlInfo
@@ -263,20 +286,24 @@ private fun AssistStructure.ViewNode.studyWebViewSnapshot(
     val compiledResource = idEntry?.takeIf { entry ->
         id != View.NO_ID && hasCompiledStudyId(resources, recipe.association.packageName, entry)
     }
-    val hasAccountValue = html?.tag == "input" && when (recipe) {
-        StudyWebViewSignIn.BOX -> ("name" to "login") in attributes && autofillValue != null
-        StudyWebViewSignIn.BOX_IDENTIFIER -> ("id" to "login-email") in attributes &&
+    val protectedInputId = when (recipe) {
+        StudyWebViewForm.BOX_IDENTIFIER -> "login-email"
+        StudyWebViewForm.AMAZON_SHOPPING -> "ap_email_login"
+        StudyWebViewForm.AMAZON_SHOPPING_SIGNUP -> "ap_password"
+        else -> null
+    }
+    val hasExistingValue = html?.tag == "input" && if (recipe == StudyWebViewForm.BOX) {
+        ("name" to "login") in attributes && autofillValue != null
+    } else {
+        protectedInputId != null && ("id" to protectedInputId) in attributes &&
             autofillValue?.let { !it.isText || !it.textValue.isNullOrEmpty() } == true
-        StudyWebViewSignIn.AMAZON_SHOPPING -> ("id" to "ap_email_login") in attributes &&
-            autofillValue?.let { !it.isText || !it.textValue.isNullOrEmpty() } == true
-        StudyWebViewSignIn.QUORA -> false
     }
     return StudyWebViewNode(
         id = autofillId, resource = compiledResource, className = className,
         hostname = webDomain, scheme = webScheme, tag = html?.tag, attributes = attributes,
         hints = autofillHints.orEmpty().map { it.orEmpty() }, visibility = visibility, enabled = isEnabled,
         focused = isFocused, focusable = isFocusable, autofillType = autofillType,
-        hasAccountValue = hasAccountValue,
+        hasExistingValue = hasExistingValue,
         children = (0 until childCount).map { getChildAt(it).studyWebViewSnapshot(recipe, resources) },
     )
 }
