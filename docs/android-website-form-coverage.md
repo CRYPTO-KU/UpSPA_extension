@@ -1350,6 +1350,15 @@ address. Adobe reported successful delivery. The verified test inbox, Spam,
 and All Mail had no Adobe message during the check. The blank code field
 remained open and Adobe had still supplied no password editor.
 
+The same Chrome profile later opened the confirmed disposable Adobe
+account, signed out through the profile menu, and returned to Adobe Account
+sign-in. Adobe recognized the address and again required an email code
+before exposing the password. This check used the browser that had just
+completed an authenticated session. Adobe reported sending one code, and
+the test kept the verification form blank. The confirmed test account's
+Inbox, All Mail, and Spam views showed no matching Adobe message during
+the delivery check.
+
 The signed-in profile also exposed a separate reauthentication prompt under
 **Security → Password → Change**. Chrome 158 displayed the account identifier
 as page text. In the Android request, `PasswordChangeCurrentPassword` contained
@@ -1502,6 +1511,16 @@ field and the associated account controls. Compare Zoom's consecutive-character
 requirement against the canonical encoder policy before enabling generation.
 [Zoom password requirements](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0061483)
 
+A fresh Desktop site request reached the code prompt again. No matching
+message appeared in the confirmed test account's Inbox, All Mail, or Spam
+during the check. Zoom's public signup bootstrap gives no numeric threshold for the
+consecutive-character rule. The published client applies that threshold to
+repeated, sequential, and keyboard-ordered character runs. Capture the
+threshold on the verified blank password form. UpSPA's existing Box signup
+logic shows how to validate a candidate before creating a pending record
+while preserving the shared password policy and derivation.
+[Zoom signup client](https://st1.zoom.us/fe-static/fe-signup-login-active-v3/js/ui.DHI-Q89p.js) · [Zoom password requirements](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0061483)
+
 A separate signed-out sign-in in Chrome 158 on Pixel 9 API 36 advanced with
 the disposable Zoom account. Zoom showed the same email above the blank
 password field in the browser. The metadata probe received a fresh,
@@ -1631,6 +1650,13 @@ In Chrome Desktop site mode, Android reported two inputs in the HTTPS
 1,024-character limit. UpSPA fills the saved email for `https://www.amazon.com`.
 The helper receives no value, and the request issues no password continuation.
 [Amazon Music](https://music.amazon.com/)
+
+Amazon Photos settings also redirected to the exact Amazon.com `/ap/signin`
+route on stock Chrome 158. The signed-out page showed a blank
+`ap_email_login` field in `ap_login_form`. The check ended before entering
+an identifier. This entry also requires a verified account to reach and
+qualify the returning password form.
+[Amazon Photos settings](https://www.amazon.com/photos/settings)
 
 On the Pixel 9 API 36 emulator, the normal Study build tested two Amazon Music
 handoffs in Chrome 158.0.8127.107. Each tab went offline before the protected
