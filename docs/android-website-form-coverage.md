@@ -75,6 +75,23 @@ timeout failure from the test environment. A dash marks an unavailable action.
 | Epic Games | Fill the saved email at `/id/login`. On the password screen, select and explicitly confirm the same saved email in UpSPA. | Open `/id/login`, choose **Sign Up**, complete Epic's onboarding and age check, then choose **Continue with email**. Match the email and new-password fields on the resulting form. | Open Epic's password settings. | 403 / 403 / 403 |
 | Asana | Fill the saved email in `loginEmailForm`. On the password screen, select and explicitly confirm the same saved email in UpSPA. | Start at `asana.com/create-account` and verify the email. On `app.asana.com`, touch and hold the blank password field and choose **Autofill**. Enter the same verified email in UpSPA to fill the new password. | Open profile settings. | 200 / 200 / 200 |
 
+### Returning-account password qualification
+
+The five services below already support Autofill on the first sign-in step and
+on a signup password form. Qualifying each returning-account password requires
+a fresh Android Autofill request from the actual sign-in form. Capture its
+exact HTTPS host, focused password field, and any account identifier evidence.
+See [staged sign-in evidence](#staged-sign-in-evidence-in-chrome) and
+[allowlisted form recipes](#allowlisted-form-recipes) for the device results.
+
+| Service | What remains before the password-form capture |
+| --- | --- |
+| Google Account | Further account creation and password sign-in testing are deferred. Resume with an existing password-enabled study account. [Google sign-in guidance](https://support.google.com/accounts/answer/76194?hl=en) |
+| Adobe | The registered study account reached email verification before the password, and the code did not arrive. Complete Adobe's offered verification and capture the following password step. The captured password under **Security → Password → Change** belongs to a separate reauthentication flow. [Adobe two-step verification](https://helpx.adobe.com/account/individual/sign-in-and-security/security-and-recovery/set-up-two-step-verification.html) |
+| Netflix | The unpaid account setup still led to a signup link on return. Use the primary identifier of an existing password-enabled study account, then choose **Get Help → Use password instead**. [Netflix sign-in guidance](https://help.netflix.com/en/node/311830241325668) |
+| Amazon | Retail and KDP signup reached email verification without receiving a code. Continue with a verified password-enabled study account. The retail **Proceed to create an account** branch fills a newly generated password for enrollment. [Amazon sign-in options](https://digprjsurvey.amazon.com/csad/help/node/GAM5QWMWMTFCHEQT) |
+| eBay | Signup Autofill already fills the email and new password. The live registration then required phone verification. Use a verified study account and select **Continue** on the published sign-in form to reach its password step. [eBay registration guide](https://www.ebay.com/help/account/account-getting-started/setup-verify?id=4191) · [eBay sign-in guide](https://www.ebay.com/help/account/signing-account/signing-account?id=4189) |
+
 ## Chrome Autofill policy for this study
 
 The Chrome checkpoint uses a study-only HTTPS host policy. It requires Android API 31
@@ -742,6 +759,17 @@ redirected to `/start`. The pinned publisher source uses an email-only
 passwordless submit for both the legacy account step and the email layouts of
 the onboarding step. These routes supplied no signup password editor.
 [Legacy signup source](https://github.com/Automattic/wp-calypso/blob/dc1045278497074332c23d3e882d2233c92201a1/client/signup/steps/user/index.jsx#L559-L593) · [Onboarding signup source](https://github.com/Automattic/wp-calypso/blob/dc1045278497074332c23d3e882d2233c92201a1/client/blocks/signup-form/signup-form-social-first.tsx#L243-L272)
+
+The publisher's account settings component renders a single new-password
+control and does not expose a first-password flag in that form. Compare the
+signed Android Autofill request for a newly verified passwordless profile
+with the request from a profile that already has a password. Qualifying a
+first-password flow requires a decision about whether it belongs to signup
+and whether the separate `my.wordpress.com` host can qualify for the enrolled
+`wordpress.com` origin. If Android reports the same evidence for both profiles,
+the settings form needs an explicit password-setup or password-change workflow
+before UpSPA offers a generated password there.
+[WordPress.com password settings](https://wordpress.com/support/passwords/) · [Account password component](https://github.com/Automattic/wp-calypso/blob/trunk/client/me/account-password/index.jsx)
 
 The Epic Games and WordPress.com identifier steps each appear as an unnamed
 Chrome form with the identifier and a password control. The password still
@@ -1438,6 +1466,13 @@ Zoom's email verification screen through `/signup`. A check of the authorized
 inbox, Spam and All Mail found no matching message. The session stayed at code
 verification, and the Desktop site password form still needs inspection.
 [Zoom Basic signup steps](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0061316)
+
+The next signup check needs a fresh verified email session in Desktop site
+mode. Focus the blank password and capture the signed Chrome request before
+submitting the form. The form recipe needs evidence of the focused password
+field and the associated account controls. Compare Zoom's consecutive-character
+requirement against the canonical encoder policy before enabling generation.
+[Zoom password requirements](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0061483)
 
 A separate signed-out sign-in in Chrome 158 on Pixel 9 API 36 advanced with
 the disposable Zoom account. Zoom showed the same email above the blank
