@@ -249,7 +249,10 @@ existing Netflix signup route and shows where to invoke UpSPA in the browser.
 On Pixel 9 API 36, instrumentation against the regular Study APK found the
 installed launcher, rejected an unknown website ID, and sent
 `https://www.netflix.com/signup/regform` to Chrome without credential data. Chrome
-opened that exact route. The installed app remains eligible as a launcher.
+opened that exact route. A separate device run unlocked the Study vault, found the
+Netflix card, confirmed that both the native launch and Chrome signup buttons were
+visible, and tapped the latter. Android opened the same URL in Chrome. The test
+stopped before form entry or subscription steps.
 [Netflix signup form verification](android-website-form-coverage.md#additional-study-forms)
 
 The Debug and Study app variants passed 316 tests each, and the fixture
