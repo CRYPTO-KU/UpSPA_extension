@@ -68,7 +68,7 @@ timeout failure from the test environment. A dash marks an unavailable action.
 | eBay | Fill the saved identifier on `signin.ebay.com`. Qualify the later password step separately. | Match email and new password on the separate signup origin. | Open the account settings origin separately. | 403 / 403 / 403 |
 | D&R | Match the sign-in form's email and `#password`. | Match the registration form's email and `#passwordNew`. Leave profile and consent controls alone. | Use `/sifredegistir`. The profile page is a separate flow. | 200 / 200 / 200 |
 | Proton Mail | Fill the saved username or email on the first step. Select and confirm that account in UpSPA on the later password screen. | Open `/mail/signup` and fill only the new password. Enter the same username or email on the website and in the UpSPA sheet. | Open the account security page. | 200 / 200 / 200 |
-| WordPress.com | Fill the saved username or email at `/log-in`. On the password screen, select and explicitly confirm the same saved account in UpSPA. | Complete WordPress.com's email-only signup and set a password through its account controls. | Open WordPress.com security settings. | 403 / 200 / 200 |
+| WordPress.com | Fill the saved username or email at `/log-in`. On the password screen, select and explicitly confirm the same saved account in UpSPA. | Open `/start/user`, enter the email on WordPress.com and follow its confirmation link. WordPress.com handles this passwordless signup. | Open WordPress.com security settings separately to manage an account password. | 403 / 200 / 200 |
 | Turkey e-Devlet | Structural study reference only. | Registration is unavailable for this study. | The Android directory exposes no credential or navigation actions for this entry. | 200 / — / — (public login URL inspected) |
 | Quora | Fill the saved email and current password on `/login`. | Open **Sign up with email** on Quora's homepage and verify the code. Touch and hold the blank password field, then tap **Autofill**. In UpSPA, enter the same verified email. UpSPA fills only the new password. | Open account settings. | 403 / 403 / 403 |
 | Steam | Fill the saved account name and current password. Leave QR and Steam Guard alone. | In the password stage, enter the same Steam account name in UpSPA. UpSPA fills the generated password and its confirmation. The normal CAPTCHA and email transition still needs qualification. | Open Steam account settings. | 200 / 200 / 200 |
@@ -750,7 +750,7 @@ set its first password. The live email-only signup sequence itself showed
 no new-password control.
 [WordPress.com email confirmation](https://wordpress.com/support/confirm-your-email-address/)
 
-The publisher's first-password settings link at
+The publisher's separate password settings link at
 `https://my.wordpress.com/me/security/password` redirected both signed-out
 Chrome 158 test sessions to the WordPress.com sign-in form. The test requested
 one sign-in email for an existing disposable account and found only an older
@@ -788,16 +788,16 @@ passwordless submit for both the legacy account step and the email layouts of
 the onboarding step. These routes supplied no signup password editor.
 [Legacy signup source](https://github.com/Automattic/wp-calypso/blob/dc1045278497074332c23d3e882d2233c92201a1/client/signup/steps/user/index.jsx#L559-L593) · [Onboarding signup source](https://github.com/Automattic/wp-calypso/blob/dc1045278497074332c23d3e882d2233c92201a1/client/blocks/signup-form/signup-form-social-first.tsx#L243-L272)
 
-The publisher's account settings component renders a single new-password
-control and does not expose a first-password flag in that form. Compare the
-signed Android Autofill request for a newly verified passwordless profile
-with the request from a profile that already has a password. Qualifying a
-first-password flow requires a decision about whether it belongs to signup
-and whether the separate `my.wordpress.com` host can qualify for the enrolled
-`wordpress.com` origin. If Android reports the same evidence for both profiles,
-the settings form needs an explicit password-setup or password-change workflow
-before UpSPA offers a generated password there.
-[WordPress.com password settings](https://wordpress.com/support/passwords/) · [Account password component](https://github.com/Automattic/wp-calypso/blob/trunk/client/me/account-password/index.jsx)
+The Study website card opens `/start/user` and directs the participant to
+enter an email address on WordPress.com and follow the confirmation link.
+The publisher's current signup component uses its passwordless email form.
+Both versions of the authenticated account dashboard use one new-password
+control and submit the same account settings update for a first password
+and later changes. The publisher also offers a separate recovery flow for
+any account. The existing qualified password sign-in remains available.
+Generated first-password setup still needs verified account binding in the
+authenticated settings flow.
+[Signup component](https://github.com/Automattic/wp-calypso/blob/e1ac9359d3cbce78ca6af0790cb3b7b70dd4e78a/client/blocks/signup-form/index.jsx#L751-L812) · [Dashboard password settings](https://github.com/Automattic/wp-calypso/blob/e1ac9359d3cbce78ca6af0790cb3b7b70dd4e78a/client/dashboard/me/security-password/index.tsx#L22-L81) · [Legacy password settings](https://github.com/Automattic/wp-calypso/blob/e1ac9359d3cbce78ca6af0790cb3b7b70dd4e78a/client/me/account-password/index.jsx#L109-L152) · [Password recovery](https://wordpress.com/support/passwords/#reset-a-lost-password)
 
 The Epic Games and WordPress.com identifier steps each appear as an unnamed
 Chrome form with the identifier and a password control. The password still

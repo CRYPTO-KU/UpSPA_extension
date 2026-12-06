@@ -18,6 +18,12 @@ and the live pilot in `docs/USER_STUDY.md`.
 
 [Study facilitator guide](android-study-facilitator.md) · [Overleaf supported browsers](https://docs.overleaf.com/troubleshooting-and-support/supported-browsers)
 
+The WordPress.com website card guides participants through the publisher's
+passwordless signup at `/start/user`. WordPress.com handles email confirmation.
+Password settings and the qualified password sign-in are separate actions.
+The signup guidance is outside the password Autofill count.
+[WordPress.com signup and password verification](android-website-form-coverage.md#additional-study-forms)
+
 ## Coverage
 
 The registry defines 28 candidate services. Each of the 27 password services has a signup and a sign-in flow, for 54 website flows. D&R signup and sign-in and Gmail import

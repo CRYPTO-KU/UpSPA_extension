@@ -148,6 +148,22 @@ class StudyWebsitesTest {
     }
 
     @Test
+    fun `WordPress signup guides email verification and keeps password routes separate`() {
+        val wordPress = studyWebsites.single { it.id == "wordpress" }
+        assertEquals("https://wordpress.com/start/user", studyWebsiteUrl(wordPress.id, SIGN_UP))
+        assertEquals(
+            "Enter your email address on WordPress.com, then follow the link in its confirmation email.",
+            wordPress.signupInstructions,
+        )
+        assertEquals("https://wordpress.com/log-in", studyWebsiteUrl(wordPress.id, SIGN_IN))
+        assertEquals(
+            "Continue with your username or email. Confirm the same saved account in UpSPA on the password screen.",
+            wordPress.signInInstructions,
+        )
+        assertEquals("https://wordpress.com/me/security", studyWebsiteUrl(wordPress.id, PASSWORD_SETTINGS))
+    }
+
+    @Test
     fun `desktop site guidance is limited to qualified desktop routes`() {
         val google = studyWebsites.single { it.id == "google" }
         assertEquals(

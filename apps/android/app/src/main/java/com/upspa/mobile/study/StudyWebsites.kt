@@ -40,6 +40,7 @@ internal data class StudyWebsite(
             id == "quora" -> "Choose Sign up with email and verify the code from Quora. Touch and hold the password field, then tap Autofill."
             id == "spotify" -> "Enter your email and tap Next. Open UpSPA on the Create a password screen."
             id == "netflix" -> "Follow Netflix’s signup steps to the Create a password screen, then open UpSPA."
+            id == "wordpress" -> "Enter your email address on WordPress.com, then follow the link in its confirmation email."
             else -> null
         }
 
