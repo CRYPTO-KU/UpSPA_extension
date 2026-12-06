@@ -138,6 +138,7 @@ class StudyAndroidAppsTest {
                 "biletinial" to "https://biletinial.com/tr-tr/WebLogin",
                 "dr" to "https://www.dr.com.tr/login",
                 "box" to "https://account.box.com/login/popup",
+                "amazon" to "https://www.amazon.com/gp/sign-in.html?openid.return_to=https%3A%2F%2Fwww.amazon.com%2F",
                 "quora" to "https://www.quora.com/login",
                 "steam" to "https://store.steampowered.com/login/",
             ),
@@ -150,6 +151,19 @@ class StudyAndroidAppsTest {
         assertTrue(offered.all {
             it.status == StudyAndroidAppStatus.VERIFIED_LAUNCHER || it.status == StudyAndroidAppStatus.QUALIFIED_RELEASE
         })
+    }
+
+    @Test
+    fun `Amazon Shopping offers the email-only Chrome sign-in from its verified app card`() {
+        val amazon = checkNotNull(studyAndroidServiceForInstalledPackage("com.amazon.mShop.android.shopping"))
+        assertEquals("amazon", amazon.id)
+        assertEquals(StudyAndroidAppStatus.VERIFIED_LAUNCHER, amazon.status)
+        assertEquals(listOf(StudyWebsiteAction.SIGN_UP, StudyWebsiteAction.SIGN_IN), amazon.websiteActions)
+        assertEquals(
+            "Use UpSPA to fill your saved email. Enter your password yourself on Amazon.",
+            studyWebsites.single { it.id == amazon.id }.signInInstructions,
+        )
+        assertNull(studyAndroidServiceForInstalledPackage("com.amazon.mShop.android.shopping.example"))
     }
 
     @Test

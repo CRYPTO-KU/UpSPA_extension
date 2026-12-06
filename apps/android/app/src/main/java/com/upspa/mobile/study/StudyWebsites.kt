@@ -45,6 +45,7 @@ internal data class StudyWebsite(
             signInRequiresDesktop -> "Turn on Desktop site in Chrome, then open sign-in again."
             id == "apple" -> "Sign in with your Apple Account on Apple Developer."
             id == "instagram" -> "Turn off Desktop site in Chrome for Instagram sign-in."
+            id == "amazon" -> "Use UpSPA to fill your saved email. Enter your password yourself on Amazon."
             else -> null
         }
 

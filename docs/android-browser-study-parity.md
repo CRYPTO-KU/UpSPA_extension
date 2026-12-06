@@ -524,8 +524,10 @@ In the Study vault, **Add an account → Find installed apps → Amazon Shopping
 offers **Open Amazon Shopping** for the verified release. Study checks the
 launcher alias and its exact target, `com.amazon.mShop.splashscreen.StartupActivity`.
 **Open signup in Chrome** opens KDP's publisher link for the qualified Amazon
-registration form. Autofill in Amazon Shopping's embedded page still needs
-destination and password-step evidence.
+registration form. **Open sign-in in Chrome** opens Amazon's retail sign-in
+route with the Amazon.com return URL. UpSPA can fill the saved email on the
+first step. The participant enters the password on Amazon. Autofill in Amazon
+Shopping's embedded page still needs destination and password-step evidence.
 [Amazon website form coverage](android-website-form-coverage.md#form-requirements-by-service)
 
 On the disposable emulator, the regular Study build found the signed release,
@@ -536,6 +538,17 @@ JVM suites passed 283 tests each, the qualification suite passed 24, and
 the Study APK built. All eight mobile security gates passed with their fixture
 controls. Substituting the main activity as the alias target in an isolated
 copy failed the launcher regression.
+
+On 2026-12-06, the standard Study APK found the Amazon Shopping card on a
+disposable Pixel 9 API 36 emulator after verifying the three APK signers.
+The sign-in action delivered the exact configured retailer URL to stock
+Chrome 158. Chrome reached the blank `/ap/signin` email field with the
+password helper hidden and empty. Removing the app kept the card out of
+verified discovery. An unknown website ID opened no browser intent.
+Debug and Study passed 339 tests each, the qualification suite passed 27,
+and the Study APK contained both native ABIs. Removing the sign-in action in
+an isolated copy failed the two card regressions. All eight mobile security
+gates and their fixture controls passed.
 
 ### Box Android preflight
 
