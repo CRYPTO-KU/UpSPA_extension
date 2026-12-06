@@ -669,6 +669,12 @@ set its first password. The live email-only signup sequence itself showed
 no new-password control.
 [WordPress.com email confirmation](https://wordpress.com/support/confirm-your-email-address/)
 
+A separate disposable address followed the account-only route on the same
+date. WordPress.com redirected the browser to `/log-in` with the address
+prefilled, then to `/log-in/link` after Continue. The page reported that a
+sign-in link had been sent. No matching message appeared in the test inbox
+during the check. No password editor appeared in either stage.
+
 After setting a password, the disposable account reached the blank
 current-password field on `https://wordpress.com/log-in` in stock Chrome
 `158.0.8127.107` on Pixel 9 API 36. Android reported one unnamed HTTPS form
