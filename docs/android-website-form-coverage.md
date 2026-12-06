@@ -1566,6 +1566,17 @@ confirmed study inbox showed no matching code after the original request and
 one standard resend. This check left the web session at email verification.
 An active Amazon account and the later password sign-in form remain unverified.
 
+The KDP signup entry also reached the free Amazon.com registration form on
+Pixel 9 API 36. An authorized disposable registration submitted the name,
+email, and password once. Amazon opened a security puzzle in its own
+verification frame. After a participant completed the puzzle, Amazon showed
+**Verify email address** with one blank verification-code field. The test
+requested one replacement code and checked Inbox, Spam, and All Mail in the
+authorized test mailbox. No Amazon message appeared during those checks.
+The test left the verification form open. Password sign-in still needs a
+verified Amazon account.
+[Amazon KDP account signup](https://kdp.amazon.com/en_US/help/topic/G200620010)
+
 On 2026-12-06, a separate signup through Amazon Türkiye used the publisher's
 **Create account** link. In Chrome 158, the authorized study email led to
 the account-creation choice, then to a name-only form. After that form was
