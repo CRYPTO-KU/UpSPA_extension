@@ -32,7 +32,7 @@ class StudyAndroidAppsTest {
         assertEquals(
             setOf(
                 "google", "zoom", "steam", "epicgames", "spotify", "instagram", "quora",
-                "n11", "dr", "biletinial", "wordpress", "adobe", "box", "amazon", "ebay", "asana", "netflix",
+                "n11", "dr", "biletinial", "wordpress", "adobe", "box", "amazon", "ebay", "asana", "netflix", "discord",
             ),
             studyAndroidServices.filter { it.status == StudyAndroidAppStatus.VERIFIED_LAUNCHER }.map { it.id }.toSet(),
         )
@@ -120,6 +120,19 @@ class StudyAndroidAppsTest {
             studyWebsites.single { it.id == asana.id }.signInInstructions,
         )
         assertNull(studyAndroidServiceForInstalledPackage("com.asana.app.example"))
+    }
+
+    @Test
+    fun `Discord offers the verified launcher and its official Play listing`() {
+        val discord = checkNotNull(studyAndroidServiceForInstalledPackage("com.discord"))
+        assertEquals("discord", discord.id)
+        assertEquals(StudyAndroidAppStatus.VERIFIED_LAUNCHER, discord.status)
+        assertTrue(discord.websiteActions.isEmpty())
+        assertEquals(
+            "https://play.google.com/store/apps/details?id=com.discord",
+            studyAndroidPublisherUrl(discord.id, "com.discord"),
+        )
+        assertNull(studyAndroidServiceForInstalledPackage("com.discord.example"))
     }
 
     @Test

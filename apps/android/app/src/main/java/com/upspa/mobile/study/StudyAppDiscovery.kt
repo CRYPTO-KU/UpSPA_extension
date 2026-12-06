@@ -313,6 +313,15 @@ private val pinnedLaunchers = listOf(
         74836L,
         "86e17577ebe94bd64ff61590651863fb5a2d125f405fcbbf76ba0fe483a31d91",
     ),
+    PinnedStudyLauncher(
+        StudyAppCandidate(
+            "Discord", "https://discord.com", DISCORD_PACKAGE,
+            "$DISCORD_PACKAGE.main.MainDefault", launchOnly = true,
+        ),
+        356011L,
+        "3c39d23cf9367849a5c699395647fe0e5bfea5a1f1f40d8c717ddc70f8bfa113",
+        aliasTarget = "$DISCORD_PACKAGE.main.MainActivity",
+    ),
 ).associateBy { it.app.launcherPackage }
 
 private val launcherAliases = mapOf(

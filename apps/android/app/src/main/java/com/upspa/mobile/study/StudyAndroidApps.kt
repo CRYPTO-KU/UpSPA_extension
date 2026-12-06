@@ -23,6 +23,7 @@ internal const val JETPACK_PACKAGE = "com.jetpack.android"
 internal const val BOX_PACKAGE = "com.box.android"
 internal const val AMAZON_SHOPPING_PACKAGE = "com.amazon.mShop.android.shopping"
 internal const val ASANA_PACKAGE = "com.asana.app"
+internal const val DISCORD_PACKAGE = "com.discord"
 internal const val NETFLIX_PACKAGE = "com.netflix.mediaclient"
 internal const val STEAM_CHAT_PACKAGE = "com.valvesoftware.android.steam.friendsui"
 
@@ -104,7 +105,11 @@ internal val studyAndroidServices = listOf(
         status = StudyAndroidAppStatus.QUALIFIED_RELEASE,
         websiteActions = listOf(SIGN_IN),
     ),
-    androidService("discord", playRelease("Discord", "com.discord")),
+    androidService(
+        "discord",
+        playRelease("Discord", DISCORD_PACKAGE),
+        status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
+    ),
     androidService(
         "zoom",
         playRelease("Zoom Workplace", "us.zoom.videomeetings"),

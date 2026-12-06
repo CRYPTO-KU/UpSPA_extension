@@ -153,6 +153,10 @@ class StudyAppDiscoveryTest {
         "com.netflix.mediaclient.ui.launch.UIWebViewActivity", launchOnly = true,
     )
     private val netflixSigner = "86e17577ebe94bd64ff61590651863fb5a2d125f405fcbbf76ba0fe483a31d91"
+    private val discordApp = StudyAppCandidate(
+        "Discord", "https://discord.com", "com.discord", "com.discord.main.MainDefault", launchOnly = true,
+    )
+    private val discordSigner = "3c39d23cf9367849a5c699395647fe0e5bfea5a1f1f40d8c717ddc70f8bfa113"
 
     @Test
     fun `the pinned fixture lists its verified origin and direct launcher`() {
@@ -244,6 +248,7 @@ class StudyAppDiscoveryTest {
             Triple(jetpackApp, 281030402L, jetpackSigner),
             Triple(asanaApp, 26270201L, asanaSigner),
             Triple(netflixApp, 74836L, netflixSigner),
+            Triple(discordApp, 356011L, discordSigner),
         )
         for ((app, version, pinnedSigner) in releases) {
             val packageName = app.launcherPackage
@@ -266,6 +271,7 @@ class StudyAppDiscoveryTest {
             facebookApp to "com.facebook.katana.activity.FbMainTabActivity",
             n11App to "com.dmall.mfandroid.activity.base.SplashActivity",
             amazonShoppingApp to "com.amazon.mShop.splashscreen.StartupActivity",
+            discordApp to "com.discord.main.MainActivity",
         )
         for ((app, expectedTarget) in targets) {
             fun matches(
@@ -333,6 +339,18 @@ class StudyAppDiscoveryTest {
                 error("A prior Netflix signer must skip launch lookup")
             })
         }
+    }
+
+    @Test
+    fun `Discord discovery admits only the measured signer and default launcher alias`() {
+        val otherPublishedSigner = "9903caadd39cb40b6a3ecb33c42cb885651dc4a8eaae27cc66569de86bddfc62"
+        assertNull(installedPinnedStudyLauncher(discordApp.launcherPackage, 356011L, otherPublishedSigner) {
+            error("The other Discord signer must skip launch lookup")
+        })
+        assertFalse(matchesStudyLauncher(
+            discordApp, discordApp.launcherPackage, "com.discord.main.MainBrandDark",
+            aliasTarget = "com.discord.main.MainActivity", enabled = true, exported = true,
+        ))
     }
 
     @Test

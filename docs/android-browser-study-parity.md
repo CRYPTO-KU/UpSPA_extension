@@ -13,7 +13,7 @@ and the live pilot in `docs/USER_STUDY.md`.
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
 | Study websites | The coverage count is 36 of 54 signup and sign-in flows across 23 websites. Apple Account, Proton Mail, Overleaf, Biletinial, D&R, Stack Overflow, LinkedIn, Instagram, Facebook, GitHub, n11, Box, and Dropbox have recipes for both flows. Dropbox and Proton Mail require explicit account confirmation on the password screen. Facebook uses Chrome's Desktop site mode for both forms. Google Account, LinkedIn and Instagram signup also use it. Steam, Reddit, and Quora have sign-in recipes. Apple Account sign-in was verified with a seeded Study record. eBay, Netflix, Adobe, Epic Games, Amazon, Google Account, and Spotify have signup recipes. Amazon, Proton, Adobe, Asana, Dropbox, eBay, Epic Games, Google Account, Netflix, Spotify, WordPress.com, and Zoom have identifier Autofill on the first sign-in step. See device results for each form and route. [Website form coverage and verification](android-website-form-coverage.md) |
-| Official Android apps | 7 of 24 app integrations have verified password Autofill. Proton Mail, Dropbox, and LinkedIn have native signup and sign-in recipes. Facebook, Facebook Lite, and Reddit have native password sign-in recipes. GitHub Mobile sign-in and Epic Games Store signup use Chrome Autofill. The Study vault can open 28 verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
+| Official Android apps | 7 of 24 app integrations have verified password Autofill. Proton Mail, Dropbox, and LinkedIn have native signup and sign-in recipes. Facebook, Facebook Lite, and Reddit have native password sign-in recipes. GitHub Mobile sign-in and Epic Games Store signup use Chrome Autofill. The Study vault can open 29 verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
 [Study facilitator guide](android-study-facilitator.md) · [Overleaf supported browsers](https://docs.overleaf.com/troubleshooting-and-support/supported-browsers)
@@ -129,8 +129,7 @@ checks still need an available release from an Apple-linked store.
 | Password Autofill in a Chrome tab opened by an approved app | GitHub Mobile 1.287.0 (958) for GitHub.com sign-in and Epic Games Store 1.7.6 (50115) for Epic Games signup. See [GitHub Mobile](#github-mobile-play-release) and [Epic Games Store](#epic-games-store-browser-handoff). |
 | First-step identifier Autofill in a Chrome tab opened by an approved app | Epic Games Store 1.7.6 (50115), WordPress 28.0 (280030284), and Jetpack 28.1 (281030402). See [Epic Games Store](#epic-games-store-browser-handoff), [WordPress](#wordpress-play-release), and [Jetpack](#jetpack-direct-release). |
 | First-step native identifier Autofill on the approved release | Dropbox 501.2.2 (50120200), Spotify 9.2.4.2659 (148916405), Zoom Workplace 7.2.5.45052 (6702050), and eBay 6.284.0.2 (6284002). The eBay, Spotify, and Zoom password steps still need qualification. |
-| Verified launcher on an approved release | Gmail 2025.03.02.732962214.Release (65012164), Steam Mobile 3.10.11 (10928360), Steam Chat 1.1 (10167321), Instagram 457.0.0.55.73 (386314341), Instagram Lite 540.0.0.10.104 (1123078070), Adobe Acrobat Reader 25.12.1.42780 (1931242780), Adobe Express 32.1.2 (967), Box 7.7.687 (7070687), Amazon Shopping 32.20.2.100 (1243262206), eBay 6.284.0.2 (6284002), Quora 3.2.47 (30295), n11 19.11.2 (363), D&R 4.4.2 (4420), Biletinial 3.2.2 (534), Asana 26.27.2 (26270201), and Netflix 9.95.0 build 3 (74836). |
-| Publisher listing | Discord links to its publisher distribution. |
+| Verified launcher on an approved release | Gmail 2025.03.02.732962214.Release (65012164), Steam Mobile 3.10.11 (10928360), Steam Chat 1.1 (10167321), Instagram 457.0.0.55.73 (386314341), Instagram Lite 540.0.0.10.104 (1123078070), Adobe Acrobat Reader 25.12.1.42780 (1931242780), Adobe Express 32.1.2 (967), Box 7.7.687 (7070687), Amazon Shopping 32.20.2.100 (1243262206), eBay 6.284.0.2 (6284002), Quora 3.2.47 (30295), n11 19.11.2 (363), D&R 4.4.2 (4420), Biletinial 3.2.2 (534), Asana 26.27.2 (26270201), Netflix 9.95.0 build 3 (74836), and Discord 356.11 Stable (356011). |
 | Detection only | Turkey e-Devlet. |
 
 The verified Facebook and LinkedIn app cards open their qualified signup forms
@@ -260,6 +259,38 @@ qualification suite passed 27. The Study APK contained both native ABIs.
 The eight security gates and their test controls passed. Substituting the
 legacy Netflix signer in an isolated build failed both the current-signer
 positive test and the prior-key rejection test. Both passed after restoration.
+
+### Discord launcher
+
+The Play-listed Discord 356.11 Stable release (356011) cold-launched through
+the enabled, exported `com.discord.main.MainDefault` alias on the Pixel 9
+API 36 emulator. The alias targets `com.discord.main.MainActivity`. Android
+SDK verification confirmed the same current signing key for the base, ARM64,
+English, and display-density splits. Google's Digital Asset Links service
+reported the examined key for the `com.discord` package at `discord.com`
+with credential-sharing and link-handling relations. The launcher pins the
+examined signer, version, alias, and target.
+[Discord on Google Play](https://play.google.com/store/apps/details?id=com.discord) · [Release split transport](https://androidpot.net/apps/com.discord/download/356011) · [Digital Asset Links query](https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=https%3A%2F%2Fdiscord.com&relation=delegate_permission%2Fcommon.get_login_creds)
+
+The normal **Log in** action opened a native screen with blank email or phone
+and password fields. Focusing the password gave Android Autofill one native
+window with two visible editors under `action_bar_root`. The two editors
+reported `username` and `password` hints. The direct publisher endpoint
+failed TLS validation on the test connection. Native Discord Autofill still
+needs a verified form recipe and a successful direct association check.
+[Discord sign-in guidance](https://support.discord.com/hc/en-us/articles/360057027354-How-to-Log-In-to-your-Discord-Account) · [Discord publisher statement](https://discord.com/.well-known/assetlinks.json)
+
+The normal **Register** action started on the phone tab. The email tab had
+one blank editor and a disabled **Next** button. The check stopped there before
+entering an identifier. The native signup password step still needs evidence.
+
+The standard Study APK found the exact installed release and opened Discord
+through the enabled alias. The test passed a candidate that named `MainActivity`
+directly and verified that Study rejected it. Debug and Study passed 341 tests
+each, and the qualification suite passed 27. The signed APK contained both
+native ABIs. Replacing the examined signer with Discord's other published key
+in an isolated copy failed the measured release and signer rejection tests.
+All eight mobile security gates and their fixture controls passed.
 
 ### Asana launcher
 
