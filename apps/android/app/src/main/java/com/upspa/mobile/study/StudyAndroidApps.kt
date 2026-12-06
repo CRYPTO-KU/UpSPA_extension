@@ -161,7 +161,7 @@ internal val studyAndroidServices = listOf(
         "netflix",
         playRelease("Netflix", NETFLIX_PACKAGE),
         status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
-        websiteActions = listOf(SIGN_UP),
+        websiteActions = chromeAccountActions,
     ),
     androidService(
         "amazon",

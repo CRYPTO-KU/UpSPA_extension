@@ -193,7 +193,7 @@ The Steam card offers Steam Store sign-in in Chrome. Both Steam Mobile's
 link also open the Store in Chrome, where **Sign in** leads to the verified
 password form. Native Steam sign-in still needs qualification.
 
-For Amazon Shopping, Adobe Acrobat Reader, or Adobe Express, choose
+For Amazon Shopping, Adobe Acrobat Reader, Adobe Express, or Netflix, choose
 **Open sign-in in Chrome** from the verified installed card and use UpSPA on
 the email field. Complete the remaining sign-in steps on the website.
 For Asana and WordPress.com in Chrome, continue with the account identifier.

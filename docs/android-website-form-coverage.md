@@ -656,6 +656,17 @@ started no subscription. The existing signup Autofill qualification is
 independent of this account-creation check.
 [Netflix Android signup guidance](https://help.netflix.com/en/node/112419)
 
+In a follow-up on Pixel 9 API 36, Chrome Desktop site mode reached **Review
+to continue** after entering an authorized study email. The test opted out
+of marketing and continued. Netflix sent a signup link to the verified test
+mailbox. Opening the publisher link reached a signed-in Netflix homepage
+with a **Finish Sign-Up** action. The test stopped before that action or any
+paid step. After signing out and entering the verified email on the normal
+Chrome sign-in page, Netflix again sent a signup link. Its **Get Help** menu
+did not expose a password setup or password sign-in option in that session.
+A password-enabled Netflix account is still needed for the sign-in capture.
+[Netflix signup-link and password guidance](https://help.netflix.com/en/node/529303577956964)
+
 Both app variants passed 281 unit tests each and the fixture qualification
 suite passed 24. The Study APK built. All eight mobile security gates and
 their fixture controls passed. Assigning a password role to the initial

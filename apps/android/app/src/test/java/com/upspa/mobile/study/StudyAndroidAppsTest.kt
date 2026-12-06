@@ -167,11 +167,16 @@ class StudyAndroidAppsTest {
     }
 
     @Test
-    fun `Netflix offers the qualified Chrome signup from its verified app card`() {
+    fun `Netflix app card offers Chrome signup and first-step email Autofill`() {
         val netflix = checkNotNull(studyAndroidServiceForInstalledPackage("com.netflix.mediaclient"))
         assertEquals("netflix", netflix.id)
         assertEquals(StudyAndroidAppStatus.VERIFIED_LAUNCHER, netflix.status)
-        assertEquals(listOf(StudyWebsiteAction.SIGN_UP), netflix.websiteActions)
+        assertEquals(listOf(StudyWebsiteAction.SIGN_UP, StudyWebsiteAction.SIGN_IN), netflix.websiteActions)
+        assertEquals("https://www.netflix.com/login", studyWebsiteUrl(netflix.id, StudyWebsiteAction.SIGN_IN))
+        assertEquals(
+            "Use UpSPA to fill your saved email. Complete the remaining sign-in steps on Netflix.",
+            studyWebsites.single { it.id == netflix.id }.signInInstructions,
+        )
         assertNull(studyAndroidServiceForInstalledPackage("com.netflix.kids"))
         assertNull(studyAndroidServiceForInstalledPackage("com.netflix.mediaclient.example"))
     }
@@ -189,6 +194,7 @@ class StudyAndroidAppsTest {
                 "box" to "https://account.box.com/login/popup",
                 "adobe" to "https://auth.services.adobe.com/en_US/deeplink.html#/signin",
                 "spotify" to "https://accounts.spotify.com/login",
+                "netflix" to "https://www.netflix.com/login",
                 "amazon" to "https://www.amazon.com/gp/sign-in.html?openid.return_to=https%3A%2F%2Fwww.amazon.com%2F",
                 "wordpress" to "https://wordpress.com/log-in",
                 "quora" to "https://www.quora.com/login",

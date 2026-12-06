@@ -274,6 +274,14 @@ visible, and tapped the latter. Android opened the same URL in Chrome. The test
 stopped before form entry or subscription steps.
 [Netflix signup form verification](android-website-form-coverage.md#additional-study-forms)
 
+The card also offers **Open sign-in in Chrome** for Netflix's first-step email
+Autofill. On Pixel 9 API 36, instrumentation against the regular Study APK
+found the pinned Netflix release, rejected an unknown site ID, and launched
+the exact Netflix sign-in URL in Chrome without credential extras. Focusing
+the blank email field opened the protected **Fill email or phone number**
+sheet. Canceling returned to an empty form. The Chrome password step and
+native Netflix sign-in still need qualification.
+
 The Debug and Study app variants passed 316 tests each, and the fixture
 qualification suite passed 27. The Study APK contained both native ABIs.
 The eight security gates and their test controls passed. Substituting the
