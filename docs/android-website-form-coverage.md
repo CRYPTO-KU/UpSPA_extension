@@ -1600,8 +1600,9 @@ verification frame. After a participant completed the puzzle, Amazon showed
 **Verify email address** with one blank verification-code field. The test
 requested one replacement code and checked Inbox, Spam, and All Mail in the
 authorized test mailbox. No Amazon message appeared during those checks.
-The test left the verification form open. Password sign-in still needs a
-verified Amazon account.
+A later recheck confirmed the active mailbox address in Proton's account menu
+and found no Amazon email in Inbox, All Mail, or Spam. The verification form
+remained open. Password sign-in still needs a verified Amazon account.
 [Amazon KDP account signup](https://kdp.amazon.com/en_US/help/topic/G200620010)
 
 On 2026-12-06, a separate signup through Amazon Türkiye used the publisher's

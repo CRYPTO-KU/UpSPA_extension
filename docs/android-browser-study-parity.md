@@ -316,6 +316,15 @@ The association error kept the unlock control hidden and both Discord fields
 blank. Live Discord password Autofill remains unqualified.
 [Discord sign-in guidance](https://support.discord.com/hc/en-us/articles/360057027354-How-to-Log-In-to-your-Discord-Account) · [Discord publisher statement](https://discord.com/.well-known/assetlinks.json)
 
+On the same Pixel 9 API 36 test environment, changing Private DNS allowed
+Chrome 158 to fetch the direct publisher statement over valid HTTPS. The
+regular Study APK still displayed an association failure. A diagnostic in a
+separate Study installation used Android's HTTPS client to request the same
+URL without redirects. It encountered a socket error with both the regular
+two-second timeout and an eight-second diagnostic timeout. Canceling the
+regular Study prompt left both native fields blank.
+[Discord website verification](android-website-form-coverage.md#discord-sign-in-and-signup)
+
 An isolated build used a fixture response for the direct association. With
 Wi-Fi and mobile data disabled, the official app received the exact synthetic
 email and showed a masked password of the Rust-derived length. Discord kept
