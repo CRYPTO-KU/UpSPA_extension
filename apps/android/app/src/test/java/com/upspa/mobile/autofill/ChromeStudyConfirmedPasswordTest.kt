@@ -20,10 +20,14 @@ class ChromeStudyConfirmedPasswordTest {
         ),
         ChromeFormField("password", "password", "password", listOf("current-password")),
     )
-    private val forms = mapOf("app.asana.com" to asana, "wordpress.com" to wordPress)
+    private val zoom = listOf(
+        ChromeFormField("", "account", "text", listOf("off"), eligible = false, explicitlyHidden = true),
+        ChromeFormField("password", "password", "password", listOf("off"), maxLength = 99),
+    )
+    private val forms = mapOf("app.asana.com" to asana, "wordpress.com" to wordPress, "zoom.us" to zoom)
 
     @Test
-    fun `both password forms require selection and bind the hidden identifier field`() {
+    fun `password forms require selection and bind the hidden identifier field`() {
         for ((host, fields) in forms) {
             val matched = checkNotNull(matchFocusedChromeStudyForm(form(host, fields)))
             assertEquals(StudyDestination("https://$host", StudyFillPurpose.CONFIRM_PASSWORD), matched.recipe.destination)
@@ -33,10 +37,13 @@ class ChromeStudyConfirmedPasswordTest {
         }
         val asanaDestination = StudyDestination("https://app.asana.com", StudyFillPurpose.CONFIRM_PASSWORD)
         val wordPressDestination = StudyDestination("https://wordpress.com", StudyFillPurpose.CONFIRM_PASSWORD)
+        val zoomDestination = StudyDestination("https://zoom.us", StudyFillPurpose.CONFIRM_PASSWORD)
         assertFalse(asanaDestination.acceptsAccountIdentifier("study-user"))
         assertTrue(asanaDestination.acceptsAccountIdentifier("study@example.test"))
         assertTrue(wordPressDestination.acceptsAccountIdentifier("study-user"))
         assertTrue(wordPressDestination.acceptsAccountIdentifier("study@example.test"))
+        assertFalse(zoomDestination.acceptsAccountIdentifier("study-user"))
+        assertTrue(zoomDestination.acceptsAccountIdentifier("study@example.test"))
     }
 
     @Test
@@ -53,6 +60,8 @@ class ChromeStudyConfirmedPasswordTest {
         }
         assertNull(matchChromeStudyForm("app.asana.com", "", wordPress))
         assertNull(matchChromeStudyForm("wordpress.com", "", asana))
+        assertNull(matchChromeStudyForm("zoom.us", "", listOf(zoom.first(), zoom.last().copy(maxLength = 98))))
+        assertNull(matchChromeStudyForm("zoom.us", "", listOf(zoom.first(), zoom.last().copy(id = ""))))
     }
 
     @Test
@@ -87,7 +96,7 @@ class ChromeStudyConfirmedPasswordTest {
                     "name" to field.name.orEmpty(),
                     "type" to field.type.orEmpty(),
                     "visibility" to if (field.explicitlyHidden) "invisible" else "visible",
-                ),
+                ) + listOfNotNull(field.maxLength?.let { "maxlength" to it.toString() }),
                 id = index,
                 autofillType = View.AUTOFILL_TYPE_TEXT,
                 hints = field.hints,

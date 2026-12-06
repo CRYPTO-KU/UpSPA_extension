@@ -27,6 +27,10 @@ private val confirmationFields = mapOf(
         wordPressIdentifier.copy(eligible = false, explicitlyHidden = true),
         wordPressCurrentPassword,
     ),
+    "zoom.us" to listOf(
+        ChromeFormField("", "account", "text", listOf("off"), eligible = false, explicitlyHidden = true),
+        ChromeFormField("password", "password", "password", listOf("off"), maxLength = 99),
+    ),
 )
 
 /** Only the password is fillable. The caller checks that Android withheld the account value. */

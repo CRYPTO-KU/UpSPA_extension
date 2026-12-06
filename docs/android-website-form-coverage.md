@@ -58,7 +58,7 @@ timeout failure from the test environment. A dash marks an unavailable action.
 | Stack Overflow | Verify the email and current-password pair. | Verify the separate signup email and new password. | Open account information. Exclude site search. | 200 / 403 / 404 |
 | Reddit | Match the paired username and current password in Chrome's reported form. Leave verification controls alone. | Verify the email on Reddit. Open UpSPA on the username and password form to fill a username and generated password. | Open account settings. | 200 / 200 / 200 |
 | Discord | Match the saved email and current password on `/login`. | Match email and new password on `/register`. Leave the username, display name, birth date, and consent to the participant. | Open Discord's account area. | 200 / 200 / No reply |
-| Zoom | Fill the saved email at `zoom.us`. The password step still needs qualification. | Leave birth-year and account verification stages to the participant. | Open the profile page. | 200 / 200 / 200 |
+| Zoom | Fill the saved email at `zoom.us`. On the password screen, select and confirm that email in UpSPA to fill only the password. | Leave birth-year and account verification stages to the participant. | Open the profile page. | 200 / 200 / 200 |
 | Dropbox | Fill a saved Dropbox email on the initial screen. On the password screen, choose and confirm that email in UpSPA to fill the password. | Match the editable email and new password after Dropbox checks the address. The initial screen can fill a saved Dropbox email. | Open account security settings. | 200 / 200 / 200 |
 | Box | Fill the saved email and current password on `/login/popup` at `account.box.com`. Standard `/login` supports the email step. | Fill email and new password on the personal signup form. Leave the name and verification controls to the participant. | Open the Box account page. | 200 / 200 / 200 |
 | Adobe | Fill the saved email on `EmailForm`. Verify the later password step separately. | Match the qualified signup form reached through Acrobat. | Review `account.adobe.com` independently of the authentication origin. | 200 / 200 / 200 |
@@ -1447,8 +1447,21 @@ at `zoom.us` with two ordered fields. The hidden `account` text input had
 no ID or Autofill value. The focused `password` had ID and name `password`,
 a maximum length of 99, and no Autofill value. Both fields reported the
 `off` hint and the exact HTTPS hostname. The probe returned no dataset and
-the password remained blank. Account confirmation for this Chrome form
-requires a separate maintainer decision.
+the password remained blank.
+
+UpSPA matches that exact password form and asks the participant to select
+and confirm the saved Zoom email. On Pixel 9 API 36 with Chrome
+`158.0.8127.107`, both checks showed the verified `zoom.us` hostname and
+required separate selection and confirmation even with a single saved
+account. Canceling at confirmation left the password blank. Confirming
+filled the password, which matched the shared Rust derivation in a one-time
+HMAC comparison. The checks used a disposable Study vault with the emulator
+offline. Neither form was submitted.
+
+The Debug and Study suites passed 379 unit tests each. The Qualification
+suite passed 27, and both APKs assembled. All eight mobile security gates and
+their fixture controls passed. Moving the Zoom recipe to a different hostname
+in an isolated copy failed two of the three focused confirmation tests.
 [Zoom web sign-in](https://zoom.us/signin)
 
 In separate Chrome tabs, the test blocked outbound requests before entering
