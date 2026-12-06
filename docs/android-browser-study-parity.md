@@ -912,8 +912,28 @@ after restoring the rule.
 
 The follow-up probe on the same Instagram release found no compiled form
 landmark in the login request. The ordinary Play launcher reached the generic
-modal, which also opened Instagram's signup screen. Google Play installed
-Instagram Lite `540.0.0.10.104 (1123078070)` on the same emulator. Its APK
+modal, which also opened Instagram's signup screen.
+
+On 2026-12-06, the SDK verified the base and density APKs for full Instagram
+`457.0.0.55.73 (386314341)` with the pinned API 33+ signer. The launcher briefly
+showed `BloksSignedOutFragmentActivity`. Two fresh Autofill requests came from
+the unexported `com.instagram.modal.ModalActivity`, which declared no activity
+permission or alias. Each request had one native window and 28 nodes. The
+identifier and password editors lacked compiled IDs and origin metadata.
+Android reported `emailAddress` on the identifier and `password` on the
+password editor, and the framework focus matched the editor selected on each
+run. The compiled `action_bar_root`, `layout_container_parent`, and
+`layout_container_main` surrounded both editors. **Create new account** opened
+a Meta Account phone-number step in the same component and compiled containers.
+Both Instagram and Facebook still published credential sharing for the exact
+full and Lite package signers. Meta also documents that users can keep separate
+Facebook and Instagram accounts. The native login request supplied no evidence
+to identify the account origin. All controls stayed blank and the regular Study
+provider was restored.
+[Instagram credential association](https://www.instagram.com/.well-known/assetlinks.json) · [Facebook credential association](https://www.facebook.com/.well-known/assetlinks.json) · [Meta Account rollout](https://about.fb.com/news/2026/04/meta-account/)
+
+In the earlier Pixel 9 API 36 check, Google Play installed Instagram Lite
+`540.0.0.10.104 (1123078070)`. Its APK
 verified with one current signer on API 36. Both the Instagram and Facebook
 credential-sharing statements list that signer for `com.instagram.lite`.
 The direct, exported launcher is `com.facebook.lite.MainActivity`. The Android

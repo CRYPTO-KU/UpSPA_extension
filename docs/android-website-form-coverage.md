@@ -609,6 +609,16 @@ and no editable password field. **Get Help** offered support links. The test
 stopped at the review page. A later test needs a registered study account and
 the documented password sign-in route.
 
+On 2026-12-06, stock Chrome on a separate Pixel 9 API 36 emulator opened
+Netflix's normal Android website signup and reached the email and password
+form before payment. The disposable credential form was submitted once.
+The page remained on the same form with no account confirmation, verification
+prompt, or payment step. A fresh visit to the official account area returned
+to signed-out sign-in. The test established no active Netflix account and
+started no subscription. The existing signup Autofill qualification is
+independent of this account-creation check.
+[Netflix Android signup guidance](https://help.netflix.com/en/node/112419)
+
 Both app variants passed 281 unit tests each and the fixture qualification
 suite passed 24. The Study APK built. All eight mobile security gates and
 their fixture controls passed. Assigning a password role to the initial
