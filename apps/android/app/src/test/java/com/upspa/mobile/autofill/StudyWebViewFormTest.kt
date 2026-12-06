@@ -13,6 +13,7 @@ class StudyWebViewFormTest {
     private val amazonSignup = StudyWebViewForm.AMAZON_SHOPPING_SIGNUP
     private val box = StudyWebViewForm.BOX
     private val boxIdentifier = StudyWebViewForm.BOX_IDENTIFIER
+    private val boxSignup = StudyWebViewForm.BOX_SIGNUP
     private val quora = StudyWebViewForm.QUORA
 
     @Test
@@ -130,6 +131,45 @@ class StudyWebViewFormTest {
             id = "outside", visibility = View.INVISIBLE, autofillType = View.AUTOFILL_TYPE_TEXT,
         )
         assertNull(matchStudyWebViewFields(boxIdentifier, tree.copy(children = tree.children.dropLast(1) + hiddenEditor)))
+    }
+
+    @Test
+    fun `Box registration binds the signed signup form and only fills email and new password`() {
+        val fields = listOf("name", "email", "new", "google", "hcaptcha")
+        assertEquals(fields, matchStudyWebViewFields(boxSignup, boxSignupTree(boxSignupForm)))
+        assertEquals(BOX_ORIGIN, boxSignup.destination.origin)
+        assertEquals(StudyFillPurpose.SIGN_UP, boxSignup.purpose)
+        assertEquals(listOf(Role.UNKNOWN, Role.EMAIL, Role.PASSWORD_NEW, Role.UNKNOWN, Role.UNKNOWN), boxSignup.roles)
+        assertEquals(2, boxSignup.focusedFieldIndex)
+        assertTrue(boxSignup.destination.acceptsAccountIdentifier("study@example.invalid"))
+        assertFalse(boxSignup.destination.acceptsAccountIdentifier("study"))
+        assertTrue(boxSignup.matchesInstallation(BOX_PACKAGE, boxSignup.activity, BOX_VERSION, BOX_SIGNER))
+        assertFalse(boxSignup.matchesInstallation(BOX_PACKAGE, boxSignup.activity, BOX_VERSION, QUORA_SIGNER))
+        assertNull(matchStudyWebViewFields(boxSignup, boxIdentifierTree()))
+        assertNull(matchStudyWebViewFields(box, boxSignupTree(boxSignupForm)))
+    }
+
+    @Test
+    fun `Box registration rejects a conflicting origin role occupied fields or challenge IDs`() {
+        val (name, email, password, google, hcaptcha) = boxSignupForm.children
+        val rejected = listOf(
+            boxSignupForm.copy(hostname = "www.box.com"),
+            boxSignupForm.copy(scheme = "http"),
+            boxSignupForm.copy(attributes = listOf("name" to "login")),
+            boxSignupForm.copy(children = listOf(name, email.copy(hasExistingValue = true), password, google, hcaptcha)),
+            boxSignupForm.copy(children = listOf(name, email, password.copy(hasExistingValue = true), google, hcaptcha)),
+            boxSignupForm.copy(children = listOf(name, email, password.copy(focused = false), google, hcaptcha)),
+            boxSignupForm.copy(children = listOf(name, email, password.copy(hints = listOf("current-password")), google, hcaptcha)),
+            boxSignupForm.copy(children = listOf(name, email, password, google.copy(visibility = View.VISIBLE), hcaptcha)),
+            boxSignupForm.copy(children = listOf(name, email, password, hcaptcha, google)),
+            boxSignupForm.copy(children = listOf(name, email, password, google, hcaptcha.copy(attributes =
+                hcaptcha.attributes.map { (key, value) -> key to if (key == "id") "h-captcha-response-xyzxyzxyzxyz" else value },
+            ))),
+        )
+        rejected.forEach { assertNull(matchStudyWebViewFields(boxSignup, boxSignupTree(it))) }
+        val tree = boxSignupTree(boxSignupForm)
+        val outside = StudyWebViewNode(id = "outside", visibility = View.INVISIBLE, autofillType = View.AUTOFILL_TYPE_TEXT)
+        assertNull(matchStudyWebViewFields(boxSignup, tree.copy(children = tree.children.dropLast(1) + outside)))
     }
 
     @Test
@@ -262,6 +302,19 @@ class StudyWebViewFormTest {
             StudyWebViewNode(id = "native"),
         ),
     )
+
+    private val boxSignupForm = boxForm.copy(
+        attributes = listOf("name" to ""),
+        children = listOf(
+            input("name", "input-1a2b", "fullName", "text", null),
+            input("email", "input-3c4d", "email", "text", null),
+            input("new", "input-5e6f", "password", "password", "new-password", focused = true),
+            input("google", "g-recaptcha-response-0123456789ab", "g-recaptcha-response", "textarea", null, visibility = View.INVISIBLE),
+            input("hcaptcha", "h-captcha-response-0123456789ab", "h-captcha-response", "textarea", null, visibility = View.INVISIBLE),
+        ),
+    )
+
+    private fun boxSignupTree(form: StudyWebViewNode<String>) = boxIdentifierTree(form)
 
     private val quoraFields = listOf(
         input("email", "email", "email", "email", "username"),

@@ -21,17 +21,13 @@ internal fun matchBoxStudySignUp(
 ): VerifiedChromeStudyRecipe? {
     if (host != BOX_HOST || formName != "" || fields.size != 5) return null
 
-    val controls = fields.take(3)
-    val ids = controls.map { it.id ?: return null }
-    if (ids.distinct().size != ids.size || ids.any { !boxInputId.matches(it) }) return null
-    if (controls.map { it.copy(id = null) } != boxSignupFields) return null
+    if (!matchesBoxSignupIds(fields.map { it.id })) return null
+    if (fields.take(3).map { it.copy(id = null) } != boxSignupFields) return null
 
     val google = fields[3]
     val hcaptcha = fields[4]
-    val suffix = google.id?.removePrefix("g-recaptcha-response-") ?: return null
-    if (!boxChallengeSuffix.matches(suffix) || google != hiddenChallenge("g-recaptcha-response", suffix) ||
-        hcaptcha != hiddenChallenge("h-captcha-response", suffix)
-    ) return null
+    if (google != hiddenChallenge("g-recaptcha-response", google.id) ||
+        hcaptcha != hiddenChallenge("h-captcha-response", hcaptcha.id)) return null
 
     return VerifiedChromeStudyRecipe(
         StudyDestination(BOX_ORIGIN, StudyFillPurpose.SIGN_UP),
@@ -39,6 +35,15 @@ internal fun matchBoxStudySignUp(
     )
 }
 
-private fun hiddenChallenge(name: String, suffix: String) = ChromeFormField(
-    "$name-$suffix", name, "textarea", emptyList(), eligible = false, explicitlyHidden = true,
+internal fun matchesBoxSignupIds(htmlIds: List<String?>): Boolean {
+    if (htmlIds.size != 5) return false
+    val controls = htmlIds.take(3).map { it ?: return false }
+    if (controls.distinct().size != controls.size || controls.any { !boxInputId.matches(it) }) return false
+    val googleId = htmlIds[3] ?: return false
+    val suffix = googleId.removePrefix("g-recaptcha-response-")
+    return suffix != googleId && boxChallengeSuffix.matches(suffix) && htmlIds[4] == "h-captcha-response-$suffix"
+}
+
+private fun hiddenChallenge(name: String, id: String?) = ChromeFormField(
+    id, name, "textarea", emptyList(), eligible = false, explicitlyHidden = true,
 )

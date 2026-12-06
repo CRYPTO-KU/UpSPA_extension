@@ -100,6 +100,18 @@ internal enum class StudyWebViewForm(
         ),
         listOf(Role.EMAIL, Role.UNKNOWN, Role.UNKNOWN), StudyFillPurpose.IDENTIFIER_ONLY,
     ),
+    BOX_SIGNUP(
+        StudyNativeAssociation.BOX, "$BOX_PACKAGE.activities.login.CustomOAuthActivity", BOX_VERSION,
+        listOf("action_bar_root", "oauth_container", "oauthview"),
+        listOf(
+            StudyWebViewInput("", "fullName", "text", emptyList()),
+            StudyWebViewInput("", "email", "text", emptyList()),
+            StudyWebViewInput("", "password", "password", listOf("new-password")),
+            StudyWebViewInput("", "g-recaptcha-response", "textarea", emptyList(), View.INVISIBLE),
+            StudyWebViewInput("", "h-captcha-response", "textarea", emptyList(), View.INVISIBLE),
+        ),
+        listOf(Role.UNKNOWN, Role.EMAIL, Role.PASSWORD_NEW, Role.UNKNOWN, Role.UNKNOWN), StudyFillPurpose.SIGN_UP,
+    ),
     QUORA(
         StudyNativeAssociation.QUORA, "$QUORA_PACKAGE.components.activities.FullScreenActivity", QUORA_VERSION,
         listOf(
@@ -125,7 +137,9 @@ internal enum class StudyWebViewForm(
         })
 
     val destination: StudyDestination
-        get() = StudyDestination(association.origin, purpose, emailOnly = association == StudyNativeAssociation.AMAZON_SHOPPING)
+        get() = StudyDestination(
+            association.origin, purpose, emailOnly = association == StudyNativeAssociation.AMAZON_SHOPPING || this == BOX_SIGNUP,
+        )
 
     fun matchesInstallation(packageName: String, activityName: String, installedVersion: Long, signer: String?) =
         packageName == association.packageName && activityName == activity &&
@@ -172,6 +186,11 @@ internal fun <Id : Any> matchStudyWebViewFields(recipe: StudyWebViewForm, root: 
     if (ids.distinct().size != ids.size) return null
     val nodes = paths.map { it.last() }
     val boxIdentifier = recipe == StudyWebViewForm.BOX_IDENTIFIER
+    val boxSignup = recipe == StudyWebViewForm.BOX_SIGNUP
+    val boxAccountForm = boxIdentifier || boxSignup
+    val boxSignupIds = if (boxSignup) fields.map { field ->
+        field.attributes.singleOrNull { it.first == "id" }?.second
+    } else emptyList()
     val amazonFormName = when (recipe) {
         StudyWebViewForm.AMAZON_SHOPPING -> "signIn"
         StudyWebViewForm.AMAZON_SHOPPING_SIGNUP -> "register"
@@ -184,10 +203,11 @@ internal fun <Id : Any> matchStudyWebViewFields(recipe: StudyWebViewForm, root: 
                 form.attributes != listOf("name" to amazonFormName)
         )
     ) return null
-    if (boxIdentifier && (nodes.size != 8 || originPath.size != 4 || originPath.any { !it.enabled } ||
+    if (boxAccountForm && (nodes.size != 5 + fields.size || originPath.size != 4 || originPath.any { !it.enabled } ||
             originPath[1].className != "android.widget.FrameLayout" ||
             originPath[2].className != "android.widget.FrameLayout")
     ) return null
+    if (boxSignup && (form.attributes != listOf("name" to "") || !matchesBoxSignupIds(boxSignupIds))) return null
     if (ids.any { id -> nodes.count { it.id == id } != 1 }) return null
 
     // Quora keeps an empty background WebView behind the active sign-in form.
@@ -203,7 +223,7 @@ internal fun <Id : Any> matchStudyWebViewFields(recipe: StudyWebViewForm, root: 
             node !== form && fields.none { it === node } && (
                 node.tag != null ||
                     (node.autofillType != View.AUTOFILL_TYPE_NONE &&
-                        (boxIdentifier || node.visibility == View.VISIBLE || node.focused))
+                        (boxAccountForm || node.visibility == View.VISIBLE || node.focused))
                 )
         }
     ) return null
@@ -219,9 +239,11 @@ internal fun <Id : Any> matchStudyWebViewFields(recipe: StudyWebViewForm, root: 
         val validHints = if (expectedHints == null) {
             field.hints.singleOrNull()?.lowercase()?.let { it.isNotBlank() && it !in incompatibleBoxEmailHints } == true
         } else field.hints == expectedHints
+        val expectedAttributes = if (boxSignup) expected.attributes + ("id" to boxSignupIds[index]) else expected.attributes
         if (field.tag != "input" || field.className != null || field.resource != null || field.children.isNotEmpty() ||
             !field.enabled || field.autofillType != expected.autofillType || field.visibility != expected.visibility ||
-            !validHints || attributes.size != expected.attributes.size || attributes.toMap() != expected.attributes ||
+            !validHints || attributes.size != expectedAttributes.size || attributes.toMap() != expectedAttributes ||
+            (boxSignup && field.focusable) ||
             field.focused != (index == recipe.focusedFieldIndex) ||
             field.hasExistingValue
         ) return null
@@ -295,7 +317,9 @@ private fun AssistStructure.ViewNode.studyWebViewSnapshot(
     val hasExistingValue = html?.tag == "input" && if (recipe == StudyWebViewForm.BOX) {
         ("name" to "login") in attributes && autofillValue != null
     } else {
-        protectedInputId != null && ("id" to protectedInputId) in attributes &&
+        val isBoxSignupInput = recipe == StudyWebViewForm.BOX_SIGNUP &&
+            (("name" to "email") in attributes || ("name" to "password") in attributes)
+        (isBoxSignupInput || (protectedInputId != null && ("id" to protectedInputId) in attributes)) &&
             autofillValue?.let { !it.isText || !it.textValue.isNullOrEmpty() } == true
     }
     return StudyWebViewNode(
