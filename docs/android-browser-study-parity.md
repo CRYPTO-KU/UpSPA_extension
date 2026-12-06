@@ -12,7 +12,7 @@ and the live pilot in `docs/USER_STUDY.md`.
 | --- | --- |
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
-| Study websites | The coverage count is 38 of 54 signup and sign-in flows across 23 websites. Apple Account, Proton Mail, Overleaf, Biletinial, D&R, Stack Overflow, LinkedIn, Instagram, Facebook, GitHub, n11, Box, Dropbox, Spotify, and Reddit have recipes for both flows. Dropbox and Proton Mail require explicit account confirmation on the password screen. Facebook uses Chrome's Desktop site mode for both forms. Google Account, LinkedIn and Instagram signup also use it. Steam and Quora have sign-in recipes. Apple Account sign-in was verified with a seeded Study record. eBay, Netflix, Adobe, Epic Games, Amazon, and Google Account have signup recipes. Amazon, Proton, Adobe, Asana, Dropbox, eBay, Epic Games, Google Account, Netflix, Spotify, WordPress.com, and Zoom have identifier Autofill on the first sign-in step. See device results for each form and route. [Website form coverage and verification](android-website-form-coverage.md) |
+| Study websites | The coverage count is 39 of 54 signup and sign-in flows across 23 websites. Apple Account, Proton Mail, Overleaf, Biletinial, D&R, Stack Overflow, LinkedIn, Instagram, Facebook, GitHub, n11, Box, Dropbox, Spotify, Reddit, and Quora have recipes for both flows. Dropbox and Proton Mail require explicit account confirmation on the password screen. Facebook uses Chrome's Desktop site mode for both forms. Google Account, LinkedIn and Instagram signup also use it. Steam has a sign-in recipe. Apple Account sign-in was verified with a seeded Study record. eBay, Netflix, Adobe, Epic Games, Amazon, and Google Account have signup recipes. Amazon, Proton, Adobe, Asana, Dropbox, eBay, Epic Games, Google Account, Netflix, Spotify, WordPress.com, and Zoom have identifier Autofill on the first sign-in step. See device results for each form and route. [Website form coverage and verification](android-website-form-coverage.md) |
 | Official Android apps | 8 of 24 app integrations have verified password Autofill. Proton Mail, Dropbox, and LinkedIn have native signup and sign-in recipes. Facebook, Facebook Lite, Reddit, and Spotify have native password sign-in recipes. GitHub Mobile sign-in and signup from either Epic Games release use Chrome Autofill. The Study vault can open 30 verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
@@ -144,9 +144,9 @@ LinkedIn resumed an earlier signup screen. After restarting LinkedIn, the
 regular Study provider verified the native sign-in origin and cancellation
 returned to blank inputs.
 
-Verified installed cards for D&R, n11, Biletinial, and Instagram open their
-qualified website signup and sign-in forms in Chrome. The Quora and Steam
-cards open their qualified Chrome sign-in forms. Instagram's signup card gives
+Verified installed cards for D&R, n11, Biletinial, Instagram, and Quora open
+their qualified website signup and sign-in forms in Chrome. The Steam card
+opens its qualified Chrome sign-in form. Instagram's signup card gives
 the Desktop site instruction. UpSPA uses the saved account for the exact origin
 shown on the card. **Open app** launches the verified native release.
 [Qualified website forms](android-website-form-coverage.md#allowlisted-form-recipes)
@@ -1446,10 +1446,11 @@ no port in either request. The direct HTTPS credential statement still matched
 the installed signer. Overleaf's known Chrome form produced its expected
 result before and after the Quora checks.
 
-The installed-app picker offers the verified Quora launcher. Quora's embedded
-browser still needs an approved way to verify the full destination before
-Autofill can release credentials. The test used blank fields and restored the
-regular Study Autofill service. [Android WebView Autofill guidance](https://developer.android.com/reference/android/service/autofill/AutofillService#web-security)
+The installed-app picker offers the verified Quora launcher and the qualified
+Chrome signup and sign-in routes. Quora's embedded browser still needs an
+approved way to verify the full destination before Autofill can release
+credentials. The test used blank fields and restored the regular Study Autofill
+service. [Android WebView Autofill guidance](https://developer.android.com/reference/android/service/autofill/AutofillService#web-security)
 
 A follow-up used Android 16's default HTTPS stack to fetch Quora's direct
 credential-sharing statement. Its sole exact `com.quora.android` signer matched

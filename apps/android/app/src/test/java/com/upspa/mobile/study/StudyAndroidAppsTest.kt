@@ -68,6 +68,7 @@ class StudyAndroidAppsTest {
                 "adobe" to "https://acrobat.adobe.com/",
                 "spotify" to "https://www.spotify.com/signup",
                 "netflix" to "https://www.netflix.com/signup/regform",
+                "quora" to "https://www.quora.com/",
             ),
             offered.associate { it.id to studyWebsiteUrl(it.id, StudyWebsiteAction.SIGN_UP) },
         )
@@ -79,7 +80,7 @@ class StudyAndroidAppsTest {
         assertEquals(
             setOf(
                 "google", "epicgames", "facebook", "github", "instagram", "linkedin", "adobe", "spotify", "netflix",
-                "reddit",
+                "reddit", "quora",
             ),
             websites.filter { !it.signupInstructions.isNullOrBlank() }.map { it.id }.toSet(),
         )

@@ -112,10 +112,9 @@ internal fun verifyChromeStudyForm(packageManager: PackageManager, structure: As
         )
     }
     val destination = match.recipe.destination
-    val spotifyToolbarPassword = if (windowCount == 2) {
-        if (destination != StudyDestination(SPOTIFY_ORIGIN, StudyFillPurpose.SIGN_IN)) return null
-        val passwordId = fields.singleOrNull { it.role == FieldClassifier.Role.PASSWORD_CURRENT }?.autofillId
-            ?: return null
+    val toolbarPassword = if (windowCount == 2) {
+        val passwordRole = chromeToolbarPasswordRole(destination) ?: return null
+        val passwordId = fields.singleOrNull { it.role == passwordRole }?.autofillId ?: return null
         if (root.findUniqueChromeIdentifier(passwordId)?.isFocused != true) return null
         passwordId
     } else null
@@ -138,7 +137,7 @@ internal fun verifyChromeStudyForm(packageManager: PackageManager, structure: As
         else -> null
     }
     val requiredFocus = when {
-        spotifyToolbarPassword != null -> spotifyToolbarPassword
+        toolbarPassword != null -> toolbarPassword
         match.mixedSignup != null -> match.mixedSignup.focusedFieldId
         destination.purpose == StudyFillPurpose.CONFIRM_PASSWORD -> fields
             .singleOrNull { it.role != FieldClassifier.Role.UNKNOWN }
@@ -158,6 +157,12 @@ internal fun verifyChromeStudyForm(packageManager: PackageManager, structure: As
         stagedAccountId = stagedAccount,
         requiredRequestFocus = requiredFocus,
     )
+}
+
+internal fun chromeToolbarPasswordRole(destination: StudyDestination): FieldClassifier.Role? = when (destination) {
+    StudyDestination(SPOTIFY_ORIGIN, StudyFillPurpose.SIGN_IN) -> FieldClassifier.Role.PASSWORD_CURRENT
+    StudyDestination(QUORA_ORIGIN, StudyFillPurpose.SIGN_UP) -> FieldClassifier.Role.PASSWORD_NEW
+    else -> null
 }
 
 // Inspect only the matched identifier after checking the signed browser and exact form.

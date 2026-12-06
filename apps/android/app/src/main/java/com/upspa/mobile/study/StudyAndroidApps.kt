@@ -203,7 +203,7 @@ internal val studyAndroidServices = listOf(
         "quora",
         playRelease("Quora", "com.quora.android"),
         status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
-        websiteActions = listOf(SIGN_IN),
+        websiteActions = chromeAccountActions,
     ),
     androidService(
         "steam",

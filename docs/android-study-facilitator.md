@@ -180,9 +180,12 @@ official app from the same card and use its email and password sign-in.
 
 For D&R, n11, Biletinial, or Instagram, select the verified installed card and
 choose **Open signup in Chrome** or **Open sign-in in Chrome**. For Instagram
-signup, turn on **Desktop site** and reopen signup from the card. For Reddit,
-Quora, or Steam, use **Open sign-in in Chrome**. These actions open the qualified website
-forms. Use **Open app** to open the installed native release.
+signup, turn on **Desktop site** and reopen signup from the card. The Reddit
+and Quora cards also offer Chrome signup and sign-in. For Quora signup, choose
+**Sign up with email**, verify the emailed code, touch and hold the password
+field, and choose **Autofill**. Enter the same verified Quora email in UpSPA.
+The Steam card offers Chrome sign-in. Use **Open app** to open the installed
+native release.
 
 For Amazon Shopping, Asana, Adobe Acrobat Reader, or Adobe Express, choose
 **Open sign-in in Chrome** from the verified installed card and use UpSPA on
