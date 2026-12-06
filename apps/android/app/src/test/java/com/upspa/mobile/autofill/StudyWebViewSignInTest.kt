@@ -10,6 +10,7 @@ import org.junit.Test
 
 class StudyWebViewSignInTest {
     private val box = StudyWebViewSignIn.BOX
+    private val boxIdentifier = StudyWebViewSignIn.BOX_IDENTIFIER
     private val quora = StudyWebViewSignIn.QUORA
 
     @Test
@@ -19,6 +20,42 @@ class StudyWebViewSignInTest {
         assertEquals(listOf(Role.UNKNOWN, Role.PASSWORD_CURRENT, Role.UNKNOWN), box.roles)
         assertTrue(StudyDestination(BOX_ORIGIN, box.purpose).acceptsAccountIdentifier("study@example.invalid"))
         assertFalse(StudyDestination(BOX_ORIGIN, box.purpose).acceptsAccountIdentifier("study"))
+    }
+
+    @Test
+    fun `Box first-step binds the email and hidden helpers separately from its current password form`() {
+        assertEquals(listOf("email", "auxiliary", "helper"), matchStudyWebViewFields(boxIdentifier, boxIdentifierTree()))
+        assertEquals(StudyFillPurpose.IDENTIFIER_ONLY, boxIdentifier.destination.purpose)
+        assertEquals("https://account.box.com", boxIdentifier.destination.origin)
+        assertEquals(listOf(Role.EMAIL, Role.UNKNOWN, Role.UNKNOWN), boxIdentifier.roles)
+        assertEquals(0, boxIdentifier.focusedFieldIndex)
+        assertTrue(boxIdentifier.destination.acceptsAccountIdentifier("study@example.invalid"))
+        assertFalse(boxIdentifier.destination.acceptsAccountIdentifier("study"))
+        assertNull(matchStudyWebViewFields(box, boxIdentifierTree()))
+        assertNull(matchStudyWebViewFields(boxIdentifier, boxTree()))
+    }
+
+    @Test
+    fun `Box first-step rejects existing values unexpected controls or password focus`() {
+        val (email, auxiliary, helper) = boxIdentifierFields
+        val invalid = listOf(
+            boxIdentifierForm.copy(hostname = "www.box.com"),
+            boxIdentifierForm.copy(scheme = "http"),
+            boxIdentifierForm.copy(tag = "iframe"),
+            boxIdentifierForm.copy(children = listOf(email.copy(hasAccountValue = true), auxiliary, helper)),
+            boxIdentifierForm.copy(children = listOf(email.copy(hints = listOf("off")), auxiliary, helper)),
+            boxIdentifierForm.copy(children = listOf(email.copy(hints = listOf("current-password")), auxiliary, helper)),
+            boxIdentifierForm.copy(children = listOf(email.copy(focused = false), auxiliary, helper.copy(focused = true))),
+            boxIdentifierForm.copy(children = listOf(email, auxiliary.copy(focusable = true), helper)),
+            boxIdentifierForm.copy(children = listOf(email, auxiliary, helper.copy(visibility = View.VISIBLE))),
+            boxIdentifierForm.copy(children = listOf(email, helper, auxiliary)),
+        )
+        invalid.forEach { assertNull(matchStudyWebViewFields(boxIdentifier, boxIdentifierTree(it))) }
+        val tree = boxIdentifierTree()
+        val hiddenEditor = StudyWebViewNode<String>(
+            id = "outside", visibility = View.INVISIBLE, autofillType = View.AUTOFILL_TYPE_TEXT,
+        )
+        assertNull(matchStudyWebViewFields(boxIdentifier, tree.copy(children = tree.children.dropLast(1) + hiddenEditor)))
     }
 
     @Test
@@ -102,6 +139,20 @@ class StudyWebViewSignInTest {
 
     private fun boxTree(form: StudyWebViewNode<String> = boxForm) = wrap(listOf("action_bar_root", "oauth_container"), form)
 
+    private val boxIdentifierFields = listOf(
+        input("email", "login-email", "login", "email", "email", focused = true),
+        input("auxiliary", "", "_pw_sql", "text", null, visibility = View.INVISIBLE),
+        input("helper", "", "dummy-password", "password", null, visibility = View.INVISIBLE),
+    )
+    private val boxIdentifierForm = boxForm.copy(children = boxIdentifierFields)
+
+    private fun boxIdentifierTree(form: StudyWebViewNode<String> = boxIdentifierForm) = StudyWebViewNode(
+        children = listOf(
+            wrap(listOf("action_bar_root", "oauth_container"), form, className = "android.widget.FrameLayout"),
+            StudyWebViewNode(id = "native"),
+        ),
+    )
+
     private val quoraFields = listOf(
         input("email", "email", "email", "email", "username"),
         input("current", "password", "password", "password", "current-password", focused = true),
@@ -124,20 +175,22 @@ class StudyWebViewSignInTest {
         return wrap(listOf("action_bar_root", "quora_content"), content)
     }
 
-    private fun wrap(resources: List<String>, leaf: StudyWebViewNode<String>) =
-        resources.foldRight(leaf) { resource, child -> StudyWebViewNode(resource = resource, children = listOf(child)) }
+    private fun wrap(resources: List<String>, leaf: StudyWebViewNode<String>, className: String? = null) =
+        resources.foldRight(leaf) { resource, child ->
+            StudyWebViewNode(resource = resource, className = className, children = listOf(child))
+        }
 
     private fun input(
         fieldId: String,
         htmlId: String,
         name: String,
         type: String,
-        hint: String,
+        hint: String?,
         visibility: Int = View.VISIBLE,
         focused: Boolean = false,
     ) = StudyWebViewNode(
         id = fieldId, tag = "input", autofillType = View.AUTOFILL_TYPE_TEXT,
         attributes = listOf("name" to name, "type" to type, "id" to htmlId, "maxlength" to "-1"),
-        hints = listOf(hint), visibility = visibility, focused = focused,
+        hints = listOfNotNull(hint), visibility = visibility, focused = focused,
     )
 }

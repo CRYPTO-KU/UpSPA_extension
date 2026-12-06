@@ -898,6 +898,19 @@ the four signed splits against Box's direct HTTPS credential-sharing statement.
 email control in the HTTPS `account.box.com` WebView, alongside the two hidden
 helpers. Android reported the scheme and host of the WebView.
 
+The first-step matcher now offers UpSPA for the blank email field in that
+exact signed WebView. It matches the compiled layout and three ordered
+controls. The two hidden helpers receive no value. On an isolated arm64
+API 36 emulator, the current Study APK showed the locked offer from the
+pinned Box release and opened the protected prompt. Cancel returned to the
+same blank email field. A fresh request unlocked with a synthetic Study
+record and filled the exact reserved email. Replacing it with a different
+test address and requesting Autofill again produced no offer, and the
+address stayed intact. The check stopped before **Next**. The focused
+native WebView tests passed in a separate source
+checkout. Removing the host check in that checkout failed the Box
+rejection test, which passed again after restoration.
+
 On 2026-12-06, the same verified Box release advanced after **Next** with a
 reserved synthetic email. A fresh Autofill request from the blank password
 screen contained one window and eight nodes. The signed `CustomOAuthActivity`
