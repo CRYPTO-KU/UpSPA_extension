@@ -885,6 +885,14 @@ qualification suite passed 27. The Study APK built. All eight mobile security
 gates and their fixture controls passed on isolated tracked sources. Making
 the name field fillable in an isolated copy failed two signup regressions.
 
+A separate disposable registration completed through Asana's email
+verification link. The same account reached the blank sign-in password field
+in a fresh Chrome `158.0.8127.107` session. Android reported one unnamed
+HTTPS form at `app.asana.com` with the hidden username input and the focused
+current-password input. Android supplied no value for the hidden username.
+The no-fill probe left the password blank. Asana sign-in in UpSPA still
+fills only the first-step email while account binding is unresolved.
+
 On the Pixel 9 API 36 emulator, stock Chrome 158 redirected Proton's documented
 `/signin` entry to `/login`. The blank `loginForm` exposed one editable
 username in mobile and Desktop site modes. Opening `account.proton.me/account`,
