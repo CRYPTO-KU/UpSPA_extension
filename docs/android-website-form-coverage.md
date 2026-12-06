@@ -686,6 +686,14 @@ set its first password. The live email-only signup sequence itself showed
 no new-password control.
 [WordPress.com email confirmation](https://wordpress.com/support/confirm-your-email-address/)
 
+The publisher's first-password settings link at
+`https://my.wordpress.com/me/security/password` redirected both signed-out
+Chrome 158 test sessions to the WordPress.com sign-in form. The test requested
+one sign-in email for an existing disposable account and found only an older
+matching message in the test inbox. The authenticated settings form and its
+Android Autofill request still need qualification.
+[WordPress.com password setup](https://wordpress.com/support/passwords/) · [WordPress.com email sign-in](https://wordpress.com/support/login-link/)
+
 A separate disposable address followed the account-only route on the same
 date. WordPress.com redirected the browser to `/log-in` with the address
 prefilled, then to `/log-in/link` after Continue. The page reported that a

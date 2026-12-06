@@ -133,6 +133,21 @@ checks still need an available release from an Apple-linked store.
 | Verified launcher on an approved release | Gmail 2025.03.02.732962214.Release (65012164), Steam Mobile 3.10.11 (10928360), Steam Chat 1.1 (10167321), Instagram 457.0.0.55.73 (386314341), Instagram Lite 540.0.0.10.104 (1123078070), Adobe Acrobat Reader 25.12.1.42780 (1931242780), Adobe Express 32.1.2 (967), Amazon Shopping 32.20.2.100 (1243262206), eBay 6.284.0.2 (6284002), n11 19.11.2 (363), D&R 4.4.2 (4420), Biletinial 3.2.2 (534), Asana 26.27.2 (26270201), Netflix 9.95.0 build 3 (74836), and Discord 356.11 Stable (356011). |
 | Detection only | Turkey e-Devlet. |
 
+The installed-app directory identifies signup and sign-in in Chrome for Epic
+Games. It identifies Chrome sign-in for Asana, WordPress, and Jetpack. The
+WordPress and Jetpack cards also offer **Open sign-in in Chrome** for the
+standalone WordPress.com sign-in page. The apps' own sign-in buttons are the
+entry points for the in-app browser handoffs.
+
+On Pixel 9 API 36, instrumentation against the regular Study APK discovered
+the pinned Epic Games Play, Asana, WordPress and Jetpack releases. For each
+release it checked the directory status and sent the exact sign-in URL to
+Chrome without credential extras. An unknown website ID started no activity.
+`:app:testDebugUnitTest` and `:app:testStudyUnitTest` each passed 373 tests.
+`:fixtures:testQualificationUnitTest` passed 27 tests. The Study and fixture
+qualification APKs assembled, and all eight mobile security gates and their
+fixture controls passed.
+
 The verified Facebook and LinkedIn app cards open their qualified signup forms
 through **Open signup in Chrome**. The cards show the Desktop site requirement
 and offer the official app launcher for subsequent native sign-in. Signup and

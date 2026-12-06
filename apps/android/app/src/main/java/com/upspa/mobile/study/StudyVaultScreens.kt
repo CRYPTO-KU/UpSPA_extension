@@ -321,8 +321,8 @@ private fun InstalledApps(
             when {
                 installedService?.status == StudyAndroidAppStatus.CHROME_SIGN_IN ->
                     VaultDescription("Use UpSPA when this app opens its sign-in page in Chrome.")
-                installedService?.status == StudyAndroidAppStatus.CHROME_SIGN_UP ->
-                    VaultDescription("Use UpSPA when this app opens its signup page in Chrome.")
+                installedService?.status == StudyAndroidAppStatus.CHROME_SIGN_UP_AND_SIGN_IN ->
+                    VaultDescription("Use UpSPA when this app opens its signup or sign-in page in Chrome.")
                 installed.launchOnly && installedService?.websiteActions?.isNotEmpty() == true ->
                     VaultDescription("Use UpSPA Autofill on the website in Chrome.")
                 installed.launchOnly -> VaultDescription("This release can be opened. Autofill qualification is pending.")
@@ -353,8 +353,8 @@ private fun InstalledApps(
                 VaultDescription("Open an eligible release from Verified installed apps.")
             StudyAndroidAppStatus.CHROME_SIGN_IN ->
                 VaultDescription("Open an eligible release from Verified installed apps and use UpSPA on its Chrome sign-in page.")
-            StudyAndroidAppStatus.CHROME_SIGN_UP ->
-                VaultDescription("Open an eligible release from Verified installed apps and use UpSPA on its Chrome signup page.")
+            StudyAndroidAppStatus.CHROME_SIGN_UP_AND_SIGN_IN ->
+                VaultDescription("Open an eligible release from Verified installed apps and use UpSPA on its Chrome signup or sign-in page.")
             StudyAndroidAppStatus.VERIFIED_LAUNCHER ->
                 VaultDescription("Approved builds can be opened from Verified installed apps. Autofill qualification is pending.")
         }

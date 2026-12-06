@@ -33,7 +33,7 @@ internal enum class StudyAndroidAppStatus(val label: String) {
     PUBLISHER_LISTING("Publisher listing"),
     QUALIFIED_RELEASE("Autofill on qualified release"),
     CHROME_SIGN_IN("Sign in with UpSPA in Chrome"),
-    CHROME_SIGN_UP("Sign up with UpSPA in Chrome"),
+    CHROME_SIGN_UP_AND_SIGN_IN("Sign up and sign in with UpSPA in Chrome"),
     VERIFIED_LAUNCHER("Verified launcher on approved release"),
     DETECTION_ONLY("Detection only"),
 }
@@ -197,7 +197,8 @@ internal val studyAndroidServices = listOf(
             publisherUrl = "https://github.com/wordpress-mobile/WordPress-Android/releases/tag/28.1",
             publisherLabel = "Automattic releases",
         ),
-        status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
+        status = StudyAndroidAppStatus.CHROME_SIGN_IN,
+        websiteActions = listOf(SIGN_IN),
     ),
     androidService("edevlet", status = StudyAndroidAppStatus.DETECTION_ONLY),
     androidService(
@@ -237,13 +238,13 @@ internal val studyAndroidServices = listOf(
             publisherUrl = "https://store.epicgames.com/mobile/android",
             publisherLabel = "Epic Games website",
         ),
-        status = StudyAndroidAppStatus.CHROME_SIGN_UP,
+        status = StudyAndroidAppStatus.CHROME_SIGN_UP_AND_SIGN_IN,
         websiteActions = chromeAccountActions,
     ),
     androidService(
         "asana",
         playRelease("Asana", ASANA_PACKAGE),
-        status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
+        status = StudyAndroidAppStatus.CHROME_SIGN_IN,
         websiteActions = chromeAccountActions,
     ),
 )

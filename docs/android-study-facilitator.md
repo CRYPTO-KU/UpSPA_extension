@@ -201,6 +201,8 @@ On the password screen, unlock UpSPA, select the same saved account, check it
 on the confirmation screen, and tap **Fill this password**. For a new
 WordPress.com account, complete email confirmation and use WordPress.com's
 own password setup before using password sign-in. [WordPress.com password setup](https://wordpress.com/support/passwords/)
+The WordPress and Jetpack cards also offer **Open sign-in in Chrome** to open
+the standalone WordPress.com website.
 
 Use **Open Discord** to launch its verified Android release. Discord Autofill
 still needs qualification.

@@ -32,17 +32,17 @@ class StudyAndroidAppsTest {
         assertEquals(
             setOf(
                 "google", "zoom", "steam", "instagram",
-                "n11", "dr", "biletinial", "wordpress", "adobe", "amazon", "ebay", "asana", "netflix", "discord",
+                "n11", "dr", "biletinial", "adobe", "amazon", "ebay", "netflix", "discord",
             ),
             studyAndroidServices.filter { it.status == StudyAndroidAppStatus.VERIFIED_LAUNCHER }.map { it.id }.toSet(),
         )
         assertEquals(
-            listOf("github"),
+            listOf("github", "wordpress", "asana"),
             studyAndroidServices.filter { it.status == StudyAndroidAppStatus.CHROME_SIGN_IN }.map { it.id },
         )
         assertEquals(
             listOf("epicgames"),
-            studyAndroidServices.filter { it.status == StudyAndroidAppStatus.CHROME_SIGN_UP }.map { it.id },
+            studyAndroidServices.filter { it.status == StudyAndroidAppStatus.CHROME_SIGN_UP_AND_SIGN_IN }.map { it.id },
         )
     }
 
@@ -101,7 +101,7 @@ class StudyAndroidAppsTest {
     fun `both Epic Games packages lead to qualified signup and sign-in in Chrome`() {
         val epicGames = checkNotNull(studyAndroidServiceForInstalledPackage("com.epicgames.portal"))
         assertEquals("epicgames", epicGames.id)
-        assertEquals(StudyAndroidAppStatus.CHROME_SIGN_UP, epicGames.status)
+        assertEquals(StudyAndroidAppStatus.CHROME_SIGN_UP_AND_SIGN_IN, epicGames.status)
         assertEquals(listOf(StudyWebsiteAction.SIGN_UP, StudyWebsiteAction.SIGN_IN), epicGames.websiteActions)
         assertEquals("https://www.epicgames.com/id/login", studyWebsiteUrl(epicGames.id, StudyWebsiteAction.SIGN_UP))
         assertEquals("https://www.epicgames.com/id/login", studyWebsiteUrl(epicGames.id, StudyWebsiteAction.SIGN_IN))
@@ -133,13 +133,24 @@ class StudyAndroidAppsTest {
     fun `Asana offers Chrome signup and explicit sign-in confirmation from its verified app card`() {
         val asana = checkNotNull(studyAndroidServiceForInstalledPackage("com.asana.app"))
         assertEquals("asana", asana.id)
-        assertEquals(StudyAndroidAppStatus.VERIFIED_LAUNCHER, asana.status)
+        assertEquals(StudyAndroidAppStatus.CHROME_SIGN_IN, asana.status)
         assertEquals(listOf(StudyWebsiteAction.SIGN_UP, StudyWebsiteAction.SIGN_IN), asana.websiteActions)
         assertEquals(
             "Continue with your email. In UpSPA, confirm the same saved email on the password screen.",
             studyWebsites.single { it.id == asana.id }.signInInstructions,
         )
         assertNull(studyAndroidServiceForInstalledPackage("com.asana.app.example"))
+    }
+
+    @Test
+    fun `WordPress and Jetpack offer verified Chrome sign-in from their installed cards`() {
+        val wordpress = checkNotNull(studyAndroidServiceForInstalledPackage("org.wordpress.android"))
+        assertEquals("wordpress", wordpress.id)
+        assertEquals(wordpress, studyAndroidServiceForInstalledPackage("com.jetpack.android"))
+        assertEquals(StudyAndroidAppStatus.CHROME_SIGN_IN, wordpress.status)
+        assertEquals(listOf(StudyWebsiteAction.SIGN_IN), wordpress.websiteActions)
+        assertEquals("https://wordpress.com/log-in", studyWebsiteUrl(wordpress.id, StudyWebsiteAction.SIGN_IN))
+        assertNull(studyAndroidServiceForInstalledPackage("org.wordpress.android.example"))
     }
 
     @Test
@@ -179,6 +190,7 @@ class StudyAndroidAppsTest {
                 "adobe" to "https://auth.services.adobe.com/en_US/deeplink.html#/signin",
                 "spotify" to "https://accounts.spotify.com/login",
                 "amazon" to "https://www.amazon.com/gp/sign-in.html?openid.return_to=https%3A%2F%2Fwww.amazon.com%2F",
+                "wordpress" to "https://wordpress.com/log-in",
                 "quora" to "https://www.quora.com/login",
                 "steam" to "https://store.steampowered.com/login/",
                 "epicgames" to "https://www.epicgames.com/id/login",
@@ -190,10 +202,13 @@ class StudyAndroidAppsTest {
             listOf("reddit", "box", "spotify", "quora"),
             offered.filter { it.status == StudyAndroidAppStatus.QUALIFIED_RELEASE }.map { it.id },
         )
-        assertTrue(offered.all {
-            it.status == StudyAndroidAppStatus.VERIFIED_LAUNCHER || it.status == StudyAndroidAppStatus.QUALIFIED_RELEASE ||
-                (it.id == "epicgames" && it.status == StudyAndroidAppStatus.CHROME_SIGN_UP)
-        })
+        val eligibleStatuses = setOf(
+            StudyAndroidAppStatus.VERIFIED_LAUNCHER,
+            StudyAndroidAppStatus.QUALIFIED_RELEASE,
+            StudyAndroidAppStatus.CHROME_SIGN_IN,
+            StudyAndroidAppStatus.CHROME_SIGN_UP_AND_SIGN_IN,
+        )
+        assertTrue(offered.all { it.status in eligibleStatuses })
     }
 
     @Test
