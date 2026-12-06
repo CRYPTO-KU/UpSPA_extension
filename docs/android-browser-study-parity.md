@@ -307,6 +307,9 @@ signup. Turn on **Desktop site**, reopen signup from the card, and focus
 **Confirm password** when it appears. On Pixel 9 API 36, instrumentation against
 the regular Study APK verified the pinned Gmail candidate and sent the signup
 URL `https://accounts.google.com/signup` to Chrome without credential data.
+From the visible card, **Open Gmail** opened the signed native release. A
+separate tap on **Open signup in Chrome** opened Google's blank name step in
+stock Chrome 158.0.8127.107. The test stopped before entering account details.
 [Google signup form verification](android-website-form-coverage.md#staged-sign-in-evidence-in-chrome)
 
 In Gmail, **Add an email address → Google** handed off to Google Play services'
