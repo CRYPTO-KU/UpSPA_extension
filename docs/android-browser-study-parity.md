@@ -1017,6 +1017,13 @@ Android opened the literal `launcher.default` alias for `ACTION_MAIN` and
 `CATEGORY_LAUNCHER`. The alias targets `com.reddit.launch.main.MainActivity`.
 [Reddit Play listing](https://play.google.com/store/apps/details?id=com.reddit.frontpage)
 
+The verified Reddit card offers **Open Reddit** and **Open sign-in in Chrome**.
+On the Pixel 9 API 36 emulator, instrumentation against the regular Study APK
+found the qualified installed release and opened `https://www.reddit.com/login/`
+in Chrome. The same check rejected an unknown website ID. The browser action
+uses the qualified Reddit website sign-in recipe.
+[Reddit website form verification](android-website-form-coverage.md#additional-study-forms)
+
 From the signed-out screen, select **I already have an account → Use email or
 username**. The observed native `com.reddit.auth.login.screen.AuthActivityKt`
 Autofill request exposes the current password first, with `password`, followed by

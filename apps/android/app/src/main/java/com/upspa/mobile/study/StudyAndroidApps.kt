@@ -102,6 +102,7 @@ internal val studyAndroidServices = listOf(
         "reddit",
         playRelease("Reddit", REDDIT_PACKAGE),
         status = StudyAndroidAppStatus.QUALIFIED_RELEASE,
+        websiteActions = listOf(SIGN_IN),
     ),
     androidService("discord", playRelease("Discord", "com.discord")),
     androidService(

@@ -180,8 +180,8 @@ official app from the same card and use its email and password sign-in.
 
 For D&R, n11, Biletinial, or Instagram, select the verified installed card and
 choose **Open signup in Chrome** or **Open sign-in in Chrome**. For Instagram
-signup, turn on **Desktop site** and reopen signup from the card. For Quora or
-Steam, use **Open sign-in in Chrome**. These actions open the qualified website
+signup, turn on **Desktop site** and reopen signup from the card. For Reddit,
+Quora, or Steam, use **Open sign-in in Chrome**. These actions open the qualified website
 forms. Use **Open app** to open the installed native release.
 
 For GitHub, choose **Open signup in Chrome** from its installed card, then

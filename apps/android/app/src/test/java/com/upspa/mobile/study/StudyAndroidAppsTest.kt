@@ -133,6 +133,7 @@ class StudyAndroidAppsTest {
         assertEquals(
             mapOf(
                 "instagram" to "https://www.instagram.com/accounts/login/",
+                "reddit" to "https://www.reddit.com/login/",
                 "n11" to "https://www.n11.com/giris-yap",
                 "biletinial" to "https://biletinial.com/tr-tr/WebLogin",
                 "dr" to "https://www.dr.com.tr/login",
@@ -142,7 +143,22 @@ class StudyAndroidAppsTest {
             ),
             offered.associate { it.id to studyWebsiteUrl(it.id, StudyWebsiteAction.SIGN_IN) },
         )
-        assertTrue(offered.all { it.status == StudyAndroidAppStatus.VERIFIED_LAUNCHER })
+        assertEquals(
+            listOf("reddit"),
+            offered.filter { it.status == StudyAndroidAppStatus.QUALIFIED_RELEASE }.map { it.id },
+        )
+        assertTrue(offered.all {
+            it.status == StudyAndroidAppStatus.VERIFIED_LAUNCHER || it.status == StudyAndroidAppStatus.QUALIFIED_RELEASE
+        })
+    }
+
+    @Test
+    fun `Reddit offers its qualified website sign-in from the installed app card`() {
+        val reddit = checkNotNull(studyAndroidServiceForInstalledPackage("com.reddit.frontpage"))
+        assertEquals("reddit", reddit.id)
+        assertEquals(StudyAndroidAppStatus.QUALIFIED_RELEASE, reddit.status)
+        assertEquals(listOf(StudyWebsiteAction.SIGN_IN), reddit.websiteActions)
+        assertNull(studyAndroidServiceForInstalledPackage("com.reddit.frontpage.example"))
     }
 
     @Test
