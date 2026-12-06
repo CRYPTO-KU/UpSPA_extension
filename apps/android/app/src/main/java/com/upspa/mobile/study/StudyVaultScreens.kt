@@ -330,6 +330,10 @@ private fun InstalledApps(
                         "Open UpSPA on the new-password field and enter or choose the email Amazon shows. " +
                         "For sign-in, UpSPA fills your saved email. Enter your password on Amazon.",
                 )
+                installed.launcherPackage == ACROBAT_READER_PACKAGE -> VaultDescription(
+                    "On a managed device, choose Sign in with Adobe, then Create an account in Acrobat Reader. " +
+                        "Use UpSPA when the signup form opens in Chrome.",
+                )
                 installedService?.status == StudyAndroidAppStatus.CHROME_SIGN_IN ->
                     VaultDescription("Use UpSPA when this app opens its sign-in page in Chrome.")
                 installedService?.status == StudyAndroidAppStatus.CHROME_SIGN_UP_AND_SIGN_IN ->
