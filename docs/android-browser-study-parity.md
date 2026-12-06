@@ -753,6 +753,13 @@ suites passed 283 tests each, the qualification suite passed 24, and the Study
 APK built. All eight mobile security gates passed with their controls. In an
 isolated build, replacing the launcher with the private sign-in activity
 failed both launcher regressions.
+
+The verified eBay card also offers **Open sign-in in Chrome**. It opens
+`https://signin.ebay.com/`, where UpSPA fills a saved email or username
+on the verified first step. Enter the password on eBay. The Debug and Study
+suites passed 380 tests each, the Qualification suite passed 27, and the
+Study APK built. Removing the Chrome sign-in action failed the card and
+route regressions. The returning-account password step remains unqualified.
 [eBay website form coverage](android-website-form-coverage.md#form-requirements-by-service)
 
 In a follow-up on the same disposable emulator, the native signup form was

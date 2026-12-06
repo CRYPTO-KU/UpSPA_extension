@@ -204,6 +204,7 @@ class StudyAndroidAppsTest {
                 "spotify" to "https://accounts.spotify.com/login",
                 "netflix" to "https://www.netflix.com/login",
                 "amazon" to "https://www.amazon.com/gp/sign-in.html?openid.return_to=https%3A%2F%2Fwww.amazon.com%2F",
+                "ebay" to "https://signin.ebay.com/",
                 "wordpress" to "https://wordpress.com/log-in",
                 "quora" to "https://www.quora.com/login",
                 "steam" to "https://store.steampowered.com/login/",
@@ -237,6 +238,20 @@ class StudyAndroidAppsTest {
             studyWebsites.single { it.id == amazon.id }.signInInstructions,
         )
         assertNull(studyAndroidServiceForInstalledPackage("com.amazon.mShop.android.shopping.example"))
+    }
+
+    @Test
+    fun `eBay app card offers signup and first-step identifier fill in Chrome`() {
+        val ebay = checkNotNull(studyAndroidServiceForInstalledPackage("com.ebay.mobile"))
+        assertEquals("ebay", ebay.id)
+        assertEquals(StudyAndroidAppStatus.VERIFIED_LAUNCHER, ebay.status)
+        assertEquals(listOf(StudyWebsiteAction.SIGN_UP, StudyWebsiteAction.SIGN_IN), ebay.websiteActions)
+        assertEquals("https://signin.ebay.com/", studyWebsiteUrl(ebay.id, StudyWebsiteAction.SIGN_IN))
+        assertEquals(
+            "Use UpSPA to fill your saved email or username. Enter your password yourself on eBay.",
+            studyWebsites.single { it.id == ebay.id }.signInInstructions,
+        )
+        assertNull(studyAndroidServiceForInstalledPackage("com.ebay.mobile.example"))
     }
 
     @Test

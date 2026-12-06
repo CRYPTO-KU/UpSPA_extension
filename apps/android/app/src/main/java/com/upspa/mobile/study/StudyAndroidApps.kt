@@ -175,7 +175,7 @@ internal val studyAndroidServices = listOf(
         "ebay",
         playRelease("eBay", EBAY_PACKAGE),
         status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
-        websiteActions = listOf(SIGN_UP),
+        websiteActions = chromeAccountActions,
     ),
     androidService(
         "dr",
