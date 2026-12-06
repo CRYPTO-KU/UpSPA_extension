@@ -34,7 +34,8 @@ const ENCODER_COUNTER: u32 = 0;
 const EXACT_SCHEMA: u32 = 1;
 const MAX_EXACT_BYTES: usize = 1024;
 const BOX_ENROLLED_ORIGIN: &str = "https://account.box.com";
-const BOX_SIGNUP_ATTEMPTS: usize = 16;
+const ZOOM_ENROLLED_ORIGIN: &str = "https://zoom.us";
+const CONSTRAINED_SIGNUP_ATTEMPTS: usize = 16;
 type ExactCipher = CtBlob<{ MAX_EXACT_BYTES + 2 }>;
 
 #[derive(Serialize, Deserialize, ZeroizeOnDrop)]
@@ -224,12 +225,8 @@ impl Profile {
         unlocked: &Unlocked,
         rng: &mut (impl RngCore + CryptoRng),
     ) -> Result<Record, Failure> {
-        let local_part = box_signup_local_part(&account)?;
-        let attempts = if local_part.is_some() {
-            BOX_SIGNUP_ATTEMPTS
-        } else {
-            1
-        };
+        let rules = SignupPasswordRules::for_account(&account)?;
+        let attempts = rules.attempts();
         let server_id = login_server_id(&account);
         for _ in 0..attempts {
             let mut prepared = client_register(
@@ -245,7 +242,7 @@ impl Profile {
             // Select acceptable registration randomness before creating a pending record. The
             // saved policy, counter and canonical encoder also derive the password on sign-in.
             let value = Zeroizing::new(encode(&account, &vinfo)?);
-            if local_part.is_some_and(|local| !box_signup_password_matches(&value.bytes, local)) {
+            if !rules.accepts(&value.bytes) {
                 continue;
             }
             let payload = prepared.per_sp.pop().ok_or(Failure::InvalidState)?;
@@ -292,8 +289,7 @@ impl Profile {
                 }
                 let mut value = Zeroizing::new(encode(&record.account, &vinfo)?);
                 if record.stage != Stage::Saved
-                    && box_signup_local_part(&record.account)?
-                        .is_some_and(|local| !box_signup_password_matches(&value.bytes, local))
+                    && !SignupPasswordRules::for_account(&record.account)?.accepts(&value.bytes)
                 {
                     return Err(Failure::EncodingFailed);
                 }
@@ -381,16 +377,44 @@ fn login_server_id(account: &StudyAccountInputV1) -> Vec<u8> {
     format!("{}|{}", account.enrolled_origin, account.account_id).into_bytes()
 }
 
-fn box_signup_local_part(account: &StudyAccountInputV1) -> Result<Option<&[u8]>, Failure> {
-    if account.enrolled_origin != BOX_ENROLLED_ORIGIN {
-        return Ok(None);
+enum SignupPasswordRules<'a> {
+    Canonical,
+    Box { local_part: &'a [u8] },
+    Zoom,
+}
+
+impl<'a> SignupPasswordRules<'a> {
+    fn for_account(account: &'a StudyAccountInputV1) -> Result<Self, Failure> {
+        match account.enrolled_origin.as_str() {
+            BOX_ENROLLED_ORIGIN => account
+                .account_id
+                .split_once('@')
+                .filter(|(local, domain)| {
+                    !local.is_empty() && !domain.is_empty() && !domain.contains('@')
+                })
+                .map(|(local, _)| Self::Box {
+                    local_part: local.as_bytes(),
+                })
+                .ok_or(Failure::InvalidInput),
+            ZOOM_ENROLLED_ORIGIN => Ok(Self::Zoom),
+            _ => Ok(Self::Canonical),
+        }
     }
-    account
-        .account_id
-        .split_once('@')
-        .filter(|(local, domain)| !local.is_empty() && !domain.is_empty() && !domain.contains('@'))
-        .map(|(local, _)| Some(local.as_bytes()))
-        .ok_or(Failure::InvalidInput)
+
+    fn attempts(&self) -> usize {
+        match self {
+            Self::Canonical => 1,
+            Self::Box { .. } | Self::Zoom => CONSTRAINED_SIGNUP_ATTEMPTS,
+        }
+    }
+
+    fn accepts(&self, value: &[u8]) -> bool {
+        match self {
+            Self::Canonical => true,
+            Self::Box { local_part } => box_signup_password_matches(value, local_part),
+            Self::Zoom => zoom_signup_password_matches(value),
+        }
+    }
 }
 
 fn box_signup_password_matches(value: &[u8], local_part: &[u8]) -> bool {
@@ -408,6 +432,36 @@ fn box_signup_password_matches(value: &[u8], local_part: &[u8]) -> bool {
         && !value
             .windows(local_part.len())
             .any(|part| part.eq_ignore_ascii_case(local_part))
+}
+
+fn zoom_signup_password_matches(value: &[u8]) -> bool {
+    // Four is the strictest enabled consecutive-character setting in Zoom's Accounts API.
+    const RUN_LENGTH: usize = 4;
+    const KEYBOARD_ROWS: &[&[u8]] = &[
+        b"qwertyuiop",
+        b"asdfghjkl",
+        b"zxcvbnm",
+        b"!@#$%^&*()",
+        b"01234567890",
+    ];
+
+    value.is_ascii()
+        && (8..=99).contains(&value.len())
+        && value.iter().any(u8::is_ascii_uppercase)
+        && value.iter().any(u8::is_ascii_lowercase)
+        && value.iter().any(u8::is_ascii_digit)
+        && !value.windows(RUN_LENGTH).any(|run| {
+            let difference = |pair: &[u8]| {
+                i16::from(pair[1].to_ascii_lowercase()) - i16::from(pair[0].to_ascii_lowercase())
+            };
+            let first = difference(&run[..2]);
+            ((-1..=1).contains(&first)
+                && run.windows(2).skip(1).all(|pair| difference(pair) == first))
+                || KEYBOARD_ROWS.iter().any(|row| {
+                    row.windows(RUN_LENGTH)
+                        .any(|keys| keys.eq_ignore_ascii_case(run))
+                })
+        })
 }
 
 fn encode(account: &StudyAccountInputV1, vinfo: &[u8; 32]) -> Result<SecretBytes, Failure> {
@@ -632,6 +686,38 @@ mod tests {
         ] {
             assert!(!box_signup_password_matches(rejected, local_part));
         }
+    }
+
+    #[test]
+    fn zoom_signup_applies_basic_requirements_and_blocks_four_character_runs() {
+        assert!(zoom_signup_password_matches(b"LoNgQA12fixture"));
+        for rejected in [
+            b"Lq7qP2f".as_slice(),
+            b"longqa12fixture",
+            b"LONGQA12FIXTURE",
+            b"LoNgQAfixture",
+            b"LoNgQAaAaA12fixture",
+            b"LoNgQAaBcD12fixture",
+            b"LoNgQAdCbA12fixture",
+            b"LoNgQA2345fixture",
+            b"LoNgQAQwEr12fixture",
+        ] {
+            assert!(!zoom_signup_password_matches(rejected));
+        }
+    }
+
+    #[test]
+    fn zoom_signup_rules_apply_only_to_the_exact_enrolled_origin() {
+        let mut account = super::super::tests::input("sample@example.invalid");
+        account.enrolled_origin = ZOOM_ENROLLED_ORIGIN.to_owned();
+        let candidate = b"LoNgQAQwEr12fixture";
+        let zoom_rules = SignupPasswordRules::for_account(&account).unwrap();
+        assert_eq!(zoom_rules.attempts(), CONSTRAINED_SIGNUP_ATTEMPTS);
+        assert!(!zoom_rules.accepts(candidate));
+        account.enrolled_origin = "https://example.invalid".to_owned();
+        let unrelated = SignupPasswordRules::for_account(&account).unwrap();
+        assert_eq!(unrelated.attempts(), 1);
+        assert!(unrelated.accepts(candidate));
     }
 
     #[test]
