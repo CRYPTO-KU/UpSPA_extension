@@ -513,6 +513,23 @@ visit to the published signup URL opened eBay's security challenge at
 stopped there. It established neither a new account nor a password request.
 [eBay sign-in guide](https://www.ebay.com/help/account/signing-account/signing-account?id=4189) · [eBay registration guide](https://www.ebay.com/help/account/account-getting-started/setup-verify?id=4191)
 
+On 2026-12-06, the UK help center's personal-registration link opened
+`signup.ebay.co.uk/pa/crte` in stock Chrome on the Pixel 9 API 36 emulator.
+It redirected to `www.ebay.co.uk/splashui/captcha` before the registration
+form. The check stopped at the challenge without entering account details.
+This route left the eBay.com returning-account password step unqualified.
+[eBay UK personal registration guide](https://www.ebay.co.uk/help/account/signing-ebay-account/signing-ebay-account?id=4191)
+
+On a separate Pixel 9 API 36 emulator, the eBay.com personal registration
+form at `signup.ebay.com/pa/crte` rendered all four fields. After one authorized
+disposable signup submission, eBay replaced it with the
+`create-personal-account-with-phone-verify` form. Its phone input stayed blank,
+and the SMS-code action was disabled until a phone number was entered. The
+public form exposed no email verification or skip action. The registration
+session stopped there. A separate eBay.com sign-in opened the site's security
+challenge before any identifier or password could be entered.
+[eBay.com registration guide](https://www.ebay.com/help/account/account-getting-started/setup-verify?id=4191)
+
 For Reddit, the normal Study APK opened the protected sign-in sheet on the blank
 page. A separate QA installation filled the expected synthetic identifier and a
 password of the configured length. Both one-time-code fields remained empty and a
