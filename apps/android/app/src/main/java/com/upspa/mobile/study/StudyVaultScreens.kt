@@ -323,6 +323,17 @@ private fun InstalledApps(
                     VaultDescription("Use UpSPA when this app opens its sign-in page in Chrome.")
                 installedService?.status == StudyAndroidAppStatus.CHROME_SIGN_UP_AND_SIGN_IN ->
                     VaultDescription("Use UpSPA when this app opens its signup or sign-in page in Chrome.")
+                installedService?.status == StudyAndroidAppStatus.CHROME_SIGN_IN_VIA_STORE -> {
+                    val accountLink = if (installed.launcherPackage == STEAM_CHAT_PACKAGE) {
+                        "Create a new account"
+                    } else {
+                        "Don't have a Steam account?"
+                    }
+                    VaultDescription(
+                        "From the app's signed-out screen, tap ‘$accountLink’. " +
+                            "Choose Sign in on the Steam Store and use UpSPA in Chrome.",
+                    )
+                }
                 installed.launchOnly && installedService?.websiteActions?.isNotEmpty() == true ->
                     VaultDescription("Use UpSPA Autofill on the website in Chrome.")
                 installed.launchOnly -> VaultDescription("This release can be opened. Autofill qualification is pending.")
@@ -355,6 +366,10 @@ private fun InstalledApps(
                 VaultDescription("Open an eligible release from Verified installed apps and use UpSPA on its Chrome sign-in page.")
             StudyAndroidAppStatus.CHROME_SIGN_UP_AND_SIGN_IN ->
                 VaultDescription("Open an eligible release from Verified installed apps and use UpSPA on its Chrome signup or sign-in page.")
+            StudyAndroidAppStatus.CHROME_SIGN_IN_VIA_STORE ->
+                VaultDescription(
+                    "Open an eligible release from Verified installed apps and use UpSPA on the Steam Store sign-in page in Chrome.",
+                )
             StudyAndroidAppStatus.VERIFIED_LAUNCHER ->
                 VaultDescription("Approved builds can be opened from Verified installed apps. Autofill qualification is pending.")
         }
@@ -390,7 +405,14 @@ private fun InstalledApps(
                 selected = AndroidAppSelection.Installed(app)
             }) {
                 VaultCardTitle(app.label)
-                VaultDescription(if (app.launchOnly) "Verified launcher" else app.origin)
+                val status = studyAndroidServiceForInstalledPackage(app.launcherPackage)?.status
+                VaultDescription(
+                    when {
+                        status == StudyAndroidAppStatus.CHROME_SIGN_IN_VIA_STORE -> status.label
+                        app.launchOnly -> "Verified launcher"
+                        else -> app.origin
+                    },
+                )
             }
         }
 

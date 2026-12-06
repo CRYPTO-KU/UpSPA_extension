@@ -31,7 +31,7 @@ class StudyAndroidAppsTest {
         )
         assertEquals(
             setOf(
-                "google", "steam", "instagram",
+                "google", "instagram",
                 "n11", "dr", "biletinial", "adobe", "amazon", "ebay", "netflix",
             ),
             studyAndroidServices.filter { it.status == StudyAndroidAppStatus.VERIFIED_LAUNCHER }.map { it.id }.toSet(),
@@ -43,6 +43,10 @@ class StudyAndroidAppsTest {
         assertEquals(
             listOf("epicgames"),
             studyAndroidServices.filter { it.status == StudyAndroidAppStatus.CHROME_SIGN_UP_AND_SIGN_IN }.map { it.id },
+        )
+        assertEquals(
+            listOf("steam"),
+            studyAndroidServices.filter { it.status == StudyAndroidAppStatus.CHROME_SIGN_IN_VIA_STORE }.map { it.id },
         )
     }
 
@@ -217,6 +221,7 @@ class StudyAndroidAppsTest {
             StudyAndroidAppStatus.QUALIFIED_RELEASE,
             StudyAndroidAppStatus.CHROME_SIGN_IN,
             StudyAndroidAppStatus.CHROME_SIGN_UP_AND_SIGN_IN,
+            StudyAndroidAppStatus.CHROME_SIGN_IN_VIA_STORE,
         )
         assertTrue(offered.all { it.status in eligibleStatuses })
     }
@@ -258,17 +263,20 @@ class StudyAndroidAppsTest {
     }
 
     @Test
-    fun `Steam Chat resolves to the verified Steam Store sign-in and its own publisher releases`() {
-        val steam = checkNotNull(studyAndroidServiceForInstalledPackage("com.valvesoftware.android.steam.friendsui"))
+    fun `Steam Mobile and Steam Chat offer the verified Steam Store browser sign-in`() {
+        val steam = checkNotNull(studyAndroidServiceForInstalledPackage("com.valvesoftware.android.steam.community"))
         assertEquals("steam", steam.id)
-        assertEquals(StudyAndroidAppStatus.VERIFIED_LAUNCHER, steam.status)
+        assertEquals(steam, studyAndroidServiceForInstalledPackage(STEAM_CHAT_PACKAGE))
+        assertEquals(StudyAndroidAppStatus.CHROME_SIGN_IN_VIA_STORE, steam.status)
         assertEquals(listOf(StudyWebsiteAction.SIGN_IN), steam.websiteActions)
+        assertEquals("https://store.steampowered.com/login/", studyWebsiteUrl(steam.id, StudyWebsiteAction.SIGN_IN))
         assertEquals(
             "https://play.google.com/store/apps/details?id=com.valvesoftware.android.steam.friendsui",
             studyAndroidPublisherUrl(steam.id, "com.valvesoftware.android.steam.friendsui"),
         )
         assertEquals("https://store.steampowered.com/mobile/", studyAndroidPublisherUrl(steam.id, "steam-chat-direct"))
         assertNull(studyAndroidPublisherUrl("discord", "steam-chat-direct"))
+        assertNull(studyAndroidServiceForInstalledPackage("com.valvesoftware.steamlink"))
     }
 
     @Test

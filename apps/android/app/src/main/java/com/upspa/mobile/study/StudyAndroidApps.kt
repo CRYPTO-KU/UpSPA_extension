@@ -34,6 +34,7 @@ internal enum class StudyAndroidAppStatus(val label: String) {
     QUALIFIED_RELEASE("Autofill on qualified release"),
     CHROME_SIGN_IN("Sign in with UpSPA in Chrome"),
     CHROME_SIGN_UP_AND_SIGN_IN("Sign up and sign in with UpSPA in Chrome"),
+    CHROME_SIGN_IN_VIA_STORE("Steam Store sign-in in Chrome"),
     VERIFIED_LAUNCHER("Verified launcher on approved release"),
     DETECTION_ONLY("Detection only"),
 }
@@ -226,7 +227,7 @@ internal val studyAndroidServices = listOf(
             publisherUrl = "https://store.steampowered.com/mobile/",
             publisherLabel = "Steam website",
         ),
-        status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
+        status = StudyAndroidAppStatus.CHROME_SIGN_IN_VIA_STORE,
         websiteActions = listOf(SIGN_IN),
     ),
     androidService(
