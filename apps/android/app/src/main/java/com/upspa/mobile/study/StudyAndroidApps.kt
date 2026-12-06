@@ -123,7 +123,7 @@ internal val studyAndroidServices = listOf(
             publisherUrl = "https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0060407",
             publisherLabel = "Zoom website",
         ),
-        status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
+        status = StudyAndroidAppStatus.QUALIFIED_RELEASE,
     ),
     androidService(
         "dropbox",

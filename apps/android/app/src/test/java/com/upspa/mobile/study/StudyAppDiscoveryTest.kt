@@ -29,7 +29,6 @@ class StudyAppDiscoveryTest {
     private val gmailSigner = "f0fd6c5b410f25cb25c3b53346c8972fae30f8ee7411df910480ad6b2d60db83"
     private val zoomApp = StudyAppCandidate(
         "Zoom Workplace", "https://zoom.us", "us.zoom.videomeetings", "com.zipow.videobox.LauncherActivity",
-        launchOnly = true,
     )
     private val zoomSigner = "60b75724b34686e52bde944969de120f16bd6d959788d54384494caedd4e445d"
     private val steamApp = StudyAppCandidate(

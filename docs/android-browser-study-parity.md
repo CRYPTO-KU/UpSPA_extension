@@ -2000,6 +2000,13 @@ the selection. A one-use HMAC matched the password in the official app to the
 exact Rust-derived value. The app was stopped before restoring connectivity.
 The test did not submit the sign-in form.
 
+The Study directory identifies the signed Zoom Workplace release as qualified
+for in-app Autofill. On the Pixel 9 API 36 emulator, instrumentation against
+the regular Study APK found the pinned version and signer, refused an unknown
+activity, and opened the exact Zoom Workplace launcher. Both app variants
+passed 373 unit tests, the fixture suite passed 27, and both APKs assembled.
+All eight security gates and their fixture controls passed.
+
 The Debug and Study suites passed 369 JVM tests each. The qualification suite
 reported 27 passing tests, and both the Study and qualification APKs built.
 All eight mobile security gates and the positive and negative fixture controls

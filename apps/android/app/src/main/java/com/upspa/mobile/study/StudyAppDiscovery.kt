@@ -117,7 +117,7 @@ private val pinnedLaunchers = listOf(
     PinnedStudyLauncher(
         StudyAppCandidate(
             "Zoom Workplace", ZOOM_ORIGIN, ZOOM_PACKAGE,
-            "com.zipow.videobox.LauncherActivity", launchOnly = true,
+            "com.zipow.videobox.LauncherActivity",
         ),
         ZOOM_VERSION,
         ZOOM_SIGNER,

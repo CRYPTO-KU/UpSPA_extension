@@ -22,7 +22,7 @@ class StudyAndroidAppsTest {
             studyWebsites.map { it.id }.toSet() - expectedIds,
         )
         assertEquals(
-            setOf("proton", "reddit", "linkedin", "facebook", "dropbox", "spotify", "box", "quora"),
+            setOf("proton", "reddit", "linkedin", "facebook", "dropbox", "spotify", "box", "quora", "zoom"),
             studyAndroidServices.filter { it.status == StudyAndroidAppStatus.QUALIFIED_RELEASE }.map { it.id }.toSet(),
         )
         assertEquals(
@@ -31,7 +31,7 @@ class StudyAndroidAppsTest {
         )
         assertEquals(
             setOf(
-                "google", "zoom", "steam", "instagram",
+                "google", "steam", "instagram",
                 "n11", "dr", "biletinial", "adobe", "amazon", "ebay", "netflix", "discord",
             ),
             studyAndroidServices.filter { it.status == StudyAndroidAppStatus.VERIFIED_LAUNCHER }.map { it.id }.toSet(),
