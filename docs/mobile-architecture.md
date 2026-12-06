@@ -123,6 +123,15 @@ the website, even when only one matching record is saved. UpSPA fills only the c
 field from that record. The Proton rule applies to Chrome requests at `account.proton.me`.
 [Android study website policy](android-website-form-coverage.md#chrome-autofill-policy-for-this-study)
 
+Spotify's pinned Android release also uses explicit confirmation on its verified
+native sign-in password form. UpSPA checks the exact installed package, release,
+signer, activity, focused field and compiled layout. The protected activity
+verifies Spotify's direct HTTPS credential association at `accounts.spotify.com`.
+Android omits the previously entered email, so the participant selects and
+confirms that email in UpSPA, even with one saved account. The one-use request
+fills only the current-password field and uses the selected record's enrolled
+origin. [Spotify native form and device results](android-browser-study-parity.md#spotify-and-instagram-play-releases)
+
 ## Secrets, metadata and persistence
 
 Never persist or log the master password, reusable derived LS credential, password-state key,

@@ -53,7 +53,7 @@ class StudyAppDiscoveryTest {
     private val epicGamesSigner = "0cca73428a178651a02ba8d27bdfdab212c3186f6ab7040945c9a103e28850fb"
     private val spotifyApp = StudyAppCandidate(
         "Spotify", "https://accounts.spotify.com", "com.spotify.music", "com.spotify.music.MainActivity",
-        launchOnly = true,
+        launchOnly = false,
     )
     private val spotifySigner = "6505b181933344f93893d586e399b94616183f04349cb572a9e81a3335e28ffd"
     private val instagramApp = StudyAppCandidate(

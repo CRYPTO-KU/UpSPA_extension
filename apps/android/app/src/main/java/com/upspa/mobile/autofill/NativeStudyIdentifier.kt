@@ -85,10 +85,15 @@ internal enum class NativeStudyIdentifier(
         } else {
             node.hasCompiledStudyId(resources, association.packageName, fieldResource)
         }
-        return matchIdentifier(
+        val identifier = matchIdentifier(
             result, node.className, node.inputType, node.importantForAutofill, node.isFocused, exactLayout && exactField,
             nodeCount,
         )
+        if (identifier != null || this != SPOTIFY) return identifier
+        return matchSpotifyNativeConfirmedPassword(
+            result, node.className, node.inputType, node.importantForAutofill, node.isFocused, exactLayout && exactField,
+            nodeCount,
+        )?.copy(requiredRequestFocus = fieldId)
     }
 
     internal fun matchIdentifier(

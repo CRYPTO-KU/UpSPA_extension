@@ -144,7 +144,7 @@ private val pinnedLaunchers = listOf(
     PinnedStudyLauncher(
         StudyAppCandidate(
             "Spotify", SPOTIFY_ORIGIN, SPOTIFY_PACKAGE,
-            "com.spotify.music.MainActivity", launchOnly = true,
+            "com.spotify.music.MainActivity", launchOnly = false,
         ),
         SPOTIFY_VERSION,
         SPOTIFY_SIGNER,

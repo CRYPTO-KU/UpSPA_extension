@@ -153,7 +153,7 @@ internal val studyAndroidServices = listOf(
     androidService(
         "spotify",
         playRelease("Spotify", "com.spotify.music"),
-        status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
+        status = StudyAndroidAppStatus.QUALIFIED_RELEASE,
         websiteActions = chromeAccountActions,
     ),
     androidService(

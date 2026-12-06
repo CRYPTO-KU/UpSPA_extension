@@ -429,7 +429,11 @@ internal fun StudyAutofillUnlock(
     val confirmPassword = purpose == StudyFillPurpose.CONFIRM_PASSWORD
     val proton = origin == PROTON_ACCOUNT_ORIGIN
     val confirmationIdentifier = if (proton) "username or email" else "email"
-    val confirmationService = if (proton) "Proton Mail" else "Dropbox"
+    val confirmationService = when (origin) {
+        PROTON_ACCOUNT_ORIGIN -> "Proton Mail"
+        SPOTIFY_ORIGIN -> "Spotify"
+        else -> "Dropbox"
+    }
     val destination = StudyDestination(origin, purpose)
     val unlockTitle = when (purpose) {
         StudyFillPurpose.SIGN_UP -> "Unlock UpSPA"
@@ -441,7 +445,7 @@ internal fun StudyAutofillUnlock(
         }
         StudyFillPurpose.USERNAME_STEP -> if (origin == N11_ORIGIN) "Fill email" else "Sign in"
         StudyFillPurpose.PASSWORD_STEP -> if (origin == N11_ORIGIN) "Fill password" else "Sign in"
-        StudyFillPurpose.CONFIRM_PASSWORD -> if (proton) "Fill Proton password" else "Fill Dropbox password"
+        StudyFillPurpose.CONFIRM_PASSWORD -> if (proton) "Fill Proton password" else "Fill $confirmationService password"
         else -> "Sign in"
     }
     val emailOnly = destination.requiresEmailIdentifier || origin in setOf(

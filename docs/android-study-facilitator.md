@@ -201,9 +201,11 @@ verification. The publisher directory includes Jetpack as a separate distributio
 
 For the approved Spotify and Zoom Workplace releases, open the app from its
 card and choose its email sign-in. Focus the identifier field and use
-**Fill username or email** if the vault already has a saved record for that
-service. The two apps' Android enrollment and password steps still need
-qualification.
+UpSPA to fill the email from a saved record. In Spotify, continue and choose
+**Log in with a password**. Open UpSPA on the password field, unlock, and choose
+the same email you entered in Spotify. Check the email on the confirmation
+screen and tap **Fill this password**. Spotify enrollment is available in
+Chrome. Zoom Workplace's password step and native signup still need qualification.
 
 For Amazon signup, use **Open signup in Chrome** on the Amazon website entry.
 KDP opens Amazon's registration form. Enter the name and complete Amazon's

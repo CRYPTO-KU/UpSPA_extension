@@ -22,7 +22,7 @@ class StudyAndroidAppsTest {
             studyWebsites.map { it.id }.toSet() - expectedIds,
         )
         assertEquals(
-            setOf("proton", "reddit", "linkedin", "facebook", "dropbox"),
+            setOf("proton", "reddit", "linkedin", "facebook", "dropbox", "spotify"),
             studyAndroidServices.filter { it.status == StudyAndroidAppStatus.QUALIFIED_RELEASE }.map { it.id }.toSet(),
         )
         assertEquals(
@@ -31,7 +31,7 @@ class StudyAndroidAppsTest {
         )
         assertEquals(
             setOf(
-                "google", "zoom", "steam", "spotify", "instagram", "quora",
+                "google", "zoom", "steam", "instagram", "quora",
                 "n11", "dr", "biletinial", "wordpress", "adobe", "box", "amazon", "ebay", "asana", "netflix", "discord",
             ),
             studyAndroidServices.filter { it.status == StudyAndroidAppStatus.VERIFIED_LAUNCHER }.map { it.id }.toSet(),
@@ -179,7 +179,7 @@ class StudyAndroidAppsTest {
             offered.associate { it.id to studyWebsiteUrl(it.id, StudyWebsiteAction.SIGN_IN) },
         )
         assertEquals(
-            listOf("reddit"),
+            listOf("reddit", "spotify"),
             offered.filter { it.status == StudyAndroidAppStatus.QUALIFIED_RELEASE }.map { it.id },
         )
         assertTrue(offered.all {

@@ -13,14 +13,14 @@ and the live pilot in `docs/USER_STUDY.md`.
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
 | Study websites | The coverage count is 38 of 54 signup and sign-in flows across 23 websites. Apple Account, Proton Mail, Overleaf, Biletinial, D&R, Stack Overflow, LinkedIn, Instagram, Facebook, GitHub, n11, Box, Dropbox, Spotify, and Reddit have recipes for both flows. Dropbox and Proton Mail require explicit account confirmation on the password screen. Facebook uses Chrome's Desktop site mode for both forms. Google Account, LinkedIn and Instagram signup also use it. Steam and Quora have sign-in recipes. Apple Account sign-in was verified with a seeded Study record. eBay, Netflix, Adobe, Epic Games, Amazon, and Google Account have signup recipes. Amazon, Proton, Adobe, Asana, Dropbox, eBay, Epic Games, Google Account, Netflix, Spotify, WordPress.com, and Zoom have identifier Autofill on the first sign-in step. See device results for each form and route. [Website form coverage and verification](android-website-form-coverage.md) |
-| Official Android apps | 7 of 24 app integrations have verified password Autofill. Proton Mail, Dropbox, and LinkedIn have native signup and sign-in recipes. Facebook, Facebook Lite, and Reddit have native password sign-in recipes. GitHub Mobile sign-in and signup from either Epic Games release use Chrome Autofill. The Study vault can open 30 verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
+| Official Android apps | 8 of 24 app integrations have verified password Autofill. Proton Mail, Dropbox, and LinkedIn have native signup and sign-in recipes. Facebook, Facebook Lite, Reddit, and Spotify have native password sign-in recipes. GitHub Mobile sign-in and signup from either Epic Games release use Chrome Autofill. The Study vault can open 30 verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
 [Study facilitator guide](android-study-facilitator.md) · [Overleaf supported browsers](https://docs.overleaf.com/troubleshooting-and-support/supported-browsers)
 
 ## Coverage
 
-The registry defines 28 candidate services. D&R signup and sign-in and Gmail import
+The registry defines 28 candidate services. Each of the 27 password services has a signup and a sign-in flow, for 54 website flows. D&R signup and sign-in and Gmail import
 and sign-in are the browser pilot's live tasks. Gmail password change is optional.
 Overleaf is the first Android website candidate and Spotify is the next candidate with
 distinct signup and login origins. e-Devlet remains detection-only with synthetic inputs.
@@ -125,10 +125,10 @@ checks still need an available release from an Apple-linked store.
 
 | Capability | Services |
 | --- | --- |
-| Native Autofill on the approved release | Proton Mail 7.12.4 (19338), Dropbox 501.2.2 (50120200), and LinkedIn 4.1.1280 (218800) for signup and sign-in. Reddit 2026.48.1 (2648030), Facebook 589.0.0.103.55 (707827228), and Facebook Lite 540.0.0.10.104 (517602160) for sign-in. See the [Proton Mail](#proton-mail-in-the-study-app), [Dropbox](#dropbox-play-release), [Reddit](#reddit-play-release), [LinkedIn](#linkedin-play-release), [Facebook](#facebook-play-release), and [Facebook Lite](#facebook-lite-play-listed-release) verification notes. |
+| Native Autofill on the approved release | Proton Mail 7.12.4 (19338), Dropbox 501.2.2 (50120200), and LinkedIn 4.1.1280 (218800) for signup and sign-in. Reddit 2026.48.1 (2648030), Facebook 589.0.0.103.55 (707827228), Facebook Lite 540.0.0.10.104 (517602160), and Spotify 9.2.4.2659 (148916405) for sign-in. See the [Proton Mail](#proton-mail-in-the-study-app), [Dropbox](#dropbox-play-release), [Reddit](#reddit-play-release), [LinkedIn](#linkedin-play-release), [Facebook](#facebook-play-release), [Facebook Lite](#facebook-lite-play-listed-release), and [Spotify](#spotify-and-instagram-play-releases) verification notes. |
 | Password Autofill in a Chrome tab opened by an approved app | GitHub Mobile 1.287.0 (958) for GitHub.com sign-in. Epic Games Store 1.7.6 (50115) and Epic Games Play 1.7.4 (3113) for Epic Games signup. See [GitHub Mobile](#github-mobile-play-release), [Epic Games Store](#epic-games-store-browser-handoff), and [Epic Games Play](#epic-games-play-app-browser-handoff). |
 | First-step identifier Autofill in a Chrome tab opened by an approved app | Epic Games Store 1.7.6 (50115), WordPress 28.0 (280030284), and Jetpack 28.1 (281030402). Asana 26.27.2 (26270201) opens the qualified Chrome form, with a verified locked offer and cancellation. See [Epic Games Store](#epic-games-store-browser-handoff), [WordPress](#wordpress-play-release), [Jetpack](#jetpack-direct-release), and [Asana](#asana-launcher). |
-| First-step native identifier Autofill on the approved release | Dropbox 501.2.2 (50120200), Spotify 9.2.4.2659 (148916405), Zoom Workplace 7.2.5.45052 (6702050), and eBay 6.284.0.2 (6284002). The eBay, Spotify, and Zoom password steps still need qualification. |
+| First-step native identifier Autofill on the approved release | Zoom Workplace 7.2.5.45052 (6702050) and eBay 6.284.0.2 (6284002). Both password steps still need qualification. |
 | Verified launcher on an approved release | Gmail 2025.03.02.732962214.Release (65012164), Steam Mobile 3.10.11 (10928360), Steam Chat 1.1 (10167321), Instagram 457.0.0.55.73 (386314341), Instagram Lite 540.0.0.10.104 (1123078070), Adobe Acrobat Reader 25.12.1.42780 (1931242780), Adobe Express 32.1.2 (967), Box 7.7.687 (7070687), Amazon Shopping 32.20.2.100 (1243262206), eBay 6.284.0.2 (6284002), Quora 3.2.47 (30295), n11 19.11.2 (363), D&R 4.4.2 (4420), Biletinial 3.2.2 (534), Asana 26.27.2 (26270201), Netflix 9.95.0 build 3 (74836), and Discord 356.11 Stable (356011). |
 | Detection only | Turkey e-Devlet. |
 
@@ -205,13 +205,13 @@ and [Jetpack direct release](#jetpack-direct-release) have separate signer and l
 
 On 2026-12-05, direct HTTPS requests to the 24 enrolled origins returned a
 `get_login_creds` statement for the listed Android package for 13 services.
-Five of those services now have qualified native password recipes. The table
-shows the outstanding evidence for the other eight.
+Six of those services now have qualified native password recipes. The table
+shows the outstanding evidence for the other seven.
 
 | Apps | Evidence still needed |
 | --- | --- |
 | Instagram and Quora | Identify the exact password surface. Instagram’s generic activity is shared across account experiences. Quora opens an embedded WebView. |
-| Zoom, Spotify, WordPress and Jetpack | Capture the later password screen and verify that it belongs to the account selected on the identifier screen. Zoom and Spotify support the native identifier step. WordPress and Jetpack support the WordPress.com identifier step in their Chrome Custom Tabs. |
+| Zoom, WordPress and Jetpack | Capture the later password screen and verify that it belongs to the account selected on the identifier screen. Zoom supports the native identifier step. WordPress and Jetpack support the WordPress.com identifier step in their Chrome Custom Tabs. |
 | Box | The signed release opens an embedded WebView. Verify the destination and the later password step before enabling app Autofill. |
 | Amazon Shopping | Verify its embedded sign-in destination and later password step. The signed ARM64 release opens the Amazon.com identifier screen. |
 | eBay | The signed ARM64 release opens native sign-in and signup screens. Qualify a password request and its account binding. |
@@ -947,8 +947,8 @@ email in view text, content descriptions and Autofill values. The exact match
 and email-shape checks were empty. Spotify's direct HTTPS credential association
 still matched the tested package and current signer. The restored Study provider
 returned `unverified-study-target` on this password step and left it blank.
-The native identifier step and the separate Chrome signup and sign-in are the
-qualified Spotify routes.
+That earlier checkpoint qualified the native identifier step and the separate
+Chrome signup and sign-in.
 [Spotify credential association](https://accounts.spotify.com/.well-known/assetlinks.json)
 
 A follow-up on a fresh Pixel 9 API 36 emulator used the same signed release and
@@ -962,6 +962,25 @@ the original email field's Autofill ID nor the exact email as a framework value
 or label. The probe returned no dataset for the password. Android therefore
 provided no account binding for native password fill even after successful
 identifier Autofill.
+
+The maintainer approved participant confirmation for Spotify's native password
+step on 2026-12-06. In the pinned app, choose **Log in with a password** after
+entering the account email. Open UpSPA on the blank password field and unlock.
+Select the same saved Spotify email and confirm it on the next screen. UpSPA
+verifies the app and its publisher credential association, then fills only the
+current password. It requires confirmation even with one matching saved account.
+
+On the Pixel 9 API 36 emulator, canceling returned to the blank password
+field. In a fresh session, UpSPA verified the protected origin online. After
+the emulator lost its default network, the tester selected the only saved
+email and confirmed it in a separate action. The exact Rust-derived password
+filled the official Spotify app. A one-use HMAC comparison verified the result.
+The app was stopped before restoring connectivity, with no sign-in submission.
+
+Both Android app variants passed 349 unit tests each, the fixture qualification
+suite passed 27, and the Study APK built. All eight security gates and both
+fixture controls passed on an isolated copy of the source. Changing the expected
+native tree size in that copy broke the valid form and wrong-layout regressions.
 
 The email rule passed 280 unit tests in each app variant and 24 in the fixture
 qualification suite. The Study APK built. All eight mobile security gates and

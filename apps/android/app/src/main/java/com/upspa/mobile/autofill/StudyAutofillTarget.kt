@@ -37,7 +37,7 @@ internal data class StudyDestination(val origin: String, val purpose: StudyFillP
             StudyFillPurpose.IDENTIFIER_ONLY -> origin == SPOTIFY_ORIGIN || origin == DROPBOX_ORIGIN
             StudyFillPurpose.SIGN_UP -> origin == SPOTIFY_ORIGIN
             StudyFillPurpose.SIGN_IN -> origin == DROPBOX_ORIGIN || origin == SPOTIFY_ORIGIN
-            StudyFillPurpose.CONFIRM_PASSWORD -> origin == DROPBOX_ORIGIN
+            StudyFillPurpose.CONFIRM_PASSWORD -> origin == DROPBOX_ORIGIN || origin == SPOTIFY_ORIGIN
             else -> false
         }
 
