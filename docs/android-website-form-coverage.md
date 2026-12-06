@@ -667,6 +667,14 @@ did not expose a password setup or password sign-in option in that session.
 A password-enabled Netflix account is still needed for the sign-in capture.
 [Netflix signup-link and password guidance](https://help.netflix.com/en/node/529303577956964)
 
+A separate disposable signup submitted the email and a test password on
+`/signup/regform` in Chrome 158 on Pixel 9 API 36. Netflix advanced to a
+payment step. After clearing the disposable Netflix session, entering the
+same email on `/tr-en/login` triggered a signup link, and **Get Help** showed
+support actions with no password option. The test ended before entering any
+payment details. The returning-account password form remains unqualified.
+[Netflix signup guidance](https://help.netflix.com/en/node/112419) · [Netflix sign-in guidance](https://help.netflix.com/en/node/311830241325668)
+
 Both app variants passed 281 unit tests each and the fixture qualification
 suite passed 24. The Study APK built. All eight mobile security gates and
 their fixture controls passed. Assigning a password role to the initial
