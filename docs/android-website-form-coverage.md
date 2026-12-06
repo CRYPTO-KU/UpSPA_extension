@@ -685,6 +685,15 @@ even when the user later chooses password sign-in. The password step needs
 its own live form and account-binding checks.
 [Netflix sign-in guide](https://help.netflix.com/en/node/311830241325668)
 
+The anonymous Netflix login client advertises a generic password input
+component. The browser-study adapter's generic password selector can also
+match the helper on the first screen. Neither source establishes the later
+Android form or its account value. To qualify it, reach **Get Help → Use
+password instead** with a recognized primary account and capture the blank
+focused field, its form and HTTPS host, and whether Android supplies the
+account identifier. The capture does not require a password submission.
+[Netflix's sign-in page](https://www.netflix.com/login)
+
 A follow-up Chrome 158 test at `/tr-en/login` advanced once with an authorized
 study address. Netflix opened **Review to continue** with a marketing opt-out
 and no editable password field. **Get Help** offered support links. The test
@@ -807,6 +816,14 @@ form whether it is setting the first password or replacing one. A later
 password setup flow needs an account identifier that the publisher exposes
 in a verified Android Autofill request.
 [WordPress reset form](https://github.com/WordPress/wordpress-develop/blob/trunk/src/wp-login.php#L919-L970) · [Chromium field extraction](https://github.com/chromium/chromium/blob/main/components/autofill/content/renderer/form_autofill_util.cc#L2247-L2307)
+
+Jetpack 28.1 offers a native password editor under **Me → Account Settings**.
+The username and email appear in the settings preferences. The password
+dialog is separate, and its callback updates the active account using the
+new password alone. The same action sets or replaces a password. This
+route supplies neither the account identifier in the password dialog nor
+a distinct first-password action for Study signup.
+[Jetpack account settings](https://github.com/wordpress-mobile/WordPress-Android/blob/28.1/WordPress/src/main/java/org/wordpress/android/ui/prefs/accountsettings/AccountSettingsFragment.kt#L240-L255) · [Password editor](https://github.com/wordpress-mobile/WordPress-Android/blob/28.1/WordPress/src/main/java/org/wordpress/android/ui/prefs/SummaryEditTextPreference.java#L105) · [Password update](https://github.com/wordpress-mobile/WordPress-Android/blob/28.1/WordPress/src/main/java/org/wordpress/android/ui/prefs/accountsettings/usecase/PushAccountSettingsUseCase.kt#L46-L49)
 
 The Epic Games and WordPress.com identifier steps each appear as an unnamed
 Chrome form with the identifier and a password control. The password still
