@@ -36,6 +36,10 @@ class StudyAppDiscoveryTest {
         "Steam Mobile", "https://store.steampowered.com", "com.valvesoftware.android.steam.community",
         "com.valvesoftware.android.steam.community.MainActivity", launchOnly = true,
     )
+    private val steamChatApp = StudyAppCandidate(
+        "Steam Chat", "https://store.steampowered.com", "com.valvesoftware.android.steam.friendsui",
+        "com.valvesoftware.android.steam.friendsui.MainActivity", launchOnly = true,
+    )
     private val steamSigner = "5dff6b05761447a5bdf919ea88fc6fdf20d301e30b2315415c4d368ec0fbda45"
     private val epicStoreApp = StudyAppCandidate(
         "Epic Games Store", "https://www.epicgames.com", "com.epicgames.portal",
@@ -212,6 +216,7 @@ class StudyAppDiscoveryTest {
             Triple(gmailApp, 65012164L, gmailSigner),
             Triple(zoomApp, 6702050L, zoomSigner),
             Triple(steamApp, 10928360L, steamSigner),
+            Triple(steamChatApp, 10167321L, steamSigner),
             Triple(epicStoreApp, 50115L, epicStoreSigner),
             Triple(spotifyApp, 148916405L, spotifySigner),
             Triple(instagramApp, 386314341L, instagramSigner),
@@ -328,7 +333,7 @@ class StudyAppDiscoveryTest {
     @Test
     fun `only each direct enabled exported publisher launcher qualifies`() {
         val apps = listOf(
-            zoomApp, steamApp, epicStoreApp, instagramLiteApp, dropboxApp, boxApp, ebayApp, acrobatApp,
+            zoomApp, steamApp, steamChatApp, epicStoreApp, instagramLiteApp, dropboxApp, boxApp, ebayApp, acrobatApp,
             adobeExpressApp, quoraApp, gitHubApp, drApp, biletinialApp, wordPressApp, jetpackApp, asanaApp,
             netflixApp,
         )
@@ -385,6 +390,16 @@ class StudyAppDiscoveryTest {
         assertNull(installedPinnedStudyLauncher("com.valvesoftware.steamlink", 10928360L, steamSigner) {
             error("Steam Link has no pinned route")
         })
+        assertNull(installedPinnedStudyLauncher(steamChatApp.launcherPackage, 10928360L, steamSigner) {
+            error("The Steam Mobile version cannot qualify Steam Chat")
+        })
+        assertNull(installedPinnedStudyLauncher(steamApp.launcherPackage, 10167321L, steamSigner) {
+            error("The Steam Chat version cannot qualify Steam Mobile")
+        })
+        assertFalse(matchesStudyLauncher(
+            steamChatApp, steamChatApp.launcherPackage, steamApp.launcherClass,
+            aliasTarget = null, enabled = true, exported = true,
+        ))
         assertNull(installedPinnedStudyLauncher("com.linkedin.android.learning", 218800L, linkedInSigner) {
             error("LinkedIn Learning has no pinned route")
         })

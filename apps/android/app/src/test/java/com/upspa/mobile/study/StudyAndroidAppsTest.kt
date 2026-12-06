@@ -148,6 +148,20 @@ class StudyAndroidAppsTest {
     }
 
     @Test
+    fun `Steam Chat resolves to the verified Steam Store sign-in and its own publisher releases`() {
+        val steam = checkNotNull(studyAndroidServiceForInstalledPackage("com.valvesoftware.android.steam.friendsui"))
+        assertEquals("steam", steam.id)
+        assertEquals(StudyAndroidAppStatus.VERIFIED_LAUNCHER, steam.status)
+        assertEquals(listOf(StudyWebsiteAction.SIGN_IN), steam.websiteActions)
+        assertEquals(
+            "https://play.google.com/store/apps/details?id=com.valvesoftware.android.steam.friendsui",
+            studyAndroidPublisherUrl(steam.id, "com.valvesoftware.android.steam.friendsui"),
+        )
+        assertEquals("https://store.steampowered.com/mobile/", studyAndroidPublisherUrl(steam.id, "steam-chat-direct"))
+        assertNull(studyAndroidPublisherUrl("discord", "steam-chat-direct"))
+    }
+
+    @Test
     fun `services with multiple products or channels keep their separate publisher links`() {
         val multiReleaseServices = studyAndroidServices.filter { it.releases.size > 1 }
         val expectedReleases = mapOf(
@@ -156,7 +170,10 @@ class StudyAndroidAppsTest {
             "wordpress" to setOf("com.jetpack.android", "org.wordpress.android", "jetpack-direct"),
             "epicgames" to setOf("com.epicgames.ega", "epic-games-store"),
             "zoom" to setOf("us.zoom.videomeetings", "zoom-direct"),
-            "steam" to setOf("com.valvesoftware.android.steam.community", "steam-direct"),
+            "steam" to setOf(
+                "com.valvesoftware.android.steam.community", "steam-direct",
+                "com.valvesoftware.android.steam.friendsui", "steam-chat-direct",
+            ),
         )
         assertEquals(expectedReleases, multiReleaseServices.associate { entry ->
             entry.id to entry.releases.map { it.id }.toSet()
@@ -172,7 +189,7 @@ class StudyAndroidAppsTest {
         val links = studyAndroidServices.flatMap { service ->
             service.releases.map { release -> service.id to release }
         }
-        assertEquals(32, links.size)
+        assertEquals(34, links.size)
         assertEquals(links.size, links.map { it.second.id }.toSet().size)
         for ((serviceId, release) in links) {
             assertEquals(release.publisherUrl, studyAndroidPublisherUrl(serviceId, release.id))
@@ -185,6 +202,7 @@ class StudyAndroidAppsTest {
                 "epic-games-store" -> "https://store.epicgames.com/mobile/android"
                 "zoom-direct" -> "https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0060407"
                 "steam-direct" -> "https://store.steampowered.com/mobile/?show=steamapp"
+                "steam-chat-direct" -> "https://store.steampowered.com/mobile/"
                 "acrobat-reader-direct" -> "https://get.adobe.com/jp/reader/otherversions/"
                 "jetpack-direct" -> "https://github.com/wordpress-mobile/WordPress-Android/releases/tag/28.1"
                 else -> "https://play.google.com/store/apps/details?id=${release.id}"

@@ -13,7 +13,7 @@ and the live pilot in `docs/USER_STUDY.md`.
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
 | Study websites | The coverage count is 36 of 54 signup and sign-in flows across 23 websites. Apple Account, Proton Mail, Overleaf, Biletinial, D&R, Stack Overflow, LinkedIn, Instagram, Facebook, GitHub, n11, Box, and Dropbox have recipes for both flows. Dropbox and Proton Mail require explicit account confirmation on the password screen. Facebook uses Chrome's Desktop site mode for both forms. Google Account, LinkedIn and Instagram signup also use it. Steam, Reddit, and Quora have sign-in recipes. Apple Account sign-in was verified with a seeded Study record. eBay, Netflix, Adobe, Epic Games, Amazon, Google Account, and Spotify have signup recipes. Amazon, Proton, Adobe, Asana, Dropbox, eBay, Epic Games, Google Account, Netflix, Spotify, WordPress.com, and Zoom have identifier Autofill on the first sign-in step. See device results for each form and route. [Website form coverage and verification](android-website-form-coverage.md) |
-| Official Android apps | 7 of 24 app integrations have verified password Autofill. Proton Mail, Dropbox, and LinkedIn have native signup and sign-in recipes. Facebook and Reddit have native password sign-in recipes. GitHub Mobile sign-in and Epic Games Store signup use Chrome Autofill. The Study vault can open 26 verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
+| Official Android apps | 7 of 24 app integrations have verified password Autofill. Proton Mail, Dropbox, and LinkedIn have native signup and sign-in recipes. Facebook and Reddit have native password sign-in recipes. GitHub Mobile sign-in and Epic Games Store signup use Chrome Autofill. The Study vault can open 27 verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
 [Study facilitator guide](android-study-facilitator.md) · [Overleaf supported browsers](https://docs.overleaf.com/troubleshooting-and-support/supported-browsers)
@@ -58,7 +58,7 @@ study require a separate compatibility decision before reuse.
 | WordPress.com | `https://wordpress.com` | [Jetpack](https://play.google.com/store/apps/details?id=com.jetpack.android) and [WordPress](https://play.google.com/store/apps/details?id=org.wordpress.android). Confirm the relevant WordPress.com flow per app. [WordPress.com guidance](https://wordpress.com/support/apps/) |
 | Turkey e-Devlet | `https://giris.turkiye.gov.tr` | [`tr.gov.turkiye.edevlet.kapisi`](https://play.google.com/store/apps/details?id=tr.gov.turkiye.edevlet.kapisi). Detection only on all Android surfaces. |
 | Quora | `https://www.quora.com` | [`com.quora.android`](https://play.google.com/store/apps/details?id=com.quora.android) |
-| Steam | `https://store.steampowered.com` | [`com.valvesoftware.android.steam.community`](https://play.google.com/store/apps/details?id=com.valvesoftware.android.steam.community) |
+| Steam | `https://store.steampowered.com` | [Steam Mobile](https://play.google.com/store/apps/details?id=com.valvesoftware.android.steam.community) and [Steam Chat](https://play.google.com/store/apps/details?id=com.valvesoftware.android.steam.friendsui) |
 | Epic Games | `https://www.epicgames.com` | [Epic Games](https://play.google.com/store/apps/details?id=com.epicgames.ega) and [Epic Games Store](https://store.epicgames.com/mobile/android) are separate publisher distributions. Confirm each flow independently. |
 | Asana | `https://app.asana.com` | [`com.asana.app`](https://play.google.com/store/apps/details?id=com.asana.app) |
 
@@ -104,7 +104,7 @@ qualification. The installed APK signer and delivery surfaces still need device 
 
 **Vault → Add account → Find installed apps** separates verified installed
 releases from publisher listings. The directory covers 25 of the 28 browser-study
-services. It has 32 publisher links because some services have multiple products or
+services. It has 34 publisher links because some services have multiple products or
 distribution channels. Apple Account, Overleaf, and Stack Overflow have no current
 Android app in the roster. e-Devlet is detection-only and has no directory actions.
 
@@ -129,7 +129,7 @@ checks still need an available release from an Apple-linked store.
 | Password Autofill in a Chrome tab opened by an approved app | GitHub Mobile 1.287.0 (958) for GitHub.com sign-in and Epic Games Store 1.7.6 (50115) for Epic Games signup. See [GitHub Mobile](#github-mobile-play-release) and [Epic Games Store](#epic-games-store-browser-handoff). |
 | First-step identifier Autofill in a Chrome tab opened by an approved app | Epic Games Store 1.7.6 (50115), WordPress 28.0 (280030284), and Jetpack 28.1 (281030402). See [Epic Games Store](#epic-games-store-browser-handoff), [WordPress](#wordpress-play-release), and [Jetpack](#jetpack-direct-release). |
 | First-step native identifier Autofill on the approved release | Dropbox 501.2.2 (50120200), Spotify 9.2.4.2659 (148916405), Zoom Workplace 7.2.5.45052 (6702050), and eBay 6.284.0.2 (6284002). The eBay, Spotify, and Zoom password steps still need qualification. |
-| Verified launcher on an approved release | Gmail 2025.03.02.732962214.Release (65012164), Steam Mobile 3.10.11 (10928360), Instagram 457.0.0.55.73 (386314341), Instagram Lite 540.0.0.10.104 (1123078070), Adobe Acrobat Reader 25.12.1.42780 (1931242780), Adobe Express 32.1.2 (967), Box 7.7.687 (7070687), Amazon Shopping 32.20.2.100 (1243262206), eBay 6.284.0.2 (6284002), Quora 3.2.47 (30295), n11 19.11.2 (363), D&R 4.4.2 (4420), Biletinial 3.2.2 (534), Asana 26.27.2 (26270201), and Netflix 9.95.0 build 3 (74836). |
+| Verified launcher on an approved release | Gmail 2025.03.02.732962214.Release (65012164), Steam Mobile 3.10.11 (10928360), Steam Chat 1.1 (10167321), Instagram 457.0.0.55.73 (386314341), Instagram Lite 540.0.0.10.104 (1123078070), Adobe Acrobat Reader 25.12.1.42780 (1931242780), Adobe Express 32.1.2 (967), Box 7.7.687 (7070687), Amazon Shopping 32.20.2.100 (1243262206), eBay 6.284.0.2 (6284002), Quora 3.2.47 (30295), n11 19.11.2 (363), D&R 4.4.2 (4420), Biletinial 3.2.2 (534), Asana 26.27.2 (26270201), and Netflix 9.95.0 build 3 (74836). |
 | Publisher listing | Discord links to its publisher distribution. |
 | Detection only | Turkey e-Devlet. |
 
@@ -387,6 +387,25 @@ form at `https://store.steampowered.com/login/`. With the tab offline, the
 protected sheet showed `store.steampowered.com`. Cancel returned to both
 blank fields. The browser route is verified through cancellation. Steam Chat
 session authentication still needs a device check. [Steam Store sign-in](https://store.steampowered.com/login/)
+
+On 2026-12-06, Android SDK verified a fresh copy of Valve's Steam Chat APK for
+API 36. Its single current signer is
+`5dff6b05761447a5bdf919ea88fc6fdf20d301e30b2315415c4d368ec0fbda45`.
+The Study vault lists Steam Chat under **Find installed apps** when the checked
+release is installed. On a Pixel 9 API 36 emulator, **Open Steam Chat** opened
+the exported `com.valvesoftware.android.steam.friendsui.MainActivity` from the
+regular Study APK. The card also offers **Open sign-in in Chrome** for the
+qualified Steam Store form. Starting from Steam Chat's **Create a new account**
+action and choosing **Sign in** on the Steam Store reached the same form in
+stock Chrome 158. With the tab offline, UpSPA displayed the Steam Store host.
+Cancel returned to Chrome with both fields blank. The check left the existing
+Study vault records untouched. The native form still requires a publisher
+credential-sharing association. [Valve's Android downloads](https://store.steampowered.com/mobile/) · [Steam Chat Play listing](https://play.google.com/store/apps/details?id=com.valvesoftware.android.steam.friendsui)
+
+The two app JVM suites passed 328 tests each, the qualification suite passed
+27, and the Study APK built. All eight mobile security gates and their
+fixture controls passed. Changing just the Steam Chat signer in an isolated
+copy failed the launcher identity regression.
 
 ### eBay and Amazon Shopping preflight
 

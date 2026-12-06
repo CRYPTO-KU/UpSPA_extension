@@ -115,6 +115,14 @@ private val pinnedLaunchers = listOf(
     ),
     PinnedStudyLauncher(
         StudyAppCandidate(
+            "Steam Chat", "https://store.steampowered.com", STEAM_CHAT_PACKAGE,
+            "$STEAM_CHAT_PACKAGE.MainActivity", launchOnly = true,
+        ),
+        10167321L,
+        "5dff6b05761447a5bdf919ea88fc6fdf20d301e30b2315415c4d368ec0fbda45",
+    ),
+    PinnedStudyLauncher(
+        StudyAppCandidate(
             "Epic Games Store", EPIC_GAMES_ORIGIN, EPIC_GAMES_STORE_PACKAGE,
             "$EPIC_GAMES_STORE_PACKAGE.ui.MainActivity", launchOnly = true,
         ),

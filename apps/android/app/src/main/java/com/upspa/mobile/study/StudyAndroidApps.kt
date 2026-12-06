@@ -23,6 +23,7 @@ internal const val BOX_PACKAGE = "com.box.android"
 internal const val AMAZON_SHOPPING_PACKAGE = "com.amazon.mShop.android.shopping"
 internal const val ASANA_PACKAGE = "com.asana.app"
 internal const val NETFLIX_PACKAGE = "com.netflix.mediaclient"
+internal const val STEAM_CHAT_PACKAGE = "com.valvesoftware.android.steam.friendsui"
 
 internal enum class StudyAndroidAppStatus(val label: String) {
     PUBLISHER_LISTING("Publisher listing"),
@@ -192,6 +193,14 @@ internal val studyAndroidServices = listOf(
             packageName = "com.valvesoftware.android.steam.community",
             label = "Steam Mobile",
             publisherUrl = "https://store.steampowered.com/mobile/?show=steamapp",
+            publisherLabel = "Steam website",
+        ),
+        playRelease("Steam Chat", STEAM_CHAT_PACKAGE),
+        StudyAndroidAppRelease(
+            id = "steam-chat-direct",
+            packageName = STEAM_CHAT_PACKAGE,
+            label = "Steam Chat",
+            publisherUrl = "https://store.steampowered.com/mobile/",
             publisherLabel = "Steam website",
         ),
         status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
