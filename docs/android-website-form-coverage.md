@@ -72,7 +72,7 @@ timeout failure from the test environment. A dash marks an unavailable action.
 | Turkey e-Devlet | Structural study reference only. | Registration is unavailable for this study. | The Android directory exposes no credential or navigation actions for this entry. | 200 / — / — (public login URL inspected) |
 | Quora | Fill the saved email and current password on `/login`. | Open **Sign up with email** on Quora's homepage and verify the code. Touch and hold the blank password field, then tap **Autofill**. In UpSPA, enter the same verified email. UpSPA fills only the new password. | Open account settings. | 403 / 403 / 403 |
 | Steam | Verify the account-name and current-password form. Leave QR and Steam Guard alone. | Verify the email verification stage and later account-name and password stage independently. | Open Steam account settings. | 200 / 200 / 200 |
-| Epic Games | Fill the saved email at `/id/login`. Qualify the later password step separately. | Open `/id/login`, choose **Sign Up**, complete Epic's onboarding and age check, then choose **Continue with email**. Match the email and new-password fields on the resulting form. | Open Epic's password settings. | 403 / 403 / 403 |
+| Epic Games | Fill the saved email at `/id/login`. Chrome supplies fresh field IDs on the verified password screen and withholds the email value. Password delivery requires a separate account confirmation decision. | Open `/id/login`, choose **Sign Up**, complete Epic's onboarding and age check, then choose **Continue with email**. Match the email and new-password fields on the resulting form. | Open Epic's password settings. | 403 / 403 / 403 |
 | Asana | Fill the saved email in `loginEmailForm`. On the password screen, select and explicitly confirm the same saved email in UpSPA. | Start at `asana.com/create-account` and verify the email. On `app.asana.com`, touch and hold the blank password field and choose **Autofill**. Enter the same verified email in UpSPA to fill the new password. | Open profile settings. | 200 / 200 / 200 |
 
 ## Chrome Autofill policy for this study
@@ -758,6 +758,24 @@ initial form. The test approved an email-only Autofill dataset. After
 **Continue**, Epic reported **No account found** and stayed on the email step.
 The test reached no password screen and submitted no password. It left the
 original signup session open for email verification.
+
+On 2026-12-06, a new disposable Epic account completed email verification. In
+stock Chrome 158.0.8127.107 on Pixel 9 API 36, a signed-out profile used a
+protected QA dataset to fill only that account's email, then continued to the
+blank password step at `https://www.epicgames.com/id/login`. Android sent a fresh
+single-window request for the exact HTTPS hostname and unnamed form. The ordered
+`email` and `password` nodes remained present, with `username` and
+`current-password` hints and a maximum length of 1000 for each field. Android
+reported the email as visible and unfocused even though the page no longer showed
+an editable email field. The password was focused.
+
+The same browser component received the password request in the same tab and
+session. The framework provided different form and field IDs, omitted the client
+state token, and withheld the email's value. The email-only dataset was the
+positive control. The follow-up probe preserved the blank password field and
+returned no Autofill data because it could not bind the request to the same
+account. No password was submitted. Password delivery remains pending a decision
+on explicit confirmation for this Epic form.
 
 Spotify's public signup entry showed only an email field. The signup client
 posts the entered email to its account validation and address reachability
