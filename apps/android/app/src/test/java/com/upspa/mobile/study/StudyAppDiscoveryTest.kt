@@ -104,6 +104,10 @@ class StudyAppDiscoveryTest {
         "com.facebook.katana.LoginActivity", launchOnly = false,
     )
     private val facebookSigner = "911d604446084ca7f4760b775bfc160fa8702441240a7258645d7a72c4312d27"
+    private val facebookLiteApp = StudyAppCandidate(
+        "Facebook Lite", "https://www.facebook.com", "com.facebook.lite", "com.facebook.lite.MainActivity",
+    )
+    private val facebookLiteSigner = "e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1"
     private val quoraApp = StudyAppCandidate(
         "Quora", "https://www.quora.com", "com.quora.android",
         "com.quora.android.components.activities.LauncherActivity", launchOnly = true,
@@ -230,6 +234,7 @@ class StudyAppDiscoveryTest {
             Triple(redditApp, 2648030L, redditSigner),
             Triple(linkedInApp, 218800L, linkedInSigner),
             Triple(facebookApp, 707827228L, facebookSigner),
+            Triple(facebookLiteApp, 517602160L, facebookLiteSigner),
             Triple(quoraApp, 30295L, quoraSigner),
             Triple(gitHubApp, 958L, gitHubSigner),
             Triple(n11App, 363L, n11Signer),
@@ -334,7 +339,7 @@ class StudyAppDiscoveryTest {
     fun `only each direct enabled exported publisher launcher qualifies`() {
         val apps = listOf(
             zoomApp, steamApp, steamChatApp, epicStoreApp, instagramLiteApp, dropboxApp, boxApp, ebayApp, acrobatApp,
-            adobeExpressApp, quoraApp, gitHubApp, drApp, biletinialApp, wordPressApp, jetpackApp, asanaApp,
+            adobeExpressApp, facebookLiteApp, quoraApp, gitHubApp, drApp, biletinialApp, wordPressApp, jetpackApp, asanaApp,
             netflixApp,
         )
         for (app in apps) {

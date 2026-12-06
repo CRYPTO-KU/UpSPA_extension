@@ -23,6 +23,7 @@
         <package android:name="com.reddit.frontpage" />
         <package android:name="com.linkedin.android" />
         <package android:name="com.facebook.katana" />
+        <package android:name="com.facebook.lite" />
         <package android:name="com.quora.android" />
         <package android:name="com.github.android" />
         <package android:name="com.dmall.mfandroid" />

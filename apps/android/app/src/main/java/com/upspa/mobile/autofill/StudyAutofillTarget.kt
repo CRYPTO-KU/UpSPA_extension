@@ -127,6 +127,16 @@ internal fun verifyStudyForm(
                 facebookSignInForm(result)
             }
         }
+        if (component.packageName == FACEBOOK_LITE_PACKAGE) {
+            if (!packageManager.hasQualifiedFacebookLiteLogin(component)) return null
+            return verifyAssociatedNativeForm(structure, StudyNativeAssociation.FACEBOOK_LITE) { root, result ->
+                val form = facebookSignInForm(result) ?: return@verifyAssociatedNativeForm null
+                val resources = packageManager.getResourcesForApplication(FACEBOOK_LITE_PACKAGE)
+                val focus = facebookLiteFocusedField(root, resources, result.fields)
+                    ?: return@verifyAssociatedNativeForm null
+                form.copy(requiredRequestFocus = focus)
+            }
+        }
         if (component.packageName == DROPBOX_PACKAGE) {
             if (!packageManager.hasQualifiedDropboxAuthActivity(component)) return null
             return verifyAssociatedNativeForm(structure, StudyNativeAssociation.DROPBOX) { root, result ->

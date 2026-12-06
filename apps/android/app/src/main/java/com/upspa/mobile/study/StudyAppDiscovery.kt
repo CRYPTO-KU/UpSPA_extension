@@ -21,6 +21,10 @@ import com.upspa.mobile.autofill.EBAY_PACKAGE
 import com.upspa.mobile.autofill.EBAY_SIGNER
 import com.upspa.mobile.autofill.EBAY_VERSION
 import com.upspa.mobile.autofill.EPIC_GAMES_ORIGIN
+import com.upspa.mobile.autofill.FACEBOOK_LITE_ACTIVITY
+import com.upspa.mobile.autofill.FACEBOOK_LITE_PACKAGE
+import com.upspa.mobile.autofill.FACEBOOK_LITE_SIGNER
+import com.upspa.mobile.autofill.FACEBOOK_LITE_VERSION
 import com.upspa.mobile.autofill.FACEBOOK_ORIGIN
 import com.upspa.mobile.autofill.FACEBOOK_PACKAGE
 import com.upspa.mobile.autofill.FACEBOOK_SIGNER
@@ -230,6 +234,11 @@ private val pinnedLaunchers = listOf(
         FACEBOOK_VERSION,
         FACEBOOK_SIGNER,
         aliasTarget = "com.facebook.katana.activity.FbMainTabActivity",
+    ),
+    PinnedStudyLauncher(
+        StudyAppCandidate("Facebook Lite", FACEBOOK_ORIGIN, FACEBOOK_LITE_PACKAGE, FACEBOOK_LITE_ACTIVITY),
+        FACEBOOK_LITE_VERSION,
+        FACEBOOK_LITE_SIGNER,
     ),
     PinnedStudyLauncher(
         StudyAppCandidate(

@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import com.upspa.mobile.autofill.DROPBOX_PACKAGE
 import com.upspa.mobile.autofill.EBAY_PACKAGE
+import com.upspa.mobile.autofill.FACEBOOK_LITE_PACKAGE
 import com.upspa.mobile.autofill.FACEBOOK_PACKAGE
 import com.upspa.mobile.autofill.LINKEDIN_PACKAGE
 import com.upspa.mobile.autofill.REDDIT_PACKAGE
@@ -62,6 +63,7 @@ internal val studyAndroidServices = listOf(
     androidService(
         "facebook",
         playRelease("Facebook", FACEBOOK_PACKAGE),
+        playRelease("Facebook Lite", FACEBOOK_LITE_PACKAGE),
         status = StudyAndroidAppStatus.QUALIFIED_RELEASE,
         websiteActions = listOf(SIGN_UP),
     ),

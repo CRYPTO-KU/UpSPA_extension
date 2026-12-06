@@ -13,7 +13,7 @@ and the live pilot in `docs/USER_STUDY.md`.
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
 | Study websites | The coverage count is 36 of 54 signup and sign-in flows across 23 websites. Apple Account, Proton Mail, Overleaf, Biletinial, D&R, Stack Overflow, LinkedIn, Instagram, Facebook, GitHub, n11, Box, and Dropbox have recipes for both flows. Dropbox and Proton Mail require explicit account confirmation on the password screen. Facebook uses Chrome's Desktop site mode for both forms. Google Account, LinkedIn and Instagram signup also use it. Steam, Reddit, and Quora have sign-in recipes. Apple Account sign-in was verified with a seeded Study record. eBay, Netflix, Adobe, Epic Games, Amazon, Google Account, and Spotify have signup recipes. Amazon, Proton, Adobe, Asana, Dropbox, eBay, Epic Games, Google Account, Netflix, Spotify, WordPress.com, and Zoom have identifier Autofill on the first sign-in step. See device results for each form and route. [Website form coverage and verification](android-website-form-coverage.md) |
-| Official Android apps | 7 of 24 app integrations have verified password Autofill. Proton Mail, Dropbox, and LinkedIn have native signup and sign-in recipes. Facebook and Reddit have native password sign-in recipes. GitHub Mobile sign-in and Epic Games Store signup use Chrome Autofill. The Study vault can open 27 verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
+| Official Android apps | 7 of 24 app integrations have verified password Autofill. Proton Mail, Dropbox, and LinkedIn have native signup and sign-in recipes. Facebook, Facebook Lite, and Reddit have native password sign-in recipes. GitHub Mobile sign-in and Epic Games Store signup use Chrome Autofill. The Study vault can open 28 verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
 [Study facilitator guide](android-study-facilitator.md) · [Overleaf supported browsers](https://docs.overleaf.com/troubleshooting-and-support/supported-browsers)
@@ -35,7 +35,7 @@ study require a separate compatibility decision before reuse.
 | --- | --- | --- |
 | Google / Gmail | `https://accounts.google.com` | Gmail [`com.google.android.gm`](https://play.google.com/store/apps/details?id=com.google.android.gm) |
 | Apple Account / iCloud | `https://account.apple.com` | Apple documents browser access. [Apple Support](https://support.apple.com/en-us/111001) |
-| Facebook | `https://www.facebook.com` | [`com.facebook.katana`](https://play.google.com/store/apps/details?id=com.facebook.katana) |
+| Facebook | `https://www.facebook.com` | [Facebook](https://play.google.com/store/apps/details?id=com.facebook.katana) and [Facebook Lite](https://play.google.com/store/apps/details?id=com.facebook.lite) |
 | Instagram | `https://www.instagram.com` | [Instagram](https://play.google.com/store/apps/details?id=com.instagram.android) and [Instagram Lite](https://play.google.com/store/apps/details?id=com.instagram.lite) |
 | Overleaf | `https://www.overleaf.com` | Overleaf directs mobile users to its website. [Overleaf mobile guidance](https://www.overleaf.com/learn/how-to/Can_I_use_Overleaf_on_an_iPad_or_other_mobile_devices%3F) |
 | LinkedIn | `https://www.linkedin.com` | [`com.linkedin.android`](https://play.google.com/store/apps/details?id=com.linkedin.android) |
@@ -104,7 +104,7 @@ qualification. The installed APK signer and delivery surfaces still need device 
 
 **Vault → Add account → Find installed apps** separates verified installed
 releases from publisher listings. The directory covers 25 of the 28 browser-study
-services. It has 34 publisher links because some services have multiple products or
+services. It has 35 publisher links because some services have multiple products or
 distribution channels. Apple Account, Overleaf, and Stack Overflow have no current
 Android app in the roster. e-Devlet is detection-only and has no directory actions.
 
@@ -125,7 +125,7 @@ checks still need an available release from an Apple-linked store.
 
 | Capability | Services |
 | --- | --- |
-| Native Autofill on the approved release | Proton Mail 7.12.4 (19338), Dropbox 501.2.2 (50120200), and LinkedIn 4.1.1280 (218800) for signup and sign-in. Reddit 2026.48.1 (2648030) and Facebook 589.0.0.103.55 (707827228) for sign-in. See the [Proton Mail](#proton-mail-in-the-study-app), [Dropbox](#dropbox-play-release), [Reddit](#reddit-play-release), [LinkedIn](#linkedin-play-release), and [Facebook](#facebook-play-release) verification notes. |
+| Native Autofill on the approved release | Proton Mail 7.12.4 (19338), Dropbox 501.2.2 (50120200), and LinkedIn 4.1.1280 (218800) for signup and sign-in. Reddit 2026.48.1 (2648030), Facebook 589.0.0.103.55 (707827228), and Facebook Lite 540.0.0.10.104 (517602160) for sign-in. See the [Proton Mail](#proton-mail-in-the-study-app), [Dropbox](#dropbox-play-release), [Reddit](#reddit-play-release), [LinkedIn](#linkedin-play-release), [Facebook](#facebook-play-release), and [Facebook Lite](#facebook-lite-play-listed-release) verification notes. |
 | Password Autofill in a Chrome tab opened by an approved app | GitHub Mobile 1.287.0 (958) for GitHub.com sign-in and Epic Games Store 1.7.6 (50115) for Epic Games signup. See [GitHub Mobile](#github-mobile-play-release) and [Epic Games Store](#epic-games-store-browser-handoff). |
 | First-step identifier Autofill in a Chrome tab opened by an approved app | Epic Games Store 1.7.6 (50115), WordPress 28.0 (280030284), and Jetpack 28.1 (281030402). See [Epic Games Store](#epic-games-store-browser-handoff), [WordPress](#wordpress-play-release), and [Jetpack](#jetpack-direct-release). |
 | First-step native identifier Autofill on the approved release | Dropbox 501.2.2 (50120200), Spotify 9.2.4.2659 (148916405), Zoom Workplace 7.2.5.45052 (6702050), and eBay 6.284.0.2 (6284002). The eBay, Spotify, and Zoom password steps still need qualification. |
@@ -1162,6 +1162,37 @@ Both Android app variants passed 201 JVM tests and the qualification suite
 passed 13. The Study APK built, and all eight mobile security gates and their
 fixture controls passed. Removing the private-activity requirement or substituting
 the legacy signer in scratch copies failed the relevant regressions.
+
+### Facebook Lite Play-listed release
+
+On Pixel 9 API 36, Android verified one current signer on the tested Facebook Lite
+APK `540.0.0.10.104 (517602160)`,
+`e3f9e1e0cf99d0e56a055ba65e241b3399f7cea524326b0cdd6ec1327ed0fdc1`.
+Study opens the enabled direct launcher `com.facebook.lite.MainActivity` and
+checks Facebook's current credential-sharing statement for that package and
+signer at the existing enrolled origin `https://www.facebook.com`.
+[Facebook Lite Play listing](https://play.google.com/store/apps/details?id=com.facebook.lite) · [Facebook credential association](https://www.facebook.com/.well-known/assetlinks.json)
+
+The signed-out native login exposed exactly two eligible editors at the measured
+positions in the signed layout. Two blank requests captured focus on the
+identifier and password separately. Study checks the signed layout and both
+framework field IDs again at protected authentication. The installed Study APK
+offered the exact Facebook origin, and canceling left both editors blank.
+**Forgot password? → Find your account** started the same signed activity. A
+request from its blank mobile-number field produced an unverified-target refusal.
+Facebook Lite signup remains available through the qualified Facebook website in
+Chrome Desktop site mode.
+
+After the protected publisher check, the test disconnected the emulator before
+unlocking the disposable local Study profile. Autofill populated the synthetic
+account and current password in the signed Lite app. A one-use HMAC matched
+the password independently derived by the shared Rust engine. The test stopped
+the app while disconnected and submitted no sign-in.
+
+Both Android variants passed 337 JVM tests each and the qualification suite
+passed 27. The Study APK built and all eight mobile security gates and their
+fixture checks passed. Moving the expected password position in an isolated
+copy failed the specific layout regression.
 
 ### Quora Play release
 

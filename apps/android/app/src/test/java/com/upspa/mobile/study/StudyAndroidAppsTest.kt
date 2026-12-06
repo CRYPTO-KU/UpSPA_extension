@@ -174,10 +174,24 @@ class StudyAndroidAppsTest {
     }
 
     @Test
+    fun `Facebook Lite belongs to Facebook with its own official Play listing`() {
+        val facebook = checkNotNull(studyAndroidServiceForInstalledPackage("com.facebook.lite"))
+        assertEquals("facebook", facebook.id)
+        assertEquals(StudyAndroidAppStatus.QUALIFIED_RELEASE, facebook.status)
+        assertEquals(listOf(StudyWebsiteAction.SIGN_UP), facebook.websiteActions)
+        assertEquals(
+            "https://play.google.com/store/apps/details?id=com.facebook.lite",
+            studyAndroidPublisherUrl(facebook.id, "com.facebook.lite"),
+        )
+        assertNull(studyAndroidPublisherUrl("instagram", "com.facebook.lite"))
+    }
+
+    @Test
     fun `services with multiple products or channels keep their separate publisher links`() {
         val multiReleaseServices = studyAndroidServices.filter { it.releases.size > 1 }
         val expectedReleases = mapOf(
             "adobe" to setOf("com.adobe.reader", "com.adobe.spark.post", "acrobat-reader-direct"),
+            "facebook" to setOf("com.facebook.katana", "com.facebook.lite"),
             "instagram" to setOf("com.instagram.android", "com.instagram.lite"),
             "wordpress" to setOf("com.jetpack.android", "org.wordpress.android", "jetpack-direct"),
             "epicgames" to setOf("com.epicgames.ega", "epic-games-store"),
@@ -201,7 +215,7 @@ class StudyAndroidAppsTest {
         val links = studyAndroidServices.flatMap { service ->
             service.releases.map { release -> service.id to release }
         }
-        assertEquals(34, links.size)
+        assertEquals(35, links.size)
         assertEquals(links.size, links.map { it.second.id }.toSet().size)
         for ((serviceId, release) in links) {
             assertEquals(release.publisherUrl, studyAndroidPublisherUrl(serviceId, release.id))

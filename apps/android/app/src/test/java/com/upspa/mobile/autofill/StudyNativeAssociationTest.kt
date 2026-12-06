@@ -198,6 +198,27 @@ class StudyNativeAssociationTest {
     }
 
     @Test
+    fun `Facebook Lite requires its own signer and credential association at the Facebook origin`() {
+        val facebook = Origin("https", "www.facebook.com", 443)
+        val instagram = Origin("https", "www.instagram.com", 443)
+        val packageName = "com.facebook.lite"
+        val association = StudyNativeAssociation.FACEBOOK_LITE
+        val evidence = statement(FACEBOOK_LITE_SIGNER, packageName)
+        val valid = FakeAssetLinkFetcher.withJson(facebook, evidence)
+        assertTrue(verifyStudyNativeAssociation(association, valid))
+        assertEquals(listOf(facebook), valid.recordedRequests)
+        val conflicting = listOf(
+            FakeAssetLinkFetcher.withJson(instagram, evidence),
+            FakeAssetLinkFetcher.withJson(facebook, statement(FACEBOOK_SIGNER, packageName)),
+            FakeAssetLinkFetcher.withJson(facebook, statement(FACEBOOK_LITE_SIGNER, "com.instagram.lite")),
+            FakeAssetLinkFetcher.withJson(facebook, statement(
+                FACEBOOK_LITE_SIGNER, packageName, "delegate_permission/common.handle_all_urls",
+            )),
+        )
+        for (fetcher in conflicting) assertFalse(verifyStudyNativeAssociation(association, fetcher))
+    }
+
+    @Test
     fun `Spotify and Zoom identifiers use the exact enrolled credential association`() {
         val publishers = listOf(
             Triple(StudyNativeAssociation.SPOTIFY, Origin("https", "accounts.spotify.com", 443),
