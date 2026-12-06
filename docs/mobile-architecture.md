@@ -114,12 +114,12 @@ authentication request. These recipes return generated signup passwords only. Th
 participant enters their identifier and completes the site's verification. The Chrome
 port limitation still applies.
 
-For the individually qualified Asana, Dropbox, Proton Mail and WordPress.com Chrome password
+For the individually qualified Asana, Dropbox, Epic Games, Proton Mail and WordPress.com Chrome password
 forms, the participant can confirm a saved account in the protected UpSPA screen when Android
 withholds the account value.
 The browser, exact hostname, form and field checks still apply to the fresh one-use request.
 If Android supplies an account value, the confirmation-only recipe declines the request. The
-participant selects and confirms the email for Asana or Dropbox, or the username or email for
+participant selects and confirms the email for Asana, Dropbox or Epic Games, or the username or email for
 Proton Mail or WordPress.com, even when only one matching record is saved. UpSPA fills only the
 current-password field from that record. The Proton rule applies to Chrome requests at
 `account.proton.me`.
