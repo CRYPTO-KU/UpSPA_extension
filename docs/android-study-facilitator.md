@@ -188,8 +188,10 @@ For Asana signup, choose **Open signup in Chrome** and verify your email.
 Touch and hold the password field and choose **Autofill**. Enter the same
 verified Asana email in UpSPA, then complete registration on Asana and confirm
 the pending record in the vault.
-The Steam card offers Chrome sign-in. Use **Open app** to open the installed
-native release.
+The Steam card offers Steam Store sign-in in Chrome. Both Steam Mobile's
+**Don't have a Steam account?** link and Steam Chat's **Create a new account**
+link also open the Store in Chrome, where **Sign in** leads to the verified
+password form. Native Steam sign-in still needs qualification.
 
 For Amazon Shopping, Adobe Acrobat Reader, or Adobe Express, choose
 **Open sign-in in Chrome** from the verified installed card and use UpSPA on
@@ -210,17 +212,24 @@ Proton Mail has native signup and sign-in recipes. Reddit has a native password
 sign-in recipe for enrolled records. From the verified Jetpack 28.1 release,
 choose **Continue with WordPress.com**. After entering the username or email
 in the browser tab, select and confirm the same saved account in UpSPA on the
-password screen. The separate WordPress Play app has a verified first-step
-identifier fill.
+password screen. The verified WordPress Play app supports the same account
+confirmation when its WordPress.com sign-in opens in Chrome.
 [Native app coverage](android-browser-study-parity.md#native-app-coverage)
+
+In either verified Epic Games release, choose **Get started** to open the
+Epic sign-in tab in Chrome. Enter the account email and choose **Continue**.
+On the password screen, open UpSPA, select the same saved email, and tap
+**Fill this password** after checking the confirmation. If Epic opens a
+verification screen, follow Epic's instructions. [Epic app sign-in verification](android-browser-study-parity.md#epic-games-play-app-browser-handoff)
 
 For the approved Spotify and Zoom Workplace releases, open the app from its
 card and choose its email sign-in. Focus the identifier field and use
 UpSPA to fill the email from a saved record. In Spotify, continue and choose
-**Log in with a password**. Open UpSPA on the password field, unlock, and choose
-the same email you entered in Spotify. Check the email on the confirmation
-screen and tap **Fill this password**. Spotify enrollment is available in
-Chrome. Zoom Workplace's password step and native signup still need qualification.
+**Log in with a password**. In Zoom Workplace, continue to the password screen
+and check the email shown above the field. In either app, open UpSPA on the
+password field, unlock, and select the same saved email. Check it on the
+confirmation screen and tap **Fill this password**. Spotify enrollment is
+available in Chrome. Zoom Workplace signup still needs qualification.
 
 For Amazon signup, use **Open signup in Chrome** on the Amazon website entry.
 KDP opens Amazon's registration form. Enter the name and complete Amazon's
@@ -262,6 +271,7 @@ available from the Study vault.
 | --- | --- | --- |
 | Signed native signup and sign-in fixtures | Exact native activities with a pinned signing certificate, signed metadata for `https://study-fixture.upspa.invalid`, and exact field allowlists. The fixture simulates site verification with salted PBKDF2 verifiers. The two-step activity uses the same Android Autofill session and a read-only selected account. | Pending |
 | Native first-step Autofill | Spotify and Zoom Workplace verify their installed release, native email form, and direct publisher credential association before filling the identifier from a saved record. | Pending |
+| Native password confirmation | On the verified Spotify and Zoom Workplace password screens, select the saved email used in the app and explicitly confirm it. Canceling leaves the password blank. | Pending |
 | Chrome single-step forms | Select UpSPA in Android Autofill, then choose **Autofill using another service** in stock Chrome 135 or later. The Study path checks Chrome's signer, HTTPS hostname and form fields. See the [website coverage](android-website-form-coverage.md#allowlisted-form-recipes) for the current recipes and emulator checks. | Pending |
 | Chrome two-step forms | n11 fills email and password in separate protected requests tied to the same verified account. Dropbox and Proton Mail fill the identifier first, then ask the participant to select and confirm the saved account on a fresh password request. Amazon, Box, Adobe, eBay, Epic Games, and WordPress.com fill the saved identifier on the first step. | Pending |
 | Exact import and refresh | Disabled by the Rust participant-build gate. Review the boundary below before enabling either task. | Pending review and device verification |
