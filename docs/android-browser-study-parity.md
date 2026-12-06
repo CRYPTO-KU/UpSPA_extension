@@ -412,6 +412,12 @@ received the exact synthetic email and the password stayed blank. The later
 password request still needs verification against the selected account.
 [Epic Android sign-in guidance](https://www.epicgames.com/help/c-32735058/c-34235392/how-do-i-troubleshoot-android-login-issues-a23245414) · [Epic account sign-in](https://www.epicgames.com/help/c-45487929/c-40721840/a26578797)
 
+On 2026-12-06, the installed publisher-signed Store release opened its sign-in
+Custom Tab in Chrome `158.0.8127.107`. In the disposable profile with an existing
+Epic session, the tab advanced to Epic's one-time-code challenge. This run
+did not reach a password screen. The website password flow was verified
+separately in a signed-out regular Chrome tab. [Epic website password flow](android-website-form-coverage.md#form-requirements-by-service)
+
 The same signed release reached **Continue with email** during signup in its
 Chrome Custom Tab. The emulator test allowed the public client configuration
 read for the client ID and callback from the app's own launch request. It
@@ -480,6 +486,11 @@ The offline tab closed without submitting the form. Both Epic release cards
 now identify the Chrome signup support. Password sign-in and an authenticated
 return to the Play app still need verification.
 [Epic website form coverage](android-website-form-coverage.md#form-requirements-by-service)
+
+On 2026-12-06, the signed Play release's Chrome Custom Tab opened the Epic
+email step. Submitting the verified disposable account's email produced a
+publisher retry error, which repeated once. The password step stayed
+unavailable. The test submitted only the email.
 
 The final signed Study APK discovered the installed Play release, rejected
 an unverified activity, and opened its pinned launcher. Both app suites passed
