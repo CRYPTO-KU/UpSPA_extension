@@ -242,6 +242,10 @@ that step, Google required scanning a verification QR code with a phone. The
 page offered no alternate verification action, and the check stopped there.
 [Google account verification guidance](https://support.google.com/accounts/answer/114129)
 
+The maintainer deferred further Google account creation and password sign-in
+qualification on 2026-12-06. The previously verified Google signup Autofill
+recipe remains available for the study.
+
 n11's `/giris-yap` groups `email` and `password` into one unnamed Chrome
 form. The first request fills the email while the password is hidden. The site
 reveals the password locally for an email address and retains the same input
