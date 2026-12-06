@@ -9,6 +9,9 @@ import android.os.Build
 import com.upspa.mobile.BuildConfig
 import com.upspa.mobile.autofill.ADOBE_ORIGIN
 import com.upspa.mobile.autofill.AMAZON_ORIGIN
+import com.upspa.mobile.autofill.AMAZON_SHOPPING_PACKAGE
+import com.upspa.mobile.autofill.AMAZON_SHOPPING_SIGNER
+import com.upspa.mobile.autofill.AMAZON_SHOPPING_VERSION
 import com.upspa.mobile.autofill.BILETINIAL_ORIGIN
 import com.upspa.mobile.autofill.BOX_ORIGIN
 import com.upspa.mobile.autofill.BOX_PACKAGE
@@ -201,8 +204,8 @@ private val pinnedLaunchers = listOf(
             "Amazon Shopping", AMAZON_ORIGIN, AMAZON_SHOPPING_PACKAGE,
             "com.amazon.mShop.home.HomeActivity", launchOnly = true,
         ),
-        1243262206L,
-        "2f19adeb284eb36f7f07786152b9a1d14b21653203ad0b04ebbf9c73ab6d7625",
+        AMAZON_SHOPPING_VERSION,
+        AMAZON_SHOPPING_SIGNER,
         aliasTarget = "com.amazon.mShop.splashscreen.StartupActivity",
     ),
     PinnedStudyLauncher(

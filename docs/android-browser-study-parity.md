@@ -233,7 +233,7 @@ The table lists remaining cases where an Android sign-in surface was captured.
 | Apps | Evidence still needed |
 | --- | --- |
 | Instagram | Identify the exact password surface. Instagram’s generic activity is shared across account experiences. |
-| Amazon Shopping | Verify its embedded sign-in destination and later password step. The signed ARM64 release opens the Amazon.com identifier screen. |
+| Amazon Shopping | The embedded Amazon.com email step is verified. The app's later password step still needs qualification. |
 | eBay | The signed ARM64 release opens native sign-in and signup screens. Qualify a password request and its account binding. |
 
 The statements for D&R, Steam, Netflix and Asana gave their official packages
@@ -865,6 +865,20 @@ Amazon Shopping. It has no web credential relation for `na.account.amazon.com`.
 The sample identifies a separate browser handoff. Amazon Shopping's embedded
 password form and the sample's later password step remain unqualified.
 [Amazon's Android SDK browser flow](https://www.developer.amazon.com/docs/login-with-amazon/customer-experience-android.html) · [Amazon's sample guide](https://www.developer.amazon.com/docs/login-with-amazon/run-sample-app-android.html) · [Regional association endpoint](https://na.account.amazon.com/.well-known/assetlinks.json) · [Enrolled origin statement](https://www.amazon.com/.well-known/assetlinks.json)
+
+The Study matcher supports the Amazon Shopping identifier step for
+the pinned release and `AuthPortalUIActivity`. It requires the exact HTTPS
+`www.amazon.com` WebView, its compiled layout, and the three ordered controls.
+The protected activity verifies the publisher association before filling the
+focused email field. The country picker and hidden password helper have no
+fill role. On an isolated arm64 Android 16 emulator, protected unlock filled
+the exact saved synthetic email into the pinned app's only visible editor.
+After the tester entered a different address, the service logged a locked
+response on refocus. Android presented no selectable UpSPA action and the
+typed value stayed intact. Neither check submitted the form. The returning
+password step remains unqualified. The focused WebView, publisher association and app discovery
+tests passed in a separate source checkout. Removing the Amazon signer
+check there failed its regression, which passed again after restoration.
 
 ### Box Android preflight
 

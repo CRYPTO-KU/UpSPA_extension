@@ -9,9 +9,53 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class StudyWebViewSignInTest {
+    private val amazon = StudyWebViewSignIn.AMAZON_SHOPPING
     private val box = StudyWebViewSignIn.BOX
     private val boxIdentifier = StudyWebViewSignIn.BOX_IDENTIFIER
     private val quora = StudyWebViewSignIn.QUORA
+
+    @Test
+    fun `Amazon Shopping binds its three controls and fills only the email`() {
+        assertEquals(listOf("country", "email", "helper"), matchStudyWebViewFields(amazon, amazonTree()))
+        assertEquals("https://www.amazon.com", amazon.destination.origin)
+        assertEquals(StudyFillPurpose.IDENTIFIER_ONLY, amazon.destination.purpose)
+        assertEquals(listOf(Role.UNKNOWN, Role.EMAIL, Role.UNKNOWN), amazon.roles)
+        assertEquals(1, amazon.focusedFieldIndex)
+        assertTrue(amazon.destination.acceptsAccountIdentifier("study@example.invalid"))
+        assertFalse(amazon.destination.acceptsAccountIdentifier("15550100000"))
+        assertTrue(amazon.matchesInstallation(
+            "com.amazon.mShop.android.shopping", "com.amazon.identity.auth.device.AuthPortalUIActivity",
+            1243262206L, "2f19adeb284eb36f7f07786152b9a1d14b21653203ad0b04ebbf9c73ab6d7625",
+        ))
+        assertFalse(amazon.matchesInstallation(AMAZON_SHOPPING_PACKAGE, amazon.activity, 1243262207L, AMAZON_SHOPPING_SIGNER))
+        assertFalse(amazon.matchesInstallation(AMAZON_SHOPPING_PACKAGE, amazon.activity, 1243262206L, BOX_SIGNER))
+        assertFalse(amazon.matchesInstallation(
+            AMAZON_SHOPPING_PACKAGE, "com.amazon.identity.auth.device.OtherActivity", 1243262206L, AMAZON_SHOPPING_SIGNER,
+        ))
+    }
+
+    @Test
+    fun `Amazon Shopping requires the single exact WebView and a focused email beside a hidden password`() {
+        val (country, email, password) = amazonFields
+        val invalidForms = listOf(
+            amazonForm.copy(hostname = "na.account.amazon.com"),
+            amazonForm.copy(hostname = "www.amazon.com:443"),
+            amazonForm.copy(scheme = "http"),
+            amazonForm.copy(tag = "iframe"),
+            amazonForm.copy(attributes = listOf("name" to "register")),
+            amazonForm.copy(children = listOf(country, email.copy(hostname = AMAZON_ORIGIN), password)),
+            amazonForm.copy(children = listOf(country, email.copy(hasAccountValue = true), password)),
+            amazonForm.copy(children = listOf(country, email.copy(focused = false), password.copy(focused = true))),
+            amazonForm.copy(children = listOf(country, email, password.copy(visibility = View.VISIBLE))),
+            amazonForm.copy(children = listOf(country, password, email)),
+            amazonForm.copy(children = listOf(email, password)),
+        )
+        invalidForms.forEach { assertNull(matchStudyWebViewFields(amazon, amazonTree(it))) }
+        assertNull(matchStudyWebViewFields(amazon, amazonTree(StudyWebViewNode(children = listOf(amazonForm)))))
+        val tree = amazonTree()
+        val foreignEditor = StudyWebViewNode<String>(id = "foreign", autofillType = View.AUTOFILL_TYPE_TEXT)
+        assertNull(matchStudyWebViewFields(amazon, tree.copy(children = tree.children.dropLast(1) + foreignEditor)))
+    }
 
     @Test
     fun `the Box form binds all inputs and returns only a confirmed password role`() {
@@ -127,6 +171,30 @@ class StudyWebViewSignInTest {
         assertNull(matchStudyWebViewFields(quora, quoraTree().copy(children = quoraTree().children + otherEditor)))
     }
 
+    private val amazonFields = listOf(
+        input(
+            "country", "claim-input-dropdown-select-element", "claim-input-dropdown-select-element", "select-one",
+            "off", visibility = View.INVISIBLE, autofillType = View.AUTOFILL_TYPE_LIST, maxLength = null,
+        ),
+        input("email", "ap_email_login", "email", "text", "webauthn", focused = true),
+        input(
+            "helper", "auth-credential-autofill-hint", "password", "password", null,
+            visibility = View.INVISIBLE, maxLength = "1024",
+        ),
+    )
+    private val amazonForm = StudyWebViewNode(
+        resource = "apwebview", className = "android.webkit.WebView", tag = "form",
+        hostname = "www.amazon.com", scheme = "https", attributes = listOf("name" to "signIn"), children = amazonFields,
+    )
+
+    private fun amazonTree(form: StudyWebViewNode<String> = amazonForm) = StudyWebViewNode(
+        children = listOf(
+            StudyWebViewNode(resource = "apparentlayout", className = "android.widget.RelativeLayout", children = listOf(form)),
+            StudyWebViewNode(id = "native-1"),
+            StudyWebViewNode(id = "native-2"),
+        ),
+    )
+
     private val boxFields = listOf(
         input("account", "", "login", "text", "username", visibility = View.INVISIBLE),
         input("current", "password-login", "password", "password", "current-password", focused = true),
@@ -188,9 +256,14 @@ class StudyWebViewSignInTest {
         hint: String?,
         visibility: Int = View.VISIBLE,
         focused: Boolean = false,
+        autofillType: Int = View.AUTOFILL_TYPE_TEXT,
+        maxLength: String? = "-1",
     ) = StudyWebViewNode(
-        id = fieldId, tag = "input", autofillType = View.AUTOFILL_TYPE_TEXT,
-        attributes = listOf("name" to name, "type" to type, "id" to htmlId, "maxlength" to "-1"),
+        id = fieldId, tag = "input", autofillType = autofillType,
+        attributes = buildList {
+            addAll(listOf("name" to name, "type" to type, "id" to htmlId))
+            maxLength?.let { add("maxlength" to it) }
+        },
         hints = listOfNotNull(hint), visibility = visibility, focused = focused,
     )
 }

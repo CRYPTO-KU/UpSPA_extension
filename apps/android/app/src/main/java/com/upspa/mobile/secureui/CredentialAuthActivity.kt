@@ -119,8 +119,7 @@ class CredentialAuthActivity : ComponentActivity() {
                     }
                 } else if (destination != null) {
                     StudyAutofillUnlock(
-                        origin = destination.origin,
-                        purpose = destination.purpose,
+                        destination = destination,
                         nativeAssociation = nativeAssociation,
                         stagedAccount = (binding.step as? StudySignInRequest.Password)?.account,
                         destinationLabel = binding.chromeIdentity?.displayHostname ?: destination.origin,

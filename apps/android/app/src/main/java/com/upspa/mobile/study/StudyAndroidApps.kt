@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import com.upspa.mobile.autofill.AMAZON_SHOPPING_PACKAGE
 import com.upspa.mobile.autofill.BOX_PACKAGE
 import com.upspa.mobile.autofill.DISCORD_PACKAGE
 import com.upspa.mobile.autofill.DROPBOX_PACKAGE
@@ -24,7 +25,6 @@ internal const val ADOBE_EXPRESS_PACKAGE = "com.adobe.spark.post"
 internal const val INSTAGRAM_LITE_PACKAGE = "com.instagram.lite"
 internal const val GMAIL_PACKAGE = "com.google.android.gm"
 internal const val JETPACK_PACKAGE = "com.jetpack.android"
-internal const val AMAZON_SHOPPING_PACKAGE = "com.amazon.mShop.android.shopping"
 internal const val ASANA_PACKAGE = "com.asana.app"
 internal const val NETFLIX_PACKAGE = "com.netflix.mediaclient"
 internal const val STEAM_CHAT_PACKAGE = "com.valvesoftware.android.steam.friendsui"

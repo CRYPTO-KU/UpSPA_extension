@@ -31,9 +31,13 @@ internal enum class StudyFillPurpose(val screenIntent: FieldClassifier.ScreenInt
 }
 
 /** The exact enrolled HTTPS origin and operation authorized for this verified form. */
-internal data class StudyDestination(val origin: String, val purpose: StudyFillPurpose) {
+internal data class StudyDestination(
+    val origin: String,
+    val purpose: StudyFillPurpose,
+    private val emailOnly: Boolean = false,
+) {
     val requiresEmailIdentifier: Boolean
-        get() = when (purpose) {
+        get() = emailOnly || when (purpose) {
             StudyFillPurpose.IDENTIFIER_ONLY,
             StudyFillPurpose.CONFIRM_PASSWORD -> origin == ASANA_ORIGIN || origin == DROPBOX_ORIGIN ||
                 origin == BOX_ORIGIN || origin == EPIC_GAMES_ORIGIN || origin == SPOTIFY_ORIGIN || origin == ZOOM_ORIGIN
@@ -111,7 +115,9 @@ internal fun verifyStudyForm(
         val component = structure.activityComponent ?: return null
         val packageManager = context.packageManager
         if (component.packageName == STUDY_CHROME_PACKAGE) return verifyChromeStudyForm(packageManager, structure)
-        if (component.packageName == BOX_PACKAGE || component.packageName == QUORA_PACKAGE) {
+        if (component.packageName == BOX_PACKAGE || component.packageName == QUORA_PACKAGE ||
+            component.packageName == AMAZON_SHOPPING_PACKAGE
+        ) {
             return verifyStudyWebViewSignIn(packageManager, structure)
         }
         if (component.packageName == PROTON_MAIL_PACKAGE) {

@@ -412,8 +412,7 @@ private fun ImportDestinationPicker(
 
 @Composable
 internal fun StudyAutofillUnlock(
-    origin: String,
-    purpose: StudyFillPurpose,
+    destination: StudyDestination,
     nativeAssociation: StudyNativeAssociation?,
     stagedAccount: StudyAutofillAccount?,
     destinationLabel: String,
@@ -432,6 +431,7 @@ internal fun StudyAutofillUnlock(
         onDispose { unlockedMaster?.clear() }
     }
 
+    val (origin, purpose) = destination
     val signup = purpose == StudyFillPurpose.SIGN_UP
     val confirmPassword = purpose == StudyFillPurpose.CONFIRM_PASSWORD
     val proton = origin == PROTON_ACCOUNT_ORIGIN
@@ -447,7 +447,6 @@ internal fun StudyAutofillUnlock(
         ZOOM_ORIGIN -> "Zoom"
         else -> destinationLabel
     }
-    val destination = StudyDestination(origin, purpose)
     val unlockTitle = when (purpose) {
         StudyFillPurpose.SIGN_UP -> "Unlock UpSPA"
         StudyFillPurpose.IDENTIFIER_ONLY -> when {

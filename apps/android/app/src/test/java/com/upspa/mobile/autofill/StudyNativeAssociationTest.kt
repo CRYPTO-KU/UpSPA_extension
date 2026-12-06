@@ -268,6 +268,29 @@ class StudyNativeAssociationTest {
         }
     }
 
+    @Test
+    fun `Amazon Shopping requires the enrolled HTTPS host current signer and credential relation`() {
+        val origin = Origin("https", "www.amazon.com", 443)
+        val association = StudyNativeAssociation.AMAZON_SHOPPING
+        val packageName = "com.amazon.mShop.android.shopping"
+        val signer = "2f19adeb284eb36f7f07786152b9a1d14b21653203ad0b04ebbf9c73ab6d7625"
+        val evidence = statement(signer, packageName)
+        val valid = FakeAssetLinkFetcher.withJson(origin, evidence)
+        assertTrue(verifyStudyNativeAssociation(association, valid))
+        assertEquals(listOf(origin), valid.recordedRequests)
+
+        val rejected = listOf(
+            FakeAssetLinkFetcher.withJson(Origin("https", "na.account.amazon.com", 443), evidence),
+            FakeAssetLinkFetcher.withJson(origin, statement(otherSigner, packageName)),
+            FakeAssetLinkFetcher.withJson(origin, statement(signer, "com.amazon.mShop.android.shopping.beta")),
+            FakeAssetLinkFetcher.withJson(origin, statement(signer, packageName, "delegate_permission/common.handle_all_urls")),
+        )
+        for (fetcher in rejected) {
+            assertFalse(verifyStudyNativeAssociation(association, fetcher))
+            assertEquals(listOf(origin), fetcher.recordedRequests)
+        }
+    }
+
     private fun statement(
         signer: String? = PROTON_MAIL_SIGNER,
         targetPackage: String = "ch.protonmail.android",

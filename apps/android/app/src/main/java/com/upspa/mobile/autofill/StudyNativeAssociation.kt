@@ -38,6 +38,7 @@ internal enum class StudyNativeAssociation(
     DROPBOX(DROPBOX_ORIGIN, DROPBOX_PACKAGE, DROPBOX_SIGNER, "Dropbox"),
     BOX(BOX_ORIGIN, BOX_PACKAGE, BOX_SIGNER, "Box"),
     QUORA(QUORA_ORIGIN, QUORA_PACKAGE, QUORA_SIGNER, "Quora"),
+    AMAZON_SHOPPING(AMAZON_ORIGIN, AMAZON_SHOPPING_PACKAGE, AMAZON_SHOPPING_SIGNER, "Amazon Shopping"),
 }
 
 /** The caller qualifies the installed package and current signer before selecting an association. */

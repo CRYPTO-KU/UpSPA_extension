@@ -8,6 +8,9 @@ import android.view.autofill.AutofillId
 import androidx.annotation.RequiresApi
 import com.upspa.mobile.autofill.FieldClassifier.Role
 
+internal const val AMAZON_SHOPPING_PACKAGE = "com.amazon.mShop.android.shopping"
+internal const val AMAZON_SHOPPING_VERSION = 1243262206L
+internal const val AMAZON_SHOPPING_SIGNER = "2f19adeb284eb36f7f07786152b9a1d14b21653203ad0b04ebbf9c73ab6d7625"
 internal const val BOX_PACKAGE = "com.box.android"
 internal const val BOX_VERSION = 7070687L
 internal const val BOX_SIGNER = "5e6e4b828299ca01d7a492211fcc88fa68050baaa25a50ea69596fd2a3e6b366"
@@ -27,6 +30,7 @@ internal data class StudyWebViewInput(
     val type: String,
     val hints: List<String>?,
     val visibility: Int = View.VISIBLE,
+    val autofillType: Int = View.AUTOFILL_TYPE_TEXT,
     val maxLength: String? = "-1",
 ) {
     val attributes = buildMap {
@@ -47,6 +51,22 @@ internal enum class StudyWebViewSignIn(
     val purpose: StudyFillPurpose,
     val backgroundWebViewPath: List<String>? = null,
 ) {
+    AMAZON_SHOPPING(
+        StudyNativeAssociation.AMAZON_SHOPPING, "com.amazon.identity.auth.device.AuthPortalUIActivity",
+        AMAZON_SHOPPING_VERSION, listOf("apparentlayout", "apwebview"),
+        listOf(
+            StudyWebViewInput(
+                "claim-input-dropdown-select-element", "claim-input-dropdown-select-element", "select-one",
+                listOf("off"), View.INVISIBLE, View.AUTOFILL_TYPE_LIST, maxLength = null,
+            ),
+            StudyWebViewInput("ap_email_login", "email", "text", listOf("webauthn")),
+            StudyWebViewInput(
+                "auth-credential-autofill-hint", "password", "password", emptyList(), View.INVISIBLE,
+                maxLength = "1024",
+            ),
+        ),
+        listOf(Role.UNKNOWN, Role.EMAIL, Role.UNKNOWN), StudyFillPurpose.IDENTIFIER_ONLY,
+    ),
     BOX(
         StudyNativeAssociation.BOX, "$BOX_PACKAGE.activities.login.CustomOAuthActivity", BOX_VERSION,
         listOf("action_bar_root", "oauth_container", "oauthview"),
@@ -88,7 +108,7 @@ internal enum class StudyWebViewSignIn(
         get() = roles.indexOf(if (purpose == StudyFillPurpose.IDENTIFIER_ONLY) Role.EMAIL else Role.PASSWORD_CURRENT)
 
     val destination: StudyDestination
-        get() = StudyDestination(association.origin, purpose)
+        get() = StudyDestination(association.origin, purpose, emailOnly = this == AMAZON_SHOPPING)
 
     fun matchesInstallation(packageName: String, activityName: String, installedVersion: Long, signer: String?) =
         packageName == association.packageName && activityName == activity &&
@@ -135,6 +155,13 @@ internal fun <Id : Any> matchStudyWebViewFields(recipe: StudyWebViewSignIn, root
     if (ids.distinct().size != ids.size) return null
     val nodes = paths.map { it.last() }
     val boxIdentifier = recipe == StudyWebViewSignIn.BOX_IDENTIFIER
+    // Amazon's sign-in is a direct child of the signed portal's fixed, single WebView layout.
+    if (recipe == StudyWebViewSignIn.AMAZON_SHOPPING && (
+            nodes.size != 8 || originPath.size != 3 || originPath[1].className != "android.widget.RelativeLayout" ||
+                originPath.any { !it.enabled } ||
+                form.attributes != listOf("name" to "signIn")
+        )
+    ) return null
     if (boxIdentifier && (nodes.size != 8 || originPath.size != 4 || originPath.any { !it.enabled } ||
             originPath[1].className != "android.widget.FrameLayout" ||
             originPath[2].className != "android.widget.FrameLayout")
@@ -171,7 +198,7 @@ internal fun <Id : Any> matchStudyWebViewFields(recipe: StudyWebViewSignIn, root
             field.hints.singleOrNull()?.lowercase()?.let { it.isNotBlank() && it !in incompatibleBoxEmailHints } == true
         } else field.hints == expectedHints
         if (field.tag != "input" || field.className != null || field.resource != null || field.children.isNotEmpty() ||
-            !field.enabled || field.autofillType != View.AUTOFILL_TYPE_TEXT || field.visibility != expected.visibility ||
+            !field.enabled || field.autofillType != expected.autofillType || field.visibility != expected.visibility ||
             !validHints || attributes.size != expected.attributes.size || attributes.toMap() != expected.attributes ||
             field.focused != (index == recipe.focusedFieldIndex) ||
             field.hasAccountValue
@@ -239,6 +266,8 @@ private fun AssistStructure.ViewNode.studyWebViewSnapshot(
     val hasAccountValue = html?.tag == "input" && when (recipe) {
         StudyWebViewSignIn.BOX -> ("name" to "login") in attributes && autofillValue != null
         StudyWebViewSignIn.BOX_IDENTIFIER -> ("id" to "login-email") in attributes &&
+            autofillValue?.let { !it.isText || !it.textValue.isNullOrEmpty() } == true
+        StudyWebViewSignIn.AMAZON_SHOPPING -> ("id" to "ap_email_login") in attributes &&
             autofillValue?.let { !it.isText || !it.textValue.isNullOrEmpty() } == true
         StudyWebViewSignIn.QUORA -> false
     }
