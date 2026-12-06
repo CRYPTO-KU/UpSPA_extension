@@ -647,6 +647,12 @@ and the study inbox showed no matching confirmation email. Account creation
 and password sign-in remain unverified.
 [WordPress.com email confirmation](https://wordpress.com/support/confirm-your-email-address/)
 
+The public `/wp-login.php?action=register` and `/wp-signup.php` entries also
+redirected to `/start`. The pinned publisher source uses an email-only
+passwordless submit for both the legacy account step and the email layouts of
+the onboarding step. These routes supplied no signup password editor.
+[Legacy signup source](https://github.com/Automattic/wp-calypso/blob/dc1045278497074332c23d3e882d2233c92201a1/client/signup/steps/user/index.jsx#L559-L593) · [Onboarding signup source](https://github.com/Automattic/wp-calypso/blob/dc1045278497074332c23d3e882d2233c92201a1/client/blocks/signup-form/signup-form-social-first.tsx#L243-L272)
+
 The Epic Games and WordPress.com identifier steps each appear as an unnamed
 Chrome form with the identifier and a password control. The password still
 carries the initial `visibility=invisible` metadata even though Chrome reports
@@ -1107,6 +1113,13 @@ the email step and kept the password hidden. Its Desktop site signup exposed the
 birth year field. These checks ended with all fields blank. The later password
 steps still need qualification.
 [Quora email signup](https://www.quora.com/) · [Reddit signup guide](https://support.reddithelp.com/hc/en-us/articles/360060420092-How-do-I-sign-up-for-a-Reddit-account) · [Asana signup](https://asana.com/create-account) · [Zoom signup guidance](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0061316)
+
+On 2026-12-06, the Quora signup modal in stock Chrome 158 reported the
+`profile-name` and `email` inputs in one unnamed HTTPS form at `www.quora.com`.
+The test used a permitted study display name and an authorized email address.
+After one **Next** action, the same two fields remained visible. No verification
+code or new-password field appeared, and account creation remains unverified.
+[Quora profile name policy](https://help.quora.com/hc/en-us/articles/360000470706-Platform-Policies#profile-names)
 
 A subsequent authorized Reddit signup at `www.reddit.com/register/` reached
 one visible six-digit `one-time-code` input after the email step. The code
