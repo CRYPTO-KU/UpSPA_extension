@@ -47,6 +47,7 @@ class StudyAndroidAppsTest {
         val offered = studyAndroidServices.filter { StudyWebsiteAction.SIGN_UP in it.websiteActions }
         assertEquals(
             mapOf(
+                "google" to "https://accounts.google.com/signup",
                 "facebook" to "https://www.facebook.com/r.php",
                 "linkedin" to "https://www.linkedin.com/signup",
                 "github" to "https://github.com/login",
@@ -67,13 +68,23 @@ class StudyAndroidAppsTest {
         )
         val websites = studyWebsites.filter { site -> offered.any { it.id == site.id } }
         assertEquals(
-            setOf("facebook", "instagram", "linkedin"),
+            setOf("google", "facebook", "instagram", "linkedin"),
             websites.filter { it.signupRequiresDesktop }.map { it.id }.toSet(),
         )
         assertEquals(
-            setOf("epicgames", "facebook", "github", "instagram", "linkedin", "adobe", "spotify", "netflix"),
+            setOf("google", "epicgames", "facebook", "github", "instagram", "linkedin", "adobe", "spotify", "netflix"),
             websites.filter { !it.signupInstructions.isNullOrBlank() }.map { it.id }.toSet(),
         )
+    }
+
+    @Test
+    fun `Gmail offers the qualified Google Account signup from its verified app card`() {
+        val gmail = checkNotNull(studyAndroidServiceForInstalledPackage("com.google.android.gm"))
+        assertEquals("google", gmail.id)
+        assertEquals(StudyAndroidAppStatus.VERIFIED_LAUNCHER, gmail.status)
+        assertEquals(listOf(StudyWebsiteAction.SIGN_UP), gmail.websiteActions)
+        assertNull(studyAndroidServiceForInstalledPackage("com.google.android.gms"))
+        assertNull(studyAndroidServiceForInstalledPackage("com.google.android.gm.example"))
     }
 
     @Test

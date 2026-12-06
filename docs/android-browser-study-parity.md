@@ -302,6 +302,13 @@ single current Google signer and the exported `ConversationListActivityGmail`
 alias to `com.google.android.gm.ui.MailActivityGmail`. The ordinary Study build
 discovered the launch-only candidate and opened Gmail to its account setup screen.
 
+The verified Gmail card also offers **Open signup in Chrome** for Google Account
+signup. Turn on **Desktop site**, reopen signup from the card, and focus
+**Confirm password** when it appears. On Pixel 9 API 36, instrumentation against
+the regular Study APK verified the pinned Gmail candidate and sent the signup
+URL `https://accounts.google.com/signup` to Chrome without credential data.
+[Google signup form verification](android-website-form-coverage.md#staged-sign-in-evidence-in-chrome)
+
 In Gmail, **Add an email address → Google** handed off to Google Play services'
 `com.google.android.gms/.auth.uiflows.minutemaid.MinuteMaidActivity`. The earlier
 Settings-based add-account check reached the same activity, where focusing the

@@ -154,6 +154,9 @@ interpreting route access as support for a participant credential task.
 For Facebook signup and sign-in, enable **Desktop site** in Chrome's menu and
 reopen the link. Follow the same steps for Instagram and LinkedIn signup.
 For Instagram sign-in, turn **Desktop site** off again.
+For Google Account signup, use **Open signup in Chrome** from the website entry
+or the verified Gmail card. Turn on **Desktop site**, reopen signup, and tap
+**Confirm password** to open UpSPA. Enter the same address you chose on Google.
 For Adobe signup, open Adobe from the website chooser and select **Create a
 free account** on the Acrobat page.
 

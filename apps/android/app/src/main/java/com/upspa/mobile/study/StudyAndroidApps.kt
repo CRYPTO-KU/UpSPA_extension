@@ -53,7 +53,12 @@ private val chromeAccountActions = listOf(SIGN_UP, SIGN_IN)
 
 /** Public distribution links. Installed Autofill eligibility is checked by StudyAppDiscovery. */
 internal val studyAndroidServices = listOf(
-    androidService("google", playRelease("Gmail", GMAIL_PACKAGE), status = StudyAndroidAppStatus.VERIFIED_LAUNCHER),
+    androidService(
+        "google",
+        playRelease("Gmail", GMAIL_PACKAGE),
+        status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
+        websiteActions = listOf(SIGN_UP),
+    ),
     androidService(
         "facebook",
         playRelease("Facebook", FACEBOOK_PACKAGE),
