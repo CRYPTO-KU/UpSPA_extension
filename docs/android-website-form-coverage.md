@@ -86,11 +86,18 @@ See [staged sign-in evidence](#staged-sign-in-evidence-in-chrome) and
 
 | Service | What remains before the password-form capture |
 | --- | --- |
-| Google Account | Further account creation and password sign-in testing are deferred. Resume with an existing password-enabled study account. [Google sign-in guidance](https://support.google.com/accounts/answer/76194?hl=en) |
-| Adobe | The registered study account reached email verification before the password, and the code did not arrive. Complete Adobe's offered verification and capture the following password step. The captured password under **Security → Password → Change** belongs to a separate reauthentication flow. [Adobe two-step verification](https://helpx.adobe.com/account/individual/sign-in-and-security/security-and-recovery/set-up-two-step-verification.html) |
+| Google Account | Further account creation and password sign-in testing are deferred. Resume with an existing password-enabled study account. Compare the blank returning challenge with the password-change reauthentication challenge. The browser study distinguishes them by the continuation URL, which Android Autofill omits. The Android matcher needs an observed distinction and selected-account binding. [Google sign-in guidance](https://support.google.com/accounts/answer/76194?hl=en) |
+| Adobe | The registered study account reached email verification before the password, and the code did not arrive. Complete Adobe's offered verification and capture the following password step. The captured password under **Security → Password → Change** belongs to a separate reauthentication flow. [Adobe two-step verification](https://helpx.adobe.com/account/individual/sign-in-and-security/security-and-recovery/set-up-two-step-verification.html) · [Adobe Account Access setup](https://helpx.adobe.com/account/individual/sign-in-and-security/sign-in-methods/set-up-passwordless-sign-in-with-adobe-account-access-app.html) |
 | Netflix | The unpaid account setup still led to a signup link on return. Use the primary identifier of a password-enabled study account that Netflix recognizes, such as a recently canceled account. Choose **Get Help → Use password instead** and stop at the blank password field, before any membership restart. [Netflix sign-in guidance](https://help.netflix.com/en/node/311830241325668) · [Netflix membership restart](https://help.netflix.com/en/node/2070) |
 | Amazon | Retail and KDP signup reached email verification without receiving a code. Continue with a verified password-enabled study account. The retail **Proceed to create an account** branch fills a newly generated password for enrollment. [Amazon sign-in options](https://digprjsurvey.amazon.com/csad/help/node/GAM5QWMWMTFCHEQT) |
 | eBay | Signup Autofill already fills the email and new password. The live registration then required phone verification. Use a verified study account and select **Continue** on the published sign-in form to reach its password step. [eBay registration guide](https://www.ebay.com/help/account/account-getting-started/setup-verify?id=4191) · [eBay sign-in guide](https://www.ebay.com/help/account/signing-account/signing-account?id=4189) |
+
+Adobe documents an alternate password-first path in its Account Access app.
+The publisher's Play listing opened to the sign-in requirement in the
+isolated QA emulator. With access to the Play release, stop on the blank
+password form before enrollment. To qualify the website recipe, the request
+must come from signed Chrome at the enrolled Adobe origin and include the
+returning form and account evidence.
 
 ## Chrome Autofill policy for this study
 
@@ -815,8 +822,12 @@ Both versions of the authenticated account dashboard use one new-password
 control and submit the same account settings update for a first password
 and later changes. The publisher also offers a separate recovery flow for
 any account. The existing qualified password sign-in remains available.
-Generated first-password setup still needs verified account binding in the
-authenticated settings flow.
+Generated first-password setup needs a blank Android Autofill capture from a
+freshly confirmed email-only account and a returning account's password
+settings. Require signed Chrome to expose the account identifier and a
+reliable distinction between first setup and replacement. The settings
+editor validates the password remotely as it changes, so any later
+synthetic fill must run offline.
 [Signup component](https://github.com/Automattic/wp-calypso/blob/e1ac9359d3cbce78ca6af0790cb3b7b70dd4e78a/client/blocks/signup-form/index.jsx#L751-L812) · [Dashboard password settings](https://github.com/Automattic/wp-calypso/blob/e1ac9359d3cbce78ca6af0790cb3b7b70dd4e78a/client/dashboard/me/security-password/index.tsx#L22-L81) · [Legacy password settings](https://github.com/Automattic/wp-calypso/blob/e1ac9359d3cbce78ca6af0790cb3b7b70dd4e78a/client/me/account-password/index.jsx#L109-L152) · [Password recovery](https://wordpress.com/support/passwords/#reset-a-lost-password)
 
 The tested first-password link opened `resetpassform` at `wordpress.com`.
@@ -1577,6 +1588,15 @@ and sending a test email. The confirmed Proton inbox showed no Zoom message
 in the first delivery checks. The test left signup at verification and
 requested no additional signup code.
 [Zoom email delivery troubleshooting](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0060106)
+
+A follow-up on the isolated Pixel 9 API 36 emulator used Chrome 158 and a
+fresh Proton forwarding alias. Zoom accepted the address and opened its
+email-code screen. Proton's alias notice arrived. The subsequent All Mail
+and Spam checks found no matching Zoom code, so the run did not reach the
+password form. The request remains available for a late delivery. The
+website recipe still needs a signed Android capture of the password form
+and an offline protected-fill check.
+[Proton forwarding aliases](https://proton.me/support/pass-email-alias) · [Zoom email delivery troubleshooting](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0060106)
 
 A separate signed-out sign-in in Chrome 158 on Pixel 9 API 36 advanced with
 the disposable Zoom account. Zoom showed the same email above the blank
