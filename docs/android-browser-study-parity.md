@@ -1751,6 +1751,13 @@ verified probe and Study Autofill provider were restored after the check.
 `testQualificationUnitTest` passed 24 tests and `assembleQualification`
 succeeded. All eight mobile security gates passed with their fixture controls.
 
+On 2026-12-06, the publisher-signed Zoom Workplace release opened its native
+signup flow on a separate Pixel 9 API 36 emulator. After the age and email
+steps, Zoom opened `VerificationActivity` with a code prompt. The authorized
+test mailbox had no Zoom message in Inbox, Spam, or All Mail at the time of the
+check. The blank verification screen was left open. The next password form
+still needs Android Autofill evidence.
+
 The connected Pixel 9 API 36 emulator still had Chrome `133.0.6943.137` on 2026-12-03.
 The public page check used that emulator. Probe delivery on a supported Chrome build
 and participant test results are pending.
