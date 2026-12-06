@@ -1072,6 +1072,14 @@ The device check stopped at verification. The signup password form remains
 unqualified.
 [Zoom Basic signup steps](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0061316)
 
+On 2026-12-06 the retained signup tab reopened at the email step. One request
+advanced to the verification screen for the authorized study address. The
+verification message was absent from Inbox and Spam when checked. The test
+stopped at the blank verification screen. Zoom also documents restrictions on
+consecutive characters, which need to be reconciled with the browser study's
+password policy before enabling signup Autofill.
+[Zoom password requirements](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0061483)
+
 In separate Chrome tabs, the test blocked outbound requests before entering
 a reserved synthetic identifier and activating **Next** or **Continue**.
 Zoom, eBay, and Dropbox retained the original identifier field without
