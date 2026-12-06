@@ -18,6 +18,11 @@ private val confirmationFields = mapOf(
         ),
         ChromeFormField("lui_4", "p", "password", listOf("current-password")),
     ),
+    EPIC_GAMES_HOST to listOf(
+        // Chrome keeps reporting the email node after Epic switches to its password screen.
+        ChromeFormField("email", "email", "email", listOf("username"), maxLength = 1000),
+        ChromeFormField("password", "password", "password", listOf("current-password"), maxLength = 1000),
+    ),
     WORDPRESS_HOST to listOf(
         wordPressIdentifier.copy(eligible = false, explicitlyHidden = true),
         wordPressCurrentPassword,

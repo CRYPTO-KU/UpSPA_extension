@@ -435,6 +435,7 @@ internal fun StudyAutofillUnlock(
     val confirmationService = when (origin) {
         ASANA_ORIGIN -> "Asana"
         DROPBOX_ORIGIN -> "Dropbox"
+        EPIC_GAMES_ORIGIN -> "Epic Games"
         PROTON_ACCOUNT_ORIGIN -> "Proton Mail"
         SPOTIFY_ORIGIN -> "Spotify"
         WORDPRESS_ORIGIN -> "WordPress.com"

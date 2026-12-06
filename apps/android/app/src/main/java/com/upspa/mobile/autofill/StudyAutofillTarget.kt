@@ -35,7 +35,8 @@ internal data class StudyDestination(val origin: String, val purpose: StudyFillP
     val requiresEmailIdentifier: Boolean
         get() = when (purpose) {
             StudyFillPurpose.IDENTIFIER_ONLY,
-            StudyFillPurpose.CONFIRM_PASSWORD -> origin == ASANA_ORIGIN || origin == DROPBOX_ORIGIN || origin == SPOTIFY_ORIGIN
+            StudyFillPurpose.CONFIRM_PASSWORD -> origin == ASANA_ORIGIN || origin == DROPBOX_ORIGIN ||
+                origin == EPIC_GAMES_ORIGIN || origin == SPOTIFY_ORIGIN
             StudyFillPurpose.SIGN_UP -> origin == ASANA_ORIGIN || origin == QUORA_ORIGIN || origin == SPOTIFY_ORIGIN
             StudyFillPurpose.SIGN_IN -> origin == DROPBOX_ORIGIN || origin == SPOTIFY_ORIGIN
             else -> false

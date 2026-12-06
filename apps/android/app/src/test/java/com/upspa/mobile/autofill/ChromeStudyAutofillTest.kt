@@ -528,9 +528,47 @@ class ChromeStudyAutofillTest {
 
             assertNull(matchChromeStudyForm("login.$host", "", listOf(identifier, password)))
             assertNull(matchChromeStudyForm(host, null, listOf(identifier, password)))
-            val activePassword = password.copy(eligible = true, revealedAfterSnapshot = false)
-            assertNull(matchChromeStudyForm(host, "", listOf(identifier, activePassword)))
         }
+    }
+
+    @Test
+    fun `Epic returning sign in binds only the focused password for explicit account confirmation`() {
+        val epicHost = "www.epicgames.com"
+        val identifier = epicInput("email", "email", "username", 1000)
+        val currentPassword = epicInput("password", "password", "current-password", 1000).copy(focused = true)
+        val form = ChromeStudyNode(
+            host = epicHost, scheme = "https", tag = "form", attributes = listOf("name" to ""),
+            children = listOf(identifier, currentPassword),
+        )
+        val matched = checkNotNull(matchFocusedChromeStudyForm(root(form)))
+        assertEquals(StudyDestination(EPIC_GAMES_ORIGIN, StudyFillPurpose.CONFIRM_PASSWORD), matched.recipe.destination)
+        assertEquals(listOf(FieldClassifier.Role.UNKNOWN, FieldClassifier.Role.PASSWORD_CURRENT), matched.recipe.fieldRoles)
+        assertEquals(listOf("email", "password"), matched.ids)
+        assertEquals("email", matched.stagedIdentifierId)
+        assertTrue(matched.recipe.destination.acceptsAccountIdentifier("pilot@example.invalid"))
+        assertFalse(matched.recipe.destination.acceptsAccountIdentifier("pilot"))
+
+        val rejected = listOf(
+            form.copy(host = "epicgames.com", children = form.children.map { it.copy(host = "epicgames.com") }),
+            form.copy(attributes = listOf("name" to "differentForm")),
+            form.copy(children = listOf(currentPassword, identifier)),
+            form.copy(children = listOf(currentPassword)),
+            form.copy(children = listOf(identifier.copy(visible = false), currentPassword)),
+            form.copy(children = listOf(identifier.copy(focused = true), currentPassword.copy(focused = false))),
+            form.copy(children = listOf(identifier, currentPassword.copy(hints = listOf("new-password")))),
+            form.copy(children = listOf(identifier, currentPassword.copy(id = identifier.id))),
+            form.copy(children = listOf(identifier, currentPassword.copy(host = "epicgames.com"))),
+        )
+        rejected.forEach { assertNull(matchFocusedChromeStudyForm(root(it))) }
+    }
+
+    @Test
+    fun `WordPress rejects the password form with an editable identifier`() {
+        val fields = listOf(
+            ChromeFormField("usernameOrEmail", "usernameOrEmail", "text", listOf("username")),
+            ChromeFormField("password", "password", "password", listOf("current-password")),
+        )
+        assertNull(matchChromeStudyForm("wordpress.com", "", fields))
     }
 
     @Test
@@ -617,15 +655,15 @@ class ChromeStudyAutofillTest {
         host = "www.epicgames.com",
         attributes = listOf("name" to ""),
         children = listOf(
-            epicSignupInput("email", "email", "email", 1000),
-            epicSignupInput("name", "text", "given-name", 1000),
-            epicSignupInput("lastName", "text", "family-name", 1000),
-            epicSignupInput("password", "password", "new-password", 1000).copy(focused = true),
-            epicSignupInput("displayName", "text", "nickname", 16),
+            epicInput("email", "email", "email", 1000),
+            epicInput("name", "text", "given-name", 1000),
+            epicInput("lastName", "text", "family-name", 1000),
+            epicInput("password", "password", "new-password", 1000).copy(focused = true),
+            epicInput("displayName", "text", "nickname", 16),
         ),
     )
 
-    private fun epicSignupInput(key: String, type: String, hint: String, maxLength: Int) = input(key, hint).copy(
+    private fun epicInput(key: String, type: String, hint: String, maxLength: Int) = input(key, hint).copy(
         host = "www.epicgames.com",
         attributes = listOf(
             "name" to key, "id" to key, "type" to type, "visibility" to "visible", "maxlength" to maxLength.toString(),
