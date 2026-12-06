@@ -312,6 +312,15 @@ the test left both fields blank and restored the previous Autofill service.
 Native signup still needs a way to bind the entered email to the new-password
 request and a successful direct publisher check.
 
+In a separate run, a temporary Android provider offered the same disposable
+email as an email-only dataset and attached a random client-state marker. The
+test selected the dataset and checked that Discord received that exact address
+before continuing. At the username and new-password stage, the fresh request
+had one fill context, no client state, and no previous email field, value, or
+label. Autofilling the first step therefore supplied no account binding on the
+later screen. The probe sent no password and was removed after the check.
+[Android Autofill client state](https://developer.android.com/reference/android/service/autofill/FillRequest#getClientState())
+
 The standard Study APK found the exact installed release and opened Discord
 through the enabled alias. The test passed a candidate that named `MainActivity`
 directly and verified that Study rejected it. Debug and Study passed 341 tests

@@ -1524,6 +1524,15 @@ confirmed study inbox showed no matching code after the original request and
 one standard resend. This check left the web session at email verification.
 An active Amazon account and the later password sign-in form remain unverified.
 
+On 2026-12-06, a separate signup through Amazon Türkiye used the publisher's
+**Create account** link. In Chrome 158, the authorized study email led to
+the account-creation choice, then to a name-only form. After that form was
+submitted, Amazon showed a blank verification-code field. The test saw no
+password input and found no corresponding Amazon message in Inbox, Spam, or
+All Mail during the check. The session stopped at verification. This route
+did not establish a password-enabled test account for the Amazon.com
+sign-in check. [Amazon password and passwordless sign-in](https://digprjsurvey.amazon.com/csad/help/node/GAM5QWMWMTFCHEQT)
+
 On 2026-12-05, the standard Study APK on a disposable Pixel 9 API 36
 opened Amazon KDP signup from **Add account → Create a website account →
 Amazon → Open signup in Chrome**. The publisher route reached Amazon's blank
