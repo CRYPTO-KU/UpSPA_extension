@@ -46,6 +46,11 @@ class StudyAppDiscoveryTest {
         "com.epicgames.portal.ui.MainActivity", launchOnly = true,
     )
     private val epicStoreSigner = "67699a6b3d315dee51536a67b4f1c6e7e2175f984b096bc2976e512d22940871"
+    private val epicGamesApp = StudyAppCandidate(
+        "Epic Games", "https://www.epicgames.com", "com.epicgames.ega",
+        "com.epicgames.portal.ui.MainActivity", launchOnly = true,
+    )
+    private val epicGamesSigner = "0cca73428a178651a02ba8d27bdfdab212c3186f6ab7040945c9a103e28850fb"
     private val spotifyApp = StudyAppCandidate(
         "Spotify", "https://accounts.spotify.com", "com.spotify.music", "com.spotify.music.MainActivity",
         launchOnly = true,
@@ -226,6 +231,7 @@ class StudyAppDiscoveryTest {
             Triple(steamApp, 10928360L, steamSigner),
             Triple(steamChatApp, 10167321L, steamSigner),
             Triple(epicStoreApp, 50115L, epicStoreSigner),
+            Triple(epicGamesApp, 3113L, epicGamesSigner),
             Triple(spotifyApp, 148916405L, spotifySigner),
             Triple(instagramApp, 386314341L, instagramSigner),
             Triple(instagramLiteApp, 1123078070L, instagramLiteSigner),
@@ -407,8 +413,18 @@ class StudyAppDiscoveryTest {
                 error("A different package must skip Netflix launch lookup")
             })
         }
-        assertNull(installedPinnedStudyLauncher("com.epicgames.ega", 50115L, epicStoreSigner) {
-            error("The separate Epic Games app has no pinned route")
+        assertNull(installedPinnedStudyLauncher(epicGamesApp.launcherPackage, 3113L, epicStoreSigner) {
+            error("The Store signer must not qualify the Epic Games Play release")
+        })
+        assertNull(installedPinnedStudyLauncher(epicStoreApp.launcherPackage, 50115L, epicGamesSigner) {
+            error("The Epic Games Play signer must not qualify the Store release")
+        })
+        assertFalse(matchesStudyLauncher(
+            epicGamesApp, epicStoreApp.launcherPackage, epicGamesApp.launcherClass,
+            aliasTarget = null, enabled = true, exported = true,
+        ))
+        assertNull(installedPinnedStudyLauncher(epicGamesApp.launcherPackage, 50115L, epicGamesSigner) {
+            error("The Store version must not qualify the Epic Games Play release")
         })
         assertNull(installedPinnedStudyLauncher("com.valvesoftware.steamlink", 10928360L, steamSigner) {
             error("Steam Link has no pinned route")

@@ -14,6 +14,7 @@ import com.upspa.mobile.autofill.STUDY_CHROME_PACKAGE
 import com.upspa.mobile.study.StudyWebsiteAction.SIGN_IN
 import com.upspa.mobile.study.StudyWebsiteAction.SIGN_UP
 
+internal const val EPIC_GAMES_PACKAGE = "com.epicgames.ega"
 internal const val EPIC_GAMES_STORE_PACKAGE = "com.epicgames.portal"
 internal const val ACROBAT_READER_PACKAGE = "com.adobe.reader"
 internal const val ADOBE_EXPRESS_PACKAGE = "com.adobe.spark.post"
@@ -226,7 +227,7 @@ internal val studyAndroidServices = listOf(
     ),
     androidService(
         "epicgames",
-        playRelease("Epic Games", "com.epicgames.ega"),
+        playRelease("Epic Games", EPIC_GAMES_PACKAGE),
         StudyAndroidAppRelease(
             id = "epic-games-store",
             packageName = EPIC_GAMES_STORE_PACKAGE,

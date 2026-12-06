@@ -13,7 +13,7 @@ and the live pilot in `docs/USER_STUDY.md`.
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
 | Study websites | The coverage count is 36 of 54 signup and sign-in flows across 23 websites. Apple Account, Proton Mail, Overleaf, Biletinial, D&R, Stack Overflow, LinkedIn, Instagram, Facebook, GitHub, n11, Box, and Dropbox have recipes for both flows. Dropbox and Proton Mail require explicit account confirmation on the password screen. Facebook uses Chrome's Desktop site mode for both forms. Google Account, LinkedIn and Instagram signup also use it. Steam, Reddit, and Quora have sign-in recipes. Apple Account sign-in was verified with a seeded Study record. eBay, Netflix, Adobe, Epic Games, Amazon, Google Account, and Spotify have signup recipes. Amazon, Proton, Adobe, Asana, Dropbox, eBay, Epic Games, Google Account, Netflix, Spotify, WordPress.com, and Zoom have identifier Autofill on the first sign-in step. See device results for each form and route. [Website form coverage and verification](android-website-form-coverage.md) |
-| Official Android apps | 7 of 24 app integrations have verified password Autofill. Proton Mail, Dropbox, and LinkedIn have native signup and sign-in recipes. Facebook, Facebook Lite, and Reddit have native password sign-in recipes. GitHub Mobile sign-in and Epic Games Store signup use Chrome Autofill. The Study vault can open 29 verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
+| Official Android apps | 7 of 24 app integrations have verified password Autofill. Proton Mail, Dropbox, and LinkedIn have native signup and sign-in recipes. Facebook, Facebook Lite, and Reddit have native password sign-in recipes. GitHub Mobile sign-in and Epic Games Store signup use Chrome Autofill. The Study vault can open 30 verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
 [Study facilitator guide](android-study-facilitator.md) · [Overleaf supported browsers](https://docs.overleaf.com/troubleshooting-and-support/supported-browsers)
@@ -435,6 +435,31 @@ The app card checkpoint passed 255 tests in each app JVM variant and 23 fixture
 qualification tests. The standard Study APK built and all eight security gates
 passed with their controls. Substituting the publisher entry ID for the installed
 package in an isolated copy failed the app-card regression.
+
+### Epic Games Play app browser handoff
+
+The Google Play **Epic Games** app is a separate account, chat, and authenticator
+client. Android SDK verification matched the base, ARM64, English, and density
+splits for `com.epicgames.ega` 1.7.4 (3113) against Epic's HTTPS App Links
+statement. The published relation permits link handling. The Study vault pins
+that package, version, signer, and exported `com.epicgames.portal.ui.MainActivity`
+for launch. The separate Epic Games Store release uses its own signer and
+package pin.
+[Epic Games on Google Play](https://play.google.com/store/apps/details?id=com.epicgames.ega) · [Epic App Links statement](https://store.epicgames.com/.well-known/assetlinks.json)
+
+On the Pixel 9 API 36 emulator, **Get started** in the Play app opened a stock
+Chrome 158 Custom Tab at `https://www.epicgames.com/id/login`. The form showed
+a blank email input and kept its password input outside the viewport. The
+regular Study provider offered protected identifier Autofill when the email
+field received focus. This check entered no values. Password sign-in and the
+authenticated return to the Play app still need verification.
+[Epic website form coverage](android-website-form-coverage.md#form-requirements-by-service)
+
+The final signed Study APK discovered the installed Play release, rejected
+an unverified activity, and opened its pinned launcher. Both app suites passed
+341 tests each, and the fixture qualification suite passed 27. Replacing the
+Play signer with the Store signer in an isolated copy failed two launcher
+regressions. All eight mobile security gates and both gate fixture suites passed.
 
 ### Steam Mobile sign-in preflight
 

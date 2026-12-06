@@ -135,6 +135,14 @@ private val pinnedLaunchers = listOf(
     ),
     PinnedStudyLauncher(
         StudyAppCandidate(
+            "Epic Games", EPIC_GAMES_ORIGIN, EPIC_GAMES_PACKAGE,
+            "com.epicgames.portal.ui.MainActivity", launchOnly = true,
+        ),
+        3113L,
+        "0cca73428a178651a02ba8d27bdfdab212c3186f6ab7040945c9a103e28850fb",
+    ),
+    PinnedStudyLauncher(
+        StudyAppCandidate(
             "Spotify", SPOTIFY_ORIGIN, SPOTIFY_PACKAGE,
             "com.spotify.music.MainActivity", launchOnly = true,
         ),
