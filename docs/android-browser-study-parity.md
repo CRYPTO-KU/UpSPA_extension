@@ -127,7 +127,7 @@ checks still need an available release from an Apple-linked store.
 | --- | --- |
 | Native Autofill on the approved release | Proton Mail 7.12.4 (19338), Dropbox 501.2.2 (50120200), and LinkedIn 4.1.1280 (218800) for signup and sign-in. Reddit 2026.48.1 (2648030), Facebook 589.0.0.103.55 (707827228), and Facebook Lite 540.0.0.10.104 (517602160) for sign-in. See the [Proton Mail](#proton-mail-in-the-study-app), [Dropbox](#dropbox-play-release), [Reddit](#reddit-play-release), [LinkedIn](#linkedin-play-release), [Facebook](#facebook-play-release), and [Facebook Lite](#facebook-lite-play-listed-release) verification notes. |
 | Password Autofill in a Chrome tab opened by an approved app | GitHub Mobile 1.287.0 (958) for GitHub.com sign-in and Epic Games Store 1.7.6 (50115) for Epic Games signup. See [GitHub Mobile](#github-mobile-play-release) and [Epic Games Store](#epic-games-store-browser-handoff). |
-| First-step identifier Autofill in a Chrome tab opened by an approved app | Epic Games Store 1.7.6 (50115), WordPress 28.0 (280030284), and Jetpack 28.1 (281030402). See [Epic Games Store](#epic-games-store-browser-handoff), [WordPress](#wordpress-play-release), and [Jetpack](#jetpack-direct-release). |
+| First-step identifier Autofill in a Chrome tab opened by an approved app | Epic Games Store 1.7.6 (50115), WordPress 28.0 (280030284), and Jetpack 28.1 (281030402). Asana 26.27.2 (26270201) opens the qualified Chrome form, with a verified locked offer and cancellation. See [Epic Games Store](#epic-games-store-browser-handoff), [WordPress](#wordpress-play-release), [Jetpack](#jetpack-direct-release), and [Asana](#asana-launcher). |
 | First-step native identifier Autofill on the approved release | Dropbox 501.2.2 (50120200), Spotify 9.2.4.2659 (148916405), Zoom Workplace 7.2.5.45052 (6702050), and eBay 6.284.0.2 (6284002). The eBay, Spotify, and Zoom password steps still need qualification. |
 | Verified launcher on an approved release | Gmail 2025.03.02.732962214.Release (65012164), Steam Mobile 3.10.11 (10928360), Steam Chat 1.1 (10167321), Instagram 457.0.0.55.73 (386314341), Instagram Lite 540.0.0.10.104 (1123078070), Adobe Acrobat Reader 25.12.1.42780 (1931242780), Adobe Express 32.1.2 (967), Box 7.7.687 (7070687), Amazon Shopping 32.20.2.100 (1243262206), eBay 6.284.0.2 (6284002), Quora 3.2.47 (30295), n11 19.11.2 (363), D&R 4.4.2 (4420), Biletinial 3.2.2 (534), Asana 26.27.2 (26270201), Netflix 9.95.0 build 3 (74836), and Discord 356.11 Stable (356011). |
 | Detection only | Turkey e-Devlet. |
@@ -243,6 +243,13 @@ vault exposed one **Open Netflix** action for that signer, version and entry
 point. Instrumentation using the regular Study APK opened Netflix without
 account entry. Native Netflix sign-in still needs qualification.
 
+On 2026-12-06, the same pinned release reached its welcome screen in
+`SignupNativeActivity`. On the Pixel 9 API 36 emulator, tapping the native
+**Sign In** control returned to Android Home before an editable sign-in form
+appeared. The regular Study service and a scoped no-fill probe received no
+Autofill request during their respective runs. These checks entered no account
+information and restored the regular Study provider.
+
 The verified Netflix card also offers **Open signup in Chrome**. It uses the
 existing Netflix signup route and shows where to invoke UpSPA in the browser.
 On Pixel 9 API 36, instrumentation against the regular Study APK found the
@@ -302,8 +309,8 @@ Android SDK signature and lineage verification traced this key to Asana's
 earlier `ed4354b8965ea5c2b84a17e826c7cae97f99916a3df26252c421ce77eb738987`
 signer. Asana's direct association lists that earlier signer for link handling.
 Study discovery requires the exact current signer, version and launcher, and
-the installed card offers **Open Asana**. The signed-out launcher check stopped
-before account entry. Native sign-in still needs Autofill qualification.
+the installed card offers **Open Asana**. The initial launcher check stopped
+at the signed-out screen.
 [Asana Android distribution](https://asana.com/download) · [Asana App Links statement](https://app.asana.com/.well-known/assetlinks.json) · [Android signing lineage](https://developer.android.com/tools/apksigner)
 
 The installed card also offers **Open sign-in in Chrome**. It opens
@@ -327,6 +334,17 @@ browser intent. Debug and Study passed 339 tests each, the fixture suite
 passed 27, and the signed APK contained both native ABIs. Removing the new
 action in an isolated copy failed both relevant card tests. All eight mobile
 security gates and their fixture controls passed.
+
+The signed app's own **Sign in** control opened `https://app.asana.com/-/login`
+in stock Chrome 158.0.8127.107 `CustomTabActivity` on the same Android API
+level. Android reported one window and one focused email input in
+`loginEmailForm`, with the exact HTTPS host on both the form and field. The
+regular Study APK built from `3d441dc` offered **Unlock UpSPA** and showed
+`app.asana.com` in the protected prompt. **Cancel** returned to the original
+tab with the email field still blank. The independent identifier-fill test
+used the same recipe in a regular Chrome tab. The later password step remains
+unqualified.
+[Asana Android sign-in guide](https://help.asana.com/s/article/android-basics?language=en_US) · [Asana website form verification](android-website-form-coverage.md#form-requirements-by-service)
 
 ### Android Credential Manager check
 
