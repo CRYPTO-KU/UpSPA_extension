@@ -1338,6 +1338,18 @@ temporary password and reached Zoom's onboarding screen. Website password
 Autofill for this signup remains unqualified.
 [Chrome Autofill settings](https://support.google.com/chrome/answer/142893?co=GENIE.Platform%3DAndroid) · [Zoom Basic signup](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0061316)
 
+A separate signed-out sign-in in Chrome 158 on Pixel 9 API 36 advanced with
+the disposable Zoom account. Zoom showed the same email above the blank
+password field in the browser. The metadata probe received a fresh,
+single-window request with one context. Chrome reported an unnamed HTTPS form
+at `zoom.us` with two ordered fields. The hidden `account` text input had
+no ID or Autofill value. The focused `password` had ID and name `password`,
+a maximum length of 99, and no Autofill value. Both fields reported the
+`off` hint and the exact HTTPS hostname. The probe returned no dataset and
+the password remained blank. Account confirmation for this Chrome form
+requires a separate maintainer decision.
+[Zoom web sign-in](https://zoom.us/signin)
+
 In separate Chrome tabs, the test blocked outbound requests before entering
 a reserved synthetic identifier and activating **Next** or **Continue**.
 Zoom, eBay, and Dropbox retained the original identifier field without
