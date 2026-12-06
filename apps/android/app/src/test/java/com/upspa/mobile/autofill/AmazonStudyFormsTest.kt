@@ -46,6 +46,23 @@ class AmazonStudyFormsTest {
     }
 
     @Test
+    fun `Amazon retail signup fills only the password when Chrome omits the email`() {
+        val retail = listOf(signup.first(), signup.last())
+        assertEquals(
+            VerifiedChromeStudyRecipe(
+                StudyDestination(AMAZON_ORIGIN, StudyFillPurpose.SIGN_UP),
+                listOf(Role.UNKNOWN, Role.PASSWORD_NEW),
+            ),
+            matchChromeStudyForm(host, "register", retail),
+        )
+        assertNull(matchChromeStudyForm("kdp.amazon.com", "register", retail))
+        assertNull(matchChromeStudyForm(host, "register", listOf(retail.last(), retail.first())))
+        assertNull(matchChromeStudyForm(host, "register", listOf(
+            retail.first(), retail.last().copy(hints = listOf("current-password")),
+        )))
+    }
+
+    @Test
     fun `Amazon signup rejects other hosts and changes to the observed registration fields`() {
         val (name, email, password) = signup
         assertNull(matchChromeStudyForm("kdp.amazon.com", "register", signup))

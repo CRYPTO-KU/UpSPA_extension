@@ -7,11 +7,19 @@ private const val AMAZON_HOST = "www.amazon.com"
 internal const val AMAZON_ORIGIN = "https://$AMAZON_HOST"
 internal const val AMAZON_SIGNUP_EMAIL_MAX_LENGTH = 64
 
-private val amazonSignupFields = listOf(
-    ChromeFormField("ap_customer_name", "customerName", "text", listOf("name"), maxLength = 50),
-    ChromeFormField("ap_email", "email", "email", listOf("email"), maxLength = AMAZON_SIGNUP_EMAIL_MAX_LENGTH.toLong()),
-    ChromeFormField("ap_password", "password", "password", listOf("new-password"), maxLength = 1024),
+private val amazonSignupName = ChromeFormField(
+    "ap_customer_name", "customerName", "text", listOf("name"), maxLength = 50,
 )
+private val amazonSignupPassword = ChromeFormField(
+    "ap_password", "password", "password", listOf("new-password"), maxLength = 1024,
+)
+private val amazonSignupFields = listOf(
+    amazonSignupName,
+    ChromeFormField("ap_email", "email", "email", listOf("email"), maxLength = AMAZON_SIGNUP_EMAIL_MAX_LENGTH.toLong()),
+    amazonSignupPassword,
+)
+// Retail signup carries the email from the previous page outside Chrome's Autofill form.
+private val amazonRetailSignupFields = listOf(amazonSignupName, amazonSignupPassword)
 
 private val amazonIdentifierForms = listOf(
     listOf(
@@ -51,11 +59,15 @@ internal fun matchAmazonStudySignUp(
     formName: String?,
     fields: List<ChromeFormField>,
 ): VerifiedChromeStudyRecipe? {
-    if (host != AMAZON_HOST || formName != "register" || fields != amazonSignupFields) return null
-
+    if (host != AMAZON_HOST || formName != "register") return null
+    val roles = when (fields) {
+        amazonSignupFields -> listOf(Role.UNKNOWN, Role.EMAIL, Role.PASSWORD_NEW)
+        amazonRetailSignupFields -> listOf(Role.UNKNOWN, Role.PASSWORD_NEW)
+        else -> return null
+    }
     return VerifiedChromeStudyRecipe(
         StudyDestination(AMAZON_ORIGIN, StudyFillPurpose.SIGN_UP),
-        listOf(Role.UNKNOWN, Role.EMAIL, Role.PASSWORD_NEW),
+        roles,
     )
 }
 

@@ -409,6 +409,7 @@ internal fun StudyAutofillUnlock(
     nativeAssociation: StudyNativeAssociation?,
     stagedAccount: StudyAutofillAccount?,
     destinationLabel: String,
+    fillsAccountIdentifier: Boolean,
     mayProceed: () -> Boolean,
     onFill: (account: StudyAutofillAccount, value: ByteArray?) -> Unit,
     onCancel: () -> Unit,
@@ -545,6 +546,9 @@ internal fun StudyAutofillUnlock(
             if (origin == GITHUB_ORIGIN) Text("Choose your GitHub username on the website.")
             if (origin == GOOGLE_ACCOUNT_ORIGIN) Text("Enter the same full email address you chose on Google.")
             if (origin == SPOTIFY_ORIGIN) Text("Enter the same email address you entered on Spotify.")
+            if (origin == AMAZON_ORIGIN && !fillsAccountIdentifier) {
+                Text("Enter the email address shown on Amazon.")
+            }
             if (signupPolicy == null) {
                 Text("Signup is unavailable for this form.")
                 StudySheetCancel(onCancel)
@@ -622,6 +626,9 @@ internal fun StudyAutofillUnlock(
                 }
                 if (signup && origin == SPOTIFY_ORIGIN) {
                     Text("Choose the same email address you entered on Spotify.")
+                }
+                if (signup && origin == AMAZON_ORIGIN && !fillsAccountIdentifier) {
+                    Text("Choose the email address shown on Amazon.")
                 }
             }
             available.forEach { account ->
