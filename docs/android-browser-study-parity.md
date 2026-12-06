@@ -712,6 +712,21 @@ The Study APK built and all eight mobile security gates and their controls
 passed in a tracked-source copy. Substituting the Reader signer for the Express
 signer in a separate copy failed the launcher regressions.
 
+The verified Acrobat Reader and Adobe Express cards also offer **Open sign-in
+in Chrome**. This opens `https://auth.services.adobe.com/en_US/deeplink.html#/signin`
+and uses the existing Adobe `EmailForm` matcher to fill the saved email. The
+participant completes Adobe's remaining verification and password steps in
+Chrome. Both cards still offer **Open signup in Chrome** through Acrobat.
+[Adobe form verification](android-website-form-coverage.md#form-requirements-by-service)
+
+On Pixel 9 API 36, the standard Study APK discovered both exact signed
+releases. Each card action opened the configured Adobe URL in Chrome 158 and
+reached the blank email form. An unknown site ID opened no intent. No
+credentials were entered during these routing checks. Debug and Study passed
+341 tests each, the qualification suite passed 27, and the signed APK contained
+both native ABIs. Removing the sign-in action in an isolated copy failed both
+card regressions. All eight security gates and their fixture controls passed.
+
 On a fresh Pixel 9 API 36 emulator, the same Express release opened a signed
 Chrome 158.0.8127.107 Custom Tab through **Sign in → Continue with Apple**.
 The tab displayed `appleid.apple.com` and asked for an email or phone number

@@ -146,7 +146,7 @@ internal val studyAndroidServices = listOf(
             publisherLabel = "Adobe website",
         ),
         status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
-        websiteActions = listOf(SIGN_UP),
+        websiteActions = chromeAccountActions,
     ),
     androidService(
         "spotify",

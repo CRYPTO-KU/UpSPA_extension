@@ -99,12 +99,16 @@ class StudyAndroidAppsTest {
     }
 
     @Test
-    fun `Adobe Express shares Adobe's qualified Chrome signup route`() {
+    fun `Adobe Acrobat Reader and Express share qualified Chrome signup and email-only sign-in`() {
         val adobe = checkNotNull(studyAndroidServiceForInstalledPackage("com.adobe.spark.post"))
         assertEquals("adobe", adobe.id)
         assertEquals(StudyAndroidAppStatus.VERIFIED_LAUNCHER, adobe.status)
-        assertEquals(listOf(StudyWebsiteAction.SIGN_UP), adobe.websiteActions)
+        assertEquals(listOf(StudyWebsiteAction.SIGN_UP, StudyWebsiteAction.SIGN_IN), adobe.websiteActions)
         assertEquals("https://acrobat.adobe.com/", studyWebsiteUrl(adobe.id, StudyWebsiteAction.SIGN_UP))
+        assertEquals(
+            "Use UpSPA to fill your saved email. Complete the remaining sign-in steps on Adobe.",
+            studyWebsites.single { it.id == adobe.id }.signInInstructions,
+        )
         assertEquals(adobe, studyAndroidServiceForInstalledPackage("com.adobe.reader"))
         assertNull(studyAndroidServiceForInstalledPackage("com.adobe.spark.post.example"))
     }
@@ -156,6 +160,7 @@ class StudyAndroidAppsTest {
                 "biletinial" to "https://biletinial.com/tr-tr/WebLogin",
                 "dr" to "https://www.dr.com.tr/login",
                 "box" to "https://account.box.com/login/popup",
+                "adobe" to "https://auth.services.adobe.com/en_US/deeplink.html#/signin",
                 "amazon" to "https://www.amazon.com/gp/sign-in.html?openid.return_to=https%3A%2F%2Fwww.amazon.com%2F",
                 "quora" to "https://www.quora.com/login",
                 "steam" to "https://store.steampowered.com/login/",
