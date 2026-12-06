@@ -721,6 +721,15 @@ did not expose a password setup or password sign-in option in that session.
 A password-enabled Netflix account is still needed for the sign-in capture.
 [Netflix signup-link and password guidance](https://help.netflix.com/en/node/529303577956964)
 
+Netflix documents an alternate test route. A new account started through
+**Profile Transfer** can sign in with an email and password before the
+transfer is finished. This would require an authorized existing study
+membership with an eligible disposable profile and profile transfers enabled.
+For Autofill qualification, stop the transfer setup before billing and
+capture the blank sign-in password field in a fresh Chrome session. This route
+has not been exercised on the study emulator.
+[Netflix profile transfer guidance](https://help.netflix.com/en/node/122698)
+
 A separate disposable signup submitted the email and a test password on
 `/signup/regform` in Chrome 158 on Pixel 9 API 36. Netflix advanced to a
 payment step. After clearing the disposable Netflix session, entering the
