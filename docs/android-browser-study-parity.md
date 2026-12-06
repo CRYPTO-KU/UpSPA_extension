@@ -1238,6 +1238,14 @@ submitting the form. A participant needs an enrolled Reddit record to use native
 sign-in. Reddit account enrollment and authentication on the live service are
 still pending. [Reddit credential association](https://www.reddit.com/.well-known/assetlinks.json)
 
+On 2026-12-06, the same signed native release accepted an authorized email
+verification code. Continuing with Reddit's suggested username opened
+**Set a password** in `AuthActivityKt`. Focusing and holding the blank password
+field produced no Android Autofill request and no **Autofill** action. The
+same temporary provider received requests from a synthetic Android password
+field on the same device. The check restored the previous provider and left
+the Reddit password blank. Native signup remains unqualified. [Reddit signup guide](https://support.reddithelp.com/hc/en-us/articles/360060420092-How-do-I-sign-up-for-a-Reddit-account)
+
 The Reddit checkpoint passed 181 JVM tests in each Android app variant and 13 in
 the qualification suite. The Study APK built and all eight security gates and
 their fixture controls passed. Changing the credential relation to the

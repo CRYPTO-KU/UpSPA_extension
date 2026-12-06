@@ -476,7 +476,9 @@ name is separate from the contact email entered here.
 On 2026-12-06, a tester completed the visible challenge on the Pixel 9 API 36
 emulator. Chrome showed a completed challenge response. Steam rejected it
 when the signup form was submitted. The page stayed on the contact email form,
-with email verification and password entry still unreached.
+with email verification and password entry still unreached. A later recheck
+found the same visible error, an empty challenge response and no Steam
+verification message in the study inbox.
 
 On the Pixel 9 API 36 emulator, a disposable Study build opened protected
 sign-in at the Steam Store's exact enrolled host. Canceling the first request
@@ -1151,8 +1153,12 @@ code or new-password field appeared, and account creation remains unverified.
 
 A subsequent authorized Reddit signup at `www.reddit.com/register/` reached
 one visible six-digit `one-time-code` input after the email step. The code
-was absent from the study Inbox, Spam, and All Mail checks. The username
-and new-password form remains unqualified.
+was absent from the study Inbox, Spam, and All Mail checks. A second attempt
+in Chrome `158.0.8127.107` with a separate authorized study inbox reached the
+same blank code input. The inbox and All Mail showed no Reddit verification
+message during the check. The native app accepted its separate verification
+code and reached password creation. The website's username and new-password
+steps still need qualification.
 
 A neutral delivery control from another authorized Proton test account
 arrived in Inbox and All Mail for the same recipient used in the Adobe,
