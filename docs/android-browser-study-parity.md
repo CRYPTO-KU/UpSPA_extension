@@ -837,12 +837,22 @@ HTTP 403 for personal registration. The test submitted no password and did
 not establish whether an eBay account exists for the address.
 [eBay sign-in guide](https://www.ebay.com/help/account/signing-account/signing-account?id=4189)
 
+On a read-only Pixel 9 API 36 emulator, Android validated Private DNS
+before a fresh launch of the same signer-verified eBay release. Dismissing
+the startup network banner exposed **Create an account**. One ordinary
+**Continue with email** action returned the same network error. The no-fill
+probe observed a single 13-node window in the app's native `SignInActivity`
+with email and name editors and no password control. No password or full
+registration was submitted. Qualification needs the app to advance to its
+blank password form after eBay accepts the email step.
+
 For eBay's first native sign-in screen on Android 16, select UpSPA in the
 **Email or username** field and unlock to use a saved eBay record. The
 protected sheet verifies the publisher's credential association at
 `https://signin.ebay.com`. It fills the saved identifier in the exact signed
 release's verified sign-in window. Android's request focus must match that
 field. The password step remains unqualified and receives no continuation.
+The installed-app card explains this distinction before opening eBay.
 
 On the disposable Pixel 9 API 36 emulator, cancellation returned to an empty
 eBay identifier. In a fresh session, UpSPA verified the same publisher
@@ -2001,6 +2011,16 @@ password fields. The direct D&R control returned its paired form at the enrolled
 `https://www.dr.com.tr` origin. The Kobo Books Android handoff still needs a
 separate device check with the official Play release. [D&R e-book guide](https://www.dr.com.tr/e-kitap-yardim) · [Kobo partner sign-in](https://help.kobo.com/hc/en-us/articles/360043718533-Link-and-unlink-your-Kobo-account-to-a-partner-bookstore)
 
+The pinned D&R APK registers `/login/` as an inbound HTTPS App Link. Its
+app router opens the native login screen, whose email and password continue
+through the native API. The token-based path in that same APK refreshes a
+local session. The inspected APK supplied no first-party browser return for
+D&R password login. The publisher documents Kobo Books as a separate e-book
+integration that ends in Kobo's library. D&R password Autofill inside the
+retail app still needs a publisher credential grant or a verified D&R-owned
+browser handoff.
+[D&R account guide](https://www.dr.com.tr/islem-rehberi) · [D&R e-book guide](https://www.dr.com.tr/e-kitap-yardim)
+
 The Debug and Study app suites passed 208 tests each, and the qualification
 suite passed 13. Device instrumentation discovered and opened the launcher
 through the normal Study functions. A scratch build that bypassed D&R's signer
@@ -2029,6 +2049,13 @@ the blank native login, and the checked public menu showed no Wallet control.
 An authenticated test session is needed to check whether the in-app Wallet
 opens the qualified form in signed Chrome.
 [Biletinial Wallet](https://biletinial.com/tr-tr/MyWallet)
+
+The public account form's client stops registration before submission unless
+the entered phone number passes its validation. A study email alone cannot
+establish the authenticated session for the Wallet check. That check needs
+an existing authorized Biletinial account or a phone number reserved for a
+disposable study account.
+[Biletinial registration](https://biletinial.com/tr-tr/WebLogin/Register?lang=tr)
 
 Device instrumentation discovered and opened the exact launcher through the
 normal Study functions. Both Android app JVM suites passed 209 tests each,
