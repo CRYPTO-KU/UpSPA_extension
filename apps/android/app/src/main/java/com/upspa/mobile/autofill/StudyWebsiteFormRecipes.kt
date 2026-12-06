@@ -101,6 +101,7 @@ internal fun matchChromeStudyForm(
             ?: matchRedditStudySignUp(host, formName, fields)
             ?: matchSpotifyStudySignUp(host, formName, fields)
             ?: matchSteamStudySignIn(host, formName, fields)
+            ?: matchSteamStudySignup(host, formName, fields)
     }
     val recipe = overleafForms.singleOrNull { it.name == formName } ?: return null
     if (fields.map { it.copy(maxLength = null) } != recipe.fields.map { it.first }) return null

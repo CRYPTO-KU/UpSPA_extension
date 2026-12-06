@@ -71,7 +71,7 @@ timeout failure from the test environment. A dash marks an unavailable action.
 | WordPress.com | Fill the saved username or email at `/log-in`. On the password screen, select and explicitly confirm the same saved account in UpSPA. | Complete WordPress.com's email-only signup and set a password through its account controls. | Open WordPress.com security settings. | 403 / 200 / 200 |
 | Turkey e-Devlet | Structural study reference only. | Registration is unavailable for this study. | The Android directory exposes no credential or navigation actions for this entry. | 200 / — / — (public login URL inspected) |
 | Quora | Fill the saved email and current password on `/login`. | Open **Sign up with email** on Quora's homepage and verify the code. Touch and hold the blank password field, then tap **Autofill**. In UpSPA, enter the same verified email. UpSPA fills only the new password. | Open account settings. | 403 / 403 / 403 |
-| Steam | Verify the account-name and current-password form. Leave QR and Steam Guard alone. | Verify the email verification stage and later account-name and password stage independently. | Open Steam account settings. | 200 / 200 / 200 |
+| Steam | Fill the saved account name and current password. Leave QR and Steam Guard alone. | In the password stage, enter the same Steam account name in UpSPA. UpSPA fills the generated password and its confirmation. The normal CAPTCHA and email transition still needs qualification. | Open Steam account settings. | 200 / 200 / 200 |
 | Epic Games | Fill the saved email at `/id/login`. On the password screen, select and explicitly confirm the same saved email in UpSPA. | Open `/id/login`, choose **Sign Up**, complete Epic's onboarding and age check, then choose **Continue with email**. Match the email and new-password fields on the resulting form. | Open Epic's password settings. | 403 / 403 / 403 |
 | Asana | Fill the saved email in `loginEmailForm`. On the password screen, select and explicitly confirm the same saved email in UpSPA. | Start at `asana.com/create-account` and verify the email. On `app.asana.com`, touch and hold the blank password field and choose **Autofill**. Enter the same verified email in UpSPA to fill the new password. | Open profile settings. | 200 / 200 / 200 |
 
@@ -496,6 +496,34 @@ when the signup form was submitted. The page stayed on the contact email form,
 with email verification and password entry still unreached. A later recheck
 found the same visible error, an empty challenge response and no Steam
 verification message in the study inbox.
+
+A separate inspection opened the public completion URL without a signup token
+in desktop Chrome 158 with an Android user agent. The named `create_account`
+form showed an editable `accountname` text field and two password fields,
+`password` and `reenter_password`. All three fields advertised a maximum of
+64 characters, and both password fields used `autocomplete=off`. The public
+page lets QA inspect the blank form. Normal account creation still requires
+Steam's challenge and email verification. [Steam signup completion](https://store.steampowered.com/join/completesignup)
+
+On Pixel 9 API 36, stock Chrome `158.0.8127.107` reported one signed
+request at the same public completion page. The exact HTTPS form contained
+the account name, a hidden `choose_accountname` list, and the two visible
+password fields. The participant enters the same Steam account name in
+UpSPA. Valve's client accepts 3–64 ASCII letters, digits or underscores.
+UpSPA leaves both account controls alone and offers only the two generated
+password fields. The pending record uses the Steam Store origin and the
+browser study's 16–20 character alphanumeric policy.
+[Steam signup validation](https://store.fastly.steamstatic.com/public/shared/javascript/joinsteam.js)
+
+An isolated Study build on Pixel 9 API 36 showed the protected offer on the
+public completion form. Canceling left both passwords blank and created no
+pending record. A fresh offline request filled the same password into both
+controls, and a one-time comparison matched the shared Rust derivation.
+The account name, hidden chooser and search field stayed blank. Rust
+inspection verified one confirmable pending record at
+`https://store.steampowered.com`. QA closed the filled tab before restoring
+Wi-Fi and cellular data. Neither check submitted the Steam form.
+[Chrome third-party Autofill settings](https://support.google.com/chrome/answer/142893?co=GENIE.Platform%3DAndroid)
 
 On the Pixel 9 API 36 emulator, a disposable Study build opened protected
 sign-in at the Steam Store's exact enrolled host. Canceling the first request
