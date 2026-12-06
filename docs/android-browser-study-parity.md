@@ -580,8 +580,19 @@ A follow-up on Android 16 reproduced the blank form twice. The SDK verified
 the four signed splits against Box's direct HTTPS credential-sharing statement.
 `CustomOAuthActivity` is unexported. Each request had one window and one focused
 email control in the HTTPS `account.box.com` WebView, alongside the two hidden
-helpers. Android reported the scheme and host of the WebView. The port and a
-later password step are still needed for destination and form qualification.
+helpers. Android reported the scheme and host of the WebView.
+
+On 2026-12-06, the same verified Box release advanced after **Next** with a
+reserved synthetic email. A fresh Autofill request from the blank password
+screen contained one window and eight nodes. The signed `CustomOAuthActivity`
+used its compiled `oauthview` WebView, which reported `https` and
+`account.box.com` without a port. The focused `password-login` editor appeared
+with hidden `login` and `_pw_sql` controls. Each child lacked its own origin
+metadata. The activity exposed Back and password reset. The personal sign-in
+screen showed no browser handoff action. The test entered no password and
+restored the regular Study provider. Box documents external browser
+authentication as an enterprise SSO setting.
+[Box enterprise browser authentication](https://support.box.com/hc/en-us/articles/360044195153-Logging-in-with-Single-Sign-On-SSO)
 
 In the Study vault, **Add an account → Find installed apps → Box** opens the
 verified Box release. Its **Open signup in Chrome** and **Open sign-in in
@@ -820,6 +831,18 @@ returned `unverified-study-target` on this password step and left it blank.
 The native identifier step and the separate Chrome signup continue to be the
 qualified Spotify routes.
 [Spotify credential association](https://accounts.spotify.com/.well-known/assetlinks.json)
+
+A follow-up on a fresh Pixel 9 API 36 emulator used the same signed release and
+selected a protected Android Autofill dataset for the blank email field. The
+probe verified that Spotify received the exact disposable email. Its one-use
+authentication result carried random opaque client state. After **Continue**
+and **Log in with a password**, focusing the blank password editor produced a
+fresh request while the probe's continuation was still active. The request had
+one fill context and no client state. Its nine-node structure contained neither
+the original email field's Autofill ID nor the exact email as a framework value
+or label. The probe returned no dataset for the password. Android therefore
+provided no account binding for native password fill even after successful
+identifier Autofill.
 
 The email rule passed 280 unit tests in each app variant and 24 in the fixture
 qualification suite. The Study APK built. All eight mobile security gates and
@@ -1265,8 +1288,19 @@ regular Study Autofill service. [Android WebView Autofill guidance](https://deve
 A follow-up used Android 16's default HTTPS stack to fetch Quora's direct
 credential-sharing statement. Its sole exact `com.quora.android` signer matched
 the verified Play base APK for 3.2.47. The base APK requires a matching density
-split. A fresh device replay is pending installation of the complete official
-release on a test emulator.
+split.
+
+On 2026-12-06, the Android SDK verified the base and density APKs for
+`3.2.47 (30295)` against that signer. Both installed successfully on the
+disposable Pixel 9 API 36 emulator. The regular Study provider declined the
+blank embedded login request. An independent probe observed one window with
+62 nodes. The inner WebView supplied `https` and `www.quora.com` without a port.
+The visible email and password inputs had no origin metadata of their own.
+Two hidden native search controls also appeared in the request. Quora's **Login**
+and **Forgot password?** actions stayed inside its signed `FullScreenActivity`.
+The password-help panel opened an additional embedded email input. The test
+left all inputs blank and restored the regular Study provider.
+[Quora credential association](https://www.quora.com/.well-known/assetlinks.json)
 
 On the emulator, the Study discovery code returned the exact Quora package,
 launcher, enrolled origin and launch-only status. The focused discovery suites
