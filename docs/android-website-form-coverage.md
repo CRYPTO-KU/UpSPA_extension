@@ -987,6 +987,10 @@ reported a certificate name error at `/login`. The registration check also
 failed to load a trusted page. The Overleaf control showed both editable
 sign-in fields on the same device. [Discord sign-in](https://discord.com/login) · [Discord registration](https://discord.com/register) · [Overleaf sign-in](https://www.overleaf.com/login)
 
+A later check opened fresh tabs for both exact Discord URLs in the signed
+Chrome client. Both tabs displayed privacy warnings and returned browser error
+documents. Neither tab advanced past the warning.
+
 The official Discord Public Test Build and Canary web routes also failed to
 display a trusted editable login form on the disposable emulator. The stable
 route stayed at Chrome's security warning. [Discord testing channels](https://support.discord.com/hc/en-us/articles/360035675191-Discord-Testing-Clients)
@@ -1206,6 +1210,12 @@ account and offered email verification before password entry. Adobe reported
 sending one code and displayed a single code field. The message had not
 appeared in the study inbox when checked, and no password field was exposed.
 [Adobe two-step verification](https://helpx.adobe.com/account/individual/sign-in-and-security/security-and-recovery/set-up-two-step-verification.html)
+
+A later signed-out attempt with the same verified test account reached the
+email-code prompt again. The test requested one code for the masked account
+address. Adobe reported successful delivery. The verified test inbox, Spam,
+and All Mail had no Adobe message during the check. The blank code field
+remained open and Adobe had still supplied no password editor.
 
 The signed-in profile also exposed a separate reauthentication prompt under
 **Security → Password → Change**. Chrome 158 displayed the account identifier
