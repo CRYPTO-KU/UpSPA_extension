@@ -111,7 +111,8 @@ internal val studyAndroidServices = listOf(
     androidService(
         "discord",
         playRelease("Discord", DISCORD_PACKAGE),
-        status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
+        status = StudyAndroidAppStatus.QUALIFIED_RELEASE,
+        websiteActions = chromeAccountActions,
     ),
     androidService(
         "zoom",

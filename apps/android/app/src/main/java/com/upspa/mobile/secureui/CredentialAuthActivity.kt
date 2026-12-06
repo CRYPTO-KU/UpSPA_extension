@@ -86,7 +86,7 @@ class CredentialAuthActivity : ComponentActivity() {
             // A platform DNS call can outlive interruption. The protected request times out
             // independently, and an eventual network result cannot authorize it afterward.
             val lookup = lifecycleScope.async(Dispatchers.IO) {
-                runInterruptible { verifyStudyNativeAssociation(nativeAssociation) }
+                runInterruptible { verifyStudyNativeAssociation(applicationContext, nativeAssociation) }
             }
             lifecycleScope.launch {
                 val verified = try {

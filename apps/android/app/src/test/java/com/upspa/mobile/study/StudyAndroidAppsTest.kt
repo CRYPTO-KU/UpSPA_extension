@@ -22,7 +22,7 @@ class StudyAndroidAppsTest {
             studyWebsites.map { it.id }.toSet() - expectedIds,
         )
         assertEquals(
-            setOf("proton", "reddit", "linkedin", "facebook", "dropbox", "spotify", "box", "quora", "zoom"),
+            setOf("proton", "reddit", "linkedin", "facebook", "dropbox", "spotify", "box", "quora", "zoom", "discord"),
             studyAndroidServices.filter { it.status == StudyAndroidAppStatus.QUALIFIED_RELEASE }.map { it.id }.toSet(),
         )
         assertEquals(
@@ -32,7 +32,7 @@ class StudyAndroidAppsTest {
         assertEquals(
             setOf(
                 "google", "steam", "instagram",
-                "n11", "dr", "biletinial", "adobe", "amazon", "ebay", "netflix", "discord",
+                "n11", "dr", "biletinial", "adobe", "amazon", "ebay", "netflix",
             ),
             studyAndroidServices.filter { it.status == StudyAndroidAppStatus.VERIFIED_LAUNCHER }.map { it.id }.toSet(),
         )
@@ -59,6 +59,7 @@ class StudyAndroidAppsTest {
                 "n11" to "https://www.n11.com/uye-ol",
                 "biletinial" to "https://biletinial.com/tr-tr/WebLogin/Register?lang=tr",
                 "reddit" to "https://www.reddit.com/register/",
+                "discord" to "https://discord.com/register",
                 "dr" to "https://www.dr.com.tr/uyeol",
                 "epicgames" to "https://www.epicgames.com/id/login",
                 "dropbox" to "https://www.dropbox.com/register",
@@ -154,11 +155,13 @@ class StudyAndroidAppsTest {
     }
 
     @Test
-    fun `Discord offers the verified launcher and its official Play listing`() {
+    fun `Discord offers native sign-in and both qualified Chrome actions`() {
         val discord = checkNotNull(studyAndroidServiceForInstalledPackage("com.discord"))
         assertEquals("discord", discord.id)
-        assertEquals(StudyAndroidAppStatus.VERIFIED_LAUNCHER, discord.status)
-        assertTrue(discord.websiteActions.isEmpty())
+        assertEquals(StudyAndroidAppStatus.QUALIFIED_RELEASE, discord.status)
+        assertEquals(listOf(StudyWebsiteAction.SIGN_UP, StudyWebsiteAction.SIGN_IN), discord.websiteActions)
+        assertEquals("https://discord.com/register", studyWebsiteUrl(discord.id, StudyWebsiteAction.SIGN_UP))
+        assertEquals("https://discord.com/login", studyWebsiteUrl(discord.id, StudyWebsiteAction.SIGN_IN))
         assertEquals(
             "https://play.google.com/store/apps/details?id=com.discord",
             studyAndroidPublisherUrl(discord.id, "com.discord"),
@@ -188,6 +191,7 @@ class StudyAndroidAppsTest {
             mapOf(
                 "instagram" to "https://www.instagram.com/accounts/login/",
                 "reddit" to "https://www.reddit.com/login/",
+                "discord" to "https://discord.com/login",
                 "n11" to "https://www.n11.com/giris-yap",
                 "biletinial" to "https://biletinial.com/tr-tr/WebLogin",
                 "dr" to "https://www.dr.com.tr/login",
@@ -205,7 +209,7 @@ class StudyAndroidAppsTest {
             offered.associate { it.id to studyWebsiteUrl(it.id, StudyWebsiteAction.SIGN_IN) },
         )
         assertEquals(
-            listOf("reddit", "box", "spotify", "quora"),
+            listOf("reddit", "discord", "box", "spotify", "quora"),
             offered.filter { it.status == StudyAndroidAppStatus.QUALIFIED_RELEASE }.map { it.id },
         )
         val eligibleStatuses = setOf(

@@ -336,7 +336,7 @@ private val pinnedLaunchers = listOf(
     ),
     PinnedStudyLauncher(
         StudyAppCandidate(
-            "Discord", DISCORD_ORIGIN, DISCORD_PACKAGE, DISCORD_LAUNCHER, launchOnly = true,
+            "Discord", DISCORD_ORIGIN, DISCORD_PACKAGE, DISCORD_LAUNCHER,
         ),
         DISCORD_VERSION,
         DISCORD_SIGNER,

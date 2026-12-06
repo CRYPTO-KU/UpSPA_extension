@@ -157,7 +157,7 @@ class StudyAppDiscoveryTest {
     )
     private val netflixSigner = "86e17577ebe94bd64ff61590651863fb5a2d125f405fcbbf76ba0fe483a31d91"
     private val discordApp = StudyAppCandidate(
-        "Discord", "https://discord.com", "com.discord", "com.discord.main.MainDefault", launchOnly = true,
+        "Discord", "https://discord.com", "com.discord", "com.discord.main.MainDefault",
     )
     private val discordSigner = "3c39d23cf9367849a5c699395647fe0e5bfea5a1f1f40d8c717ddc70f8bfa113"
 

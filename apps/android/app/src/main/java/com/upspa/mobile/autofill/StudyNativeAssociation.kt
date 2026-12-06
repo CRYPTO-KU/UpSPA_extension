@@ -1,5 +1,7 @@
 package com.upspa.mobile.autofill
 
+import android.content.Context
+import android.os.Build
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.net.URL
@@ -14,8 +16,8 @@ import org.upspa.assetlinks.result.VerificationResult
 import org.upspa.assetlinks.verifier.UpSpaAssetLinkVerifier
 
 private const val LOGIN_CREDS_RELATION = "delegate_permission/common.get_login_creds"
-private const val ASSET_LINK_TIMEOUT_MILLIS = 2_000
-private const val ASSET_LINK_MAX_BYTES = 64 * 1024
+internal const val ASSET_LINK_TIMEOUT_MILLIS = 2_000
+internal const val ASSET_LINK_MAX_BYTES = 64 * 1024
 
 /** Identity of an independently qualified native request and its publisher statement. */
 internal enum class StudyNativeAssociation(
@@ -39,9 +41,12 @@ internal enum class StudyNativeAssociation(
 }
 
 /** The caller qualifies the installed package and current signer before selecting an association. */
+internal fun verifyStudyNativeAssociation(context: Context, association: StudyNativeAssociation): Boolean =
+    verifyStudyNativeAssociation(association, StudyNativeAssetLinks(context.applicationContext, association))
+
 internal fun verifyStudyNativeAssociation(
     association: StudyNativeAssociation,
-    fetcherOverride: AssetLinkFetcher = StudyNativeAssetLinks(association),
+    fetcherOverride: AssetLinkFetcher,
 ): Boolean {
     val app = AppSigningInfo(
         association.packageName,
@@ -52,14 +57,20 @@ internal fun verifyStudyNativeAssociation(
 }
 
 /** Fetches the allowlisted public statement on a worker thread before the protected unlock. */
-private class StudyNativeAssetLinks(private val association: StudyNativeAssociation) : AssetLinkFetcher {
+private class StudyNativeAssetLinks(
+    private val context: Context,
+    private val association: StudyNativeAssociation,
+) : AssetLinkFetcher {
     override fun fetchAssetLinks(origin: Origin): FetchResult {
         if (origin.toOriginString() != association.origin) {
             return FetchResult.NetworkFailure(IOException("Unexpected association origin"))
         }
+        val url = URL("${association.origin}/.well-known/assetlinks.json")
+        if (association == StudyNativeAssociation.DISCORD && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            return DiscordAssetLinkRequest.fetch(context, url)
+        }
         return try {
-            val connection = URL("${association.origin}/.well-known/assetlinks.json")
-                .openConnection() as HttpsURLConnection
+            val connection = url.openConnection() as HttpsURLConnection
             try {
                 connection.instanceFollowRedirects = false
                 connection.useCaches = false
@@ -82,7 +93,7 @@ private class StudyNativeAssetLinks(private val association: StudyNativeAssociat
 
     private fun readStatement(connection: HttpsURLConnection): FetchResult {
         val contentType = connection.contentType
-        if (contentType?.substringBefore(';')?.trim()?.equals("application/json", ignoreCase = true) != true) {
+        if (contentType == null || !isAssetLinksJson(contentType)) {
             return FetchResult.InvalidContentType(contentType)
         }
         if (connection.contentLengthLong > ASSET_LINK_MAX_BYTES) throw IOException("Statement exceeds size limit")
@@ -101,3 +112,6 @@ private class StudyNativeAssetLinks(private val association: StudyNativeAssociat
         return FetchResult.Success(statement.toByteArray().decodeToString(throwOnInvalidSequence = true), contentType)
     }
 }
+
+internal fun isAssetLinksJson(contentType: String): Boolean =
+    contentType.substringBefore(';').trim().equals("application/json", ignoreCase = true)

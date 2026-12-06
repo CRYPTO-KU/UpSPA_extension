@@ -3,6 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools">
     <!-- gates:allow-internet reason="Fetch only the direct public credential associations for qualified native forms during protected Autofill" -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Android's HTTP engine monitors the active network during Discord association verification. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <queries>
         <package android:name="com.upspa.mobile.fixtures" />
         <package android:name="ch.protonmail.android" />
