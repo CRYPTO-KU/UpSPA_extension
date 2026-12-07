@@ -89,10 +89,6 @@ class StudyWebsitesTest {
         assertEquals("https://auth.services.adobe.com/en_US/deeplink.html#/signin", studyWebsiteUrl("adobe", SIGN_IN))
         assertEquals("https://biletinial.com/tr-tr/WebLogin/Register?lang=tr", studyWebsiteUrl("biletinial", SIGN_UP))
         assertEquals("https://account.box.com/signup/n/personal?tc=annual", studyWebsiteUrl("box", SIGN_UP))
-        assertEquals(
-            "openid.return_to=https%3A%2F%2Fwww.amazon.com%2F",
-            URI(checkNotNull(studyWebsiteUrl("amazon", SIGN_IN))).rawQuery,
-        )
     }
 
     @Test
@@ -101,8 +97,13 @@ class StudyWebsitesTest {
     }
 
     @Test
-    fun `Amazon signup uses the publisher entry that reaches its paired registration form`() {
+    fun `Amazon sign-in and signup use the publisher page with both account form choices`() {
         assertEquals("https://kdp.amazon.com/signup", studyWebsiteUrl("amazon", SIGN_UP))
+        assertEquals("https://kdp.amazon.com/signup", studyWebsiteUrl("amazon", SIGN_IN))
+        assertEquals(
+            "Choose Sign in with your Amazon login on the KDP page, then tap the password field to use UpSPA.",
+            studyWebsites.single { it.id == "amazon" }.signInInstructions,
+        )
     }
 
     @Test

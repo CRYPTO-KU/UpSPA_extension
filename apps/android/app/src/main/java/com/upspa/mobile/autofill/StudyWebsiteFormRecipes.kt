@@ -76,6 +76,7 @@ internal fun matchChromeStudyForm(
             ?: matchChromeStudyConfirmedPassword(host, formName, fields)
             ?: matchProtonStudyConfirmedPassword(host, formName, fields)
             ?: matchAmazonStudyIdentifier(host, formName, fields)
+            ?: matchAmazonStudySignIn(host, formName, fields)
             ?: matchAdobeStudySignIn(host, formName, fields)
             ?: matchAdobeStudySignUp(host, formName, fields)
             ?: matchAmazonStudySignUp(host, formName, fields)

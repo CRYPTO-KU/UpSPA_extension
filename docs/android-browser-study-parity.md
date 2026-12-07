@@ -8,11 +8,18 @@ and the live pilot in `docs/USER_STUDY.md`.
 
 ## Implementation status
 
+The source contains password matchers for 51 of 54 website flows. Device
+checks verified 49 flows, including paired Amazon sign-in on the KDP account
+page. Both counts cover the 27 password services in the 28-entry directory.
+e-Devlet remains detection-only. Android password Autofill is implemented
+and verified for 16 of 24 services with Android integrations. This includes
+Acrobat Reader signup on a managed device. The unmanaged count is 15.
+
 | Surface | Status |
 | --- | --- |
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
-| Study websites | The device-verified count is 48 of 54 signup and sign-in flows across 27 websites. Apple Account, Proton Mail, Overleaf, Biletinial, D&R, Stack Overflow, LinkedIn, Instagram, Facebook, GitHub, n11, Box, Dropbox, Spotify, Reddit, Quora, Asana, Epic Games, Discord, Steam, and Zoom have recipes for both flows. Asana, Dropbox, Epic Games, Proton Mail, WordPress.com, and Zoom require explicit account confirmation on the password screen. Facebook uses Chrome's Desktop site mode for both forms. Google Account, LinkedIn, Instagram, and Zoom signup also use it. Steam signup Autofill passed on the public completion form. The CAPTCHA and email transition still need verification. WordPress.com has a sign-in recipe. Apple Account sign-in was verified with a seeded Study record. eBay, Netflix, Adobe, Amazon, and Google Account have signup recipes. Amazon, Proton, Adobe, Asana, Dropbox, eBay, Epic Games, Google Account, Netflix, Spotify, WordPress.com, and Zoom have identifier Autofill on the first sign-in step. See device results for each form and route. [Website form coverage and verification](android-website-form-coverage.md) |
+| Study websites | Apple Account, Amazon, Proton Mail, Overleaf, Biletinial, D&R, Stack Overflow, LinkedIn, Instagram, Facebook, GitHub, n11, Box, Dropbox, Spotify, Reddit, Quora, Asana, Epic Games, Discord, Steam, and Zoom have device-verified forms for both flows. Asana, Dropbox, Epic Games, Proton Mail, WordPress.com, and Zoom require explicit account confirmation on the password screen. Facebook uses Chrome's Desktop site mode for both forms. Google Account, LinkedIn, Instagram, and Zoom signup also use it. Steam signup Autofill passed on the public completion form. The CAPTCHA and email transition still need verification. WordPress.com has a sign-in recipe. Apple Account and Amazon sign-in were verified with seeded Study records. eBay, Netflix, Adobe, and Google Account have signup recipes. Amazon, Proton, Adobe, Asana, Dropbox, eBay, Epic Games, Google Account, Netflix, Spotify, WordPress.com, and Zoom have identifier Autofill on the first sign-in step. See device results for each form and route. [Website form coverage and verification](android-website-form-coverage.md) |
 | Official Android apps | 16 of 24 services with Android app integrations have verified password Autofill, including managed Acrobat Reader signup through Chrome. 15 are verified on unmanaged devices. Proton Mail, Dropbox, LinkedIn, Discord, and Zoom Workplace have native signup and sign-in recipes. Facebook, Facebook Lite, Reddit, and Spotify have native password sign-in recipes. Amazon Shopping has signup password generation in its signed app WebView. Box supports signup and password sign-in in its signed app WebView. Quora supports password sign-in in its signed app WebView. Sign-in from GitHub Mobile, WordPress, and Jetpack uses Chrome Autofill. Asana and both Epic Games releases use Chrome Autofill for signup and sign-in. The Study vault can open 30 verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
@@ -926,11 +933,11 @@ an identifier.
 In the Study vault, **Add an account → Find installed apps → Amazon Shopping**
 offers **Open Amazon Shopping** for the verified release. Study checks the
 launcher alias and its exact target, `com.amazon.mShop.splashscreen.StartupActivity`.
-**Open signup in Chrome** opens KDP's publisher link for the qualified Amazon
-registration form. **Open sign-in in Chrome** opens Amazon's retail sign-in
-route with the Amazon.com return URL. UpSPA can fill the saved email on the
-first step. The participant enters the password on Amazon. Autofill in Amazon
-Shopping's embedded page still needs destination and password-step evidence.
+**Open signup in Chrome** and **Open sign-in in Chrome** open KDP's publisher
+account page. For sign-in, choose **Sign in with your Amazon login**, then tap
+the password field to use the paired Chrome form. The embedded Amazon Shopping
+sign-in page supports the email step. Its current-password step needs separate
+device evidence.
 [Amazon website form coverage](android-website-form-coverage.md#form-requirements-by-service)
 
 On the disposable emulator, the regular Study build found the signed release,

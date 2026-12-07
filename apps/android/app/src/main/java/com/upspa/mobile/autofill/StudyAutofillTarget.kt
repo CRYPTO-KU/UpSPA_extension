@@ -64,6 +64,9 @@ internal data class StudyDestination(
         if (purpose == StudyFillPurpose.SIGN_UP && origin == ZOOM_ORIGIN &&
             (accountId.length > 320 || '|' in accountId)
         ) return false
+        if (purpose == StudyFillPurpose.SIGN_IN && origin == AMAZON_ORIGIN &&
+            (accountId.length > AMAZON_SIGN_IN_EMAIL_MAX_LENGTH || '|' in accountId)
+        ) return false
         if (!requiresEmailIdentifier) return true
         val separator = accountId.indexOf('@')
         return separator in 1 until accountId.lastIndex && separator == accountId.lastIndexOf('@') &&

@@ -328,7 +328,7 @@ private fun InstalledApps(
                 installed.launcherPackage == AMAZON_SHOPPING_PACKAGE -> VaultDescription(
                     "To sign up in Amazon Shopping, choose Create an account and enter your email. " +
                         "Open UpSPA on the new-password field and enter or choose the email Amazon shows. " +
-                        "For sign-in, UpSPA fills your saved email. Enter your password on Amazon.",
+                        "For sign-in in the app, UpSPA fills your saved email. Enter your password in Amazon Shopping.",
                 )
                 installed.launcherPackage == ACROBAT_READER_PACKAGE -> VaultDescription(
                     "On a managed device, choose Sign in with Adobe, then Create an account in Acrobat Reader. " +

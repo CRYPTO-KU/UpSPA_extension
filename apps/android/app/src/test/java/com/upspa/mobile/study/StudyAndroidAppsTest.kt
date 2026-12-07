@@ -218,7 +218,7 @@ class StudyAndroidAppsTest {
                 "adobe" to "https://auth.services.adobe.com/en_US/deeplink.html#/signin",
                 "spotify" to "https://accounts.spotify.com/login",
                 "netflix" to "https://www.netflix.com/login",
-                "amazon" to "https://www.amazon.com/gp/sign-in.html?openid.return_to=https%3A%2F%2Fwww.amazon.com%2F",
+                "amazon" to "https://kdp.amazon.com/signup",
                 "ebay" to "https://signin.ebay.com/",
                 "wordpress" to "https://wordpress.com/log-in",
                 "quora" to "https://www.quora.com/login",
@@ -244,15 +244,12 @@ class StudyAndroidAppsTest {
     }
 
     @Test
-    fun `Amazon Shopping offers the email-only Chrome sign-in from its verified app card`() {
+    fun `Amazon Shopping offers the paired Chrome sign-in route from its verified app card`() {
         val amazon = checkNotNull(studyAndroidServiceForInstalledPackage("com.amazon.mShop.android.shopping"))
         assertEquals("amazon", amazon.id)
         assertEquals(StudyAndroidAppStatus.QUALIFIED_RELEASE, amazon.status)
         assertEquals(listOf(StudyWebsiteAction.SIGN_UP, StudyWebsiteAction.SIGN_IN), amazon.websiteActions)
-        assertEquals(
-            "Use UpSPA to fill your saved email. Enter your password yourself on Amazon.",
-            studyWebsites.single { it.id == amazon.id }.signInInstructions,
-        )
+        assertEquals("https://kdp.amazon.com/signup", studyWebsiteUrl(amazon.id, StudyWebsiteAction.SIGN_IN))
         assertNull(studyAndroidServiceForInstalledPackage("com.amazon.mShop.android.shopping.example"))
     }
 

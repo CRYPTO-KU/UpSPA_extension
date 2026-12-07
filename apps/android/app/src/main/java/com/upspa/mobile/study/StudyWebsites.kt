@@ -11,6 +11,8 @@ import com.upspa.mobile.autofill.EPIC_GAMES_ORIGIN
 import com.upspa.mobile.autofill.GOOGLE_ACCOUNT_ORIGIN
 import com.upspa.mobile.autofill.STUDY_CHROME_PACKAGE
 
+private const val AMAZON_KDP_ACCOUNT_ENTRY = "https://kdp.amazon.com/signup"
+
 internal enum class StudyWebsiteAction(val label: String) {
     SIGN_IN("Open sign-in in Chrome"),
     SIGN_UP("Open signup in Chrome"),
@@ -52,7 +54,7 @@ internal data class StudyWebsite(
             id == "apple" -> "Sign in with your Apple Account on Apple Developer."
             id == "instagram" -> "Turn off Desktop site in Chrome for Instagram sign-in."
             id == "adobe" -> "Use UpSPA to fill your saved email. Complete the remaining sign-in steps on Adobe."
-            id == "amazon" -> "Use UpSPA to fill your saved email. Enter your password yourself on Amazon."
+            id == "amazon" -> "Choose Sign in with your Amazon login on the KDP page, then tap the password field to use UpSPA."
             id == "netflix" -> "Use UpSPA to fill your saved email. Complete the remaining sign-in steps on Netflix."
             id == "ebay" -> "Use UpSPA to fill your saved email or username. Enter your password yourself on eBay."
             id == "n11" ->
@@ -75,7 +77,7 @@ internal data class StudyWebsite(
 }
 
 /**
- * Primary navigation destinations from the browser-study registry at 5a3480b.
+ * Browser-study navigation destinations, with publisher routes for qualified Android forms.
  * Opening a route conveys no evidence that a subsequent Autofill request came from it.
  */
 internal val studyWebsites = listOf(
@@ -212,8 +214,8 @@ internal val studyWebsites = listOf(
     StudyWebsite(
         id = "amazon",
         label = "Amazon",
-        loginUrl = "https://www.amazon.com/gp/sign-in.html?openid.return_to=https%3A%2F%2Fwww.amazon.com%2F",
-        signupUrl = "https://kdp.amazon.com/signup",
+        loginUrl = AMAZON_KDP_ACCOUNT_ENTRY,
+        signupUrl = AMAZON_KDP_ACCOUNT_ENTRY,
         passwordSettingsUrl = "https://www.amazon.com/ap/cnep",
     ),
     StudyWebsite(

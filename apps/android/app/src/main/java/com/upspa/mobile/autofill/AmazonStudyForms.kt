@@ -6,6 +6,7 @@ import com.upspa.mobile.autofill.FieldClassifier.Role
 private const val AMAZON_HOST = "www.amazon.com"
 internal const val AMAZON_ORIGIN = "https://$AMAZON_HOST"
 internal const val AMAZON_SIGNUP_EMAIL_MAX_LENGTH = 64
+internal const val AMAZON_SIGN_IN_EMAIL_MAX_LENGTH = 128
 
 private val amazonSignupName = ChromeFormField(
     "ap_customer_name", "customerName", "text", listOf("name"), maxLength = 50,
@@ -53,6 +54,28 @@ private val amazonMusicDesktopIdentifierFields = listOf(
         maxLength = 1024, eligible = false, explicitlyHidden = true,
     ),
 )
+
+// Amazon's KDP sign-in form declares these two controls. An offer requires the password
+// to have focus and both controls to be eligible in the same signed Chrome request.
+private val amazonPairedSignInFields = listOf(
+    ChromeFormField(
+        "ap_email_login", "email", "email", emptyList(), maxLength = AMAZON_SIGN_IN_EMAIL_MAX_LENGTH.toLong(),
+    ),
+    ChromeFormField("ap_password", "password", "password", emptyList(), maxLength = 1024),
+)
+
+internal fun matchAmazonStudySignIn(
+    host: String,
+    formName: String?,
+    fields: List<ChromeFormField>,
+): VerifiedChromeStudyRecipe? {
+    if (host != AMAZON_HOST || formName != "signIn" || fields != amazonPairedSignInFields) return null
+    return VerifiedChromeStudyRecipe(
+        StudyDestination(AMAZON_ORIGIN, StudyFillPurpose.SIGN_IN, emailOnly = true),
+        listOf(Role.EMAIL, Role.PASSWORD_CURRENT),
+        requiredFocusedFieldIndex = 1,
+    )
+}
 
 internal fun matchAmazonStudySignUp(
     host: String,

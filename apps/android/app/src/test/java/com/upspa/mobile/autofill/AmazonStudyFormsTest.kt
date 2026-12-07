@@ -3,7 +3,9 @@ package com.upspa.mobile.autofill
 import android.view.View
 import com.upspa.mobile.autofill.FieldClassifier.Role
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AmazonStudyFormsTest {
@@ -32,6 +34,10 @@ class AmazonStudyFormsTest {
     private val musicDesktopSignIn = listOf(
         kdpSignIn[1].copy(id = "ap_email"),
         kdpSignIn[2].copy(hints = emptyList()),
+    )
+    private val pairedSignIn = listOf(
+        ChromeFormField("ap_email_login", "email", "email", emptyList(), maxLength = 128),
+        ChromeFormField("ap_password", "password", "password", emptyList(), maxLength = 1024),
     )
 
     @Test
@@ -106,6 +112,47 @@ class AmazonStudyFormsTest {
     }
 
     @Test
+    fun `Amazon paired sign-in requires both editable credential controls on the enrolled host`() {
+        val (email, password) = pairedSignIn
+        val match = checkNotNull(matchChromeStudyForm(host, "signIn", pairedSignIn))
+        assertEquals(StudyFillPurpose.SIGN_IN, match.destination.purpose)
+        assertEquals(AMAZON_ORIGIN, match.destination.origin)
+        assertEquals(listOf(Role.EMAIL, Role.PASSWORD_CURRENT), match.fieldRoles)
+        assertFalse(match.destination.acceptsAccountIdentifier("15550100000"))
+        assertTrue(match.destination.acceptsAccountIdentifier("study@example.invalid"))
+        val maxAddress = "study@" + "a".repeat(59) + "." + "b".repeat(54) + ".invalid"
+        assertEquals(128, maxAddress.length)
+        assertTrue(match.destination.acceptsAccountIdentifier(maxAddress))
+        assertFalse(match.destination.acceptsAccountIdentifier("a$maxAddress"))
+        assertFalse(match.destination.acceptsAccountIdentifier("study|alt@example.invalid"))
+
+        assertNull(matchChromeStudyForm("na.account.amazon.com", "signIn", pairedSignIn))
+        assertNull(matchChromeStudyForm(host, "register", pairedSignIn))
+        assertNull(matchChromeStudyForm(host, "signIn", listOf(password)))
+        assertNull(matchChromeStudyForm(host, "signIn", pairedSignIn.reversed()))
+        assertNull(matchChromeStudyForm(host, "signIn", listOf(email, retailSignIn.last())))
+        assertNull(matchChromeStudyForm(host, "signIn", listOf(email, password.copy(hints = listOf("new-password")))))
+        assertNull(matchChromeStudyForm(host, "signIn", listOf(email.copy(eligible = false), password)))
+        assertNull(matchChromeStudyForm(host, "signIn", listOf(email, password.copy(eligible = false))))
+    }
+
+    @Test
+    fun `Amazon paired sign-in cannot offer a password when the email has focus`() {
+        assertNull(matchFocusedChromeStudyForm(pairedForm(focusedIndex = 0)))
+
+        val form = pairedForm(focusedIndex = 1)
+        val match = checkNotNull(matchFocusedChromeStudyForm(form))
+        assertEquals("ap_password", match.requiredFocusedFieldId)
+        assertEquals(listOf("ap_email_login", "ap_password"), match.boundFieldIds)
+        assertEquals(listOf(Role.EMAIL, Role.PASSWORD_CURRENT), match.recipe.fieldRoles)
+
+        val (email, password) = form.children
+        assertNull(matchFocusedChromeStudyForm(form.copy(children = listOf(email, password.copy(host = "kdp.amazon.com")))))
+        assertNull(matchFocusedChromeStudyForm(form.copy(children = listOf(email, password.copy(id = email.id)))))
+        assertNull(matchFocusedChromeStudyForm(form.copy(children = listOf(email, password.copy(visible = false)))))
+    }
+
+    @Test
     fun `Amazon Music Desktop sign-in offers only the saved email without a continuation`() {
         assertEquals(
             VerifiedChromeStudyRecipe(
@@ -134,4 +181,29 @@ class AmazonStudyFormsTest {
             assertNull(matchChromeStudyForm(host, "signIn", otherFields))
         }
     }
+
+    private fun pairedForm(focusedIndex: Int): ChromeStudyNode<String> = ChromeStudyNode(
+        tag = "form",
+        host = host,
+        scheme = "https",
+        attributes = listOf("name" to "signIn"),
+        children = pairedSignIn.mapIndexed { index, field ->
+            val id = checkNotNull(field.id)
+            ChromeStudyNode(
+                id = id,
+                tag = "input",
+                host = host,
+                scheme = "https",
+                attributes = listOf(
+                    "id" to id,
+                    "name" to checkNotNull(field.name),
+                    "type" to checkNotNull(field.type),
+                    "maxlength" to checkNotNull(field.maxLength).toString(),
+                ),
+                autofillType = View.AUTOFILL_TYPE_TEXT,
+                hints = field.hints,
+                focused = index == focusedIndex,
+            )
+        },
+    )
 }
