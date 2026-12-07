@@ -7,7 +7,8 @@ import androidx.annotation.RequiresApi
 
 internal const val REDDIT_PACKAGE = "com.reddit.frontpage"
 internal const val REDDIT_ORIGIN = "https://www.reddit.com"
-internal const val REDDIT_VERSION = 2648030L
+internal const val REDDIT_VERSION_2026_48_1 = 2648030L
+internal const val REDDIT_VERSION_2026_48_2 = 2648040L
 internal const val REDDIT_SIGNER = "970b91143813b4c9d5f3634f672c9fcaa5621b4efaaedafd6c235cbbb869736f"
 private const val REDDIT_LOGIN_ACTIVITY = "com.reddit.auth.login.screen.AuthActivityKt"
 
@@ -38,7 +39,8 @@ internal fun matchesRedditLoginActivity(
     activityEnabled && applicationEnabled && exported && targetActivity == null
 
 internal fun matchesRedditInstallation(packageName: String, version: Long, currentSigner: String?): Boolean =
-    packageName == REDDIT_PACKAGE && version == REDDIT_VERSION && currentSigner == REDDIT_SIGNER
+    packageName == REDDIT_PACKAGE && (version == REDDIT_VERSION_2026_48_1 || version == REDDIT_VERSION_2026_48_2) &&
+        currentSigner == REDDIT_SIGNER
 
 /** Matches the observed native sign-in fields after the caller verifies the app and native window. */
 internal fun redditSignInForm(result: FieldClassifier.Result): VerifiedStudyForm? {

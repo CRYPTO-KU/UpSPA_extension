@@ -13,8 +13,9 @@ import androidx.annotation.RequiresApi
 internal const val EBAY_PACKAGE = "com.ebay.mobile"
 internal const val EBAY_VERSION = 6284002L
 internal const val EBAY_SIGNER = "85b4015497154dfa89de308771a9fc61a64b19af1a3fb03256e8cc3a795567e5"
-private const val EBAY_SIGN_IN_ACTIVITY = "$EBAY_PACKAGE.identity.user.signin.easy.EasySignInActivity"
-private const val EBAY_WINDOW_TITLE = "$EBAY_PACKAGE/$EBAY_SIGN_IN_ACTIVITY"
+internal const val EBAY_IDENTIFIER_ACTIVITY = "$EBAY_PACKAGE.identity.user.signin.easy.EasySignInActivity"
+internal const val EBAY_PAIRED_SIGN_IN_ACTIVITY = "$EBAY_PACKAGE.identity.user.signin.SignInActivity"
+private const val EBAY_WINDOW_TITLE = "$EBAY_PACKAGE/$EBAY_IDENTIFIER_ACTIVITY"
 private const val MAX_WINDOW_EXTENT = 8192
 private const val FRAME_LAYOUT = "android.widget.FrameLayout"
 private const val LINEAR_LAYOUT = "android.widget.LinearLayout"
@@ -24,11 +25,14 @@ private const val TEXT_VIEW = "android.widget.TextView"
 private val identifierHints = listOf(View.AUTOFILL_HINT_USERNAME, View.AUTOFILL_HINT_EMAIL_ADDRESS)
 
 @Suppress("DEPRECATION")
-internal fun PackageManager.hasQualifiedEbayIdentifierActivity(component: ComponentName): Boolean {
-    if (component.packageName != EBAY_PACKAGE || component.className != EBAY_SIGN_IN_ACTIVITY) return false
+internal fun PackageManager.hasQualifiedEbayAuthActivity(component: ComponentName): Boolean {
+    if (component.packageName != EBAY_PACKAGE ||
+        (component.className != EBAY_IDENTIFIER_ACTIVITY && component.className != EBAY_PAIRED_SIGN_IN_ACTIVITY)
+    ) return false
     val activity = getActivityInfo(component, 0)
-    if (activity.packageName != EBAY_PACKAGE || activity.name != EBAY_SIGN_IN_ACTIVITY ||
-        !activity.enabled || !activity.applicationInfo.enabled || activity.exported || activity.targetActivity != null
+    if (activity.packageName != EBAY_PACKAGE || activity.name != component.className ||
+        !activity.enabled || !activity.applicationInfo.enabled || activity.exported || activity.targetActivity != null ||
+        (component.className == EBAY_PAIRED_SIGN_IN_ACTIVITY && activity.permission != null)
     ) return false
     val app = getPackageInfo(EBAY_PACKAGE, PackageManager.GET_SIGNING_CERTIFICATES)
     val signer = app.signingInfo?.apkContentsSigners?.singleOrNull()?.toByteArray()?.sha256Fingerprint()

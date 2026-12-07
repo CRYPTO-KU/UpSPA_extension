@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.content.res.Resources
 import android.os.Build
 import android.util.Patterns
+import android.view.Display
 import android.view.View
 import android.view.autofill.AutofillId
 import com.upspa.mobile.BuildConfig
@@ -61,6 +62,7 @@ internal data class StudyDestination(
         }
         if (purpose == StudyFillPurpose.SIGN_UP && origin == REDDIT_ORIGIN) return isRedditStudySignupUsername(accountId)
         if (purpose == StudyFillPurpose.SIGN_UP && origin == STEAM_ORIGIN) return isSteamStudySignupAccountName(accountId)
+        if (purpose == StudyFillPurpose.SIGN_IN && origin == EBAY_ORIGIN) return isEbayStudySignInIdentifier(accountId)
         if (purpose == StudyFillPurpose.SIGN_UP && origin == ZOOM_ORIGIN &&
             (accountId.length > 320 || '|' in accountId)
         ) return false
@@ -185,8 +187,22 @@ internal fun verifyStudyForm(
             }
         }
         if (component.packageName == EBAY_PACKAGE) {
-            if (!packageManager.hasQualifiedEbayIdentifierActivity(component)) return null
-            return verifyEbayNativeIdentifier(structure)
+            if (!packageManager.hasQualifiedEbayAuthActivity(component)) return null
+            if (component.className == EBAY_IDENTIFIER_ACTIVITY) return verifyEbayNativeIdentifier(structure)
+            if (structure.windowNodeCount != 1 || structure.getWindowNodeAt(0).displayId != Display.DEFAULT_DISPLAY) {
+                return null
+            }
+            val resources = packageManager.getResourcesForApplication(EBAY_PACKAGE)
+            return verifyAssociatedNativeForm(structure, StudyNativeAssociation.EBAY) { root, result ->
+                matchEbayNativeSignIn(root, resources, result)
+            }
+        }
+        if (component.packageName == N11_PACKAGE) {
+            if (!packageManager.hasPinnedN11AccountActivity(component)) return null
+            val resources = packageManager.getResourcesForApplication(N11_PACKAGE)
+            return verifyAssociatedNativeForm(structure, StudyNativeAssociation.N11) { root, result ->
+                matchN11NativeAccountForm(root, resources, result)
+            }
         }
         if (component.packageName == ZOOM_PACKAGE && component.className == ZOOM_PASSWORD_ACTIVITY) {
             if (!packageManager.hasVerifiedStudyNativeActivity(component, NativeStudyIdentifier.ZOOM)) return null

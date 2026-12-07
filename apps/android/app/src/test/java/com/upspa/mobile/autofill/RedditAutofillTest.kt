@@ -19,13 +19,17 @@ class RedditAutofillTest {
     private val identifier = TestNodes.field("virtual-identifier", hints = listOf("username", "emailAddress")).copy(idEntry = null)
 
     @Test
-    fun `pins the exact Reddit installation`() {
+    fun `pins the exact Reddit releases and signer`() {
         assertTrue(matchesRedditInstallation(packageName, version, signer))
+        assertTrue(matchesRedditInstallation(packageName, 2648040L, signer))
         assertFalse(matchesRedditInstallation("com.reddit.frontpage.beta", version, signer))
         assertFalse(matchesRedditInstallation(packageName, version - 1, signer))
         assertFalse(matchesRedditInstallation(packageName, version + 1, signer))
+        assertFalse(matchesRedditInstallation(packageName, 2648039L, signer))
+        assertFalse(matchesRedditInstallation(packageName, 2648041L, signer))
         assertFalse(matchesRedditInstallation(packageName, version, null))
         assertFalse(matchesRedditInstallation(packageName, version, "a".repeat(64)))
+        assertFalse(matchesRedditInstallation(packageName, 2648040L, "a".repeat(64)))
     }
 
     @Test

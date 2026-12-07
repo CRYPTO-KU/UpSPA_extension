@@ -49,6 +49,9 @@ import com.upspa.mobile.autofill.LINKEDIN_PACKAGE
 import com.upspa.mobile.autofill.LINKEDIN_SIGNER
 import com.upspa.mobile.autofill.LINKEDIN_VERSION
 import com.upspa.mobile.autofill.N11_ORIGIN
+import com.upspa.mobile.autofill.N11_PACKAGE
+import com.upspa.mobile.autofill.N11_SIGNER
+import com.upspa.mobile.autofill.N11_VERSION
 import com.upspa.mobile.autofill.NETFLIX_ORIGIN
 import com.upspa.mobile.autofill.PROTON_ACCOUNT_ORIGIN
 import com.upspa.mobile.autofill.PROTON_MAIL_PACKAGE
@@ -59,7 +62,8 @@ import com.upspa.mobile.autofill.QUORA_VERSION
 import com.upspa.mobile.autofill.REDDIT_ORIGIN
 import com.upspa.mobile.autofill.REDDIT_PACKAGE
 import com.upspa.mobile.autofill.REDDIT_SIGNER
-import com.upspa.mobile.autofill.REDDIT_VERSION
+import com.upspa.mobile.autofill.REDDIT_VERSION_2026_48_1
+import com.upspa.mobile.autofill.REDDIT_VERSION_2026_48_2
 import com.upspa.mobile.autofill.SPOTIFY_ORIGIN
 import com.upspa.mobile.autofill.SPOTIFY_PACKAGE
 import com.upspa.mobile.autofill.SPOTIFY_SIGNER
@@ -104,6 +108,7 @@ private data class PinnedStudyLauncher(
     val version: Long,
     val signer: String,
     val aliasTarget: String? = null,
+    val additionalVersions: Set<Long> = emptySet(),
 )
 
 // These identities authorize opening the publisher launchers. Autofill verifies its own destinations.
@@ -132,6 +137,7 @@ private val pinnedLaunchers = listOf(
         ),
         10928360L,
         "5dff6b05761447a5bdf919ea88fc6fdf20d301e30b2315415c4d368ec0fbda45",
+        additionalVersions = setOf(11248354L),
     ),
     PinnedStudyLauncher(
         StudyAppCandidate(
@@ -237,9 +243,10 @@ private val pinnedLaunchers = listOf(
             "Reddit", REDDIT_ORIGIN, REDDIT_PACKAGE,
             "launcher.default", launchOnly = false,
         ),
-        REDDIT_VERSION,
+        REDDIT_VERSION_2026_48_1,
         REDDIT_SIGNER,
         aliasTarget = "com.reddit.launch.main.MainActivity",
+        additionalVersions = setOf(REDDIT_VERSION_2026_48_2),
     ),
     PinnedStudyLauncher(
         StudyAppCandidate(
@@ -265,6 +272,11 @@ private val pinnedLaunchers = listOf(
         FACEBOOK_LITE_SIGNER,
     ),
     PinnedStudyLauncher(
+        StudyAppCandidate("Facebook Lite", FACEBOOK_ORIGIN, FACEBOOK_LITE_PACKAGE, FACEBOOK_LITE_ACTIVITY, launchOnly = true),
+        517701969L,
+        FACEBOOK_LITE_SIGNER,
+    ),
+    PinnedStudyLauncher(
         StudyAppCandidate(
             "Quora", QUORA_ORIGIN, QUORA_PACKAGE,
             "$QUORA_PACKAGE.components.activities.LauncherActivity",
@@ -282,12 +294,12 @@ private val pinnedLaunchers = listOf(
     ),
     PinnedStudyLauncher(
         StudyAppCandidate(
-            "n11", N11_ORIGIN, "com.dmall.mfandroid",
-            "com.dmall.mfandroid.activity.base.AppIconDefault", launchOnly = true,
+            "n11", N11_ORIGIN, N11_PACKAGE,
+            "$N11_PACKAGE.activity.base.AppIconDefault", launchOnly = true,
         ),
-        363L,
-        "04c1e76b55c9e097d4a2a2163bda2fc49569a5211e2ab192a6bbaca9c0087ba5",
-        aliasTarget = "com.dmall.mfandroid.activity.base.SplashActivity",
+        N11_VERSION,
+        N11_SIGNER,
+        aliasTarget = "$N11_PACKAGE.activity.base.SplashActivity",
     ),
     PinnedStudyLauncher(
         StudyAppCandidate(
@@ -345,12 +357,12 @@ private val pinnedLaunchers = listOf(
         DISCORD_SIGNER,
         aliasTarget = DISCORD_ACTIVITY,
     ),
-).associateBy { it.app.launcherPackage }
+).groupBy { it.app.launcherPackage }
 
 private val launcherAliases = mapOf(
     fixture to null,
     protonMail to "$PROTON_MAIL_PACKAGE.MainActivity",
-) + pinnedLaunchers.values.associate { it.app to it.aliasTarget }
+) + pinnedLaunchers.values.flatten().associate { it.app to it.aliasTarget }
 
 /** Checks only explicitly approved packages and leaves the profile untouched. */
 @Suppress("DEPRECATION")
@@ -437,10 +449,10 @@ internal fun installedPinnedStudyLauncher(
     currentSigner: String?,
     hasLaunchRoute: (StudyAppCandidate) -> Boolean,
 ): StudyAppCandidate? {
-    val pinned = pinnedLaunchers[packageName] ?: return null
-    return pinned.app.takeIf {
-        version == pinned.version && currentSigner == pinned.signer && hasLaunchRoute(it)
-    }
+    val pinned = pinnedLaunchers[packageName]?.singleOrNull {
+        version == it.version || version in it.additionalVersions
+    } ?: return null
+    return pinned.app.takeIf { currentSigner == pinned.signer && hasLaunchRoute(it) }
 }
 
 private fun studyLauncherIntent(app: StudyAppCandidate) = Intent(Intent.ACTION_MAIN)

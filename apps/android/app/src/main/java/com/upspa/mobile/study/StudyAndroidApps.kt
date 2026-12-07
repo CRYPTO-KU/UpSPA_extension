@@ -12,9 +12,11 @@ import com.upspa.mobile.autofill.EBAY_PACKAGE
 import com.upspa.mobile.autofill.FACEBOOK_LITE_PACKAGE
 import com.upspa.mobile.autofill.FACEBOOK_PACKAGE
 import com.upspa.mobile.autofill.LINKEDIN_PACKAGE
+import com.upspa.mobile.autofill.N11_PACKAGE
 import com.upspa.mobile.autofill.QUORA_PACKAGE
 import com.upspa.mobile.autofill.REDDIT_PACKAGE
 import com.upspa.mobile.autofill.STUDY_CHROME_PACKAGE
+import com.upspa.mobile.study.StudyWebsiteAction.PASSWORD_SETTINGS
 import com.upspa.mobile.study.StudyWebsiteAction.SIGN_IN
 import com.upspa.mobile.study.StudyWebsiteAction.SIGN_UP
 
@@ -28,6 +30,7 @@ internal const val JETPACK_PACKAGE = "com.jetpack.android"
 internal const val ASANA_PACKAGE = "com.asana.app"
 internal const val NETFLIX_PACKAGE = "com.netflix.mediaclient"
 internal const val STEAM_CHAT_PACKAGE = "com.valvesoftware.android.steam.friendsui"
+private const val GOOGLE_PLAY_PACKAGE = "com.android.vending"
 
 internal enum class StudyAndroidAppStatus(val label: String) {
     PUBLISHER_LISTING("Publisher listing"),
@@ -35,7 +38,7 @@ internal enum class StudyAndroidAppStatus(val label: String) {
     CHROME_SIGN_IN("Sign in with UpSPA in Chrome"),
     CHROME_SIGN_UP_AND_SIGN_IN("Sign up and sign in with UpSPA in Chrome"),
     CHROME_SIGN_IN_VIA_STORE("Steam Store Autofill in Chrome"),
-    IDENTIFIER_ONLY("Sign-in identifier Autofill"),
+    NATIVE_SIGN_IN("Sign in with UpSPA"),
     VERIFIED_LAUNCHER("Verified launcher on approved release"),
     DETECTION_ONLY("Detection only"),
 }
@@ -46,6 +49,7 @@ internal data class StudyAndroidAppRelease(
     val label: String,
     val publisherUrl: String,
     val publisherLabel: String,
+    val opensInPlayStore: Boolean = false,
 )
 
 internal data class StudyAndroidService(
@@ -71,7 +75,7 @@ internal val studyAndroidServices = listOf(
         playRelease("Facebook", FACEBOOK_PACKAGE),
         playRelease("Facebook Lite", FACEBOOK_LITE_PACKAGE),
         status = StudyAndroidAppStatus.QUALIFIED_RELEASE,
-        websiteActions = listOf(SIGN_UP),
+        websiteActions = chromeAccountActions,
     ),
     androidService(
         "instagram",
@@ -94,7 +98,7 @@ internal val studyAndroidServices = listOf(
     ),
     androidService(
         "n11",
-        playRelease("n11", "com.dmall.mfandroid"),
+        playRelease("n11", N11_PACKAGE),
         status = StudyAndroidAppStatus.VERIFIED_LAUNCHER,
         websiteActions = chromeAccountActions,
     ),
@@ -175,7 +179,7 @@ internal val studyAndroidServices = listOf(
     androidService(
         "ebay",
         playRelease("eBay", EBAY_PACKAGE),
-        status = StudyAndroidAppStatus.IDENTIFIER_ONLY,
+        status = StudyAndroidAppStatus.NATIVE_SIGN_IN,
         websiteActions = chromeAccountActions,
     ),
     androidService(
@@ -201,7 +205,7 @@ internal val studyAndroidServices = listOf(
             publisherLabel = "Automattic releases",
         ),
         status = StudyAndroidAppStatus.CHROME_SIGN_IN,
-        websiteActions = listOf(SIGN_IN),
+        websiteActions = listOf(SIGN_UP, PASSWORD_SETTINGS, SIGN_IN),
     ),
     androidService("edevlet", status = StudyAndroidAppStatus.DETECTION_ONLY),
     androidService(
@@ -275,25 +279,39 @@ private fun playRelease(label: String, packageName: String): StudyAndroidAppRele
     label = label,
     publisherUrl = "https://play.google.com/store/apps/details?id=$packageName",
     publisherLabel = "Google Play",
+    opensInPlayStore = true,
 )
 
-internal fun studyAndroidPublisherUrl(serviceId: String, releaseId: String): String? {
+private fun studyAndroidPublisherRelease(serviceId: String, releaseId: String): StudyAndroidAppRelease? {
     val service = studyAndroidServices.singleOrNull { it.id == serviceId } ?: return null
     if (service.status == StudyAndroidAppStatus.DETECTION_ONLY) return null
-    return service.releases.singleOrNull { it.id == releaseId }?.publisherUrl
+    return service.releases.singleOrNull { it.id == releaseId }
 }
 
-internal fun openStudyAndroidPublisher(context: Context, serviceId: String, releaseId: String): Boolean {
-    val url = studyAndroidPublisherUrl(serviceId, releaseId) ?: return false
-    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-        .addCategory(Intent.CATEGORY_BROWSABLE)
-        .setPackage(STUDY_CHROME_PACKAGE)
-    return try {
-        context.startActivity(intent)
-        true
-    } catch (_: ActivityNotFoundException) {
-        false
-    } catch (_: SecurityException) {
-        false
-    }
+internal fun studyAndroidPublisherUrl(serviceId: String, releaseId: String): String? =
+    studyAndroidPublisherRelease(serviceId, releaseId)?.publisherUrl
+
+internal fun openStudyAndroidPublisher(
+    serviceId: String,
+    releaseId: String,
+    launch: (url: String, packageName: String) -> Boolean,
+): Boolean {
+    val release = studyAndroidPublisherRelease(serviceId, releaseId) ?: return false
+    return (release.opensInPlayStore && launch(release.publisherUrl, GOOGLE_PLAY_PACKAGE)) ||
+        launch(release.publisherUrl, STUDY_CHROME_PACKAGE)
 }
+
+internal fun openStudyAndroidPublisher(context: Context, serviceId: String, releaseId: String): Boolean =
+    openStudyAndroidPublisher(serviceId, releaseId) { url, packageName ->
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+            .addCategory(Intent.CATEGORY_BROWSABLE)
+            .setPackage(packageName)
+        try {
+            context.startActivity(intent)
+            true
+        } catch (_: ActivityNotFoundException) {
+            false
+        } catch (_: SecurityException) {
+            false
+        }
+    }

@@ -54,11 +54,12 @@ opened by the app's own account flow.
 
 | Android password flows | Implemented | Device-verified |
 | --- | --- | --- |
-| Signup | 11 of 24 | 11 of 24 |
-| Sign-in | 14 of 24 | 14 of 24 |
-| Both signup and sign-in | 9 of 24 | 9 of 24 |
+| Signup | 12 of 24 | 11 of 24 |
+| Sign-in | 16 of 24 | 14 of 24 |
+| Both signup and sign-in | 10 of 24 | 9 of 24 |
 
-Managed Acrobat Reader contributes one signup. The two Steam apps can open
+The implemented count includes n11's grant-gated native matchers. Managed
+Acrobat Reader contributes one verified signup. The two Steam apps can open
 the qualified Steam Store form, but that form signs in to the Store. The Steam
 Android sign-in count requires a password form that authenticates the app.
 
@@ -73,18 +74,18 @@ when the official app launches the flow for its own account operation.
 | App integration | Signup | Sign-in |
 | --- | --- | --- |
 | Gmail | Deferred. The Google Account system component and its association need qualification. | Deferred. The Google Account system component and its association need qualification. |
-| [Facebook and Lite](#facebook-play-release) | Needs signup and account evidence. The latest Facebook preflight stopped before the email editor, and the newer Lite build exposed no signup controls. | Verified in both apps. |
-| [Instagram and Lite](#spotify-and-instagram-play-releases) | Needs a matcher. Both apps reached their blank signup password. Their requests still need trustworthy destination and account evidence. | Needs a matcher. Both generic native forms need evidence identifying the destination when Instagram and Facebook share the signed package. |
+| [Facebook and Lite](#facebook-play-release) | Needs a signup-specific password form or a framework continuation tied to the verified email. The captured password requests lacked both. | Verified in both apps. |
+| [Instagram and Lite](#spotify-and-instagram-play-releases) | Both apps reached their blank signup password. Their requests still need trustworthy destination and account evidence. | The shared Meta forms need evidence distinguishing the Instagram account origin from Facebook. |
 | [GitHub Mobile](#github-mobile-play-release) | The pinned app disables signup on its OAuth handoff. The Study card opens qualified standalone Chrome signup. | Verified app Chrome handoff. |
-| [n11](#n11-play-release) | Needs a password matcher. The app needs a verifiable credential association or an app-owned Chrome route. | Needs a password matcher. The app needs a verifiable credential association or an app-owned Chrome route. |
-| [Biletinial](#biletinial-play-release) | Needs a password matcher. The publisher association is unavailable. The signed-out app offers no qualified Chrome route. | Needs a password matcher. An authorized account is needed to inspect the app's Wallet handoff. Its identity and form would still need qualification. |
-| [Reddit](#reddit-play-release) | Android returned no Autofill request for the blank signup password on either tested release. | Verified native on the pinned release. |
+| [n11](#n11-play-release) | Matcher implemented for the pinned signup layout. Delivery requires a publisher credential-sharing statement. | Email and password matchers are implemented for the pinned two-step form. Delivery requires publisher credential sharing. The protected password step asks the participant to confirm the same saved email. |
+| [Biletinial](#biletinial-play-release) | Needs a publisher credential-sharing statement or a qualified app-owned Chrome route. | Needs a publisher credential-sharing statement or an app-owned Chrome route. Inspecting the Wallet handoff requires an authorized account. |
+| [Reddit](#reddit-play-release) | Android returned no Autofill request for the blank signup password on either tested release. | Native Autofill verified on 2026.48.1. The exact 2026.48.2 release uses the same matcher and still needs delivery verification. |
 | [Acrobat Reader and Express](#acrobat-reader-direct-release) | Verified managed Acrobat Reader Chrome handoff. Express still needs a qualified route. | The Study provider accepted the first email request from [managed Reader's Chrome tab](#managed-acrobat-reader-sign-in). The returning-password matcher is implemented. Device verification needs a recognized account to clear Adobe’s email challenge. The native routes need an exact authentication-host association. |
-| [Spotify](#spotify-and-instagram-play-releases) | Needs a matcher. The current native password editor excludes Autofill and the request omits the signup email. | Verified native on the pinned release. |
-| [Netflix](#native-app-coverage) | Needs a matcher. The signed app needs a qualified password form and publisher association or a verifiable Chrome handoff. | Needs a matcher. The captured routes returned to Home or exposed an identifier without a qualified app password form. |
+| [Spotify](#spotify-and-instagram-play-releases) | Needs an Autofill-enabled signup password editor and evidence binding it to the verified email. | Verified native on the pinned release. |
+| [Netflix](#native-app-coverage) | Needs a password form and publisher credential sharing or a qualified app-owned Chrome handoff. | Needs an app-authenticating password form. The last captured routes exposed an identifier or returned to Home. |
 | [Amazon Shopping](#ebay-and-amazon-shopping-preflight) | Verified in the app WebView. | Identifier implemented and verified in the app WebView. The latest study signup passed email verification and requires phone verification before Amazon recognizes the account. |
-| [eBay](#ebay-and-amazon-shopping-preflight) | Needs a matcher. The app must advance past email validation to its password form. | Native identifier implemented and verified. The app must advance past its network or sign-in check to expose its password form. |
-| [D&R](#dr-play-release) | Needs a matcher. The app's link-handling association needs a credential-sharing grant or a qualified Chrome handoff. | Needs a matcher. The app's link-handling association needs a credential-sharing grant or a qualified Chrome handoff. |
+| [eBay](#ebay-and-amazon-shopping-preflight) | The native email check returned a network error. The signup password remains unobserved. | Native identifier verified. A separate native form exposes both editors and opened protected unlock. Password delivery still needs qualification. |
+| [D&R](#dr-play-release) | Needs publisher credential sharing or a qualified app-owned Chrome handoff. | Needs publisher credential sharing or a qualified app-owned Chrome handoff. |
 | [WordPress and Jetpack](#wordpress-play-release) | The observed signup route uses email activation. A qualified app-linked first-password form is still needed. | Verified app Chrome handoff in both apps. |
 | [Steam Mobile and Chat](#steam-mobile-sign-in-preflight) | The Chrome completion-form matcher is implemented. The app-owned signup route still needs a verified transition through Steam's CAPTCHA and email check. | Needs an app-authenticating password flow. The verified Chrome Store fill authenticates the Store. |
 
@@ -106,7 +107,7 @@ for those earlier requests or for the pending Amazon signup.
 | Overleaf | `https://www.overleaf.com` | Verified | Verified | Overleaf directs mobile users to its website. [Overleaf mobile guidance](https://www.overleaf.com/learn/how-to/Can_I_use_Overleaf_on_an_iPad_or_other_mobile_devices%3F) | Website only | Website only |
 | LinkedIn | `https://www.linkedin.com` | Verified | Verified | [`com.linkedin.android`](https://play.google.com/store/apps/details?id=com.linkedin.android) | Verified native | Verified native |
 | GitHub | `https://github.com` | Verified | Verified | [`com.github.android`](https://play.google.com/store/apps/details?id=com.github.android) | Separate website route | Verified app Chrome handoff |
-| n11 | `https://www.n11.com` | Verified | Verified | [`com.dmall.mfandroid`](https://play.google.com/store/apps/details?id=com.dmall.mfandroid) | Pending | Pending |
+| n11 | `https://www.n11.com` | Verified | Verified | [`com.dmall.mfandroid`](https://play.google.com/store/apps/details?id=com.dmall.mfandroid) | Matcher implemented, publisher grant pending | Matchers implemented, publisher grant pending |
 | Biletinial | `https://biletinial.com` | Verified | Verified | [`com.DijitalSahne.Biletinial`](https://play.google.com/store/apps/details?id=com.DijitalSahne.Biletinial) | Pending | Pending |
 | Stack Overflow | `https://stackoverflow.com` | Verified | Verified | Former Android app discontinued. [Stack Exchange](https://meta.stackexchange.com/questions/154797/do-stack-overflow-and-other-stack-exchange-sites-have-an-app-i-can-use) | Website only | Website only |
 | Reddit | `https://www.reddit.com` | Verified | Verified | [`com.reddit.frontpage`](https://play.google.com/store/apps/details?id=com.reddit.frontpage) | Pending | Verified native |
@@ -118,7 +119,7 @@ for those earlier requests or for the pending Amazon signup.
 | Spotify | `https://accounts.spotify.com` | Verified | Verified | [`com.spotify.music`](https://play.google.com/store/apps/details?id=com.spotify.music) | Pending | Verified native |
 | Netflix | `https://www.netflix.com` | Verified | Pending | [`com.netflix.mediaclient`](https://play.google.com/store/apps/details?id=com.netflix.mediaclient) | Pending | Pending |
 | Amazon | `https://www.amazon.com` | Verified | Verified | Amazon Shopping [`com.amazon.mShop.android.shopping`](https://play.google.com/store/apps/details?id=com.amazon.mShop.android.shopping) | Verified in-app WebView | In-app email step only |
-| eBay | `https://signin.ebay.com` | Verified | Implemented | [`com.ebay.mobile`](https://play.google.com/store/apps/details?id=com.ebay.mobile) | Pending | Native identifier step only |
+| eBay | `https://signin.ebay.com` | Verified | Implemented | [`com.ebay.mobile`](https://play.google.com/store/apps/details?id=com.ebay.mobile) | Pending | Native identifier verified. Paired native form implemented. |
 | D&R | `https://www.dr.com.tr` | Verified | Verified | [`tr.com.dr.android`](https://play.google.com/store/apps/details?id=tr.com.dr.android) | Pending | Pending |
 | Proton Mail | `https://account.proton.me` | Verified | Verified | [`ch.protonmail.android`](https://play.google.com/store/apps/details?id=ch.protonmail.android) | Verified native | Verified native |
 | WordPress.com | `https://wordpress.com` | Pending first password | Verified | [Jetpack](https://play.google.com/store/apps/details?id=com.jetpack.android) and [WordPress](https://play.google.com/store/apps/details?id=org.wordpress.android). Confirm the relevant WordPress.com flow per app. [WordPress.com guidance](https://wordpress.com/support/apps/) | Pending first password | Verified app Chrome handoff in both apps |
@@ -195,17 +196,21 @@ checks still need an available release from an Apple-linked store.
 | Password Autofill in a Chrome tab opened by an approved app | GitHub Mobile 1.287.0 (958) for GitHub.com sign-in. WordPress 28.0 (280030284) and Jetpack 28.1 (281030402) for sign-in with account confirmation. Asana 26.27.2 (26270201) for signup and sign-in. Epic Games Store 1.7.6 (50115) and Epic Games Play 1.7.4 (3113) for signup and sign-in. Epic sign-in uses account confirmation. See [Asana](#asana-launcher), [GitHub Mobile](#github-mobile-play-release), [WordPress](#wordpress-play-release), [Jetpack](#jetpack-direct-release), [Epic Games Store](#epic-games-store-browser-handoff), and [Epic Games Play](#epic-games-play-app-browser-handoff). |
 | Password Autofill in a Chrome tab opened by an approved app on a managed device | Acrobat Reader 25.12.1.42780 (1931242780) for Adobe Account signup. See [managed Acrobat Reader signup](#managed-acrobat-reader-signup). |
 | First-step identifier Autofill in a Chrome tab opened by an approved app | Epic Games Store 1.7.6 (50115). See [Epic Games Store](#epic-games-store-browser-handoff). |
-| First-step native identifier Autofill on the approved release | eBay 6.284.0.2 (6284002) on Android 16 and 17. Its password step still needs qualification. |
+| First-step native identifier Autofill on the approved release | eBay 6.284.0.2 (6284002) on Android 16 and 17. The separate paired form reached protected unlock on Android 16. Password delivery still needs qualification. |
 | First-step identifier Autofill in a WebView inside the approved app | Amazon Shopping 32.20.2.100 (1243262206). The exact embedded Amazon.com email form fills the saved address. Its password step still needs qualification. |
 | Verified Steam Store sign-in in Chrome | Steam Mobile 3.10.11 (10928360) and Steam Chat 1.1 (10167321) open the Steam Store from their account creation links. The Store's **Sign in** action and the Study cards' direct browser route lead to the verified Chrome form. Native Autofill and returning an authenticated session to the apps still need qualification. See [Steam Mobile sign-in preflight](#steam-mobile-sign-in-preflight). |
 | Verified launcher on an approved release | Gmail 2025.03.02.732962214.Release (65012164), Instagram 457.0.0.55.73 (386314341), Instagram Lite 540.0.0.10.104 (1123078070), Adobe Acrobat Reader 25.12.1.42780 (1931242780), Adobe Express 32.1.2 (967), eBay 6.284.0.2 (6284002), n11 19.11.2 (363), D&R 4.4.2 (4420), Biletinial 3.2.2 (534), Asana 26.27.2 (26270201), and Netflix 9.95.0 build 3 (74836). |
+| Launcher implemented for a newer release | Steam Mobile 3.10.14 (11248354) and Facebook Lite 541.0.0.4.111 (517701969). Launch through the Study directory still needs device verification. Facebook Lite 541 uses the existing Chrome account routes. |
 | Detection only | Turkey e-Devlet. |
 
 The installed-app directory identifies signup and sign-in in Chrome for Asana
 and Epic Games. It identifies Chrome sign-in for WordPress and Jetpack. The
-WordPress and Jetpack cards also offer **Open sign-in in Chrome** for the
-standalone WordPress.com sign-in page. The apps' own sign-in buttons are the
-entry points for the in-app browser handoffs.
+WordPress and Jetpack cards also offer public signup, password settings,
+and the standalone WordPress.com sign-in page in Chrome. The apps' own
+sign-in buttons are the entry points for the in-app browser handoffs.
+Publisher listings in the Android directory expose the same catalogued
+Chrome actions as verified installed cards so participants can use an
+available route before installing an eligible app release.
 
 On Pixel 9 API 36, instrumentation against the regular Study APK discovered
 the pinned Epic Games Play, Asana, WordPress and Jetpack releases. For each
@@ -234,8 +239,7 @@ Steam Chat open both Store routes in Chrome. The signup card directs the
 participant through Steam's CAPTCHA and email verification before using
 UpSPA on the qualified password completion form. The verification
 transition still needs an end-to-end check. The approved eBay release's card
-shows its native identifier Autofill status and directs the participant to
-enter the password in eBay. Instagram's signup card gives
+shows how to open the paired native sign-in form. Instagram's signup card gives
 the Desktop site instruction. UpSPA uses the saved account for the exact origin
 shown on the card. **Open app** launches the verified native release.
 [Qualified website forms](android-website-form-coverage.md#allowlisted-form-recipes)
@@ -305,7 +309,7 @@ The table lists remaining cases where an Android sign-in surface was captured.
 | --- | --- |
 | Instagram | Identify the exact password surface. Instagram’s generic activity is shared across account experiences. |
 | Amazon Shopping | The embedded Amazon.com email step is verified. The app's later password step still needs qualification. |
-| eBay | The signed ARM64 release opens native sign-in and signup screens. Qualify a password request and its account binding. |
+| eBay | The signed ARM64 release exposes the paired sign-in form. Qualify password delivery with a recognized test account. Signup still stops at the initial email check. |
 
 The statements for D&R, Steam, Netflix and Asana gave their official packages
 link-handling permission only. GitHub Mobile uses its separately verified Chrome
@@ -877,6 +881,10 @@ CAPTCHA and no editable password. The device check stopped at that screen.
 The Store and Community association files still grant link handling only.
 [Steam release listing](https://www.apkmirror.com/apk/valve-corporation/steam/steam-3-10-14-release/steam-3-10-14-android-apk-download/) · [Steam Store association](https://store.steampowered.com/.well-known/assetlinks.json) · [Steam Community association](https://steamcommunity.com/.well-known/assetlinks.json)
 
+The Study launcher accepts 3.10.14 alongside 3.10.11 and rechecks the exact
+Valve signer and exported `MainActivity` at launch. The newer launcher entry
+still needs a Study-device check.
+
 Valve's separate Steam Chat 1.1 APK (10167321) also has a signed-out password
 screen. Android verified the publisher-signed download. On the disposable Pixel
 9 API 36 emulator, its own `com.valvesoftware.android.steam.friendsui.MainActivity`
@@ -1042,6 +1050,33 @@ archive search did not produce a verifiable APK, and the exact Google Play
 listing opened the signed-out Play screen on the isolated emulator. Retesting
 the newer app requires acquiring and verifying the publisher-signed build.
 [Release history](https://appdashboard.app/app/com.ebay.mobile) · [eBay on Google Play](https://play.google.com/store/apps/details?id=com.ebay.mobile)
+
+On the signed-in Play Store on Android 16, the official eBay listing reported
+the emulator as incompatible. The same emulator ran the independently verified,
+signer-pinned eBay 6.284.0.2 release. Native signup still returned **No network
+found** after the email check.
+
+From the signed app's **Create account → Already a member? Sign in → Use email
+or username** route, the blank password field triggered Android Autofill in the
+non-exported `SignInActivity`. The single native window contained 12 nodes. Both
+editors matched the compiled layout and the password editor matched the framework
+focus. Study pins the exact release, private activity, layout and both field IDs.
+The protected prompt rechecked the publisher association for `https://signin.ebay.com`.
+Canceling returned to the form. Focusing the separate signup email editor in the
+same activity produced no offer.
+
+An isolated Study vault supplied one synthetic eBay record. The app received
+the exact saved identifier. Online, eBay reported that it could not find the
+test account. Offline after publisher verification, eBay reported no network.
+Neither run showed a populated password after the app response. The tester
+did not tap eBay's sign-in button. A recognized study account is still needed
+to qualify password delivery and authentication on this route.
+
+The eBay checkpoint passed 427 tests in each Android app variant, 27 fixture
+qualification tests, and Study APK assembly. Removing the paired form's
+compiled layout check in a disposable source copy failed its regression.
+All eight mobile gates and their fixture controls passed on the submission
+sources.
 
 Both Android app variants passed 424 tests each and the fixture qualification
 suite passed 27. The Study APK built using the existing Rust libraries. All
@@ -2130,6 +2165,13 @@ form on that release, confirming that the probe could receive Reddit
 requests. Native signup needs Reddit to expose its signup password field
 to Android Autofill.
 
+Google Play delivered the same 2026.48.2 release to the Android 16 study
+emulator. All four installed APKs matched the publisher signer and carried
+verified Play source stamps. Its `launcher.default` alias and exported
+`AuthActivityKt` match the declarations used by Study. The implementation
+accepts exact releases 2026.48.1 and 2026.48.2 for discovery and native sign-in.
+Protected fill with the newer release remains unverified.
+
 For accounts created by phone, Reddit documents **Add password** in
 account settings after an email address is added. That action sends a
 password-creation email. This path would require a separate qualification
@@ -2345,6 +2387,10 @@ exposed no editable fields or signup controls. The scoped provider received
 no signup request. The exact email-continuation check can resume on a
 device where this release loads the signed-out entry.
 [Versioned APK metadata](https://apkpure.net/facebook-lite-app/com.facebook.lite/download/541.0.0.4.111) · [ARM64 archive record](https://aapks.com/apk/facebook-lite/version/77735115/)
+
+Study checks Facebook Lite 541's exact version, signer and launcher before
+opening it. Native sign-in Autofill remains pinned to 540. The 541 card offers
+both Facebook account actions in Chrome, with Desktop site instructions.
 
 After the protected publisher check, the test disconnected the emulator before
 unlocking the disposable local Study profile. Autofill populated the synthetic
@@ -2598,6 +2644,16 @@ On 2026-12-07, a fresh direct request still returned HTTP 403. Google's
 Digital Asset Links index listed the n11 package for link handling and
 returned zero credential-sharing statements for `https://www.n11.com`.
 [Link-handling query](https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=https%3A%2F%2Fwww.n11.com&relation=delegate_permission%2Fcommon.handle_all_urls) · [Credential-sharing query](https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=https%3A%2F%2Fwww.n11.com&relation=delegate_permission%2Fcommon.get_login_creds)
+
+Study has native matchers for these three captured n11 layouts. They require the
+exact signed release and private account activity, a single native window, the
+compiled form and field containers, and matching framework focus. Signup fills
+the password only. Sign-in fills the saved email on the first screen and asks
+the participant to confirm that same email on the later password screen. The
+separate onboarding email editor is ineligible for fill. All three routes check
+the direct publisher `get_login_creds` statement before protected unlock. The
+missing publisher grant still prevents native fill. The new matchers have not
+been exercised on a device.
 
 On the emulator, Study discovery returned the exact n11 candidate and the
 normal launch function opened it. Both Android app JVM suites passed 208

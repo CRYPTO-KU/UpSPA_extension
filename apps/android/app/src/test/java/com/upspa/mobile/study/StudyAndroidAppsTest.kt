@@ -2,11 +2,46 @@ package com.upspa.mobile.study
 
 import java.net.URI
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class StudyAndroidAppsTest {
+    @Test
+    fun `Play listing opens in Play Store before falling back to Chrome`() {
+        val url = "https://play.google.com/store/apps/details?id=com.ebay.mobile"
+        val attempts = mutableListOf<Pair<String, String>>()
+        assertTrue(openStudyAndroidPublisher("ebay", "com.ebay.mobile") { target, app ->
+            attempts.add(target to app)
+            true
+        })
+        assertEquals(listOf(url to "com.android.vending"), attempts)
+
+        attempts.clear()
+        assertTrue(openStudyAndroidPublisher("ebay", "com.ebay.mobile") { target, app ->
+            attempts.add(target to app)
+            app == "com.android.chrome"
+        })
+        assertEquals(listOf(url to "com.android.vending", url to "com.android.chrome"), attempts)
+    }
+
+    @Test
+    fun `direct publisher links use Chrome and unknown listings launch nothing`() {
+        val attempts = mutableListOf<Pair<String, String>>()
+        val launch: (String, String) -> Boolean = { url, app ->
+            attempts.add(url to app)
+            false
+        }
+        assertFalse(openStudyAndroidPublisher("epicgames", "epic-games-store", launch))
+        assertEquals(listOf("https://store.epicgames.com/mobile/android" to "com.android.chrome"), attempts)
+
+        attempts.clear()
+        assertFalse(openStudyAndroidPublisher("epicgames", "com.ebay.mobile", launch))
+        assertFalse(openStudyAndroidPublisher("edevlet", "tr.gov.turkiye.edevlet.kapisi", launch))
+        assertTrue(attempts.isEmpty())
+    }
+
     @Test
     fun `all 25 services with official Android apps appear once`() {
         val expectedIds = setOf(
@@ -38,7 +73,7 @@ class StudyAndroidAppsTest {
         )
         assertEquals(
             listOf("ebay"),
-            studyAndroidServices.filter { it.status == StudyAndroidAppStatus.IDENTIFIER_ONLY }.map { it.id },
+            studyAndroidServices.filter { it.status == StudyAndroidAppStatus.NATIVE_SIGN_IN }.map { it.id },
         )
         assertEquals(
             listOf("github", "wordpress"),
@@ -55,7 +90,7 @@ class StudyAndroidAppsTest {
     }
 
     @Test
-    fun `installed app directory opens qualified Chrome signup routes`() {
+    fun `Android app directory opens the catalogued Chrome signup routes`() {
         val offered = studyAndroidServices.filter { StudyWebsiteAction.SIGN_UP in it.websiteActions }
         assertEquals(
             mapOf(
@@ -77,6 +112,7 @@ class StudyAndroidAppsTest {
                 "adobe" to "https://acrobat.adobe.com/",
                 "spotify" to "https://www.spotify.com/signup",
                 "netflix" to "https://www.netflix.com/signup/regform",
+                "wordpress" to "https://wordpress.com/start/account/user/",
                 "quora" to "https://www.quora.com/",
                 "steam" to "https://store.steampowered.com/join/",
                 "asana" to "https://asana.com/create-account",
@@ -91,7 +127,7 @@ class StudyAndroidAppsTest {
         assertEquals(
             setOf(
                 "google", "epicgames", "facebook", "github", "instagram", "linkedin", "adobe", "spotify", "netflix",
-                "reddit", "quora", "steam", "asana",
+                "reddit", "quora", "steam", "asana", "wordpress",
             ),
             websites.filter { !it.signupInstructions.isNullOrBlank() }.map { it.id }.toSet(),
         )
@@ -153,12 +189,19 @@ class StudyAndroidAppsTest {
     }
 
     @Test
-    fun `WordPress and Jetpack offer verified Chrome sign-in from their installed cards`() {
+    fun `WordPress and Jetpack offer account setup and Chrome sign-in from their app cards`() {
         val wordpress = checkNotNull(studyAndroidServiceForInstalledPackage("org.wordpress.android"))
         assertEquals("wordpress", wordpress.id)
         assertEquals(wordpress, studyAndroidServiceForInstalledPackage("com.jetpack.android"))
         assertEquals(StudyAndroidAppStatus.CHROME_SIGN_IN, wordpress.status)
-        assertEquals(listOf(StudyWebsiteAction.SIGN_IN), wordpress.websiteActions)
+        assertEquals(
+            listOf(StudyWebsiteAction.SIGN_UP, StudyWebsiteAction.PASSWORD_SETTINGS, StudyWebsiteAction.SIGN_IN),
+            wordpress.websiteActions,
+        )
+        assertEquals(
+            "https://my.wordpress.com/me/security/password",
+            studyWebsiteUrl(wordpress.id, StudyWebsiteAction.PASSWORD_SETTINGS),
+        )
         assertEquals("https://wordpress.com/log-in", studyWebsiteUrl(wordpress.id, StudyWebsiteAction.SIGN_IN))
         assertNull(studyAndroidServiceForInstalledPackage("org.wordpress.android.example"))
     }
@@ -208,6 +251,7 @@ class StudyAndroidAppsTest {
         val offered = studyAndroidServices.filter { StudyWebsiteAction.SIGN_IN in it.websiteActions }
         assertEquals(
             mapOf(
+                "facebook" to "https://www.facebook.com/login/",
                 "instagram" to "https://www.instagram.com/accounts/login/",
                 "reddit" to "https://www.reddit.com/login/",
                 "discord" to "https://discord.com/login",
@@ -229,7 +273,7 @@ class StudyAndroidAppsTest {
             offered.associate { it.id to studyWebsiteUrl(it.id, StudyWebsiteAction.SIGN_IN) },
         )
         assertEquals(
-            listOf("reddit", "discord", "box", "spotify", "amazon", "quora"),
+            listOf("facebook", "reddit", "discord", "box", "spotify", "amazon", "quora"),
             offered.filter { it.status == StudyAndroidAppStatus.QUALIFIED_RELEASE }.map { it.id },
         )
         val eligibleStatuses = setOf(
@@ -238,7 +282,7 @@ class StudyAndroidAppsTest {
             StudyAndroidAppStatus.CHROME_SIGN_IN,
             StudyAndroidAppStatus.CHROME_SIGN_UP_AND_SIGN_IN,
             StudyAndroidAppStatus.CHROME_SIGN_IN_VIA_STORE,
-            StudyAndroidAppStatus.IDENTIFIER_ONLY,
+            StudyAndroidAppStatus.NATIVE_SIGN_IN,
         )
         assertTrue(offered.all { it.status in eligibleStatuses })
     }
@@ -254,10 +298,10 @@ class StudyAndroidAppsTest {
     }
 
     @Test
-    fun `eBay app card reports native identifier fill and offers Chrome routes`() {
+    fun `eBay app card reports native sign-in and offers Chrome routes`() {
         val ebay = checkNotNull(studyAndroidServiceForInstalledPackage("com.ebay.mobile"))
         assertEquals("ebay", ebay.id)
-        assertEquals(StudyAndroidAppStatus.IDENTIFIER_ONLY, ebay.status)
+        assertEquals(StudyAndroidAppStatus.NATIVE_SIGN_IN, ebay.status)
         assertEquals(listOf(StudyWebsiteAction.SIGN_UP, StudyWebsiteAction.SIGN_IN), ebay.websiteActions)
         assertEquals("https://signin.ebay.com/", studyWebsiteUrl(ebay.id, StudyWebsiteAction.SIGN_IN))
         assertEquals(
@@ -313,7 +357,7 @@ class StudyAndroidAppsTest {
         val facebook = checkNotNull(studyAndroidServiceForInstalledPackage("com.facebook.lite"))
         assertEquals("facebook", facebook.id)
         assertEquals(StudyAndroidAppStatus.QUALIFIED_RELEASE, facebook.status)
-        assertEquals(listOf(StudyWebsiteAction.SIGN_UP), facebook.websiteActions)
+        assertEquals(listOf(StudyWebsiteAction.SIGN_UP, StudyWebsiteAction.SIGN_IN), facebook.websiteActions)
         assertEquals(
             "https://play.google.com/store/apps/details?id=com.facebook.lite",
             studyAndroidPublisherUrl(facebook.id, "com.facebook.lite"),

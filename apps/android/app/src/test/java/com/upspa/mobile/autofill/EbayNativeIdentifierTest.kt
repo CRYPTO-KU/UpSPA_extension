@@ -140,6 +140,25 @@ class EbayNativeIdentifierTest {
         assertNull(ebayIdentifierForm(classified.copy(fields = listOf(field, field))))
     }
 
+    @Test
+    fun `paired sign-in requires the captured layout and password focus`() {
+        val account = TestNodes.field("android.widget.EditText", hints = hints, inputType = InputType.TYPE_NULL)
+        val password = TestNodes.password("android.widget.EditText", hints = listOf("password"))
+        val classified = classifier.classifyScreen(account, password)
+        val form = checkNotNull(ebayNativeSignInForm(classified, 12, hasCompiledLayout = true, passwordFocused = true))
+        assertEquals(StudyDestination("https://signin.ebay.com", StudyFillPurpose.SIGN_IN), form.destination)
+        assertEquals(listOf(Role.USERNAME, Role.PASSWORD_CURRENT), form.classified.fillable.map { it.role })
+        assertTrue(form.destination.acceptsAccountIdentifier("pilot@example.invalid"))
+        assertFalse(form.destination.acceptsAccountIdentifier("wrong account"))
+        assertNull(ebayNativeSignInForm(classified, 11, hasCompiledLayout = true, passwordFocused = true))
+        assertNull(ebayNativeSignInForm(classified, 12, hasCompiledLayout = false, passwordFocused = true))
+        assertNull(ebayNativeSignInForm(classified, 12, hasCompiledLayout = true, passwordFocused = false))
+        assertNull(ebayNativeSignInForm(
+            classifier.classifyScreen(account, password.copy(hints = listOf("newPassword"))),
+            12, hasCompiledLayout = true, passwordFocused = true,
+        ))
+    }
+
     private fun node(className: String, vararg children: EbayIdentifierNode<String>) =
         EbayIdentifierNode(className, frame, children = children.toList())
 

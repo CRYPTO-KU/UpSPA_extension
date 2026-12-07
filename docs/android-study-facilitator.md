@@ -3,6 +3,12 @@
 Use a dedicated Android phone and disposable test accounts. The study app provisions one local
 storage provider, so the fixture runs without UpSPA servers or network access.
 
+To find an official app, open **Vault → Add account → Find installed apps** and choose its
+publisher listing. Google Play listings open in Play Store when available, with Chrome as a
+fallback. Direct publisher links open in Chrome. After installation, check **Verified installed
+apps** for the releases UpSPA recognizes on this device.
+The publisher card also offers the same available Chrome account actions as the installed card.
+
 Setup and protected unlock use the mobile Figma designs. The setup sequence includes the
 [password form](https://www.figma.com/design/oFRdwHqGIYoQd1BHFxsH4a/tpkd--Copy-?node-id=1090-752),
 [checklist](https://www.figma.com/design/oFRdwHqGIYoQd1BHFxsH4a/tpkd--Copy-?node-id=1090-796),

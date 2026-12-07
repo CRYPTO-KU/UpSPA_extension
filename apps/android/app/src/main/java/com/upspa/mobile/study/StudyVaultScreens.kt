@@ -339,8 +339,9 @@ private fun InstalledApps(
                     "On a managed device, choose Sign in with Adobe, then Create an account in Acrobat Reader. " +
                         "Use UpSPA when the signup form opens in Chrome.",
                 )
-                installedService?.status == StudyAndroidAppStatus.IDENTIFIER_ONLY -> VaultDescription(
-                    "Use UpSPA to fill your saved email or username. Enter your password in the app.",
+                installedService?.status == StudyAndroidAppStatus.NATIVE_SIGN_IN -> VaultDescription(
+                    "In eBay, open Create account, then choose Already a member? Sign in and Use email or username. " +
+                        "Tap the password field to use UpSPA.",
                 )
                 installedService?.status == StudyAndroidAppStatus.CHROME_SIGN_IN ->
                     VaultDescription("Use UpSPA when this app opens its sign-in page in Chrome.")
@@ -353,8 +354,8 @@ private fun InstalledApps(
                         "Don't have a Steam account?"
                     }
                     VaultDescription(
-                        "From the app's signed-out screen, tap ‘$accountLink’. " +
-                            "Choose Sign in on the Steam Store and use UpSPA in Chrome.",
+                        "From the app's signed-out screen, tap ‘$accountLink’. Use UpSPA when the Steam Store " +
+                            "signup reaches the password screen in Chrome. For Store sign-in, choose Sign in.",
                     )
                 }
                 installed.launchOnly && installedService?.websiteActions?.isNotEmpty() == true ->
@@ -363,17 +364,7 @@ private fun InstalledApps(
             }
             VaultButton("Open ${installed.label}", { onOpenApp(installed) })
             if (installedService != null && installedService.websiteActions.isNotEmpty()) {
-                var websiteLaunchFailed by remember(installed) { mutableStateOf(false) }
-                val website = studyWebsites.single { it.id == installedService.id }
-                installedService.websiteActions.forEach { action ->
-                    VaultTextButton(action.label, { websiteLaunchFailed = !onOpenWebsite(website.id, action) })
-                    when (action) {
-                        StudyWebsiteAction.SIGN_UP -> website.signupInstructions?.let { VaultDescription(it) }
-                        StudyWebsiteAction.SIGN_IN -> website.signInInstructions?.let { VaultDescription(it) }
-                        StudyWebsiteAction.PASSWORD_SETTINGS -> Unit
-                    }
-                }
-                if (websiteLaunchFailed) VaultLaunchError("Chrome could not open the selected page.")
+                AppWebsiteActions(installedService, onOpenWebsite)
             }
         }
         VaultTextButton("Back to Android apps", backToApps)
@@ -393,8 +384,8 @@ private fun InstalledApps(
                 VaultDescription(
                     "Use UpSPA on the Steam Store sign-in or signup password form in Chrome.",
                 )
-            StudyAndroidAppStatus.IDENTIFIER_ONLY ->
-                VaultDescription("UpSPA fills the sign-in identifier on the approved release.")
+            StudyAndroidAppStatus.NATIVE_SIGN_IN ->
+                VaultDescription("Open an eligible release from Verified installed apps for the native sign-in steps.")
             StudyAndroidAppStatus.VERIFIED_LAUNCHER ->
                 VaultDescription("Approved builds can be opened from Verified installed apps. Autofill qualification is pending.")
         }
@@ -404,12 +395,15 @@ private fun InstalledApps(
                     launchError = if (openStudyAndroidPublisher(context, service.id, release.id)) {
                         null
                     } else {
-                        "Chrome could not open this publisher page."
+                        "This publisher page could not be opened."
                     }
                 })
             }
         }
         launchError?.let { VaultLaunchError(it) }
+        if (service.websiteActions.isNotEmpty()) {
+            AppWebsiteActions(service, onOpenWebsite)
+        }
         VaultTextButton("Back to Android apps", backToApps)
     } else {
         VaultHeading("Android apps")
@@ -432,14 +426,13 @@ private fun InstalledApps(
                 VaultCardTitle(app.label)
                 val status = studyAndroidServiceForInstalledPackage(app.launcherPackage)?.status
                 VaultDescription(when (status) {
-                    StudyAndroidAppStatus.CHROME_SIGN_IN_VIA_STORE, StudyAndroidAppStatus.IDENTIFIER_ONLY -> status.label
+                    StudyAndroidAppStatus.CHROME_SIGN_IN_VIA_STORE, StudyAndroidAppStatus.NATIVE_SIGN_IN -> status.label
                     else -> if (app.launchOnly) "Verified launcher" else app.origin
                 })
             }
         }
 
         VaultHeading("Publisher directory", section = true)
-        VaultDescription("Publisher links open in Chrome.")
         val visibleServices = directory.filter { entry ->
             entry.label.contains(query, ignoreCase = true) || entry.id.contains(query, ignoreCase = true) ||
                 entry.releases.any { it.label.contains(query, ignoreCase = true) || it.id.contains(query, ignoreCase = true) }
@@ -455,6 +448,24 @@ private fun InstalledApps(
             }
         }
     }
+}
+
+@Composable
+private fun AppWebsiteActions(
+    service: StudyAndroidService,
+    onOpenWebsite: (String, StudyWebsiteAction) -> Boolean,
+) {
+    val website = studyWebsites.single { it.id == service.id }
+    var launchFailed by remember(service.id) { mutableStateOf(false) }
+    service.websiteActions.forEach { action ->
+        VaultTextButton(action.label, { launchFailed = !onOpenWebsite(website.id, action) })
+        when (action) {
+            StudyWebsiteAction.SIGN_UP -> website.signupInstructions?.let { VaultDescription(it) }
+            StudyWebsiteAction.SIGN_IN -> website.signInInstructions?.let { VaultDescription(it) }
+            StudyWebsiteAction.PASSWORD_SETTINGS -> Unit
+        }
+    }
+    if (launchFailed) VaultLaunchError("Chrome could not open the selected page.")
 }
 
 @Composable

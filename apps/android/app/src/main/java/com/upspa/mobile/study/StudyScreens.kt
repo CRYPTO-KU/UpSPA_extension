@@ -444,6 +444,7 @@ internal fun StudyAutofillUnlock(
         BOX_ORIGIN -> "Box"
         DROPBOX_ORIGIN -> "Dropbox"
         EPIC_GAMES_ORIGIN -> "Epic Games"
+        N11_ORIGIN -> "n11"
         PROTON_ACCOUNT_ORIGIN -> "Proton Mail"
         SPOTIFY_ORIGIN -> "Spotify"
         WORDPRESS_ORIGIN -> "WordPress.com"
