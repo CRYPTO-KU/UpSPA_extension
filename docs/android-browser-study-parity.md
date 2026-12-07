@@ -2262,6 +2262,13 @@ the earlier name or email context. The test ended without filling or submitting
 the password. Resume when a signed release preserves the signup context and
 verified account, or exposes an independently verifiable signup form.
 
+On Android 17, the same publisher-signed Facebook 589.0.0.103.55 APK and
+density split were installed for a follow-up. **Create new account** opened
+Facebook's **Page isn't available right now** screen. One **Refresh** stayed
+inside the same activity and exposed no editable signup fields. The
+email-only test provider returned no dataset. The continuation check still
+requires the live signup flow to reach the email editor.
+
 The installed Study APK opened protected unlock with the verified Facebook
 origin, and a separate QA build filled a synthetic identifier and masked
 password. Restarting Facebook cleared both inputs. The test submitted no form
