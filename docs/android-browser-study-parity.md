@@ -860,6 +860,14 @@ app's signed-out screen. Native password Autofill and a browser sign-in
 that returns an authenticated session to the app still need evidence.
 [Valve's standalone Android download](https://store.steampowered.com/mobile/) · [Steam Store sign-in](https://store.steampowered.com/login/)
 
+On Android 17, Steam Mobile 3.10.14 (11248354) matched the pinned Valve
+signer and the exact archived APK digest. Its signed-out screen again
+showed native account-name and password editors. **Don't have a Steam
+account?** opened `https://store.steampowered.com/join` in Chrome, with a
+CAPTCHA and no editable password. The device check stopped at that screen.
+The Store and Community association files still grant link handling only.
+[Steam release listing](https://www.apkmirror.com/apk/valve-corporation/steam/steam-3-10-14-release/steam-3-10-14-android-apk-download/) · [Steam Store association](https://store.steampowered.com/.well-known/assetlinks.json) · [Steam Community association](https://steamcommunity.com/.well-known/assetlinks.json)
+
 Valve's separate Steam Chat 1.1 APK (10167321) also has a signed-out password
 screen. Android verified the publisher-signed download. On the disposable Pixel
 9 API 36 emulator, its own `com.valvesoftware.android.steam.friendsui.MainActivity`
