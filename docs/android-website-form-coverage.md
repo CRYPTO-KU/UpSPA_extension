@@ -2058,6 +2058,12 @@ whether the earlier signup created a usable account. eBay's registration
 guide also lists a telephone number for its Facebook, Google, and Apple routes.
 [eBay recovery guide](https://www.ebay.com/help/account/account-account-settings/password?id=4197) · [eBay registration guide](https://www.ebay.com/help/account/account-getting-started/setup-verify?id=4191)
 
+A follow-up signed in to the remaining authorized disposable mailbox on
+the isolated Android 17 emulator. All Mail and Spam showed no eBay messages
+there or in the other checked study inbox. The check opened no messages and
+sent no new verification requests. The previously observed SMS step remains
+the prerequisite for finishing that registration.
+
 After hydration, Dropbox's registration page showed one email
 input in mobile and Desktop site modes, with a generated field ID, the name
 `susi_email`, and the `username webauthn` hints. The blank check stopped at
