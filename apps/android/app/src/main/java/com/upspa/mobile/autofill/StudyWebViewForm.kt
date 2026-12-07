@@ -49,6 +49,11 @@ internal data class StudyWebViewInput(
     }
 }
 
+private val amazonSignupEditors = listOf(
+    StudyWebViewInput("ap_customer_name", "customerName", "text", listOf("name"), maxLength = "50"),
+    StudyWebViewInput("ap_password", "password", "password", listOf("new-password"), maxLength = "1024"),
+)
+
 internal enum class StudyWebViewForm(
     val association: StudyNativeAssociation,
     val activity: String,
@@ -80,15 +85,17 @@ internal enum class StudyWebViewForm(
     AMAZON_SHOPPING_SIGNUP(
         StudyNativeAssociation.AMAZON_SHOPPING, "com.amazon.identity.auth.device.AuthPortalUIActivity",
         AMAZON_SHOPPING_VERSION, listOf("apparentlayout", "apwebview"),
-        listOf(
-            StudyWebViewInput("ap_customer_name", "customerName", "text", listOf("name"), maxLength = "50"),
-            StudyWebViewInput("ap_password", "password", "password", listOf("new-password"), maxLength = "1024"),
-            StudyWebViewInput(
-                "auth-register-show-password-checkbox", "auth-register-show-password-checkbox", "checkbox",
-                emptyList(), autofillType = View.AUTOFILL_TYPE_TOGGLE, maxLength = null,
-            ),
+        amazonSignupEditors + StudyWebViewInput(
+            "auth-register-show-password-checkbox", "auth-register-show-password-checkbox", "checkbox",
+            emptyList(), autofillType = View.AUTOFILL_TYPE_TOGGLE, maxLength = null,
         ),
         listOf(Role.UNKNOWN, Role.PASSWORD_NEW, Role.UNKNOWN), StudyFillPurpose.SIGN_UP,
+        acceptsFieldOrigins = true,
+    ),
+    AMAZON_SHOPPING_SIGNUP_TWO_FIELDS(
+        StudyNativeAssociation.AMAZON_SHOPPING, "com.amazon.identity.auth.device.AuthPortalUIActivity",
+        AMAZON_SHOPPING_VERSION, listOf("apparentlayout", "apwebview"),
+        amazonSignupEditors, listOf(Role.UNKNOWN, Role.PASSWORD_NEW), StudyFillPurpose.SIGN_UP,
         acceptsFieldOrigins = true,
     ),
     BOX(
@@ -211,6 +218,8 @@ internal fun <Id : Any> matchStudyWebViewFields(recipe: StudyWebViewForm, root: 
     ) return null
 
     val fields = form.children
+    // The two-editor snapshot was measured only with the explicit per-field origins.
+    if (recipe == StudyWebViewForm.AMAZON_SHOPPING_SIGNUP_TWO_FIELDS && !hasFieldOrigins) return null
     if (hasFieldOrigins && (!recipe.acceptsFieldOrigins || originPaths.size != fields.size + 1 ||
             fields.any { it.hostname != host || it.scheme != "https" })
     ) return null
@@ -225,12 +234,12 @@ internal fun <Id : Any> matchStudyWebViewFields(recipe: StudyWebViewForm, root: 
     } else emptyList()
     val amazonFormName = when (recipe) {
         StudyWebViewForm.AMAZON_SHOPPING -> "signIn"
-        StudyWebViewForm.AMAZON_SHOPPING_SIGNUP -> "register"
+        StudyWebViewForm.AMAZON_SHOPPING_SIGNUP, StudyWebViewForm.AMAZON_SHOPPING_SIGNUP_TWO_FIELDS -> "register"
         else -> null
     }
     // Amazon's forms are direct children of the signed portal's fixed, single WebView layout.
     if (amazonFormName != null && (
-            nodes.size != 8 || originPath.size != 3 || originPath[1].className != "android.widget.RelativeLayout" ||
+            nodes.size != 5 + fields.size || originPath.size != 3 || originPath[1].className != "android.widget.RelativeLayout" ||
                 originPath.any { !it.enabled } ||
                 form.attributes != listOf("name" to amazonFormName)
         )
@@ -354,7 +363,7 @@ private fun AssistStructure.ViewNode.studyWebViewSnapshot(
     val protectedInputId = when (recipe) {
         StudyWebViewForm.BOX_IDENTIFIER -> "login-email"
         StudyWebViewForm.AMAZON_SHOPPING -> "ap_email_login"
-        StudyWebViewForm.AMAZON_SHOPPING_SIGNUP -> "ap_password"
+        StudyWebViewForm.AMAZON_SHOPPING_SIGNUP, StudyWebViewForm.AMAZON_SHOPPING_SIGNUP_TWO_FIELDS -> "ap_password"
         StudyWebViewForm.QUORA_SIGNUP -> "password"
         else -> null
     }

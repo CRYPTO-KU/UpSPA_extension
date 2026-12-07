@@ -1019,11 +1019,28 @@ control in both the identifier and signup forms. This included the hidden
 sign-in helper and the signup visibility checkbox. The updated matcher
 checks each reported origin and HTML visibility marker before considering
 the form. The identifier opened the protected prompt and stayed blank
-after cancellation. The no-fill probe captured the signup password form,
-and the Study provider declined the signup request in both device attempts.
-Its Android 17 signup support remains pending a matching live request.
+after cancellation. The first no-fill signup capture contained three
+controls. The Study provider initially declined the live signup request
+because Android supplied only the name and new-password fields.
+
+On the same emulator, a no-fill diagnostic verified the seven-node
+`register` form, its exact HTTPS origin and compiled layout, and the
+matching visibility and origin of both inputs. The new recipe requires
+that exact snapshot and fills only the blank, focused password control.
+The original three-control recipe remains available. With the rebuilt
+Study APK, selecting **Unlock UpSPA** reached the protected prompt after
+publisher verification. A separate synthetic-vault check reached the
+password-settings review and canceled there. Both checks left the name
+and password blank. Live delivery on this variant remains unverified.
 The returning-account password step still needs its own form capture and
 account binding.
+
+The working-tree run of
+`:app:testDebugUnitTest :app:testStudyUnitTest :app:assembleStudy`
+passed with 421 tests per variant. Removing the required two-field
+origin evidence in the isolated copy failed the new regression.
+Restoring it passed all 24 focused WebView tests, eight mobile security
+gates, and both gate fixture suites.
 
 ### Box Android preflight
 

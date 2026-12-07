@@ -11,6 +11,7 @@ import org.junit.Test
 class StudyWebViewFormTest {
     private val amazon = StudyWebViewForm.AMAZON_SHOPPING
     private val amazonSignup = StudyWebViewForm.AMAZON_SHOPPING_SIGNUP
+    private val amazonSignupTwoFields = StudyWebViewForm.AMAZON_SHOPPING_SIGNUP_TWO_FIELDS
     private val box = StudyWebViewForm.BOX
     private val boxIdentifier = StudyWebViewForm.BOX_IDENTIFIER
     private val boxSignup = StudyWebViewForm.BOX_SIGNUP
@@ -59,6 +60,37 @@ class StudyWebViewFormTest {
         for (unverified in listOf(checkbox.copy(hostname = "other.amazon.com"), checkbox.copy(scheme = null))) {
             assertNull(matchStudyWebViewFields(amazonSignup, amazonTree(signup.copy(children = signup.children.dropLast(1) + unverified))))
         }
+    }
+
+    @Test
+    fun `Amazon Shopping signup accepts the measured name and new password snapshot`() {
+        val fields = amazonSignupForm.children.take(2).map { it.withWebViewFieldOrigin("www.amazon.com") }
+        val signup = amazonSignupForm.copy(children = fields)
+        assertEquals(listOf("name", "new"), matchStudyWebViewFields(amazonSignupTwoFields, amazonTree(signup)))
+        assertEquals(amazonSignup.destination, amazonSignupTwoFields.destination)
+        assertEquals(listOf(Role.UNKNOWN, Role.PASSWORD_NEW), amazonSignupTwoFields.roles)
+        assertEquals(1, amazonSignupTwoFields.focusedFieldIndex)
+        assertNull(matchStudyWebViewFields(amazonSignup, amazonTree(signup)))
+        assertNull(matchStudyWebViewFields(amazon, amazonTree(signup)))
+    }
+
+    @Test
+    fun `Amazon Shopping two-field signup requires complete origin evidence and a blank focused password`() {
+        val firstTwo = amazonSignupForm.children.take(2)
+        val (name, password) = firstTwo.map { it.withWebViewFieldOrigin("www.amazon.com") }
+        val signup = amazonSignupForm.copy(children = listOf(name, password))
+        val rejected = listOf(
+            signup.copy(children = firstTwo),
+            signup.copy(children = listOf(name, password.copy(hostname = "na.account.amazon.com"))),
+            signup.copy(children = listOf(name.copy(scheme = null), password)),
+            signup.copy(children = listOf(name, password.copy(hasExistingValue = true))),
+            signup.copy(children = listOf(name.copy(focused = true), password.copy(focused = false))),
+            signup.copy(attributes = listOf("name" to "signIn")),
+        )
+        rejected.forEach { assertNull(matchStudyWebViewFields(amazonSignupTwoFields, amazonTree(it))) }
+        val tree = amazonTree(signup)
+        val extraNative = StudyWebViewNode<String>(id = "extra-native")
+        assertNull(matchStudyWebViewFields(amazonSignupTwoFields, tree.copy(children = tree.children + extraNative)))
     }
 
     @Test
