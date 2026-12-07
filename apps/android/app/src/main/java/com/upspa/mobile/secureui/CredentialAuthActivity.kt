@@ -123,6 +123,7 @@ class CredentialAuthActivity : ComponentActivity() {
                         nativeAssociation = nativeAssociation,
                         stagedAccount = (binding.step as? StudySignInRequest.Password)?.account,
                         destinationLabel = binding.chromeIdentity?.displayHostname ?: destination.origin,
+                        matchesSignupAccount = { accountId -> binding.chromeIdentity?.matchesSignupAccount(accountId) != false },
                         fillsAccountIdentifier = binding.fields.any {
                             it.role == FieldClassifier.Role.EMAIL || it.role == FieldClassifier.Role.USERNAME
                         },
@@ -221,7 +222,8 @@ class CredentialAuthActivity : ComponentActivity() {
             val destination = binding.studyDestination ?: return cancelAndFinish()
             val purpose = destination.purpose
             if (account.accountId.isEmpty() || account.origin != destination.origin ||
-                !destination.acceptsAccountIdentifier(account.accountId)
+                !destination.acceptsAccountIdentifier(account.accountId) ||
+                binding.chromeIdentity?.matchesSignupAccount(account.accountId) == false
             ) {
                 cancelAndFinish()
                 return

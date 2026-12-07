@@ -24,6 +24,10 @@ internal data class VerifiedChromeStudyRecipe(
     val stagedIdentifierIndex: Int? = null,
     /** Index of the one initially hidden field that the verified second step can reveal. */
     val revealedFieldIndex: Int? = null,
+    /** Index of the field that must have focus before the form can receive credentials. */
+    val requiredFocusedFieldIndex: Int? = null,
+    /** Signup helper whose value, if reported, identifies the verified signup account. */
+    val signupIdentifierIndex: Int? = null,
 )
 
 private data class ChromeStudyFormRecipe(
@@ -102,6 +106,7 @@ internal fun matchChromeStudyForm(
             ?: matchSpotifyStudySignUp(host, formName, fields)
             ?: matchSteamStudySignIn(host, formName, fields)
             ?: matchSteamStudySignup(host, formName, fields)
+            ?: matchZoomStudySignUp(host, formName, fields)
     }
     val recipe = overleafForms.singleOrNull { it.name == formName } ?: return null
     if (fields.map { it.copy(maxLength = null) } != recipe.fields.map { it.first }) return null

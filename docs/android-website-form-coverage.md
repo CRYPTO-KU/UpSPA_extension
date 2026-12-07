@@ -9,6 +9,9 @@ was introduced in Android commit `dcd6d8e` on `ozan/mobile-prototype`.
 
 ## Implemented scope
 
+The committed Android Study implementation has device verification for 48 of the
+54 Chrome signup and sign-in flows.
+
 In **UpSPA Study**, unlock the vault and choose **Add an account → Create a website
 account**. The directory exposes the configured sign-in, signup and account settings
 routes in Chrome. It includes 28 entries, of which 27 have sign-in and signup
@@ -58,7 +61,7 @@ timeout failure from the test environment. A dash marks an unavailable action.
 | Stack Overflow | Verify the email and current-password pair. | Verify the separate signup email and new password. | Open account information. Exclude site search. | 200 / 403 / 404 |
 | Reddit | Match the paired username and current password in Chrome's reported form. Leave verification controls alone. | Verify the email on Reddit. Open UpSPA on the username and password form to fill a username and generated password. | Open account settings. | 200 / 200 / 200 |
 | Discord | Match the saved email and current password on `/login`. | Match email and new password on `/register`. Leave the username, display name, birth date, and consent to the participant. | Open Discord's account area. | 200 / 200 / No reply |
-| Zoom | Fill the saved email at `zoom.us`. On the password screen, select and confirm that email in UpSPA to fill only the password. | Leave birth-year and account verification stages to the participant. | Open the profile page. | 200 / 200 / 200 |
+| Zoom | Fill the saved email at `zoom.us`. On the password screen, select and confirm that email in UpSPA to fill only the password. | Use Chrome Desktop site for Basic signup. After verifying the email on Zoom, focus the new-password field and enter the same email in UpSPA. Only the password receives a value. | Open the profile page. | 200 / 200 / 200 |
 | Dropbox | Fill a saved Dropbox email on the initial screen. On the password screen, choose and confirm that email in UpSPA to fill the password. | Match the editable email and new password after Dropbox checks the address. The initial screen can fill a saved Dropbox email. | Open account security settings. | 200 / 200 / 200 |
 | Box | Fill the saved email and current password on `/login/popup` at `account.box.com`. Standard `/login` supports the email step. | Fill email and new password on the personal signup form. Leave the name and verification controls to the participant. | Open the Box account page. | 200 / 200 / 200 |
 | Adobe | Fill the saved email on `EmailForm`. Verify the later password step separately. | Match the qualified signup form reached through Acrobat. | Review `account.adobe.com` independently of the authentication origin. | 200 / 200 / 200 |
@@ -1615,13 +1618,19 @@ controls reported HTTPS and the exact `zoom.us` host. Chrome reported the
 control. A separate request showed focus on the last-name control. The probe
 returned no dataset in either run.
 
-The isolated Zoom candidate passed `:app:testDebugUnitTest` and
-`:app:testStudyUnitTest` with 404 tests each, and `:app:assembleStudy` succeeded.
-The protected offer did not appear on the retained form during the Study
-provider's online or offline replays. The password stayed blank and signup
-was left unsubmitted. Qualification still needs a fresh Study provider
-request for this exact form, cancellation, and delivery of the Rust-derived
-password to the blank password field alone.
+With the Study provider, a native touch focused the password and opened the
+protected UpSPA prompt. The earlier Desktop site replay had missed the field.
+An offline cancellation left the name and password fields blank and created no
+pending record. In a fresh request, UpSPA asked for the email verified on Zoom.
+It filled only the password. A one-time HMAC matched the exact Rust-derived
+value from the new pending record. The verified email and both name fields
+were preserved. The test closed the signup tab before restoring connectivity.
+No form submission or account activation was part of this check.
+
+The Debug and Study suites each passed 404 tests, `:app:assembleStudy`
+succeeded, and all eight security gates passed. Removing the exact host
+condition in an isolated source copy failed the regression for changed signup
+landmarks. Restoring the condition returned all five focused tests to passing.
 
 A separate signed-out sign-in in Chrome 158 on Pixel 9 API 36 advanced with
 the disposable Zoom account. Zoom showed the same email above the blank

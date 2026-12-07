@@ -416,6 +416,7 @@ internal fun StudyAutofillUnlock(
     nativeAssociation: StudyNativeAssociation?,
     stagedAccount: StudyAutofillAccount?,
     destinationLabel: String,
+    matchesSignupAccount: (String) -> Boolean,
     fillsAccountIdentifier: Boolean,
     mayProceed: () -> Boolean,
     onFill: (account: StudyAutofillAccount, value: ByteArray?) -> Unit,
@@ -433,6 +434,9 @@ internal fun StudyAutofillUnlock(
 
     val (origin, purpose) = destination
     val signup = purpose == StudyFillPurpose.SIGN_UP
+    fun acceptsAccountIdentifier(accountId: String): Boolean =
+        destination.acceptsAccountIdentifier(accountId) && (!signup || matchesSignupAccount(accountId))
+
     val discordAppSignup = signup && nativeAssociation == StudyNativeAssociation.DISCORD
     val confirmPassword = purpose == StudyFillPurpose.CONFIRM_PASSWORD
     val proton = origin == PROTON_ACCOUNT_ORIGIN
@@ -503,7 +507,7 @@ internal fun StudyAutofillUnlock(
 
     fun fill(record: StudyAccountV1) {
         if (!mayProceed() || !matchesSignupPolicy(record) ||
-            !destination.acceptsAccountIdentifier(record.reference.accountId)
+            !acceptsAccountIdentifier(record.reference.accountId)
         ) {
             onCancel()
             return
@@ -531,7 +535,7 @@ internal fun StudyAutofillUnlock(
                     work.expectAccounts(result) { listed ->
                         val matching = listed.filter { record ->
                             record.reference.enrolledOrigin == origin && record.pending == signup &&
-                                destination.acceptsAccountIdentifier(record.reference.accountId) &&
+                                acceptsAccountIdentifier(record.reference.accountId) &&
                                 matchesSignupPolicy(record) && when (purpose) {
                                 StudyFillPurpose.USERNAME_STEP -> when (origin) {
                                     N11_ORIGIN -> isN11StudySignInEmail(record.reference.accountId)
@@ -588,7 +592,7 @@ internal fun StudyAutofillUnlock(
                 work.busy,
                 signupPolicy,
                 emailOnly = emailOnly,
-                acceptsAccountIdentifier = destination::acceptsAccountIdentifier,
+                acceptsAccountIdentifier = ::acceptsAccountIdentifier,
                 emailMaxLength = when (origin) {
                     AMAZON_ORIGIN -> AMAZON_SIGNUP_EMAIL_MAX_LENGTH
                     STACK_OVERFLOW_ORIGIN -> STACK_OVERFLOW_SIGNUP_EMAIL_MAX_LENGTH
@@ -596,7 +600,7 @@ internal fun StudyAutofillUnlock(
                     else -> null
                 },
             ) { accountId, important ->
-                if (!mayProceed() || !destination.acceptsAccountIdentifier(accountId)) {
+                if (!mayProceed() || !acceptsAccountIdentifier(accountId)) {
                     onCancel()
                 } else {
                     val secret = unlockedMaster ?: return@SignupDetails
@@ -611,7 +615,8 @@ internal fun StudyAutofillUnlock(
                         val listed = studyExecute(context, StudyCommandV1.ListAccounts(attempt))
                         work.expectAccounts(listed) { refreshed ->
                             val matching = refreshed.filter {
-                                it.reference.enrolledOrigin == origin && it.pending && matchesSignupPolicy(it)
+                                it.reference.enrolledOrigin == origin && it.pending && matchesSignupPolicy(it) &&
+                                    acceptsAccountIdentifier(it.reference.accountId)
                             }
                             candidates = matching
                             enteringNewAccount = false

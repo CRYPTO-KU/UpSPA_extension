@@ -23,9 +23,12 @@ internal data class ChromeStudyIdentity(
     val browserVersion: Long,
     val boundFieldIds: List<AutofillId>? = null,
     val mixedSignup: ChromeMixedSignup<AutofillId>? = null,
+    val signupAccountId: String? = null,
 ) {
     val displayHostname: String
         get() = mixedSignup?.recipientHost?.takeIf { it != hostname }?.let { "$it via $hostname" } ?: hostname
+
+    fun matchesSignupAccount(accountId: String): Boolean = signupAccountId == null || signupAccountId == accountId
 }
 
 /** Bind a mixed signup's full ordered host evidence and its one focused password field. */
@@ -136,9 +139,19 @@ internal fun verifyChromeStudyForm(packageManager: PackageManager, structure: As
         }
         else -> null
     }
+    val signupAccount = match.signupIdentifierId?.let { id ->
+        val identifier = root.findUniqueChromeIdentifier(id) ?: return null
+        identifier.autofillValue?.let { value ->
+            if (!value.isText) return null
+            val accountId = value.textValue?.toString() ?: return null
+            if (!destination.acceptsAccountIdentifier(accountId)) return null
+            accountId
+        }
+    }
     val requiredFocus = when {
         toolbarPassword != null -> toolbarPassword
         match.mixedSignup != null -> match.mixedSignup.focusedFieldId
+        match.requiredFocusedFieldId != null -> match.requiredFocusedFieldId
         destination.purpose == StudyFillPurpose.CONFIRM_PASSWORD -> fields
             .singleOrNull { it.role != FieldClassifier.Role.UNKNOWN }
             ?.takeIf { it.role == FieldClassifier.Role.PASSWORD_CURRENT }?.autofillId ?: return null
@@ -151,8 +164,9 @@ internal fun verifyChromeStudyForm(packageManager: PackageManager, structure: As
             match.hostname,
             match.formName,
             info.longVersionCode,
-            boundFieldIds = match.ids.takeIf { identifierId != null || match.mixedSignup != null },
+            boundFieldIds = match.boundFieldIds,
             mixedSignup = match.mixedSignup,
+            signupAccountId = signupAccount,
         ),
         stagedAccountId = stagedAccount,
         requiredRequestFocus = requiredFocus,
@@ -232,6 +246,12 @@ internal data class FocusedChromeStudyForm<Id : Any>(
     val mixedSignup: ChromeMixedSignup<Id>? = null,
 ) {
     val stagedIdentifierId: Id? get() = recipe.stagedIdentifierIndex?.let(ids::get)
+    val signupIdentifierId: Id? get() = recipe.signupIdentifierIndex?.let(ids::get)
+    val requiredFocusedFieldId: Id? get() = recipe.requiredFocusedFieldIndex?.let(ids::get)
+    val boundFieldIds: List<Id>?
+        get() = ids.takeIf {
+            stagedIdentifierId != null || signupIdentifierId != null || mixedSignup != null || requiredFocusedFieldId != null
+        }
 }
 
 /** Select a single focused form from Chrome's reported form and direct field nodes. */
@@ -305,6 +325,9 @@ private fun <Id : Any> matchChromeFormNode(
             ?: matchProtonStudySignUp(host, name, mixedHosts, metadata)
     } ?: return null
     if (recipe.fieldRoles.size != ids.size) return null
+    recipe.requiredFocusedFieldIndex?.let { index ->
+        if (inputs.getOrNull(index)?.focused != true) return null
+    }
     for (index in inputs.indices) {
         val role = recipe.fieldRoles[index]
         val field = metadata[index]

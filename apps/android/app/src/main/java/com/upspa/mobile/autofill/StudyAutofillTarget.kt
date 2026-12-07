@@ -51,6 +51,9 @@ internal data class StudyDestination(
     fun acceptsAccountIdentifier(accountId: String): Boolean {
         if (purpose == StudyFillPurpose.SIGN_UP && origin == REDDIT_ORIGIN) return isRedditStudySignupUsername(accountId)
         if (purpose == StudyFillPurpose.SIGN_UP && origin == STEAM_ORIGIN) return isSteamStudySignupAccountName(accountId)
+        if (purpose == StudyFillPurpose.SIGN_UP && origin == ZOOM_ORIGIN &&
+            (accountId.length > 320 || '|' in accountId)
+        ) return false
         if (!requiresEmailIdentifier) return true
         val separator = accountId.indexOf('@')
         return separator in 1 until accountId.lastIndex && separator == accountId.lastIndexOf('@') &&
