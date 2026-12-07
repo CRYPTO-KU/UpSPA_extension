@@ -25,20 +25,18 @@ private val identifierHints = listOf(View.AUTOFILL_HINT_USERNAME, View.AUTOFILL_
 
 @Suppress("DEPRECATION")
 internal fun PackageManager.hasQualifiedEbayIdentifierActivity(component: ComponentName): Boolean {
-    if (Build.VERSION.SDK_INT != 36 || component.packageName != EBAY_PACKAGE ||
-        component.className != EBAY_SIGN_IN_ACTIVITY
-    ) return false
+    if (component.packageName != EBAY_PACKAGE || component.className != EBAY_SIGN_IN_ACTIVITY) return false
     val activity = getActivityInfo(component, 0)
     if (activity.packageName != EBAY_PACKAGE || activity.name != EBAY_SIGN_IN_ACTIVITY ||
         !activity.enabled || !activity.applicationInfo.enabled || activity.exported || activity.targetActivity != null
     ) return false
     val app = getPackageInfo(EBAY_PACKAGE, PackageManager.GET_SIGNING_CERTIFICATES)
     val signer = app.signingInfo?.apkContentsSigners?.singleOrNull()?.toByteArray()?.sha256Fingerprint()
-    return matchesEbayIdentifierInstallation(app.packageName, app.longVersionCode, signer)
+    return matchesEbayIdentifierInstallation(Build.VERSION.SDK_INT, app.packageName, app.longVersionCode, signer)
 }
 
-internal fun matchesEbayIdentifierInstallation(packageName: String, version: Long, signer: String?): Boolean =
-    packageName == EBAY_PACKAGE && version == EBAY_VERSION && signer == EBAY_SIGNER
+internal fun matchesEbayIdentifierInstallation(sdk: Int, packageName: String, version: Long, signer: String?): Boolean =
+    sdk in 36..37 && packageName == EBAY_PACKAGE && version == EBAY_VERSION && signer == EBAY_SIGNER
 
 /** After the installed identity check, qualify only the measured consumer sign-in entry. */
 @RequiresApi(Build.VERSION_CODES.S)

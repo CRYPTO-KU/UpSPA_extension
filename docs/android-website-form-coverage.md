@@ -1996,6 +1996,15 @@ On Android 17 (API 37) with Chrome 145.0.7632.218, the blank `userid` field
 opened the protected **Fill username or email** action. Canceling left the
 field blank, and the check stopped before **Continue**.
 
+The public eBay Partner Network entry loaded in Chrome 145 on Android 17.
+**Sign in with eBay** redirected to `https://signin.ebay.com/signin`. eBay
+displayed an error before exposing any editable fields. The publisher guide
+documents a password prompt when the browser remembers an existing eBay
+account. The production password check still needs an accepted study account
+and a fresh Autofill request that identifies that account. The test ended on
+the error page without entering any account information.
+[eBay Partner Network sign-in guidance](https://partnernetwork.ebay.com/solutions/joining-the-ebay-partner-network)
+
 After hydration, Dropbox's registration page showed one email
 input in mobile and Desktop site modes, with a generated field ID, the name
 `susi_email`, and the `username webauthn` hints. The blank check stopped at

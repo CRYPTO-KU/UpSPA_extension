@@ -898,8 +898,8 @@ the identifier form open. The app needs to accept an identifier and show
 the blank password form before that step can be bound to a Study account.
 [eBay sign-in guide](https://www.ebay.com/help/account/signing-account/signing-account?id=4189)
 
-For eBay's first native sign-in screen on Android 16, select UpSPA in the
-**Email or username** field and unlock to use a saved eBay record. The
+For eBay's first native sign-in screen on Android 16 or 17, select UpSPA in
+the **Email or username** field and unlock to use a saved eBay record. The
 protected sheet verifies the publisher's credential association at
 `https://signin.ebay.com`. It fills the saved identifier in the exact signed
 release's verified sign-in window. Android's request focus must match that
@@ -911,6 +911,21 @@ eBay identifier. In a fresh session, UpSPA verified the same publisher
 association before the test disconnected the emulator. Protected unlock then
 filled the exact saved synthetic identifier. The app remained on its initial
 sign-in screen and the test submitted no form.
+
+On the disposable Android 17 emulator, eBay 6.284.0.2 opened the same
+form through **My eBay → Sign in**. The regular Study APK with the updated
+platform check offered **Unlock UpSPA** in the blank identifier. The protected
+prompt opened after checking the publisher association. Canceling returned to
+the blank form. The end-to-end synthetic fill remains verified on Android 16.
+The separate Android 17 synthetic runs did not verify delivery of the saved
+identifier. The app intermittently interrupted navigation with its network
+banner, and the run that reached unlock did not confirm a populated field.
+
+Both Android app variants passed 424 tests each and the fixture qualification
+suite passed 27. The Study APK built using the existing Rust libraries. All
+eight security gates passed with their controls. Expanding the platform
+allowlist to API 38 in an isolated copy failed the eBay installation regression.
+The full Study suite passed again after restoring the check.
 
 The Study APK assembled, both app variants passed 304 JVM tests each, and the
 fixture qualification suite passed 24. All eight mobile security gates and

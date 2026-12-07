@@ -39,15 +39,19 @@ class EbayNativeIdentifierTest {
     private val classifier = FieldClassifier(FieldClassifier.Policy.DEFAULT)
 
     @Test
-    fun `pins the exact eBay installation`() {
+    fun `pins the exact eBay installation on Android 16 and 17`() {
         val packageName = "com.ebay.mobile"
         val version = 6284002L
         val signer = "85b4015497154dfa89de308771a9fc61a64b19af1a3fb03256e8cc3a795567e5"
-        assertTrue(matchesEbayIdentifierInstallation(packageName, version, signer))
-        assertFalse(matchesEbayIdentifierInstallation("com.ebay.mobile.beta", version, signer))
-        assertFalse(matchesEbayIdentifierInstallation(packageName, version + 1, signer))
-        assertFalse(matchesEbayIdentifierInstallation(packageName, version, null))
-        assertFalse(matchesEbayIdentifierInstallation(packageName, version, "0".repeat(64)))
+        for (sdk in listOf(36, 37)) {
+            assertTrue(matchesEbayIdentifierInstallation(sdk, packageName, version, signer))
+            assertFalse(matchesEbayIdentifierInstallation(sdk, "com.ebay.mobile.beta", version, signer))
+            assertFalse(matchesEbayIdentifierInstallation(sdk, packageName, version + 1, signer))
+            assertFalse(matchesEbayIdentifierInstallation(sdk, packageName, version, null))
+            assertFalse(matchesEbayIdentifierInstallation(sdk, packageName, version, "0".repeat(64)))
+        }
+        assertFalse(matchesEbayIdentifierInstallation(35, packageName, version, signer))
+        assertFalse(matchesEbayIdentifierInstallation(38, packageName, version, signer))
     }
 
     @Test
