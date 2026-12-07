@@ -74,10 +74,10 @@ still needs verification from the official app's account flow.
 | Gmail | Deferred. The Google Account system component and its association need qualification. | Deferred. The Google Account system component and its association need qualification. |
 | [Facebook and Lite](#facebook-play-release) | Needs a matcher. Both password screens need trustworthy signup and account evidence. | Verified in both apps. |
 | [Instagram and Lite](#spotify-and-instagram-play-releases) | Needs a matcher. Full Instagram's password request lacks a verified destination. Lite still needs an email verification code to reach the password screen. | Needs a matcher. Both generic native forms need evidence identifying the destination when Instagram and Facebook share the signed package. |
-| [GitHub Mobile](#github-mobile-play-release) | No app signup form observed. The app's Chrome tab omits the signup link. The Study card opens qualified standalone Chrome signup. | Verified app Chrome handoff. |
+| [GitHub Mobile](#github-mobile-play-release) | The pinned app disables signup on its OAuth handoff. The Study card opens qualified standalone Chrome signup. | Verified app Chrome handoff. |
 | [n11](#n11-play-release) | Needs a password matcher. The app needs a verifiable credential association or an app-owned Chrome route. | Needs a password matcher. The app needs a verifiable credential association or an app-owned Chrome route. |
 | [Biletinial](#biletinial-play-release) | Needs a password matcher. The publisher association is unavailable. The signed-out app offers no qualified Chrome route. | Needs a password matcher. An authorized account is needed to inspect the app's Wallet handoff. Its identity and form would still need qualification. |
-| [Reddit](#reddit-play-release) | Needs a matcher. The older release sent no Autofill request at the blank password field. Replay on the newer release needs its email verification message. | Verified native on the pinned release. |
+| [Reddit](#reddit-play-release) | Android returned no Autofill request for the blank signup password on either tested release. | Verified native on the pinned release. |
 | [Acrobat Reader and Express](#acrobat-reader-direct-release) | Verified managed Acrobat Reader Chrome handoff. Express still needs a qualified route. | The Study provider accepted the first email request from [managed Reader's Chrome tab](#managed-acrobat-reader-sign-in). Its returning-password matcher still needs a device check after Adobe verification. The native routes need an exact authentication-host association. |
 | [Spotify](#spotify-and-instagram-play-releases) | Needs a matcher. The current native password editor excludes Autofill and the request omits the signup email. | Verified native on the pinned release. |
 | [Netflix](#native-app-coverage) | Needs a matcher. The signed app needs a qualified password form and publisher association or a verifiable Chrome handoff. | Needs a matcher. The captured routes returned to Home or exposed an identifier without a qualified app password form. |
@@ -86,6 +86,13 @@ still needs verification from the official app's account flow.
 | [D&R](#dr-play-release) | Needs a matcher. The app's link-handling association needs a credential-sharing grant or a qualified Chrome handoff. | Needs a matcher. The app's link-handling association needs a credential-sharing grant or a qualified Chrome handoff. |
 | [WordPress and Jetpack](#wordpress-play-release) | The observed signup route uses email activation. A qualified app-linked first-password form is still needed. | Verified app Chrome handoff in both apps. |
 | [Steam Mobile and Chat](#steam-mobile-sign-in-preflight) | Chrome matcher exists for the completion form. The app-owned signup route still needs a verified transition through Steam's CAPTCHA and email check. | Needs an app-authenticating password flow. The verified Chrome Store fill authenticates the Store. |
+
+The December 7 follow-up checked Inbox, Spam, and All Mail after switching to
+each requested account and confirming which mailbox was active. Earlier
+Reddit, Instagram Lite, and managed Acrobat checks had confirmed the intended
+account was listed in the Proton menu while a different account's folder was
+active. The corrected mailboxes showed no fresh matching verification messages
+for those earlier requests or for the pending Amazon signup.
 
 ### Coverage by service
 
@@ -2060,6 +2067,17 @@ message. The check did not reach the password form on this release. A fresh
 Reddit verification message is needed to continue the replay.
 [Reddit's publisher association](https://www.reddit.com/.well-known/assetlinks.json)
 
+An alternate authorized inbox received a verification message for a fresh
+request on Reddit 2026.48.2. The test verified the sender, recipient, and
+delivery time before entering the code. Reddit accepted it and advanced
+through its suggested username to **Set a password**. Focusing and holding
+the blank password editor produced no Android Autofill callback, no active
+Autofill session, and zero manual Autofill targets. The test left the password
+blank. The same probe received both blank fields from the normal sign-in
+form on that release, confirming that the probe could receive Reddit
+requests. Native signup needs Reddit to expose its signup password field
+to Android Autofill.
+
 For accounts created by phone, Reddit documents **Add password** in
 account settings after an email address is added. That action sends a
 password-creation email. This path would require a separate qualification
@@ -2440,6 +2458,11 @@ accounts and native GitHub credential fields are outside this qualification.
 [GitHub Mobile documentation](https://docs.github.com/en/get-started/using-github/github-mobile)
 
 The app's signed-out Custom Tab did not expose GitHub's public signup link.
+Inspection of the publisher-signed Play APK confirmed that this release sets
+`allow_signup=false` when constructing its OAuth request. The publisher needs
+to offer signup in that handoff before this route can qualify as app signup.
+[GitHub OAuth signup setting](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps#1-request-a-users-github-identity)
+
 The verified installed GitHub card in UpSPA Study now offers **Open signup in
 Chrome**. It opens the standard GitHub sign-in page, where **Create an account**
 leads to the qualified signup form. After creating and confirming the account,
