@@ -1470,6 +1470,11 @@ the editor and left the password field blank. The verified Spotify card offers
 qualified browser password forms. **Open Spotify** opens the signed native app.
 [Spotify website form evidence](android-website-form-coverage.md#additional-study-forms)
 
+Spotify also supports phone signup with an SMS code. Its documented
+password setup happens from the account page after adding an email address.
+The phone signup route has no native password field to qualify.
+[Spotify phone signup and password setup](https://support.spotify.com/in-en/article/phone-number-login-help/)
+
 The regular Study APK displayed both buttons and the signup instructions on its
 verified Spotify card in a disposable Pixel 9 API 36 emulator. The signup button
 sent `https://www.spotify.com/signup` to signed Chrome 158. Spotify redirected to
@@ -1880,6 +1885,12 @@ same temporary provider received requests from a synthetic Android password
 field on the same device. The check restored the previous provider and left
 the Reddit password blank. Native signup remains unqualified. [Reddit signup guide](https://support.reddithelp.com/hc/en-us/articles/360060420092-How-do-I-sign-up-for-a-Reddit-account)
 
+For accounts created by phone, Reddit documents **Add password** in
+account settings after an email address is added. That action sends a
+password-creation email. This path would require a separate qualification
+of the password form reached from the email.
+[Reddit password setup for phone-created accounts](https://support.reddithelp.com/hc/en-us/articles/14569307734804)
+
 The Reddit checkpoint passed 181 JVM tests in each Android app variant and 13 in
 the qualification suite. The Study APK built and all eight security gates and
 their fixture controls passed. Changing the credential relation to the
@@ -2064,6 +2075,16 @@ issued an opaque client-state marker. The password request carried two
 contexts, with no matching earlier email request or marker. The test left
 the password blank. Lite signup needs trusted signup and account-binding
 evidence before password delivery can be enabled.
+
+On Android 17, the pinned Facebook Lite release verified against the same
+current signer. The scoped provider filled the authorized disposable email
+and attached an opaque marker. After the birthday and profile steps,
+the blank **Create a password** editor generated an Autofill request with
+two contexts. It carried neither the marker nor a matching earlier email
+field ID. The test left the password blank, stopped before signup
+submission, and restored the normal Study provider. Password delivery still
+requires evidence linking the new-password request to a specific signup and
+email, such as a signed release that preserves both pieces of context.
 
 After the protected publisher check, the test disconnected the emulator before
 unlocking the disposable local Study profile. Autofill populated the synthetic
