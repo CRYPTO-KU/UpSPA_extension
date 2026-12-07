@@ -73,7 +73,7 @@ still needs verification from the official app's account flow.
 | --- | --- | --- |
 | Gmail | Deferred. The Google Account system component and its association need qualification. | Deferred. The Google Account system component and its association need qualification. |
 | [Facebook and Lite](#facebook-play-release) | Needs a matcher. Both password screens need trustworthy signup and account evidence. | Verified in both apps. |
-| [Instagram and Lite](#spotify-and-instagram-play-releases) | Needs a matcher. Full Instagram's password request lacks a verified destination. Lite still needs an email verification code to reach the password screen. | Needs a matcher. Both generic native forms need evidence identifying the destination when Instagram and Facebook share the signed package. |
+| [Instagram and Lite](#spotify-and-instagram-play-releases) | Needs a matcher. Both apps reached their blank signup password. Their requests still need trustworthy destination and account evidence. | Needs a matcher. Both generic native forms need evidence identifying the destination when Instagram and Facebook share the signed package. |
 | [GitHub Mobile](#github-mobile-play-release) | The pinned app disables signup on its OAuth handoff. The Study card opens qualified standalone Chrome signup. | Verified app Chrome handoff. |
 | [n11](#n11-play-release) | Needs a password matcher. The app needs a verifiable credential association or an app-owned Chrome route. | Needs a password matcher. The app needs a verifiable credential association or an app-owned Chrome route. |
 | [Biletinial](#biletinial-play-release) | Needs a password matcher. The publisher association is unavailable. The signed-out app offers no qualified Chrome route. | Needs a password matcher. An authorized account is needed to inspect the app's Wallet handoff. Its identity and form would still need qualification. |
@@ -358,14 +358,22 @@ browser continuation by email on the Play release. A Play-certified
 physical Android device is the next check for that handoff.
 [Netflix Android signup guidance](https://help.netflix.com/en/node/112419)
 
-Netflix also documents in-app signup for its Galaxy Store release. The Pixel
-emulator checks used the Play release. On a Samsung test device, install
+Netflix also documents in-app signup for its Galaxy Store release. The
+earlier Pixel emulator checks used the Play release. On a Samsung test device, install
 Netflix from the Galaxy Store and follow **Get Started** to the blank
 password form before entering payment information. Capture the installed
 signer, version, and Android Autofill request. The current Netflix Digital
 Asset Links statement grants link handling. Credential release still requires
 verified evidence for the app and the password form's destination.
 [Netflix Android signup guidance](https://help.netflix.com/en/node/112419) · [Netflix on the Galaxy Store](https://galaxystore.samsung.com/detail/com.netflix.mediaclient?langCd=en)
+
+On Android 17, a publisher-signed APK matching the Galaxy Store's listed
+version 9.84.0 build 3 (74629) opened `UIWebViewActivity`, briefly resumed
+`SignupNativeActivity`, and returned to the previous app. No usable
+credential form or Chrome handoff was observed. This test used the archived
+APK on a Pixel emulator. The documented signup route still needs a device
+with an actual Galaxy Store installation.
+[Galaxy Store version listing](https://galaxystore.samsung.com/detail/com.netflix.mediaclient?langCd=en) · [Matching APK archive metadata](https://www.apkmirror.com/apk/netflix-inc/netflix/netflix-9-84-0-build-3-74629-release/netflix-9-84-0-build-3-74629-android-apk-download/)
 
 The retained Play release's base, ARM64, English, and density APKs also
 verified against its pinned current signer for API 37. On the disposable
@@ -1027,6 +1035,12 @@ held a single synthetic eBay record. After the publisher check and
 protected unlock, the native editor contained the exact saved identifier.
 No password field was exposed. The test closed the app before **Sign in**
 and restored the regular Study provider after removing the QA profile.
+
+A public release tracker lists a newer Android build, eBay 6.285.0.2. The
+archive search did not produce a verifiable APK, and the exact Google Play
+listing opened the signed-out Play screen on the isolated emulator. Retesting
+the newer app requires acquiring and verifying the publisher-signed build.
+[Release history](https://appdashboard.app/app/com.ebay.mobile) · [eBay on Google Play](https://play.google.com/store/apps/details?id=com.ebay.mobile)
 
 Both Android app variants passed 424 tests each and the fixture qualification
 suite passed 27. The Study APK built using the existing Rust libraries. All
@@ -1844,6 +1858,14 @@ address as a Meta Account credential. The authorized inbox and spam had no
 fresh matching message before or after **I didn't get the code**. The replay
 stopped at the blank code field. A fresh verification message is needed to
 reach the password screen and inspect its credential destination.
+
+An alternate authorized mailbox received a fresh email verification message
+for the same signed Lite release on Android 17. Instagram accepted the code
+and opened **Create a password**. The no-fill probe received one native
+window with two blank editable nodes under the generic Lite layout. The
+focused node was a password editor. The request carried no web origin or
+client state. Android's manual Autofill action produced a three-window
+snapshot, which the no-fill probe rejected. The test left the password blank.
 
 On the disposable emulator, the card opened the exact Lite launcher, the
 Instagram sign-in page in mobile Chrome and the email signup page with
