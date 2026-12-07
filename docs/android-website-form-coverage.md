@@ -1425,6 +1425,13 @@ the test kept the verification form blank. The confirmed test account's
 Inbox, All Mail, and Spam views showed no matching Adobe message during
 the delivery check.
 
+The official Adobe Developer Console opened `auth.services.adobe.com` at
+`/en_US/index.html` in signed Chrome 158.0.8127.107 on the isolated Pixel 9
+API 36 emulator. Continuing once with the existing study address reached
+Adobe's identity-verification page again. It offered no editable password
+or alternative verification method. The check ended at that page.
+[Adobe Developer Console sign-in](https://developer.adobe.com/developer-console/docs/guides/getting-started)
+
 The signed-in profile also exposed a separate reauthentication prompt under
 **Security → Password → Change**. Chrome 158 displayed the account identifier
 as page text. In the Android request, `PasswordChangeCurrentPassword` contained
@@ -1890,6 +1897,16 @@ cleared the filled identifier. The tests stopped before **Continue**.
 Qualifying the password step requires an accepted disposable account
 identifier and evidence linking the subsequent request to that account.
 [eBay sign-in guide](https://www.ebay.com/help/account/signing-account/signing-account?id=4189) · [eBay legacy sign-in guidance](https://www.edp.ebay.com/support/knowledge-base/1350)
+
+In the isolated candidate APK, the first eBay request still opened the
+protected **Fill username or email** action at `signin.ebay.com`. On Pixel 9
+API 36 with Chrome 158.0.8127.107, canceling kept the identifier and hidden
+password blank. The check stopped before **Continue**. The candidate's
+Debug and Study suites each passed 411 tests and `:app:assembleStudy`
+succeeded. A regression covers matching both Chrome snapshots and rejects
+replacement of either field ID. Removing the continuation target check in
+an isolated JVM test copy failed the regression. The test passed after
+restoring the check.
 
 After hydration, Dropbox's registration page showed one email
 input in mobile and Desktop site modes, with a generated field ID, the name
