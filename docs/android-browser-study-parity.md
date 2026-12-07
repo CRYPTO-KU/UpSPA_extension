@@ -2004,6 +2004,15 @@ same temporary provider received requests from a synthetic Android password
 field on the same device. The check restored the previous provider and left
 the Reddit password blank. Native signup remains unqualified. [Reddit signup guide](https://support.reddithelp.com/hc/en-us/articles/360060420092-How-do-I-sign-up-for-a-Reddit-account)
 
+On 2026-12-07, Reddit 2026.48.2 (2648040) on the isolated Android 17 emulator
+advanced through **Get started → Continue with email** to **Verify your
+email**. The base and three installed splits matched Reddit's published
+signer and carried verified Google Play source stamps. After one retry,
+the authorized inbox and spam still showed no matching verification
+message. The check did not reach the password form on this release. A fresh
+Reddit verification message is needed to continue the replay.
+[Reddit's publisher association](https://www.reddit.com/.well-known/assetlinks.json)
+
 For accounts created by phone, Reddit documents **Add password** in
 account settings after an email address is added. That action sends a
 password-creation email. This path would require a separate qualification
