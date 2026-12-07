@@ -20,7 +20,7 @@ Acrobat Reader signup on a managed device. The unmanaged count is 15.
 | Android study app | Local study setup, protected unlock, the vault, pending signup confirmation and master-password rotation are implemented. |
 | Signed fixture | Android Autofill implements signup and sign-in for the pinned fixture. Automated checks and emulator verification are recorded in the facilitator guide. |
 | Study websites | Apple Account, Amazon, Proton Mail, Overleaf, Biletinial, D&R, Stack Overflow, LinkedIn, Instagram, Facebook, GitHub, n11, Box, Dropbox, Spotify, Reddit, Quora, Asana, Epic Games, Discord, Steam, and Zoom have device-verified forms for both flows. Asana, Dropbox, Epic Games, Proton Mail, WordPress.com, and Zoom require explicit account confirmation on the password screen. Facebook uses Chrome's Desktop site mode for both forms. Google Account, LinkedIn, Instagram, and Zoom signup also use it. Steam signup Autofill passed on the public completion form. The CAPTCHA and email transition still need verification. WordPress.com has a sign-in recipe. Apple Account and Amazon sign-in were verified with seeded Study records. eBay, Netflix, Adobe, and Google Account have signup recipes. Amazon, Proton, Adobe, Asana, Dropbox, eBay, Epic Games, Google Account, Netflix, Spotify, WordPress.com, and Zoom have identifier Autofill on the first sign-in step. See device results for each form and route. [Website form coverage and verification](android-website-form-coverage.md) |
-| Official Android apps | 16 of 24 services with Android app integrations have verified password Autofill, including managed Acrobat Reader signup through Chrome. 15 are verified on unmanaged devices. Proton Mail, Dropbox, LinkedIn, Discord, and Zoom Workplace have native signup and sign-in recipes. Facebook, Facebook Lite, Reddit, and Spotify have native password sign-in recipes. Amazon Shopping has signup password generation in its signed app WebView. Box supports signup and password sign-in in its signed app WebView. Quora supports password sign-in in its signed app WebView. Sign-in from GitHub Mobile, WordPress, and Jetpack uses Chrome Autofill. Asana and both Epic Games releases use Chrome Autofill for signup and sign-in. The Study vault can open 30 verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
+| Official Android apps | 16 of 24 services with Android app integrations have verified password Autofill, including managed Acrobat Reader signup through Chrome. 15 are verified on unmanaged devices. Proton Mail, Dropbox, LinkedIn, Discord, and Zoom Workplace have native signup and sign-in recipes. Facebook, Facebook Lite, Reddit, and Spotify have native password sign-in recipes. Amazon Shopping has signup password generation in its signed app WebView. Box supports signup and password sign-in in its signed app WebView. Quora supports both in its signed app WebView on the qualified Android 17 configuration. Sign-in from GitHub Mobile, WordPress, and Jetpack uses Chrome Autofill. Asana and both Epic Games releases use Chrome Autofill for signup and sign-in. The Study vault can open 30 verified app releases. Its Android directory covers 25 services, including one detection-only entry. See [native app coverage](#native-app-coverage). |
 | Existing account and record refresh | The study app disables both actions pending independent review of the device storage boundary. This affects pilot parity for Gmail. |
 
 [Study facilitator guide](android-study-facilitator.md) · [Overleaf supported browsers](https://docs.overleaf.com/troubleshooting-and-support/supported-browsers)
@@ -138,7 +138,7 @@ checks still need an available release from an Apple-linked store.
 | Capability | Services |
 | --- | --- |
 | Native Autofill on the approved release | Proton Mail 7.12.4 (19338), Dropbox 501.2.2 (50120200), LinkedIn 4.1.1280 (218800), and Discord 356.11 Stable (356011) for signup and sign-in. Reddit 2026.48.1 (2648030), Facebook 589.0.0.103.55 (707827228), Facebook Lite 540.0.0.10.104 (517602160), and Spotify 9.2.4.2659 (148916405) for sign-in. Zoom Workplace 7.2.5.45052 (6702050) supports [signup](#zoom-workplace-password-signup) and [sign-in](#zoom-workplace-password-sign-in). See the [Proton Mail](#proton-mail-in-the-study-app), [Dropbox](#dropbox-play-release), [Reddit](#reddit-play-release), [LinkedIn](#linkedin-play-release), [Facebook](#facebook-play-release), [Facebook Lite](#facebook-lite-play-listed-release), [Spotify](#spotify-and-instagram-play-releases), [Zoom Workplace](#zoom-workplace-password-sign-in), and [Discord](#discord-launcher) verification notes. |
-| Password Autofill in a WebView inside the approved app | Box 7.7.687 (7070687) for personal signup and password sign-in after explicit email confirmation. Quora 3.2.47 (30295) for paired email and password sign-in. Amazon Shopping 32.20.2.100 (1243262206) for signup password generation. See [Amazon Shopping](#ebay-and-amazon-shopping-preflight), [Box](#box-android-preflight) and [Quora](#quora-play-release). |
+| Password Autofill in a WebView inside the approved app | Box 7.7.687 (7070687) for personal signup and password sign-in after explicit email confirmation. Quora 3.2.47 (30295) for paired email and password sign-in, and signup password generation after email verification on Android 17 with WebView 145. Amazon Shopping 32.20.2.100 (1243262206) for signup password generation. See [Amazon Shopping](#ebay-and-amazon-shopping-preflight), [Box](#box-android-preflight) and [Quora](#quora-play-release). |
 | Password Autofill in a Chrome tab opened by an approved app | GitHub Mobile 1.287.0 (958) for GitHub.com sign-in. WordPress 28.0 (280030284) and Jetpack 28.1 (281030402) for sign-in with account confirmation. Asana 26.27.2 (26270201) for signup and sign-in. Epic Games Store 1.7.6 (50115) and Epic Games Play 1.7.4 (3113) for signup and sign-in. Epic sign-in uses account confirmation. See [Asana](#asana-launcher), [GitHub Mobile](#github-mobile-play-release), [WordPress](#wordpress-play-release), [Jetpack](#jetpack-direct-release), [Epic Games Store](#epic-games-store-browser-handoff), and [Epic Games Play](#epic-games-play-app-browser-handoff). |
 | Password Autofill in a Chrome tab opened by an approved app on a managed device | Acrobat Reader 25.12.1.42780 (1931242780) for Adobe Account signup. See [managed Acrobat Reader signup](#managed-acrobat-reader-signup). |
 | First-step identifier Autofill in a Chrome tab opened by an approved app | Epic Games Store 1.7.6 (50115). See [Epic Games Store](#epic-games-store-browser-handoff). |
@@ -2193,11 +2193,8 @@ Both Android variants passed 415 tests and `:app:assembleStudy` succeeded.
 The isolated sign-in regression failed when the container hostname check
 was removed, and all 18 focused tests passed after restoration.
 
-In-app signup requires a fresh Autofill request that reports the exact
-HTTPS origin, or an official handoff to the verified Chrome signup
-form. The Study card can open the verified Chrome form directly. The
-in-app candidate matches the captured post-verification layout of the
-pinned Quora release. It requires exact `https://www.quora.com` evidence
+In-app signup matches the post-verification layout of the pinned Quora
+release. It requires exact `https://www.quora.com` evidence
 on both the hidden code input and the focused blank new-password input,
 with matching HTML visibility, an empty container domain, and no other
 origin-bearing controls.
@@ -2209,8 +2206,22 @@ On 2026-12-07, a fresh email code advanced the same signed Quora release on
 Android 17 and WebView 145 to the blank password form. The regular Study
 provider offered **Unlock UpSPA** on that form. Selecting it opened the
 protected unlock prompt after verifying the publisher association. Canceling
-left the password field blank. Generated password delivery on this native
-signup form still needs a device check.
+left the password field blank.
+
+A fresh signup session on the same emulator used a separate Study
+application ID and a synthetic local vault. After Quora accepted its
+email code, the Study provider unlocked, asked for the same verified
+email, and offered **Fill out the form** after password settings review.
+The generated password reached Quora's single password field. An
+in-memory HMAC comparison matched the value against the Rust-derived
+password for the same email and enrollment origin. The record was pending
+and confirmable. The test closed Quora before final signup submission,
+removed the temporary QA vault, and restored the regular Study provider.
+
+On this qualified configuration, use **Sign up with email** in Quora,
+complete email verification, then select **Unlock UpSPA** in the password
+field. The Study card's **Open signup in Chrome** route remains available
+on devices where the WebView does not provide the required HTTPS origin.
 
 With Android Studio's Java 21 runtime, the focused
 `:app:testDebugUnitTest --tests com.upspa.mobile.autofill.StudyWebViewFormTest`
