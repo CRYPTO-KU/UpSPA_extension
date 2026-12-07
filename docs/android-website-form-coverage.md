@@ -1605,6 +1605,24 @@ website recipe still needs a signed Android capture of the password form
 and an offline protected-fill check.
 [Proton forwarding aliases](https://proton.me/support/pass-email-alias) · [Zoom email delivery troubleshooting](https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0060106)
 
+A separate authorized inbox received the Zoom Basic signup code. After verifying
+it, stock Chrome 158.0.8127.107 in Desktop site mode reached the blank password
+screen on the isolated Pixel 9 API 36 emulator. A metadata-only provider captured
+one normal request with a single window and one context. The form and its four
+controls reported HTTPS and the exact `zoom.us` host. Chrome reported the
+`password-form` owner, `firstName` and `lastName` text controls, an unfocused
+`username` helper without an Autofill value, and the focused `new-password`
+control. A separate request showed focus on the last-name control. The probe
+returned no dataset in either run.
+
+The isolated Zoom candidate passed `:app:testDebugUnitTest` and
+`:app:testStudyUnitTest` with 404 tests each, and `:app:assembleStudy` succeeded.
+The protected offer did not appear on the retained form during the Study
+provider's online or offline replays. The password stayed blank and signup
+was left unsubmitted. Qualification still needs a fresh Study provider
+request for this exact form, cancellation, and delivery of the Rust-derived
+password to the blank password field alone.
+
 A separate signed-out sign-in in Chrome 158 on Pixel 9 API 36 advanced with
 the disposable Zoom account. Zoom showed the same email above the blank
 password field in the browser. The metadata probe received a fresh,
@@ -1778,6 +1796,12 @@ The check stopped before entering an identifier or device code. The next
 qualification still needs a recognized password-enabled study account to
 reach the returning password form.
 [Fire TV setup](https://digprjsurvey.amazon.com/csad/help/node/GFH3K8GVLXYTBZ63) · [Amazon code-based linking](https://developer.amazon.com/docs/login-with-amazon/documentation-overview.html#login-with-amazon-for-tvs-game-consoles-and-other-devices)
+
+The official Goodreads **Continue with Amazon** action opened
+`https://na.account.amazon.com/ap/signin` in Chrome 158 on the same emulator.
+It exposed a blank identifier and no editable password. The origin differs
+from the enrolled Amazon.com origin. The check ended with the identifier blank.
+[Goodreads sign-in help](https://help.goodreads.com/s/article/I-m-having-trouble-accessing-my-account)
 
 
 On 2026-12-06, Amazon retail sign-in accepted an authorized study address and
