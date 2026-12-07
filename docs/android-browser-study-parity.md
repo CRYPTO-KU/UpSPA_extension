@@ -781,6 +781,19 @@ package. The help and login origins returned HTTP 404. Credential sharing still
 needs verification, so the Android app remains launch-only.
 [Steam Mobile guide](https://help.steampowered.com/en/faqs/view/6891-E071-C9D9-0134) · [Steam store association](https://store.steampowered.com/.well-known/assetlinks.json) · [Steam community association](https://steamcommunity.com/.well-known/assetlinks.json)
 
+On Android 17, the Valve-signed Steam Mobile 3.10.11 (10928360) still
+showed its native account-name and password fields. **I need help signing
+in** opened stock Chrome 145 at `help.steampowered.com/en/wizard/HelpWithLogin`.
+The support site's **Sign in** link reached its own blank password form at
+`help.steampowered.com/en/login/`. UpSPA declined the focused form at
+that origin. **Don't have a Steam account? → Sign in** still opened the
+Steam Store in Chrome. UpSPA showed the protected Store origin, and
+canceling left its fields blank. Neither check submitted an account.
+Valve's Store and Community association files still list link handling
+only, and the Help and Login files returned HTTP 404. Steam Link uses
+Remote Play pairing with a computer running Steam.
+[Steam Support sign-in](https://help.steampowered.com/en/login/) · [Steam Remote Play](https://store.steampowered.com/remoteplay)
+
 On 2026-12-05, Valve's standalone Steam Mobile 3.10.11 (10928360) on a
 disposable Pixel 9 API 36 opened `https://store.steampowered.com/join/`
 in stock Chrome when the tester chose **Don't have a Steam account?**.
