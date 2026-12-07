@@ -2145,8 +2145,8 @@ paired email and current-password form. UpSPA verified the direct HTTPS
 publisher association. With Wi-Fi and mobile data off, canceling left both
 fields blank. Unlocking filled the exact synthetic email and the exact
 Rust-derived password, verified with a one-use HMAC in the destination field.
-The app closed before connectivity was restored. Quora signup still uses the
-separate Chrome route.
+The app closed before connectivity was restored. The Study card offers
+the separate Chrome route for Quora signup.
 
 A separate device check opened **Sign up with email** in the pinned Quora
 app. Its name and email form and the subsequent confirmation-code screen
@@ -2173,10 +2173,9 @@ Google System WebView 145.0.7632.218. A metadata-only Autofill provider
 observed the HTTPS scheme and exact `www.quora.com` host on the profile
 name, email, and confirmation-code inputs. The active WebView container
 still reported an empty domain and supplied no HTTPS scheme. No dataset
-was returned. A single new verification request reached the blank code
-form, and the code did not appear in the authorized test inbox, All Mail,
-or Spam during the check. The password-stage request on WebView 145
-remains unobserved.
+was returned. The first verification request reached the blank code form,
+and the code did not appear in the authorized test inbox, All Mail, or Spam
+during that check.
 
 On Android 17, WebView 145 supplied `https://www.quora.com` on the
 sign-in container and both inputs, plus an HTML visibility marker on each
@@ -2203,9 +2202,15 @@ on both the hidden code input and the focused blank new-password input,
 with matching HTML visibility, an empty container domain, and no other
 origin-bearing controls.
 The request uses the existing publisher association check and protected
-prompt for the same verified email. Only the password input receives a
-generated value. The candidate remains pending a live password request
-with this metadata and a device fill check.
+prompt for the same verified email. Only the password input is eligible
+for a generated value.
+
+On 2026-12-07, a fresh email code advanced the same signed Quora release on
+Android 17 and WebView 145 to the blank password form. The regular Study
+provider offered **Unlock UpSPA** on that form. Selecting it opened the
+protected unlock prompt after verifying the publisher association. Canceling
+left the password field blank. Generated password delivery on this native
+signup form still needs a device check.
 
 With Android Studio's Java 21 runtime, the focused
 `:app:testDebugUnitTest --tests com.upspa.mobile.autofill.StudyWebViewFormTest`
