@@ -808,6 +808,12 @@ flow has no first-password field. The legacy `/signup/` entries on
 checked `/start` flow. This check sent no invitations.
 [WordPress.com invite guide](https://wordpress.com/support/invite-people/#add-users-to-your-site) · [Hosted-site invitation source](https://github.com/Automattic/wp-calypso/blob/88abd02d27c34bd433aa50c01b794e05526e06aa/client/my-sites/invites/invite-accept-logged-out/index.jsx#L239-L255) · [P2 invitation source](https://github.com/Automattic/wp-calypso/blob/88abd02d27c34bd433aa50c01b794e05526e06aa/client/my-sites/invites/p2/invite-accept-logged-out.jsx#L23-L33)
 
+The pinned WordPress Studio browser flow recognizes its production OAuth
+client and creates new accounts by sending an activation link to the entered
+email. Its password option opens ordinary sign-in for an existing account.
+Source inspection found no first-password editor in that enrollment flow.
+[Studio OAuth client](https://github.com/Automattic/wp-calypso/blob/88abd02d27c34bd433aa50c01b794e05526e06aa/client/lib/oauth2-clients.js#L78-L81) · [Studio enrollment form](https://github.com/Automattic/wp-calypso/blob/88abd02d27c34bd433aa50c01b794e05526e06aa/client/login/magic-login/index.jsx#L287-L324)
+
 A follow-up on the official `/log-in` form advanced once with an authorized
 study address. WordPress.com reported **User does not exist** and kept the
 password hidden and blank. The test stopped at that message. A registered
@@ -1505,6 +1511,13 @@ Adobe reported sending it and exposed one code field. Inbox, All Mail, and
 Spam still showed no Adobe message on the follow-up. To resume the live
 test, use a code delivered for the current challenge or an already
 password-enabled Adobe study account that reaches the password form.
+
+On Android 17 in signed Chrome `145.0.7632.218`, Adobe Stock Contributor's
+**Link my Adobe ID** opened `auth.services.adobe.com` with the same blank
+`EmailPage-EmailField` and no editable password. This alternate entry
+exercised only the first step. The test submitted no account information
+and closed the sign-in tab before any account linking.
+[Adobe Stock Contributor](https://contributor.stock.adobe.com/)
 
 The isolated checkpoint passed `:app:testDebugUnitTest :app:testStudyUnitTest
 :app:assembleStudy` with 421 tests per variant, using the existing native

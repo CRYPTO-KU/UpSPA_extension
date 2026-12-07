@@ -332,6 +332,17 @@ description. This check used a signed-out installation and entered no
 account or payment information. A fresh direct publisher check still listed
 only the link-handling relation for the Android package.
 
+The earlier Netflix Play release `9.93.0 build 8 (74808)` reached the
+welcome screen on the same Android 17 emulator. `apksigner verify` confirmed
+the pinned current Netflix signer and Google Play source stamp on the base,
+ARM64, English, and density splits. Android resolved the same launcher.
+Selecting **Sign In** entered another Netflix activity. Neither that activity
+nor the welcome screen exposed editable fields before Android returned to
+the existing Chrome session. `adb shell dumpsys activity exit-info com.netflix.mediaclient`
+reported `SIGNALED`, status 9, without a cause. Chrome had no Netflix tab.
+The test entered no account information and removed the test installation.
+[Netflix Android sign-in guidance](https://help.netflix.com/en/node/311830241325668)
+
 The pinned Netflix manifest declares the public paths `/yourAccountLite`,
 `/oAuth2Login`, and `/account/signup`. A signed-out request to the first
 redirected to the standard `/login` page. The latter two returned a
