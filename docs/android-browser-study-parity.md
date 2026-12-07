@@ -2374,6 +2374,11 @@ sign-in form. The app's visible help path stayed inside `NHomeActivity`, and
 the exact credential-association endpoint returned HTTP 403 again.
 [n11 support center](https://www.n11.com/destek-merkezi) · [n11 association endpoint](https://www.n11.com/.well-known/assetlinks.json)
 
+On 2026-12-07, a fresh direct request still returned HTTP 403. Google's
+Digital Asset Links index listed the n11 package for link handling and
+returned zero credential-sharing statements for `https://www.n11.com`.
+[Link-handling query](https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=https%3A%2F%2Fwww.n11.com&relation=delegate_permission%2Fcommon.handle_all_urls) · [Credential-sharing query](https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=https%3A%2F%2Fwww.n11.com&relation=delegate_permission%2Fcommon.get_login_creds)
+
 On the emulator, Study discovery returned the exact n11 candidate and the
 normal launch function opened it. Both Android app JVM suites passed 208
 tests and the qualification suite passed 13. The Study APK built.
@@ -2461,15 +2466,23 @@ opens the qualified form in signed Chrome.
 [Biletinial Wallet](https://biletinial.com/tr-tr/MyWallet)
 
 The pinned release also declares the publisher's football-card App Link.
-On Android 17, the matching base and configuration splits passed signer
-verification. The test reached Android's optional location prompt, where
-the permission controller stopped responding. Waiting and restarting the
-app with location still denied did not reach **Futbol**. A device that
-can reach the public menu is needed to check whether **Dijital Taraftar
-Kart** opens an eligible browser sign-in. The football-card application
-also has its own identity and payment steps. The test stopped before those
-steps. The consumer site's association endpoint returned HTTP 404 again.
-[Biletinial fan card](https://taraftarkart.biletinial.com/tr) · [Biletinial association endpoint](https://biletinial.com/.well-known/assetlinks.json)
+An earlier Android 17 run stopped at an unresponsive location permission
+prompt. On 2026-12-07, the signed base and configuration APKs were
+installed on the disposable Android 17 emulator with location denied
+before launch. Selecting Ankara manually and continuing as a guest
+reached **Futbol**. **Dijital Taraftar Kart Nedir?** opened a WebView
+inside `MainActivity`. **Dijital Taraftar Kart Başvur** opened a native
+**Taraftar Girişi** form for a Turkish identity number and mobile number,
+followed by telephone verification. The test left both editors blank.
+Both the consumer and football-card credential association files returned
+HTTP 404. This route supplies no account password control.
+[Biletinial fan card](https://taraftarkart.biletinial.com/tr) · [Consumer association endpoint](https://biletinial.com/.well-known/assetlinks.json) · [Football-card association endpoint](https://taraftarkart.biletinial.com/.well-known/assetlinks.json)
+
+A separate positive control opened the public Wallet URL in signed
+Chrome 145 on the same emulator. Its redirect reached the enrolled
+`frmLogin` form and displayed the protected UpSPA prompt. Canceling
+left the email and password blank. The in-app Wallet handoff still
+requires an authenticated Biletinial test session.
 
 A signed-out checkout preflight used the same verified Android release on the
 isolated Pixel 9 API 36 emulator. Selecting Ankara manually and continuing as
