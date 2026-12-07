@@ -142,7 +142,7 @@ checks still need an available release from an Apple-linked store.
 | Password Autofill in a Chrome tab opened by an approved app | GitHub Mobile 1.287.0 (958) for GitHub.com sign-in. WordPress 28.0 (280030284) and Jetpack 28.1 (281030402) for sign-in with account confirmation. Asana 26.27.2 (26270201) for signup and sign-in. Epic Games Store 1.7.6 (50115) and Epic Games Play 1.7.4 (3113) for signup and sign-in. Epic sign-in uses account confirmation. See [Asana](#asana-launcher), [GitHub Mobile](#github-mobile-play-release), [WordPress](#wordpress-play-release), [Jetpack](#jetpack-direct-release), [Epic Games Store](#epic-games-store-browser-handoff), and [Epic Games Play](#epic-games-play-app-browser-handoff). |
 | Password Autofill in a Chrome tab opened by an approved app on a managed device | Acrobat Reader 25.12.1.42780 (1931242780) for Adobe Account signup. See [managed Acrobat Reader signup](#managed-acrobat-reader-signup). |
 | First-step identifier Autofill in a Chrome tab opened by an approved app | Epic Games Store 1.7.6 (50115). See [Epic Games Store](#epic-games-store-browser-handoff). |
-| First-step native identifier Autofill on the approved release | eBay 6.284.0.2 (6284002). Its password step still needs qualification. |
+| First-step native identifier Autofill on the approved release | eBay 6.284.0.2 (6284002) on Android 16 and 17. Its password step still needs qualification. |
 | First-step identifier Autofill in a WebView inside the approved app | Amazon Shopping 32.20.2.100 (1243262206). The exact embedded Amazon.com email form fills the saved address. Its password step still needs qualification. |
 | Verified Steam Store sign-in in Chrome | Steam Mobile 3.10.11 (10928360) and Steam Chat 1.1 (10167321) open the Steam Store from their account creation links. The Store's **Sign in** action and the Study cards' direct browser route lead to the verified Chrome form. Native Autofill and returning an authenticated session to the apps still need qualification. See [Steam Mobile sign-in preflight](#steam-mobile-sign-in-preflight). |
 | Verified launcher on an approved release | Gmail 2025.03.02.732962214.Release (65012164), Instagram 457.0.0.55.73 (386314341), Instagram Lite 540.0.0.10.104 (1123078070), Adobe Acrobat Reader 25.12.1.42780 (1931242780), Adobe Express 32.1.2 (967), eBay 6.284.0.2 (6284002), n11 19.11.2 (363), D&R 4.4.2 (4420), Biletinial 3.2.2 (534), Asana 26.27.2 (26270201), and Netflix 9.95.0 build 3 (74836). |
@@ -934,10 +934,15 @@ On the disposable Android 17 emulator, eBay 6.284.0.2 opened the same
 form through **My eBay → Sign in**. The regular Study APK with the updated
 platform check offered **Unlock UpSPA** in the blank identifier. The protected
 prompt opened after checking the publisher association. Canceling returned to
-the blank form. The end-to-end synthetic fill remains verified on Android 16.
-The separate Android 17 synthetic runs did not verify delivery of the saved
-identifier. The app intermittently interrupted navigation with its network
-banner, and the run that reached unlock did not confirm a populated field.
+the blank form. Early Android 17 delivery checks were interrupted by the
+app's network banner or did not confirm a populated field after unlock.
+
+On 2026-12-07, dismissing the network banner exposed the blank identifier
+on the same signed eBay release. A separate Study application ID and vault
+held a single synthetic eBay record. After the publisher check and
+protected unlock, the native editor contained the exact saved identifier.
+No password field was exposed. The test closed the app before **Sign in**
+and restored the regular Study provider after removing the QA profile.
 
 Both Android app variants passed 424 tests each and the fixture qualification
 suite passed 27. The Study APK built using the existing Rust libraries. All
