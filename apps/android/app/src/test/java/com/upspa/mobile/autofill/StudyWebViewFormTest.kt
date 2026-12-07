@@ -47,6 +47,21 @@ class StudyWebViewFormTest {
     }
 
     @Test
+    fun `Amazon Shopping accepts both measured forms with matching HTTPS and visibility on every control`() {
+        val signIn = amazonForm.copy(children = amazonFields.map { it.withWebViewFieldOrigin("www.amazon.com") })
+        val signup = amazonSignupForm.copy(
+            children = amazonSignupForm.children.map { it.withWebViewFieldOrigin("www.amazon.com") },
+        )
+        assertEquals(listOf("country", "email", "helper"), matchStudyWebViewFields(amazon, amazonTree(signIn)))
+        assertEquals(listOf("name", "new", "show"), matchStudyWebViewFields(amazonSignup, amazonTree(signup)))
+        assertNull(matchStudyWebViewFields(amazon, amazonTree(signup)))
+        val checkbox = signup.children.last()
+        for (unverified in listOf(checkbox.copy(hostname = "other.amazon.com"), checkbox.copy(scheme = null))) {
+            assertNull(matchStudyWebViewFields(amazonSignup, amazonTree(signup.copy(children = signup.children.dropLast(1) + unverified))))
+        }
+    }
+
+    @Test
     fun `Amazon Shopping binds its three controls and fills only the email`() {
         assertEquals(listOf("country", "email", "helper"), matchStudyWebViewFields(amazon, amazonTree()))
         assertEquals("https://www.amazon.com", amazon.destination.origin)
@@ -96,6 +111,45 @@ class StudyWebViewFormTest {
         assertEquals(listOf(Role.UNKNOWN, Role.PASSWORD_CURRENT, Role.UNKNOWN), box.roles)
         assertTrue(StudyDestination(BOX_ORIGIN, box.purpose).acceptsAccountIdentifier("study@example.invalid"))
         assertFalse(StudyDestination(BOX_ORIGIN, box.purpose).acceptsAccountIdentifier("study"))
+    }
+
+    @Test
+    fun `Box WebView reports matching container and control origins on both sign-in steps`() {
+        val identifierForm = boxIdentifierForm.copy(
+            children = boxIdentifierFields.map { it.withWebViewFieldOrigin("account.box.com") },
+        )
+        val passwordForm = boxForm.copy(children = boxFields.map { it.withWebViewFieldOrigin("account.box.com") })
+        assertEquals(listOf("email", "auxiliary", "helper"), matchStudyWebViewFields(boxIdentifier, boxIdentifierTree(identifierForm)))
+        assertEquals(listOf("account", "current", "helper"), matchStudyWebViewFields(box, boxIdentifierTree(passwordForm)))
+        assertNull(matchStudyWebViewFields(box, boxIdentifierTree(identifierForm)))
+        assertNull(matchStudyWebViewFields(boxIdentifier, boxIdentifierTree(passwordForm)))
+    }
+
+    @Test
+    fun `Box WebView rejects missing or conflicting origin and visibility evidence`() {
+        val (account, password, helper) = boxFields.map { it.withWebViewFieldOrigin("account.box.com") }
+        val passwordForm = boxForm.copy(children = listOf(account, password, helper))
+        val rejected = listOf(
+            passwordForm.copy(hostname = ""),
+            passwordForm.copy(children = listOf(account, password.copy(hostname = "other.box.com"), helper)),
+            passwordForm.copy(children = listOf(account, password, helper.copy(scheme = null))),
+            passwordForm.copy(children = listOf(account, password.copy(
+                attributes = password.attributes.filterNot { it.first == "visibility" } + ("visibility" to "invisible"),
+            ), helper)),
+            passwordForm.copy(children = listOf(account, password, helper.copy(focusable = true))),
+        )
+        rejected.forEach { assertNull(matchStudyWebViewFields(box, boxIdentifierTree(it))) }
+        val tree = boxIdentifierTree(passwordForm)
+        assertNull(matchStudyWebViewFields(box, tree.copy(hostname = "account.box.com", scheme = "https")))
+    }
+
+    @Test
+    fun `Box signup with per-field origins binds the two hidden challenge controls without filling them`() {
+        val fields = boxSignupForm.children.map { it.withWebViewFieldOrigin("account.box.com") }
+        val form = boxSignupForm.copy(children = fields)
+        assertEquals(listOf("name", "email", "new", "google", "hcaptcha"), matchStudyWebViewFields(boxSignup, boxSignupTree(form)))
+        val foreignHelper = fields.last().copy(hostname = "other.box.com")
+        assertNull(matchStudyWebViewFields(boxSignup, boxSignupTree(form.copy(children = fields.dropLast(1) + foreignHelper))))
     }
 
     @Test
@@ -199,7 +253,7 @@ class StudyWebViewFormTest {
 
     @Test
     fun `Quora sign-in accepts both matching field origins and rejects partial or contradictory evidence`() {
-        val (email, password) = quoraFields.map { it.withQuoraFieldOrigin() }
+        val (email, password) = quoraFields.map { it.withWebViewFieldOrigin("www.quora.com") }
         val form = quoraForm.copy(children = listOf(email, password))
         assertEquals(listOf("email", "current"), matchStudyWebViewFields(quora, quoraTree(form)))
         val rejected = listOf(
@@ -412,11 +466,11 @@ class StudyWebViewFormTest {
         children = listOf(
             input("code", "confirmation-code", "confirmationCode", "text", null, visibility = View.INVISIBLE),
             input("new", "password", "password", "password", "new-password", focused = true),
-        ).map { it.withQuoraFieldOrigin() },
+        ).map { it.withWebViewFieldOrigin("www.quora.com") },
     )
 
-    private fun StudyWebViewNode<String>.withQuoraFieldOrigin() = copy(
-        hostname = "www.quora.com",
+    private fun StudyWebViewNode<String>.withWebViewFieldOrigin(host: String) = copy(
+        hostname = host,
         scheme = "https",
         attributes = attributes + ("visibility" to if (visibility == View.VISIBLE) "visible" else "invisible"),
     )

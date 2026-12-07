@@ -58,6 +58,7 @@ internal enum class StudyWebViewForm(
     val roles: List<Role>,
     val purpose: StudyFillPurpose,
     val backgroundWebViewPath: List<String>? = null,
+    val acceptsFieldOrigins: Boolean = false,
 ) {
     AMAZON_SHOPPING(
         StudyNativeAssociation.AMAZON_SHOPPING, "com.amazon.identity.auth.device.AuthPortalUIActivity",
@@ -74,6 +75,7 @@ internal enum class StudyWebViewForm(
             ),
         ),
         listOf(Role.UNKNOWN, Role.EMAIL, Role.UNKNOWN), StudyFillPurpose.IDENTIFIER_ONLY,
+        acceptsFieldOrigins = true,
     ),
     AMAZON_SHOPPING_SIGNUP(
         StudyNativeAssociation.AMAZON_SHOPPING, "com.amazon.identity.auth.device.AuthPortalUIActivity",
@@ -87,6 +89,7 @@ internal enum class StudyWebViewForm(
             ),
         ),
         listOf(Role.UNKNOWN, Role.PASSWORD_NEW, Role.UNKNOWN), StudyFillPurpose.SIGN_UP,
+        acceptsFieldOrigins = true,
     ),
     BOX(
         StudyNativeAssociation.BOX, "$BOX_PACKAGE.activities.login.CustomOAuthActivity", BOX_VERSION,
@@ -97,6 +100,7 @@ internal enum class StudyWebViewForm(
             StudyWebViewInput("", "_pw_sql", "text", listOf("off"), View.INVISIBLE),
         ),
         listOf(Role.UNKNOWN, Role.PASSWORD_CURRENT, Role.UNKNOWN), StudyFillPurpose.CONFIRM_PASSWORD,
+        acceptsFieldOrigins = true,
     ),
     BOX_IDENTIFIER(
         StudyNativeAssociation.BOX, "$BOX_PACKAGE.activities.login.CustomOAuthActivity", BOX_VERSION,
@@ -107,6 +111,7 @@ internal enum class StudyWebViewForm(
             StudyWebViewInput("", "dummy-password", "password", emptyList(), View.INVISIBLE, maxLength = null),
         ),
         listOf(Role.EMAIL, Role.UNKNOWN, Role.UNKNOWN), StudyFillPurpose.IDENTIFIER_ONLY,
+        acceptsFieldOrigins = true,
     ),
     BOX_SIGNUP(
         StudyNativeAssociation.BOX, "$BOX_PACKAGE.activities.login.CustomOAuthActivity", BOX_VERSION,
@@ -119,6 +124,7 @@ internal enum class StudyWebViewForm(
             StudyWebViewInput("", "h-captcha-response", "textarea", emptyList(), View.INVISIBLE),
         ),
         listOf(Role.UNKNOWN, Role.EMAIL, Role.PASSWORD_NEW, Role.UNKNOWN, Role.UNKNOWN), StudyFillPurpose.SIGN_UP,
+        acceptsFieldOrigins = true,
     ),
     QUORA(
         StudyNativeAssociation.QUORA, "$QUORA_PACKAGE.components.activities.FullScreenActivity", QUORA_VERSION,
@@ -129,6 +135,7 @@ internal enum class StudyWebViewForm(
         ),
         listOf(Role.EMAIL, Role.PASSWORD_CURRENT), StudyFillPurpose.SIGN_IN,
         backgroundWebViewPath = quoraBackgroundWebViewPath,
+        acceptsFieldOrigins = true,
     ),
     QUORA_SIGNUP(
         StudyNativeAssociation.QUORA, "$QUORA_PACKAGE.components.activities.FullScreenActivity", QUORA_VERSION,
@@ -139,6 +146,7 @@ internal enum class StudyWebViewForm(
         ),
         listOf(Role.UNKNOWN, Role.PASSWORD_NEW), StudyFillPurpose.SIGN_UP,
         backgroundWebViewPath = quoraBackgroundWebViewPath,
+        acceptsFieldOrigins = true,
     );
 
     val focusedFieldIndex: Int
@@ -188,39 +196,30 @@ internal fun <Id : Any> matchStudyWebViewFields(recipe: StudyWebViewForm, root: 
     val originPaths = paths.filter { it.last().hostname != null || it.last().scheme != null }
     val host = recipe.association.origin.removePrefix("https://")
     val quoraSignup = recipe == StudyWebViewForm.QUORA_SIGNUP
-    val quoraForm = recipe == StudyWebViewForm.QUORA || quoraSignup
-    val originPath = if (quoraForm) {
-        originPaths.singleOrNull { it.last().className == WEB_VIEW }?.takeIf { path ->
-            val form = path.last()
-            val exactFieldOrigins = form.children.all { it.hostname == host && it.scheme == "https" } &&
-                originPaths.size == form.children.size + 1
-            if (quoraSignup) {
-                // The signup container reports an empty domain. Both controls must report
-                // the exact HTTPS host, including the hidden confirmation helper.
-                form.hostname == "" && form.scheme == null && exactFieldOrigins
-            } else {
-                // Older WebView reports only the sign-in container origin. Newer WebView
-                // repeats it on both controls. Reject partial or contradictory field evidence.
-                form.hostname == host && form.scheme == "https" &&
-                    (originPaths.size == 1 || exactFieldOrigins)
-            }
-        }
-    } else {
-        originPaths.singleOrNull()?.takeIf { it.last().hostname == host && it.last().scheme == "https" }
-    } ?: return null
+    val originPath = originPaths.singleOrNull { it.last().className == WEB_VIEW } ?: return null
     val form = originPath.last()
-    if (form.className != WEB_VIEW || form.tag != "form" || !form.enabled ||
+    val hasFieldOrigins = originPaths.size > 1
+    val validContainerOrigin = if (quoraSignup) {
+        // This signup container has an empty domain. Each control must establish its HTTPS origin.
+        form.hostname == "" && form.scheme == null && hasFieldOrigins
+    } else {
+        form.hostname == host && form.scheme == "https"
+    }
+    if (!validContainerOrigin || form.tag != "form" || !form.enabled ||
         originPath.any { it.visibility != View.VISIBLE } || originPath.mapNotNull { it.resource } != recipe.layoutPath ||
         form.children.size != recipe.inputs.size
     ) return null
 
     val fields = form.children
+    if (hasFieldOrigins && (!recipe.acceptsFieldOrigins || originPaths.size != fields.size + 1 ||
+            fields.any { it.hostname != host || it.scheme != "https" })
+    ) return null
     val ids = fields.map { it.id ?: return null }
     if (ids.distinct().size != ids.size) return null
     val nodes = paths.map { it.last() }
     val boxIdentifier = recipe == StudyWebViewForm.BOX_IDENTIFIER
     val boxSignup = recipe == StudyWebViewForm.BOX_SIGNUP
-    val boxAccountForm = boxIdentifier || boxSignup
+    val strictBoxLayout = boxIdentifier || boxSignup || (recipe == StudyWebViewForm.BOX && hasFieldOrigins)
     val boxSignupIds = if (boxSignup) fields.map { field ->
         field.attributes.singleOrNull { it.first == "id" }?.second
     } else emptyList()
@@ -236,7 +235,7 @@ internal fun <Id : Any> matchStudyWebViewFields(recipe: StudyWebViewForm, root: 
                 form.attributes != listOf("name" to amazonFormName)
         )
     ) return null
-    if (boxAccountForm && (nodes.size != 5 + fields.size || originPath.size != 4 || originPath.any { !it.enabled } ||
+    if (strictBoxLayout && (nodes.size != 5 + fields.size || originPath.size != 4 || originPath.any { !it.enabled } ||
             originPath[1].className != "android.widget.FrameLayout" ||
             originPath[2].className != "android.widget.FrameLayout")
     ) return null
@@ -256,7 +255,7 @@ internal fun <Id : Any> matchStudyWebViewFields(recipe: StudyWebViewForm, root: 
             node !== form && fields.none { it === node } && (
                 node.tag != null ||
                     (node.autofillType != View.AUTOFILL_TYPE_NONE &&
-                        (boxAccountForm || node.visibility == View.VISIBLE || node.focused))
+                        (strictBoxLayout || node.visibility == View.VISIBLE || node.focused))
                 )
         }
     ) return null
@@ -264,27 +263,30 @@ internal fun <Id : Any> matchStudyWebViewFields(recipe: StudyWebViewForm, root: 
         val expected = recipe.inputs[index]
         // Box's first-step capture identifies the email by its exact HTML input. The probe
         // redacted its autocomplete hint and did not record HTML maxlength for this form.
-        val attributes = if (boxIdentifier) {
-            if (field.attributes.count { it.first == "maxlength" } > 1 || field.focusable) return null
+        val attributes = if (boxIdentifier && !hasFieldOrigins) {
+            if (field.attributes.count { it.first == "maxlength" } > 1) return null
             field.attributes.filterNot { it.first == "maxlength" }
         } else field.attributes
         val expectedHints = expected.hints
-        val validHints = if (expectedHints == null) {
-            field.hints.singleOrNull()?.lowercase()?.let { it.isNotBlank() && it !in incompatibleBoxEmailHints } == true
-        } else field.hints == expectedHints
-        val expectedAttributes = when {
+        val validHints = when {
+            expectedHints != null -> field.hints == expectedHints
+            hasFieldOrigins -> field.hints == listOf("email")
+            else -> field.hints.singleOrNull()?.lowercase()?.let { it.isNotBlank() && it !in incompatibleBoxEmailHints } == true
+        }
+        val baseAttributes = when {
             boxSignup -> expected.attributes + ("id" to boxSignupIds[index])
-            quoraForm && originPaths.size > 1 -> {
-                // Newer WebView includes its HTML visibility alongside the Android view flag.
-                val htmlVisibility = if (expected.visibility == View.VISIBLE) "visible" else "invisible"
-                expected.attributes + ("visibility" to htmlVisibility)
-            }
+            boxIdentifier && hasFieldOrigins -> expected.attributes + ("maxlength" to "-1")
             else -> expected.attributes
         }
+        val expectedAttributes = if (hasFieldOrigins) {
+            // Newer WebView includes its HTML visibility alongside the Android view flag.
+            val htmlVisibility = if (expected.visibility == View.VISIBLE) "visible" else "invisible"
+            baseAttributes + ("visibility" to htmlVisibility)
+        } else baseAttributes
         if (field.tag != "input" || field.className != null || field.resource != null || field.children.isNotEmpty() ||
             !field.enabled || field.autofillType != expected.autofillType || field.visibility != expected.visibility ||
             !validHints || attributes.size != expectedAttributes.size || attributes.toMap() != expectedAttributes ||
-            ((boxSignup || quoraSignup) && field.focusable) ||
+            ((strictBoxLayout || hasFieldOrigins) && field.focusable) ||
             field.focused != (index == recipe.focusedFieldIndex) ||
             field.hasExistingValue
         ) return null

@@ -1013,6 +1013,18 @@ All eight security gates and both fixture control suites passed in the
 isolated source checkout. Android may redact the value of a typed field,
 so the rejection check relies on the existing-value evidence it supplies.
 
+On the disposable Android 17 emulator, System WebView 145.0.7632.218
+reported the exact HTTPS origin on the Amazon.com container and every
+control in both the identifier and signup forms. This included the hidden
+sign-in helper and the signup visibility checkbox. The updated matcher
+checks each reported origin and HTML visibility marker before considering
+the form. The identifier opened the protected prompt and stayed blank
+after cancellation. The no-fill probe captured the signup password form,
+and the Study provider declined the signup request in both device attempts.
+Its Android 17 signup support remains pending a matching live request.
+The returning-account password step still needs its own form capture and
+account binding.
+
 ### Box Android preflight
 
 The exact enrolled origin `https://account.box.com` returned direct HTTPS
@@ -1119,6 +1131,24 @@ actions. The two app JVM suites passed 283 tests each and the qualification
 suite passed 24. The Study APK built and all eight mobile security gates passed
 with their fixture controls. Replacing the Box signer in an isolated source
 copy failed the launcher regression.
+
+On Android 17 with System WebView 145.0.7632.218, the pinned Box release
+reported the HTTPS origin on the container and every control of the
+identifier, returning-password and personal signup forms. The updated
+matcher requires all reported origins to agree and checks WebView's HTML
+visibility markers against the Android view flags. Box's direct publisher
+association, compiled activity and layout, and account-confirmation rules
+continue to apply. The Box identifier and returning-password checks each
+opened the protected prompt. Canceling kept the tested field blank. Box
+personal signup also opened the protected prompt. Canceling kept the name,
+email and password blank.
+
+The working-tree run of
+`:app:testDebugUnitTest :app:testStudyUnitTest :app:assembleStudy` passed,
+with 419 tests in each Android variant. Removing the shared field-hostname
+check in the isolated source tree failed the Box and Amazon regressions.
+After restoring the check, all 22 focused WebView tests and all eight
+mobile security gates passed. Both security gate fixture suites passed.
 
 ### Acrobat Reader direct release
 
