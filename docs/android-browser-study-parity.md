@@ -1512,6 +1512,12 @@ contained no fresh Adobe message during the replay. The account's returning
 `PasswordForm` and authenticated return to Reader still need device evidence.
 [Adobe verification guidance](https://helpx.adobe.com/account/individual/sign-in-and-security/security-and-recovery/set-up-two-step-verification.html)
 
+A separate Android 17 check used the same Adobe-signed APK in an isolated
+work profile with a test-only profile owner. **Sign in with Adobe** launched
+Chrome's first-run activity as that work-profile user. This confirms the
+cross-app handoff under a profile owner. Chrome setup must finish before
+the destination and returning password request can be verified.
+
 ### WordPress Play release
 
 Google Play installed `org.wordpress.android` 28.0 (280030284) on the Pixel 9
