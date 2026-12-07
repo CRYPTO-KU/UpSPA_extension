@@ -47,19 +47,28 @@ internal class StudyAutofillContinuations<Target : Any>(private val nowMillis: (
         return handle
     }
 
-    @Synchronized
     fun take(
         handle: String,
-        target: Target,
+        target: Target?,
         requestId: Int,
         origin: String,
         verifiedAccountId: String,
+    ): StudyPasswordContinuation? =
+        takeWithFirstRequest(handle, requestId, origin, verifiedAccountId) { target }
+
+    /** Claim the handle before inspecting an earlier framework context. */
+    fun takeWithFirstRequest(
+        handle: String,
+        requestId: Int,
+        origin: String,
+        verifiedAccountId: String,
+        revalidateTarget: (firstRequestId: Int) -> Target?,
     ): StudyPasswordContinuation? {
-        val previous = pending.remove(handle) ?: return null
+        val previous = synchronized(this) { pending.remove(handle) } ?: return null
         if (previous.expiresAt <= nowMillis() || previous.firstRequestId == requestId ||
-            previous.target != target || previous.account.origin != origin ||
-            previous.account.accountId != verifiedAccountId
+            previous.account.origin != origin || previous.account.accountId != verifiedAccountId
         ) return null
+        if (revalidateTarget(previous.firstRequestId) != previous.target || previous.expiresAt <= nowMillis()) return null
         return StudyPasswordContinuation(previous.account, previous.expiresAt)
     }
 

@@ -88,8 +88,6 @@ import com.upspa.mobile.autofill.drStudySignupPolicy
 import com.upspa.mobile.autofill.dropboxSignupPolicy
 import com.upspa.mobile.autofill.githubStudySignupPolicy
 import com.upspa.mobile.autofill.googleStudySignupPolicy
-import com.upspa.mobile.autofill.isN11StudySignInEmail
-import com.upspa.mobile.autofill.isSyntheticStagedAccount
 import com.upspa.mobile.autofill.matchesDropboxPendingSignupPolicy
 import com.upspa.mobile.autofill.n11StudySignupPolicy
 import com.upspa.mobile.autofill.spotifyStudySignupPolicy
@@ -460,8 +458,11 @@ internal fun StudyAutofillUnlock(
             origin == NETFLIX_ORIGIN -> "Fill email or phone number"
             else -> "Fill username or email"
         }
-        StudyFillPurpose.USERNAME_STEP -> if (origin == N11_ORIGIN) "Fill email" else "Sign in"
-        StudyFillPurpose.PASSWORD_STEP -> if (origin == N11_ORIGIN) "Fill password" else "Sign in"
+        StudyFillPurpose.USERNAME_STEP -> when (origin) {
+            N11_ORIGIN, ADOBE_ORIGIN -> "Fill email"
+            else -> "Sign in"
+        }
+        StudyFillPurpose.PASSWORD_STEP -> "Fill password"
         StudyFillPurpose.CONFIRM_PASSWORD -> if (proton) "Fill Proton password" else "Fill $confirmationService password"
         else -> "Sign in"
     }
@@ -537,11 +538,6 @@ internal fun StudyAutofillUnlock(
                             record.reference.enrolledOrigin == origin && record.pending == signup &&
                                 acceptsAccountIdentifier(record.reference.accountId) &&
                                 matchesSignupPolicy(record) && when (purpose) {
-                                StudyFillPurpose.USERNAME_STEP -> when (origin) {
-                                    N11_ORIGIN -> isN11StudySignInEmail(record.reference.accountId)
-                                    STUDY_FIXTURE_ORIGIN -> isSyntheticStagedAccount(record.reference.accountId)
-                                    else -> false
-                                }
                                 StudyFillPurpose.PASSWORD_STEP -> StudyAutofillAccount(record.reference) == stagedAccount
                                 else -> true
                             }

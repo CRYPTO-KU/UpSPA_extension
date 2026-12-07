@@ -2,7 +2,7 @@ package com.upspa.mobile.autofill
 
 import com.upspa.mobile.autofill.FieldClassifier.Role
 
-private const val ADOBE_HOST = "auth.services.adobe.com"
+internal const val ADOBE_HOST = "auth.services.adobe.com"
 internal const val ADOBE_ORIGIN = "https://$ADOBE_HOST"
 
 internal val adobeHiddenPassword = ChromeFormField(

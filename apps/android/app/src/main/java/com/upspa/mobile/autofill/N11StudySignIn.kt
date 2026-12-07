@@ -1,6 +1,5 @@
 package com.upspa.mobile.autofill
 
-import android.util.Patterns
 import com.upspa.mobile.autofill.FieldClassifier.Role
 
 private val emailInput = ChromeFormField("email", "email", "text", emptyList())
@@ -30,6 +29,3 @@ internal fun matchN11StudySignIn(
         else -> null
     }
 }
-
-internal fun isN11StudySignInEmail(value: CharSequence): Boolean =
-    value.length in 1..320 && Patterns.EMAIL_ADDRESS.matcher(value).matches()

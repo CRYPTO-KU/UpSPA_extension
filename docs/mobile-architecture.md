@@ -125,6 +125,15 @@ current-password field from that record. The Proton rule applies to Chrome reque
 `account.proton.me`.
 [Android study website policy](android-website-form-coverage.md#chrome-autofill-policy-for-this-study)
 
+Adobe's staged Chrome matcher uses the original `EmailForm` context by
+request ID because Adobe replaces it with `PasswordForm`. The handle stays
+bound to the original Chrome activity, form, and ordered field IDs. UpSPA
+claims the handle before revalidation and checks its deadline afterward. The
+fresh password request must expose the same saved email and independently
+pass its own host, form, field, and focus checks. UpSPA revalidates the
+current request before releasing the password. The addition has pending
+device qualification.
+
 Spotify's pinned Android release also uses explicit confirmation on its verified
 native sign-in password form. UpSPA checks the exact installed package, release,
 signer, activity, focused field and compiled layout. The protected activity

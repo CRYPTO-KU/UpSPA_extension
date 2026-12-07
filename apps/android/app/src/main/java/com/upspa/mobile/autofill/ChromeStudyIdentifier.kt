@@ -22,14 +22,6 @@ private val identifierForms = mapOf(
         "login-form",
         listOf(ChromeFormField("login-email", "login", "text", listOf("username")) to Role.USERNAME),
     ),
-    "auth.services.adobe.com" to IdentifierForm(
-        ADOBE_ORIGIN,
-        "EmailForm",
-        listOf(
-            ChromeFormField("EmailPage-EmailField", "username", "email", listOf("email", "webauthn")) to Role.EMAIL,
-            adobeHiddenPassword to Role.UNKNOWN,
-        ),
-    ),
     ASANA_HOST to IdentifierForm(
         ASANA_ORIGIN,
         "loginEmailForm",

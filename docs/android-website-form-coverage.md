@@ -1450,6 +1450,35 @@ Android reported a `current-password` hint, one fill context, and no client
 state or account field. The test returned no dataset and left the password blank.
 [Adobe password reset guidance](https://helpx.adobe.com/account/individual/sign-in-and-security/security-and-recovery/reset-adobe-password.html)
 
+Adobe's published returning-account component declares a separate
+`PasswordForm` with a read-only username helper and the editable
+`PasswordPage-PasswordField`. The Study matcher requires the opaque handle
+from the initial `EmailForm` fill. UpSPA claims the handle before
+revalidating the original context by request ID, browser identity, and
+field IDs. It checks the deadline again after revalidation. The matcher
+requires a fresh
+password-focused request with the same saved email and binds that current
+form independently for delivery. If Android omits the original context or it
+fails revalidation, UpSPA consumes the handle and offers no password. The
+settings reauthentication form remains excluded. This implementation still
+needs a live device capture of the returning request.
+[Adobe sign-in client](https://auth.services.adobe.com/assets/index-CfsYlVPi.js)
+
+On the disposable Android 17 emulator, signed Chrome 145.0.7632.218 exposed
+the same ordered `EmailForm` fields. The Adobe-only Study APK opened the
+protected **Fill email** prompt. Canceling left the email empty. A separate
+standard **Continue** action with the authorized Adobe study account
+reached **Verify your identity** without an editable password field.
+The returning-password request still needs live qualification.
+[Adobe sign-in guidance](https://helpx.adobe.com/account/individual/sign-in-and-security/sign-in-methods/sign-in-to-adobe-account.html) · [Adobe verification guidance](https://helpx.adobe.com/account/individual/sign-in-and-security/security-and-recovery/set-up-two-step-verification.html)
+
+The isolated checkpoint passed `:app:testDebugUnitTest :app:testStudyUnitTest
+:app:assembleStudy` with 421 tests per variant, using the existing native
+libraries from the unchanged Rust sources. The continuation regression
+failed when the temporary store left the handle available during
+revalidation. Restoring consumption passed all eight continuation tests,
+all eight static gates, and both gate fixture suites.
+
 On the Pixel 9 API 36 emulator, the Study vault's Adobe signup action opened
 Acrobat in Chrome 158. The protected flow filled a synthetic email and the
 exact Rust-derived password, left the hidden field unchanged and staged one

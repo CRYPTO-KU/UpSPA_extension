@@ -7,6 +7,7 @@ import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.content.res.Resources
 import android.os.Build
+import android.util.Patterns
 import android.view.View
 import android.view.autofill.AutofillId
 import com.upspa.mobile.BuildConfig
@@ -45,10 +46,18 @@ internal data class StudyDestination(
                 origin == QUORA_ORIGIN || origin == SPOTIFY_ORIGIN || origin == ZOOM_ORIGIN
             StudyFillPurpose.SIGN_IN -> origin == DISCORD_ORIGIN || origin == DROPBOX_ORIGIN ||
                 origin == QUORA_ORIGIN || origin == SPOTIFY_ORIGIN
+            StudyFillPurpose.USERNAME_STEP, StudyFillPurpose.PASSWORD_STEP -> origin == ADOBE_ORIGIN
             else -> false
         }
 
     fun acceptsAccountIdentifier(accountId: String): Boolean {
+        if (purpose == StudyFillPurpose.USERNAME_STEP || purpose == StudyFillPurpose.PASSWORD_STEP) {
+            return when (origin) {
+                ADOBE_ORIGIN, N11_ORIGIN -> accountId.length in 1..320 && Patterns.EMAIL_ADDRESS.matcher(accountId).matches()
+                STUDY_FIXTURE_ORIGIN -> isSyntheticStagedAccount(accountId)
+                else -> false
+            }
+        }
         if (purpose == StudyFillPurpose.SIGN_UP && origin == REDDIT_ORIGIN) return isRedditStudySignupUsername(accountId)
         if (purpose == StudyFillPurpose.SIGN_UP && origin == STEAM_ORIGIN) return isSteamStudySignupAccountName(accountId)
         if (purpose == StudyFillPurpose.SIGN_UP && origin == ZOOM_ORIGIN &&

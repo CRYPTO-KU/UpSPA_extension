@@ -131,7 +131,7 @@ internal fun verifyChromeStudyForm(packageManager: PackageManager, structure: As
     val stagedAccount = when (destination.purpose) {
         StudyFillPurpose.PASSWORD_STEP -> {
             val value = identifierValue?.takeIf { it.isText } ?: return null
-            value.textValue?.takeIf(::isN11StudySignInEmail)?.toString() ?: return null
+            value.textValue?.toString()?.takeIf(destination::acceptsAccountIdentifier) ?: return null
         }
         StudyFillPurpose.CONFIRM_PASSWORD -> {
             if (identifierValue != null) return null

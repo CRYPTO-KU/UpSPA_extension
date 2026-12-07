@@ -1,6 +1,7 @@
 package com.upspa.mobile.autofill
 
 import android.app.PendingIntent
+import android.content.ComponentName
 import android.os.Build
 import android.os.Bundle
 import android.os.CancellationSignal
@@ -90,10 +91,18 @@ class UpspaAutofillService : AutofillService() {
                     val accountId = verified.stagedAccountId
                     val handle = request.clientState?.getString(EXTRA_STUDY_CONTINUATION)
                     val continuation = if (accountId != null && handle != null) {
-                        studyAutofillContinuations.take(
-                            handle, StudyContinuationTarget(target, verified.chromeIdentity),
-                            request.id, verified.destination.origin, accountId,
-                        )
+                        if (verified.destination.origin == ADOBE_ORIGIN) {
+                            studyAutofillContinuations.takeWithFirstRequest(
+                                handle, request.id, verified.destination.origin, accountId,
+                            ) { firstRequestId ->
+                                adobeIdentifierTarget(request, firstRequestId, target)
+                            }
+                        } else {
+                            studyAutofillContinuations.take(
+                                handle, StudyContinuationTarget(target, verified.chromeIdentity),
+                                request.id, verified.destination.origin, accountId,
+                            )
+                        }
                     } else null
                     if (handle == null || continuation == null) {
                         refuse(callback, "unbound-password-step", targetPackage)
@@ -165,6 +174,26 @@ class UpspaAutofillService : AutofillService() {
             Log.e(TAG, "fill failed type=${error.javaClass.simpleName}")
             callback.onFailure("UpSPA could not prepare a locked entry")
         }
+    }
+
+    private fun adobeIdentifierTarget(
+        request: FillRequest,
+        firstRequestId: Int,
+        target: ComponentName,
+    ): StudyContinuationTarget? {
+        // Adobe replaces EmailForm with PasswordForm. Recheck the exact first context named by
+        // the opaque handle instead of treating the new form as the original recipient.
+        val earlier = request.fillContexts.dropLast(1).singleOrNull { it.requestId == firstRequestId } ?: return null
+        val structure = earlier.structure
+        if (structure.activityComponent != target) return null
+        val verified = verifyStudyForm(this, structure) ?: return null
+        val identity = verified.chromeIdentity ?: return null
+        if (verified.destination.origin != ADOBE_ORIGIN || verified.destination.purpose != StudyFillPurpose.USERNAME_STEP) {
+            return null
+        }
+        val focused = verified.classified.fillable.singleOrNull()?.autofillId ?: return null
+        if (focused != earlier.focusedId) return null
+        return StudyContinuationTarget(target, identity)
     }
 
     /**

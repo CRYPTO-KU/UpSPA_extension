@@ -35,6 +35,36 @@ class StudyAutofillContinuationsTest {
     }
 
     @Test
+    fun `failure to revalidate the first target invalidates the handle`() {
+        val handle = checkNotNull(store.issue(target, 10, account, 1_200L))
+        assertNull(store.takeWithFirstRequest(handle, 11, account.origin, account.accountId) { firstRequestId ->
+            assertEquals(10, firstRequestId)
+            null
+        })
+        assertNull(store.take(handle, target, 12, account.origin, account.accountId))
+    }
+
+    @Test
+    fun `earlier context revalidation uses only the issued request and claims the handle first`() {
+        val handle = checkNotNull(store.issue(target, 10, account, 1_200L))
+        val result = store.takeWithFirstRequest(handle, 11, account.origin, account.accountId) { firstRequestId ->
+            assertEquals(10, firstRequestId)
+            assertNull(store.take(handle, target, 12, account.origin, account.accountId))
+            target
+        }
+        assertEquals(StudyPasswordContinuation(account, 1_200L), result)
+    }
+
+    @Test
+    fun `earlier context revalidation cannot extend an expired continuation`() {
+        val handle = checkNotNull(store.issue(target, 10, account, 1_200L))
+        assertNull(store.takeWithFirstRequest(handle, 11, account.origin, account.accountId) {
+            now = 1_200L
+            target
+        })
+    }
+
+    @Test
     fun `expiry and process recreation do not renew authorization`() {
         val handle = checkNotNull(store.issue(target, 10, account, 1_200L))
         val newProcess = StudyAutofillContinuations<String> { now }

@@ -320,7 +320,7 @@ class ChromeStudyAutofillTest {
             host = adobeHost, attributes = listOf("name" to "EmailForm"), children = listOf(email, hidden),
         )
         val matched = matchFocusedChromeStudyForm(root(form)) ?: error("Expected the Adobe identifier form")
-        assertEquals(StudyDestination(ADOBE_ORIGIN, StudyFillPurpose.IDENTIFIER_ONLY), matched.recipe.destination)
+        assertEquals(StudyDestination(ADOBE_ORIGIN, StudyFillPurpose.USERNAME_STEP), matched.recipe.destination)
         assertEquals(listOf("email", "password"), matched.ids)
         assertEquals(listOf(FieldClassifier.Role.EMAIL, FieldClassifier.Role.UNKNOWN), matched.recipe.fieldRoles)
 
