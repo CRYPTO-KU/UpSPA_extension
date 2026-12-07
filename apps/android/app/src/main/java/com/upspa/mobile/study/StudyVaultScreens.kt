@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.upspa.mobile.autofill.AMAZON_SHOPPING_PACKAGE
 import com.upspa.mobile.autofill.DISCORD_PACKAGE
+import com.upspa.mobile.autofill.QUORA_PACKAGE
 import com.upspa.mobile.autofill.STUDY_FIXTURE_ORIGIN
 import uniffi.upspa_mobile_ffi.StudyAccountV1
 
@@ -324,6 +325,10 @@ private fun InstalledApps(
                 installed.launcherPackage == DISCORD_PACKAGE -> VaultDescription(
                     "To sign up in Discord, tap Register and choose Email. On the new-password screen, " +
                         "tap UpSPA and enter or choose the same email address.",
+                )
+                installed.launcherPackage == QUORA_PACKAGE -> VaultDescription(
+                    "In Quora, choose Sign up with email and verify your email. If UpSPA appears on the " +
+                        "password screen, use the same verified email. You can also open signup in Chrome.",
                 )
                 installed.launcherPackage == AMAZON_SHOPPING_PACKAGE -> VaultDescription(
                     "To sign up in Amazon Shopping, choose Create an account and enter your email. " +

@@ -2225,8 +2225,9 @@ removed the temporary QA vault, and restored the regular Study provider.
 
 On this qualified configuration, use **Sign up with email** in Quora,
 complete email verification, then select **Unlock UpSPA** in the password
-field. The Study card's **Open signup in Chrome** route remains available
-on devices where the WebView does not provide the required HTTPS origin.
+field. The installed Quora card explains the in-app steps and retains
+**Open signup in Chrome** for devices where the WebView does not provide
+the required HTTPS origin.
 
 With Android Studio's Java 21 runtime, the focused
 `:app:testDebugUnitTest --tests com.upspa.mobile.autofill.StudyWebViewFormTest`
