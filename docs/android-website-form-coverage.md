@@ -375,6 +375,14 @@ passed 20, and the Study APK passed all eight security gates and their fixture
 controls. Adding the other Box hostname and dropping Adobe's hidden-field
 requirement in an isolated copy failed both corresponding regressions.
 
+A follow-up Study build included the pending Amazon, Adobe, and eBay
+returning-sign-in matchers. The Debug and Study suites passed 410 tests each,
+`:app:assembleStudy` succeeded, and all eight mobile security gates passed. On
+Pixel 9 API 36 with Chrome 158.0.8127.107, the exact Adobe identifier form still
+opened the protected **Fill email** action at `auth.services.adobe.com`.
+Canceling returned to Chrome with the identifier and hidden password blank.
+The later returning-password forms still need live device verification.
+
 ## Allowlisted form recipes
 
 Chrome matches the named form and ordered controls from the same form node.
