@@ -787,6 +787,13 @@ routing evidence only. The first-password flow still needs a request
 that identifies the account and distinguishes initial setup.
 [WooCommerce marketplace guide](https://woocommerce.com/document/log-into-woocommerce-com-with-wordpress-com/) · [Calypso signup routing](https://github.com/Automattic/wp-calypso/blob/88abd02d27c34bd433aa50c01b794e05526e06aa/client/lib/login/index.js#L120-L130) · [Calypso passwordless user step](https://github.com/Automattic/wp-calypso/blob/88abd02d27c34bd433aa50c01b794e05526e06aa/client/signup/steps/user/index.jsx#L559-L604)
 
+On Android 17 with signed Chrome `145.0.7632.218`, Akismet's **Log in →
+Create an account** reached `wordpress.com/start/account/user-social`
+with only the blank `signup-email` input. Gravatar's **Get Started Now**
+reached `wordpress.com/log-in/link` with only `usernameOrEmail`.
+Neither public form exposed a password input, and the checks submitted
+no user data. [Akismet account guide](https://akismet.com/support/account-management/log-into-account/) · [Gravatar signup guide](https://support.gravatar.com/basic/account-signup/)
+
 The WordPress.com invitation guide describes password instructions for new
 users. The pinned hosted-site invitation component sets `isPasswordless`,
 prefills the invited email, and hides the username. The P2 invitation
