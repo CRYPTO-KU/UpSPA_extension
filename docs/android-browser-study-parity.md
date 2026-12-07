@@ -81,7 +81,7 @@ still needs verification from the official app's account flow.
 | [Acrobat Reader and Express](#acrobat-reader-direct-release) | Verified managed Acrobat Reader Chrome handoff. Express still needs a qualified route. | The Study provider accepted the first email request from [managed Reader's Chrome tab](#managed-acrobat-reader-sign-in). Its returning-password matcher still needs a device check after Adobe verification. The native routes need an exact authentication-host association. |
 | [Spotify](#spotify-and-instagram-play-releases) | Needs a matcher. The current native password editor excludes Autofill and the request omits the signup email. | Verified native on the pinned release. |
 | [Netflix](#native-app-coverage) | Needs a matcher. The signed app needs a qualified password form and publisher association or a verifiable Chrome handoff. | Needs a matcher. The captured routes returned to Home or exposed an identifier without a qualified app password form. |
-| [Amazon Shopping](#ebay-and-amazon-shopping-preflight) | Verified in the app WebView. | Identifier implemented and verified in the app WebView. A recognized password-enabled study account is needed to capture the returning form. |
+| [Amazon Shopping](#ebay-and-amazon-shopping-preflight) | Verified in the app WebView. | Identifier implemented and verified in the app WebView. The latest study signup passed email verification and requires phone verification before Amazon recognizes the account. |
 | [eBay](#ebay-and-amazon-shopping-preflight) | Needs a matcher. The app must advance past email validation to its password form. | Native identifier implemented and verified. The app must advance past its network or sign-in check to expose its password form. |
 | [D&R](#dr-play-release) | Needs a matcher. The app's link-handling association needs a credential-sharing grant or a qualified Chrome handoff. | Needs a matcher. The app's link-handling association needs a credential-sharing grant or a qualified Chrome handoff. |
 | [WordPress and Jetpack](#wordpress-play-release) | The observed signup route uses email activation. A qualified app-linked first-password form is still needed. | Verified app Chrome handoff in both apps. |
@@ -1166,6 +1166,18 @@ code** action kept the form open. No Amazon message appeared in Inbox,
 All Mail, or Spam during the bounded recheck. The visible device was left at
 email verification. The account and returning password form remain unverified.
 [Android secure-window behavior](https://developer.android.com/security/fraud-prevention/activities#flag_secure)
+
+On the isolated Android 17 emulator, the signed-out browse menu offered
+**Sign In**. The regular Study provider accepted the focused blank email
+request in the same embedded Amazon.com form. A previously unused study
+address reached free account creation. After device verification,
+Amazon sent an email code to the confirmed study inbox. The check
+verified its sender, address, and delivery time before submitting it.
+Amazon accepted the code and displayed **Add mobile number** with a blank
+phone field and no skip action. A separate Amazon.com sign-in attempt in
+Chrome still offered account creation for the same address and supplied no
+returning password field. The signup needs a verified study phone number
+before the app's returning-password flow can be captured.
 
 Amazon documents **Menu → Settings → Switch Accounts → Add Account** as a
 separate entry point for existing accounts. This remains a candidate for the
