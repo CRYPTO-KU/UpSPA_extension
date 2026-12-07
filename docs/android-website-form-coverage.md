@@ -773,6 +773,16 @@ Submitting this form can create an account and send an activation email. Any
 later password creation and the existing-account password sign-in step require
 separate qualification. [WordPress.com signup guide](https://wordpress.com/support/create-multiple-websites/#sign-up-to-wordpress-com) · [WordPress.com user step](https://github.com/Automattic/wp-calypso/blob/trunk/client/signup/steps/user/index.jsx#L507) · [Passwordless account creation](https://github.com/Automattic/wp-calypso/blob/trunk/client/blocks/signup-form/passwordless.jsx#L97)
 
+WooCommerce's marketplace guide describes a WordPress.com registration
+form with a password. An anonymous request to the official marketplace
+login redirected to WordPress.com with WooCommerce's production OAuth
+client and no signup override. WordPress.com returned HTTP 403 after
+the redirect. The pinned Calypso source routes that client to
+`/start/wpcc` and uses the shared passwordless user step. This supplies
+routing evidence only. The first-password flow still needs a request
+that identifies the account and distinguishes initial setup.
+[WooCommerce marketplace guide](https://woocommerce.com/document/log-into-woocommerce-com-with-wordpress-com/) · [Calypso signup routing](https://github.com/Automattic/wp-calypso/blob/88abd02d27c34bd433aa50c01b794e05526e06aa/client/lib/login/index.js#L120-L130) · [Calypso passwordless user step](https://github.com/Automattic/wp-calypso/blob/88abd02d27c34bd433aa50c01b794e05526e06aa/client/signup/steps/user/index.jsx#L559-L604)
+
 A follow-up on the official `/log-in` form advanced once with an authorized
 study address. WordPress.com reported **User does not exist** and kept the
 password hidden and blank. The test stopped at that message. A registered
