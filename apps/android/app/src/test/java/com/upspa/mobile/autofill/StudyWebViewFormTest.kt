@@ -198,6 +198,26 @@ class StudyWebViewFormTest {
     }
 
     @Test
+    fun `Quora sign-in accepts both matching field origins and rejects partial or contradictory evidence`() {
+        val (email, password) = quoraFields.map { it.withQuoraFieldOrigin() }
+        val form = quoraForm.copy(children = listOf(email, password))
+        assertEquals(listOf("email", "current"), matchStudyWebViewFields(quora, quoraTree(form)))
+        val rejected = listOf(
+            form.copy(hostname = ""),
+            form.copy(scheme = "http"),
+            form.copy(children = listOf(email, quoraFields.last())),
+            form.copy(children = listOf(email.copy(hostname = "quora.com"), password)),
+            form.copy(children = listOf(email, password.copy(scheme = "http"))),
+            form.copy(children = listOf(email, password.copy(
+                attributes = password.attributes.filterNot { it.first == "visibility" } + ("visibility" to "invisible"),
+            ))),
+        )
+        rejected.forEach { assertNull(matchStudyWebViewFields(quora, quoraTree(it))) }
+        val tree = quoraTree(form)
+        assertNull(matchStudyWebViewFields(quora, tree.copy(hostname = "www.quora.com", scheme = "https")))
+    }
+
+    @Test
     fun `Quora signup binds the hidden confirmation control and fills only the blank new password`() {
         assertEquals(listOf("code", "new"), matchStudyWebViewFields(quoraSignup, quoraTree(quoraSignupForm)))
         assertEquals(StudyDestination(QUORA_ORIGIN, StudyFillPurpose.SIGN_UP), quoraSignup.destination)
@@ -392,7 +412,13 @@ class StudyWebViewFormTest {
         children = listOf(
             input("code", "confirmation-code", "confirmationCode", "text", null, visibility = View.INVISIBLE),
             input("new", "password", "password", "password", "new-password", focused = true),
-        ).map { it.copy(hostname = "www.quora.com", scheme = "https") },
+        ).map { it.withQuoraFieldOrigin() },
+    )
+
+    private fun StudyWebViewNode<String>.withQuoraFieldOrigin() = copy(
+        hostname = "www.quora.com",
+        scheme = "https",
+        attributes = attributes + ("visibility" to if (visibility == View.VISIBLE) "visible" else "invisible"),
     )
 
     private val backgroundWebView = StudyWebViewNode<String>(resource = "webview", className = "android.webkit.WebView")

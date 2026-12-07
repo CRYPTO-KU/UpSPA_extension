@@ -2062,13 +2062,30 @@ form, and the code did not appear in the authorized test inbox, All Mail,
 or Spam during the check. The password-stage request on WebView 145
 remains unobserved.
 
+On Android 17, WebView 145 supplied `https://www.quora.com` on the
+sign-in container and both inputs, plus an HTML visibility marker on each
+input. The earlier Study APK declined this request. The updated matcher
+accepts the complete set of matching origins and checks that each HTML
+visibility marker agrees with the Android view flag. It also accepts the
+original sign-in form with only the container origin.
+[Chromium WebView visibility metadata](https://chromium.googlesource.com/chromium/src/%2B/8cc2538023..f91b69e16f)
+
+The rebuilt Study APK showed one **Unlock UpSPA** suggestion on the blank
+Quora sign-in form. Selecting it reached the protected master-password
+prompt after the publisher association check. Canceling left both Quora
+fields blank. The APK also declined the blank signup name and email form.
+Both Android variants passed 415 tests and `:app:assembleStudy` succeeded.
+The isolated sign-in regression failed when the container hostname check
+was removed, and all 18 focused tests passed after restoration.
+
 In-app signup requires a fresh Autofill request that reports the exact
 HTTPS origin, or an official handoff to the verified Chrome signup
 form. The Study card can open the verified Chrome form directly. The
 in-app candidate matches the captured post-verification layout of the
 pinned Quora release. It requires exact `https://www.quora.com` evidence
 on both the hidden code input and the focused blank new-password input,
-with an empty container domain and no other origin-bearing controls.
+with matching HTML visibility, an empty container domain, and no other
+origin-bearing controls.
 The request uses the existing publisher association check and protected
 prompt for the same verified email. Only the password input receives a
 generated value. The candidate remains pending a live password request

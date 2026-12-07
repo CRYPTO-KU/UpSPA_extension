@@ -188,14 +188,22 @@ internal fun <Id : Any> matchStudyWebViewFields(recipe: StudyWebViewForm, root: 
     val originPaths = paths.filter { it.last().hostname != null || it.last().scheme != null }
     val host = recipe.association.origin.removePrefix("https://")
     val quoraSignup = recipe == StudyWebViewForm.QUORA_SIGNUP
-    val originPath = if (quoraSignup) {
-        // The signup container reports an empty domain on newer WebView. Both controls must
-        // independently report the exact HTTPS host, including the hidden confirmation helper.
+    val quoraForm = recipe == StudyWebViewForm.QUORA || quoraSignup
+    val originPath = if (quoraForm) {
         originPaths.singleOrNull { it.last().className == WEB_VIEW }?.takeIf { path ->
             val form = path.last()
-            form.hostname == "" && form.scheme == null &&
-                form.children.all { it.hostname == host && it.scheme == "https" } &&
+            val exactFieldOrigins = form.children.all { it.hostname == host && it.scheme == "https" } &&
                 originPaths.size == form.children.size + 1
+            if (quoraSignup) {
+                // The signup container reports an empty domain. Both controls must report
+                // the exact HTTPS host, including the hidden confirmation helper.
+                form.hostname == "" && form.scheme == null && exactFieldOrigins
+            } else {
+                // Older WebView reports only the sign-in container origin. Newer WebView
+                // repeats it on both controls. Reject partial or contradictory field evidence.
+                form.hostname == host && form.scheme == "https" &&
+                    (originPaths.size == 1 || exactFieldOrigins)
+            }
         }
     } else {
         originPaths.singleOrNull()?.takeIf { it.last().hostname == host && it.last().scheme == "https" }
@@ -264,7 +272,15 @@ internal fun <Id : Any> matchStudyWebViewFields(recipe: StudyWebViewForm, root: 
         val validHints = if (expectedHints == null) {
             field.hints.singleOrNull()?.lowercase()?.let { it.isNotBlank() && it !in incompatibleBoxEmailHints } == true
         } else field.hints == expectedHints
-        val expectedAttributes = if (boxSignup) expected.attributes + ("id" to boxSignupIds[index]) else expected.attributes
+        val expectedAttributes = when {
+            boxSignup -> expected.attributes + ("id" to boxSignupIds[index])
+            quoraForm && originPaths.size > 1 -> {
+                // Newer WebView includes its HTML visibility alongside the Android view flag.
+                val htmlVisibility = if (expected.visibility == View.VISIBLE) "visible" else "invisible"
+                expected.attributes + ("visibility" to htmlVisibility)
+            }
+            else -> expected.attributes
+        }
         if (field.tag != "input" || field.className != null || field.resource != null || field.children.isNotEmpty() ||
             !field.enabled || field.autofillType != expected.autofillType || field.visibility != expected.visibility ||
             !validHints || attributes.size != expectedAttributes.size || attributes.toMap() != expectedAttributes ||
