@@ -23,6 +23,14 @@ private val formAttributes = setOf("id", "name", "type", "autocomplete", "maxlen
 private val incompatibleBoxEmailHints = setOf(
     "off", "password", "passwordauto", "current-password", "newpassword", "new-password", "one-time-code", "smsotpcode",
 )
+private val quoraWebViewPath = listOf(
+    "action_bar_root", "quora_content", "main_content", "pages_hook", "actionview_wrapper",
+    "actionview_content", "qwvf", "swiperefresh", "webview",
+)
+private val quoraBackgroundWebViewPath = listOf(
+    "action_bar_root", "quora_content", "main_content", "root_hook", "content", "qwvf",
+    "swiperefresh", "webview",
+)
 
 internal data class StudyWebViewInput(
     val id: String,
@@ -114,19 +122,23 @@ internal enum class StudyWebViewForm(
     ),
     QUORA(
         StudyNativeAssociation.QUORA, "$QUORA_PACKAGE.components.activities.FullScreenActivity", QUORA_VERSION,
-        listOf(
-            "action_bar_root", "quora_content", "main_content", "pages_hook", "actionview_wrapper",
-            "actionview_content", "qwvf", "swiperefresh", "webview",
-        ),
+        quoraWebViewPath,
         listOf(
             StudyWebViewInput("email", "email", "email", listOf("username")),
             StudyWebViewInput("password", "password", "password", listOf("current-password")),
         ),
         listOf(Role.EMAIL, Role.PASSWORD_CURRENT), StudyFillPurpose.SIGN_IN,
-        backgroundWebViewPath = listOf(
-            "action_bar_root", "quora_content", "main_content", "root_hook", "content", "qwvf",
-            "swiperefresh", "webview",
+        backgroundWebViewPath = quoraBackgroundWebViewPath,
+    ),
+    QUORA_SIGNUP(
+        StudyNativeAssociation.QUORA, "$QUORA_PACKAGE.components.activities.FullScreenActivity", QUORA_VERSION,
+        quoraWebViewPath,
+        listOf(
+            StudyWebViewInput("confirmation-code", "confirmationCode", "text", emptyList(), View.INVISIBLE),
+            StudyWebViewInput("password", "password", "password", listOf("new-password")),
         ),
+        listOf(Role.UNKNOWN, Role.PASSWORD_NEW), StudyFillPurpose.SIGN_UP,
+        backgroundWebViewPath = quoraBackgroundWebViewPath,
     );
 
     val focusedFieldIndex: Int
@@ -173,10 +185,23 @@ internal fun <Id : Any> matchStudyWebViewFields(recipe: StudyWebViewForm, root: 
         node.children.forEach { visit(it, path) }
     }
     visit(root, emptyList())
-    val originPath = paths.singleOrNull { it.last().hostname != null || it.last().scheme != null } ?: return null
+    val originPaths = paths.filter { it.last().hostname != null || it.last().scheme != null }
+    val host = recipe.association.origin.removePrefix("https://")
+    val quoraSignup = recipe == StudyWebViewForm.QUORA_SIGNUP
+    val originPath = if (quoraSignup) {
+        // The signup container reports an empty domain on newer WebView. Both controls must
+        // independently report the exact HTTPS host, including the hidden confirmation helper.
+        originPaths.singleOrNull { it.last().className == WEB_VIEW }?.takeIf { path ->
+            val form = path.last()
+            form.hostname == "" && form.scheme == null &&
+                form.children.all { it.hostname == host && it.scheme == "https" } &&
+                originPaths.size == form.children.size + 1
+        }
+    } else {
+        originPaths.singleOrNull()?.takeIf { it.last().hostname == host && it.last().scheme == "https" }
+    } ?: return null
     val form = originPath.last()
-    if (form.hostname != recipe.association.origin.removePrefix("https://") || form.scheme != "https" ||
-        form.className != WEB_VIEW || form.tag != "form" || !form.enabled ||
+    if (form.className != WEB_VIEW || form.tag != "form" || !form.enabled ||
         originPath.any { it.visibility != View.VISIBLE } || originPath.mapNotNull { it.resource } != recipe.layoutPath ||
         form.children.size != recipe.inputs.size
     ) return null
@@ -210,7 +235,7 @@ internal fun <Id : Any> matchStudyWebViewFields(recipe: StudyWebViewForm, root: 
     if (boxSignup && (form.attributes != listOf("name" to "") || !matchesBoxSignupIds(boxSignupIds))) return null
     if (ids.any { id -> nodes.count { it.id == id } != 1 }) return null
 
-    // Quora keeps an empty background WebView behind the active sign-in form.
+    // Quora keeps an empty background WebView behind the active form.
     val backgroundWebViews = paths.filter { it.last() !== form && it.last().className == WEB_VIEW }
     if (backgroundWebViews.size > 1 || backgroundWebViews.any { path ->
             val node = path.last()
@@ -243,7 +268,7 @@ internal fun <Id : Any> matchStudyWebViewFields(recipe: StudyWebViewForm, root: 
         if (field.tag != "input" || field.className != null || field.resource != null || field.children.isNotEmpty() ||
             !field.enabled || field.autofillType != expected.autofillType || field.visibility != expected.visibility ||
             !validHints || attributes.size != expectedAttributes.size || attributes.toMap() != expectedAttributes ||
-            (boxSignup && field.focusable) ||
+            ((boxSignup || quoraSignup) && field.focusable) ||
             field.focused != (index == recipe.focusedFieldIndex) ||
             field.hasExistingValue
         ) return null
@@ -312,6 +337,7 @@ private fun AssistStructure.ViewNode.studyWebViewSnapshot(
         StudyWebViewForm.BOX_IDENTIFIER -> "login-email"
         StudyWebViewForm.AMAZON_SHOPPING -> "ap_email_login"
         StudyWebViewForm.AMAZON_SHOPPING_SIGNUP -> "ap_password"
+        StudyWebViewForm.QUORA_SIGNUP -> "password"
         else -> null
     }
     val hasExistingValue = html?.tag == "input" && if (recipe == StudyWebViewForm.BOX) {

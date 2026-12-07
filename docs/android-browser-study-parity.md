@@ -2064,9 +2064,26 @@ remains unobserved.
 
 In-app signup requires a fresh Autofill request that reports the exact
 HTTPS origin, or an official handoff to the verified Chrome signup
-form. The Study card can already open that form directly. In an isolated
-copy, removing the WebView scheme and host check failed the Quora
-regression. Both Android variants passed after the check was restored.
+form. The Study card can open the verified Chrome form directly. The
+in-app candidate matches the captured post-verification layout of the
+pinned Quora release. It requires exact `https://www.quora.com` evidence
+on both the hidden code input and the focused blank new-password input,
+with an empty container domain and no other origin-bearing controls.
+The request uses the existing publisher association check and protected
+prompt for the same verified email. Only the password input receives a
+generated value. The candidate remains pending a live password request
+with this metadata and a device fill check.
+
+With Android Studio's Java 21 runtime, the focused
+`:app:testDebugUnitTest --tests com.upspa.mobile.autofill.StudyWebViewFormTest`
+run passed all 17 tests. `:app:testDebugUnitTest :app:testStudyUnitTest
+:app:assembleStudy` passed on the working tree with 414 tests in each
+variant. The isolated copy failed the origin regression when the field
+hostname check was removed. Restoring the check passed all 17 tests.
+All eight mobile gates passed on the isolated Android and Rust sources,
+and the positive and negative gate fixtures passed. The workspace-wide
+scan also visited an ignored research app and reported its existing
+exported-component and logging findings.
 
 The Box and Quora checkpoint used a separate application ID and synthetic
 vault for the device checks. Both app JVM variants passed 366 tests. The

@@ -15,6 +15,7 @@ class StudyWebViewFormTest {
     private val boxIdentifier = StudyWebViewForm.BOX_IDENTIFIER
     private val boxSignup = StudyWebViewForm.BOX_SIGNUP
     private val quora = StudyWebViewForm.QUORA
+    private val quoraSignup = StudyWebViewForm.QUORA_SIGNUP
 
     @Test
     fun `Amazon Shopping registration binds the publisher form and fills only the new password`() {
@@ -197,6 +198,56 @@ class StudyWebViewFormTest {
     }
 
     @Test
+    fun `Quora signup binds the hidden confirmation control and fills only the blank new password`() {
+        assertEquals(listOf("code", "new"), matchStudyWebViewFields(quoraSignup, quoraTree(quoraSignupForm)))
+        assertEquals(StudyDestination(QUORA_ORIGIN, StudyFillPurpose.SIGN_UP), quoraSignup.destination)
+        assertTrue(quoraSignup.destination.requiresEmailIdentifier)
+        assertEquals(listOf(Role.UNKNOWN, Role.PASSWORD_NEW), quoraSignup.roles)
+        assertEquals(1, quoraSignup.focusedFieldIndex)
+        assertTrue(quoraSignup.matchesInstallation(QUORA_PACKAGE, quoraSignup.activity, QUORA_VERSION, QUORA_SIGNER))
+        assertFalse(quoraSignup.matchesInstallation(QUORA_PACKAGE, quoraSignup.activity, QUORA_VERSION, BOX_SIGNER))
+        assertFalse(quoraSignup.matchesInstallation(QUORA_PACKAGE, quoraSignup.activity, QUORA_VERSION + 1, QUORA_SIGNER))
+        assertNull(matchStudyWebViewFields(quora, quoraTree(quoraSignupForm)))
+        assertNull(matchStudyWebViewFields(quoraSignup, quoraTree()))
+    }
+
+    @Test
+    fun `Quora signup rejects missing or conflicting field and container origins`() {
+        val (code, password) = quoraSignupForm.children
+        val rejected = listOf(
+            quoraSignupForm.copy(hostname = "other.quora.com"),
+            quoraSignupForm.copy(scheme = "http"),
+            quoraSignupForm.copy(children = listOf(code, password.copy(hostname = null, scheme = null))),
+            quoraSignupForm.copy(children = listOf(code.copy(scheme = null), password)),
+            quoraSignupForm.copy(children = listOf(code, password.copy(scheme = "http"))),
+            quoraSignupForm.copy(children = listOf(code, password.copy(hostname = "www.quora.com:8443"))),
+            quoraSignupForm.copy(children = listOf(code, password.copy(hostname = "other.quora.com"))),
+            quoraSignupForm.copy(children = listOf(code.copy(hostname = null, scheme = null),
+                password.copy(hostname = null, scheme = null))),
+        )
+        rejected.forEach { assertNull(matchStudyWebViewFields(quoraSignup, quoraTree(it))) }
+        val tree = quoraTree(quoraSignupForm)
+        assertNull(matchStudyWebViewFields(quoraSignup, tree.copy(hostname = "www.quora.com", scheme = "https")))
+        assertNull(matchStudyWebViewFields(quoraSignup, quoraTree(
+            quoraSignupForm,
+            background = backgroundWebView.copy(hostname = "www.quora.com", scheme = "https"),
+        )))
+    }
+
+    @Test
+    fun `Quora signup rejects verification and prefilled password controls`() {
+        val (code, password) = quoraSignupForm.children
+        val rejected = listOf(
+            listOf(code.copy(visibility = View.VISIBLE, focused = true), password.copy(focused = false)),
+            listOf(code),
+            listOf(code, password.copy(hasExistingValue = true)),
+            listOf(code, password.copy(hints = listOf("current-password"))),
+            listOf(code, password.copy(id = code.id)),
+        )
+        rejected.forEach { assertNull(matchStudyWebViewFields(quoraSignup, quoraTree(quoraSignupForm.copy(children = it)))) }
+    }
+
+    @Test
     fun `missing conflicting or additional origin and layout evidence is rejected`() {
         val invalidBoxForms = listOf(
             boxForm.copy(hostname = "account.box.com:443"),
@@ -334,6 +385,14 @@ class StudyWebViewFormTest {
     private val quoraForm = StudyWebViewNode(
         resource = "webview", className = "android.webkit.WebView", tag = "form", hostname = "www.quora.com", scheme = "https",
         children = quoraFields,
+    )
+    private val quoraSignupForm = quoraForm.copy(
+        hostname = "",
+        scheme = null,
+        children = listOf(
+            input("code", "confirmation-code", "confirmationCode", "text", null, visibility = View.INVISIBLE),
+            input("new", "password", "password", "password", "new-password", focused = true),
+        ).map { it.copy(hostname = "www.quora.com", scheme = "https") },
     )
 
     private val backgroundWebView = StudyWebViewNode<String>(resource = "webview", className = "android.webkit.WebView")
