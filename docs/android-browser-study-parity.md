@@ -65,27 +65,28 @@ Android sign-in count requires a password form that authenticates the app.
 ### Open Android password flows
 
 The checklist tracks the 13 signup and 10 sign-in flows outside the 25
-device-verified app flows. The service table below records verified flows and
-app variants. A Chrome recipe listed here refers to the publisher form and
-still needs verification from the official app's account flow.
+device-verified app flows. The open total includes two deferred Gmail flows,
+leaving 12 signup and nine sign-in flows in active scope. Each service and
+direction counts once. A verified Chrome fill counts toward app coverage only
+when the official app launches the flow for its own account operation.
 
 | App integration | Signup | Sign-in |
 | --- | --- | --- |
 | Gmail | Deferred. The Google Account system component and its association need qualification. | Deferred. The Google Account system component and its association need qualification. |
-| [Facebook and Lite](#facebook-play-release) | Needs a matcher. Both password screens need trustworthy signup and account evidence. | Verified in both apps. |
+| [Facebook and Lite](#facebook-play-release) | Needs signup and account evidence. The latest Facebook preflight stopped before the email editor, and the newer Lite build exposed no signup controls. | Verified in both apps. |
 | [Instagram and Lite](#spotify-and-instagram-play-releases) | Needs a matcher. Both apps reached their blank signup password. Their requests still need trustworthy destination and account evidence. | Needs a matcher. Both generic native forms need evidence identifying the destination when Instagram and Facebook share the signed package. |
 | [GitHub Mobile](#github-mobile-play-release) | The pinned app disables signup on its OAuth handoff. The Study card opens qualified standalone Chrome signup. | Verified app Chrome handoff. |
 | [n11](#n11-play-release) | Needs a password matcher. The app needs a verifiable credential association or an app-owned Chrome route. | Needs a password matcher. The app needs a verifiable credential association or an app-owned Chrome route. |
 | [Biletinial](#biletinial-play-release) | Needs a password matcher. The publisher association is unavailable. The signed-out app offers no qualified Chrome route. | Needs a password matcher. An authorized account is needed to inspect the app's Wallet handoff. Its identity and form would still need qualification. |
 | [Reddit](#reddit-play-release) | Android returned no Autofill request for the blank signup password on either tested release. | Verified native on the pinned release. |
-| [Acrobat Reader and Express](#acrobat-reader-direct-release) | Verified managed Acrobat Reader Chrome handoff. Express still needs a qualified route. | The Study provider accepted the first email request from [managed Reader's Chrome tab](#managed-acrobat-reader-sign-in). Its returning-password matcher still needs a device check after Adobe verification. The native routes need an exact authentication-host association. |
+| [Acrobat Reader and Express](#acrobat-reader-direct-release) | Verified managed Acrobat Reader Chrome handoff. Express still needs a qualified route. | The Study provider accepted the first email request from [managed Reader's Chrome tab](#managed-acrobat-reader-sign-in). The returning-password matcher is implemented. Device verification needs a recognized account to clear Adobe’s email challenge. The native routes need an exact authentication-host association. |
 | [Spotify](#spotify-and-instagram-play-releases) | Needs a matcher. The current native password editor excludes Autofill and the request omits the signup email. | Verified native on the pinned release. |
 | [Netflix](#native-app-coverage) | Needs a matcher. The signed app needs a qualified password form and publisher association or a verifiable Chrome handoff. | Needs a matcher. The captured routes returned to Home or exposed an identifier without a qualified app password form. |
 | [Amazon Shopping](#ebay-and-amazon-shopping-preflight) | Verified in the app WebView. | Identifier implemented and verified in the app WebView. The latest study signup passed email verification and requires phone verification before Amazon recognizes the account. |
 | [eBay](#ebay-and-amazon-shopping-preflight) | Needs a matcher. The app must advance past email validation to its password form. | Native identifier implemented and verified. The app must advance past its network or sign-in check to expose its password form. |
 | [D&R](#dr-play-release) | Needs a matcher. The app's link-handling association needs a credential-sharing grant or a qualified Chrome handoff. | Needs a matcher. The app's link-handling association needs a credential-sharing grant or a qualified Chrome handoff. |
 | [WordPress and Jetpack](#wordpress-play-release) | The observed signup route uses email activation. A qualified app-linked first-password form is still needed. | Verified app Chrome handoff in both apps. |
-| [Steam Mobile and Chat](#steam-mobile-sign-in-preflight) | Chrome matcher exists for the completion form. The app-owned signup route still needs a verified transition through Steam's CAPTCHA and email check. | Needs an app-authenticating password flow. The verified Chrome Store fill authenticates the Store. |
+| [Steam Mobile and Chat](#steam-mobile-sign-in-preflight) | The Chrome completion-form matcher is implemented. The app-owned signup route still needs a verified transition through Steam's CAPTCHA and email check. | Needs an app-authenticating password flow. The verified Chrome Store fill authenticates the Store. |
 
 The December 7 follow-up checked Inbox, Spam, and All Mail after switching to
 each requested account and confirming which mailbox was active. Earlier
