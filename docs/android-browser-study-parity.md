@@ -1511,6 +1511,25 @@ the bounded checks of Inbox, Spam, and All Mail. Both attempts stopped at
 verification. The signed-in **Add account** check can resume when a
 disposable Instagram session is available.
 
+A later run on the isolated Pixel 9 API 36 emulator used the same signed
+Instagram `457.0.0.55.73 (386314341)` release and another authorized study
+mailbox. The official confirmation email arrived and the app accepted its
+code. The blank **Create a password** screen produced one window and one
+Autofill context in private `com.instagram.modal.ModalActivity`. It contained
+one focused password editor with `newPassword` and `passwordAuto` hints
+under `action_bar_root/layout_container_parent/layout_container_main`.
+Android reported no compiled editor ID or web origin. The probe returned
+no dataset. Both Instagram and Facebook still published credential sharing
+for the installed Instagram signer.
+
+The free signup advanced through password and profile setup. The final
+submission displayed **Try Again Later** with a signup rate-limit message.
+Dismissing the alert returned to the signup agreement. The study mailbox
+contained no welcome message during the follow-up check. Resume the
+**Add account** capture with an authenticated disposable profile or after
+Instagram allows signup for the study profile.
+[Instagram credential association](https://www.instagram.com/.well-known/assetlinks.json) · [Facebook credential association](https://www.facebook.com/.well-known/assetlinks.json)
+
 In the earlier Pixel 9 API 36 check, Google Play installed Instagram Lite
 `540.0.0.10.104 (1123078070)`. Its APK
 verified with one current signer on API 36. Both the Instagram and Facebook
@@ -2157,6 +2176,13 @@ on Kobo's HTTPS origin and the page rendered the blank Kobo username and
 password fields. The direct D&R control returned its paired form at the enrolled
 `https://www.dr.com.tr` origin. The Kobo Books Android handoff still needs a
 separate device check with the official Play release. [D&R e-book guide](https://www.dr.com.tr/e-kitap-yardim) · [Kobo partner sign-in](https://help.kobo.com/hc/en-us/articles/360043718533-Link-and-unlink-your-Kobo-account-to-a-partner-bookstore)
+
+The checked emulators had no Kobo Books install. Neither the retained QA
+APK inventory nor the checked Kobo publisher statements supplied a verified
+Kobo install candidate. D&R's direct statement lists link handling for its
+retail app. The partner check still needs the official Kobo Play release and
+an Android capture of the host that renders the D&R password field.
+[Kobo Play listing](https://play.google.com/store/apps/details?id=com.kobobooks.android) · [Kobo Android installation guide](https://help.kobo.com/hc/en-us/articles/360017707754-Kobo-Books-app-basics-for-Android) · [D&R association](https://www.dr.com.tr/.well-known/assetlinks.json)
 
 The pinned D&R APK registers `/login/` as an inbound HTTPS App Link. Its
 app router opens the native login screen, whose email and password continue
