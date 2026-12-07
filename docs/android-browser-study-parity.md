@@ -1017,6 +1017,25 @@ The sample identifies a separate browser handoff. Amazon Shopping's embedded
 password form and the sample's later password step remain unqualified.
 [Amazon's Android SDK browser flow](https://www.developer.amazon.com/docs/login-with-amazon/customer-experience-android.html) · [Amazon's sample guide](https://www.developer.amazon.com/docs/login-with-amazon/run-sample-app-android.html) · [Regional association endpoint](https://na.account.amazon.com/.well-known/assetlinks.json) · [Enrolled origin statement](https://www.amazon.com/.well-known/assetlinks.json)
 
+On Android 17 with the pinned Amazon Shopping release installed, the same
+SDK sample opened `AuthPortalUIActivity` inside Shopping. A no-fill
+request reported an HTTPS `signIn` WebView and three controls at
+`na.account.amazon.com`. Only the identifier was visible. The regional
+association endpoint returned HTTP 404. Amazon.com's direct statement
+granted credential sharing to Shopping and supplied no regional web grant.
+The regular Study provider declined the regional request and left its
+identifier blank. On the direct Amazon.com form, the regular provider
+offered Autofill and opened the protected prompt after verifying the
+publisher association. Canceling left the direct identifier blank.
+
+Opening Shopping directly and choosing **Already a customer? Sign in**
+produced the enrolled `https://www.amazon.com` form. Continuing once with
+the disposable address previously used for Amazon registration reached
+**Proceed to create an account**. Amazon offered to sign in with a
+different email or mobile number and exposed no password field. The check
+ended before account creation. A recognized, password-enabled Amazon
+study account is still needed to qualify the returning field.
+
 The Study matcher supports the Amazon Shopping identifier step for
 the pinned release and `AuthPortalUIActivity`. It requires the exact HTTPS
 `www.amazon.com` WebView, its compiled layout, and the three ordered controls.
