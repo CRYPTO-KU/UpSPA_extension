@@ -1123,6 +1123,16 @@ directly in Amazon's form. Submitting the free signup advanced to Amazon's
 **Start Puzzle** account security screen. The test stopped at that screen
 before email verification or account confirmation.
 
+Android reported `SECURE` for Amazon's puzzle window, and the user observed
+that its app content was blank in the screen mirror. A second signup used
+the same signer-verified release on the visible Android 16 study emulator
+and a separate approved disposable address. That attempt advanced directly
+to **Verify email address** with a blank `cvf-input-code` field. One **Resend
+code** action kept the form open. No Amazon message appeared in Inbox,
+All Mail, or Spam during the bounded recheck. The visible device was left at
+email verification. The account and returning password form remain unverified.
+[Android secure-window behavior](https://developer.android.com/security/fraud-prevention/activities#flag_secure)
+
 Amazon documents **Menu → Settings → Switch Accounts → Add Account** as a
 separate entry point for existing accounts. This remains a candidate for the
 blank returning password capture after a disposable account is recognized.
