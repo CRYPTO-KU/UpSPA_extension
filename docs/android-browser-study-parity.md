@@ -2114,6 +2114,17 @@ returned HTTP 403. Native credential release still needs a direct
 `get_login_creds` association for this signed package, and native sign-in
 needs evidence linking the later password step to the selected account.
 
+On the pinned release, selecting **Giriş Yap** after entering a disposable
+email revealed the blank password in the signed app. The password request
+identified the focused editor under `et_password`. It also contained an
+actual form editor and a separate onboarding editor under `et_email`.
+Android did not supply the actual form's email value, though n11 still
+showed the address on-screen. The probe returned no dataset and no password
+was entered. A direct publisher check returned HTTP 403.
+The n11 card's Chrome sign-in instructions show the two protected steps
+that work on the website. Autofill fills the email before **Giriş Yap**,
+then the password when the subsequent field appears.
+
 On the emulator, Study discovery returned the exact n11 candidate and the
 normal launch function opened it. Both Android app JVM suites passed 208
 tests and the qualification suite passed 13. The Study APK built.
@@ -2130,6 +2141,14 @@ handling for the exact signer. Native Autofill still needs a
 `get_login_creds` association for that installed release. The blank native
 password input showed no UpSPA offer during this check.
 [D&R Play listing](https://play.google.com/store/apps/details?id=tr.com.dr.android) · [D&R association](https://www.dr.com.tr/.well-known/assetlinks.json)
+
+On the pinned release in the Pixel 9 API 36 emulator, **Giriş Yap / Üye Ol
+→ Üye Ol** opened four blank editors, including one password, inside
+`tr.com.dr.android.MainActivity`. Android exposed no WebView or Chrome
+handoff. The regular Study provider declined the native password request.
+The current direct publisher statement matched the pinned signing
+certificate and granted link handling only. The blank test entered no
+account data.
 
 D&R documents a separate partner sign-in for its e-books in Kobo Books.
 The Turkish Kobo web store's **More sign-in options → D&R** link opened

@@ -55,6 +55,8 @@ internal data class StudyWebsite(
             id == "amazon" -> "Use UpSPA to fill your saved email. Enter your password yourself on Amazon."
             id == "netflix" -> "Use UpSPA to fill your saved email. Complete the remaining sign-in steps on Netflix."
             id == "ebay" -> "Use UpSPA to fill your saved email or username. Enter your password yourself on eBay."
+            id == "n11" ->
+                "Use UpSPA to fill your saved email, then tap Giriş Yap. Use UpSPA again when the password field appears."
             id == "asana" || id == "epicgames" ->
                 "Continue with your email. In UpSPA, confirm the same saved email on the password screen."
             id == "wordpress" -> "Continue with your username or email. Confirm the same saved account in UpSPA on the password screen."

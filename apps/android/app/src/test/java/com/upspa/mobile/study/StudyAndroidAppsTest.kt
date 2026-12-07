@@ -194,6 +194,16 @@ class StudyAndroidAppsTest {
     }
 
     @Test
+    fun `n11 app card explains the two protected Chrome sign-in steps`() {
+        val n11 = checkNotNull(studyAndroidServiceForInstalledPackage("com.dmall.mfandroid"))
+        assertEquals(listOf(StudyWebsiteAction.SIGN_UP, StudyWebsiteAction.SIGN_IN), n11.websiteActions)
+        assertEquals(
+            "Use UpSPA to fill your saved email, then tap Giriş Yap. Use UpSPA again when the password field appears.",
+            studyWebsites.single { it.id == n11.id }.signInInstructions,
+        )
+    }
+
+    @Test
     fun `installed app directory opens only qualified Chrome sign-in alternatives`() {
         val offered = studyAndroidServices.filter { StudyWebsiteAction.SIGN_IN in it.websiteActions }
         assertEquals(
