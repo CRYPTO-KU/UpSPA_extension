@@ -15,7 +15,7 @@ object AssistStructureAdapter {
             snapshot(structure.getWindowNodeAt(index).rootViewNode)
         }
 
-    private fun snapshot(node: AssistStructure.ViewNode): ViewNodeSnapshot = ViewNodeSnapshot(
+    internal fun snapshot(node: AssistStructure.ViewNode): ViewNodeSnapshot = ViewNodeSnapshot(
         autofillId = node.autofillId,
         hasAutofillId = node.autofillId != null,
         debugKey = node.idEntry ?: node.className.orEmpty(),

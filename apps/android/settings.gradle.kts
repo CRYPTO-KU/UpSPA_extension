@@ -25,3 +25,5 @@ rootProject.name = "upspa-mobile-android"
 include(":app")
 include(":ffi")
 include(":fixtures")
+
+includeBuild("../../upspa-assetlink-verifier")

@@ -93,6 +93,77 @@ matching needs them. No substring, naive suffix or branding match may release a 
 A browser package alone does not establish a website identity. Ambiguous native/WebView requests
 remain unverified until the exact destination and association can be established.
 
+The Android Study build has an approved exception for stock Chrome and individually allowlisted
+forms. For this path, Android reports the HTTPS hostname of the form and its fields. The host
+verifies Chrome's current signer and binds the exact hostname, browser version, form and field
+IDs to a one-use request. Android cannot distinguish different HTTPS ports of the same host on
+this path. Study accounts still use the configured exact enrolled origin for account selection
+and Rust password derivation. This exception applies only to the documented study recipes.
+An individually approved publisher pair can use an exact signup host with a
+separately configured sign-in origin as the enrolled origin. The one-use
+request binds the exact signup host and form independently of the enrolled
+identity. Each approved recipe names its own host and purpose.
+
+The Study build also allows two individually verified mixed-host Chrome signup forms.
+Apple Account uses the form host `account.apple.com` and password field host
+`appleid.apple.com`. Proton Mail uses `account.proton.me` for the form and password
+field, with an identifier control at `account-api.proton.me`. Require explicit HTTPS
+for the form and each field, match the full ordered set of hosts and controls, and bind
+the field IDs, focused password ID and sole recipient host through the one-use
+authentication request. These recipes return generated signup passwords only. The
+participant enters their identifier and completes the site's verification. The Chrome
+port limitation still applies.
+
+For the individually matched Asana, Dropbox, Epic Games, Proton Mail, WordPress.com and Zoom Chrome password
+forms, the participant can confirm a saved account in the protected UpSPA screen when Android
+withholds the account value.
+The browser, exact hostname, form and field checks still apply to the fresh one-use request.
+If Android supplies an account value, the confirmation-only recipe declines the request. The
+participant selects and confirms the email for Asana, Dropbox, Epic Games or Zoom, or the username or email for
+Proton Mail or WordPress.com, even when only one matching record is saved. UpSPA fills only the
+current-password field from that record. The Proton rule applies to Chrome requests at
+`account.proton.me`.
+[Android study website policy](android-website-form-coverage.md#chrome-autofill-policy-for-this-study)
+
+Adobe's staged Chrome matcher uses the original `EmailForm` context by
+request ID because Adobe replaces it with `PasswordForm`. The handle stays
+bound to the original Chrome activity, form, and ordered field IDs. UpSPA
+claims the handle before revalidation and checks its deadline afterward. The
+fresh password request must expose the same saved email and independently
+pass its own host, form, field, and focus checks. UpSPA revalidates the
+current request before releasing the password. The addition has pending
+device qualification.
+
+Spotify's pinned Android release also uses explicit confirmation on its verified
+native sign-in password form. UpSPA checks the exact installed package, release,
+signer, activity, focused field and compiled layout. The protected activity
+verifies Spotify's direct HTTPS credential association at `accounts.spotify.com`.
+Android omits the previously entered email, so the participant selects and
+confirms that email in UpSPA, even with one saved account. The one-use request
+fills only the current-password field and uses the selected record's enrolled
+origin. [Spotify native form and device results](android-browser-study-parity.md#spotify-and-instagram-play-releases)
+
+Zoom Workplace uses the approved confirmation flow on its pinned native
+`ZmAuthActivity` password screen. The Study provider verifies the signed
+release, exact activity, single native window, compiled layout, and one focused
+password field. Android omits the account label from the Autofill request. UpSPA
+checks the direct HTTPS credential association at `zoom.us` before the participant
+selects and confirms the same saved email. The result fills the password field
+only and uses the original enrolled origin. [Zoom Workplace device checks](android-browser-study-parity.md#zoom-workplace-password-sign-in)
+
+The Android Study build has a separate approved WebView exception for the
+exact Box and Quora password forms. Android reports the form's HTTPS hostname
+without its port or individual field origins. UpSPA requires the pinned installed
+release, signer, activity, compiled layout, one window, one origin, and the
+observed ordered fields with the password focused. It checks the publisher's
+direct HTTPS `get_login_creds` association and repeats the form checks when
+the framework opens the protected activity and before it returns a result.
+The one-use request binds all matched field IDs, including the helpers UpSPA
+leaves untouched. Box asks the participant to confirm the same saved email
+and fills the password only. Quora fills the saved email and password together.
+Both use the existing enrolled origins for Rust derivation.
+[Box and Quora Android device checks](android-browser-study-parity.md#box-android-preflight)
+
 ## Secrets, metadata and persistence
 
 Never persist or log the master password, reusable derived LS credential, password-state key,

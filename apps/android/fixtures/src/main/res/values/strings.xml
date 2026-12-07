@@ -2,9 +2,27 @@
     <string name="app_name">UpSPA Autofill Fixtures</string>
 
     <string name="menu_title">UpSPA controlled Autofill fixtures</string>
-    <string name="menu_subtitle">Every screen is synthetic. No field is read, submitted, logged, or stored.</string>
+    <string name="menu_subtitle">Use disposable accounts on study forms. The numbered forms are Autofill tests.</string>
     <string name="fixture_submit">Submit test form</string>
     <string name="fixture_submit_noop">Fixture only: nothing was read or submitted</string>
+
+    <string name="scenario_study_signup">Study fixture · Create account</string>
+    <string name="scenario_study_signin">Study fixture · Sign in</string>
+    <string name="scenario_study_staged_signin">Study fixture · Sign in in two steps</string>
+    <string name="study_staged_signin_username">Enter a test account email ending in .invalid and tap Continue.</string>
+    <string name="study_staged_signin_invalid_account">Enter a test account email ending in .invalid.</string>
+    <string name="study_staged_signin_invalid_password">Enter a test password of up to 1,024 characters.</string>
+    <string name="study_signup_instructions">Review the filled fields and tap Create fixture account yourself. After it succeeds, confirm signup in UpSPA.</string>
+    <string name="study_signin_instructions">Review the filled fields and tap Sign in to fixture yourself.</string>
+    <string name="study_submit_signup">Create fixture account</string>
+    <string name="study_submit_signin">Sign in to fixture</string>
+    <string name="study_fixture_invalid_input">Enter a disposable account ID and a password. Account IDs are limited to 320 characters and passwords to 1,024 characters.</string>
+    <string name="study_fixture_mismatch">The passwords do not match.</string>
+    <string name="study_fixture_sign_up_success">Fixture account created. Return to UpSPA to confirm signup.</string>
+    <string name="study_fixture_sign_up_duplicate">A fixture account with this ID already exists.</string>
+    <string name="study_fixture_sign_in_success">Signed in to the fixture.</string>
+    <string name="study_fixture_sign_in_failed">The fixture account or password is incorrect.</string>
+    <string name="study_fixture_unavailable">The fixture is temporarily unavailable.</string>
 
     <string name="scenario_login">1. Login (platform hints)</string>
     <string name="scenario_registration">2. Registration (email + new password)</string>

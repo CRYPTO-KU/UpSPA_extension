@@ -12,6 +12,7 @@
 //! Known limit, outside this facade: `upspa_core::password_encoder` builds intermediate seed
 //! `String`s internally that it does not zeroize.
 
+use serde::{Deserialize, Serialize};
 use upspa_core::password_encoder::{
     encode_secret_as_password, is_normalized_policy, PasswordEncoderError, PasswordPolicy,
 };
@@ -20,7 +21,8 @@ use crate::contract::{MobileError, SecretBytes};
 use crate::engine::SecretGuard;
 
 /// Password policy as it crosses the boundary. Must already be in normalized form.
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, uniffi::Record)]
+#[serde(deny_unknown_fields)]
 pub struct NormalizedPasswordPolicy {
     pub min_len: u32,
     pub max_len: u32,
@@ -75,6 +77,16 @@ fn encoding_error(reason_code: &str) -> MobileError {
     }
 }
 
+pub(crate) fn portable_policy(policy: &PasswordPolicy) -> Result<(), MobileError> {
+    if !is_normalized_policy(policy) {
+        return Err(encoding_error("policy-not-normalized"));
+    }
+    if !browser_normalizes_identically(policy) {
+        return Err(encoding_error("policy-not-portable"));
+    }
+    Ok(())
+}
+
 /// Encode `secret` into a site password with the canonical `upspa-password-encoding-v2` encoder.
 ///
 /// Errors are typed `MobileError::PasswordEncoding` with fixed reason codes; no input value is
@@ -90,12 +102,7 @@ pub fn encode_password(
     let secret = SecretGuard::new(secret);
 
     let policy = PasswordPolicy::from(policy);
-    if !is_normalized_policy(&policy) {
-        return Err(encoding_error("policy-not-normalized"));
-    }
-    if !browser_normalizes_identically(&policy) {
-        return Err(encoding_error("policy-not-portable"));
-    }
+    portable_policy(&policy)?;
     if !account_id_is_portable(&account_id) {
         return Err(encoding_error("account-not-portable"));
     }

@@ -198,6 +198,34 @@ passwords. Such account IDs are rejected with
 an accepted account ID always encodes exactly as it does in the browser. Widening the accepted
 range requires parity vectors generated from the canonical browser encoder.
 
+## Single-device study contract v1
+
+`studyExecuteV1` accepts a typed command and runs it synchronously against the host's
+`StudyStorageV1` callback. The host serializes all calls for one profile. Rust owns setup,
+unlock, record state transitions, account and origin matching, derivation, and master rotation.
+The host verifies the OS-reported target and consumes a short-lived Autofill authorization before
+releasing an outcome.
+
+The storage callback reads an optional `StudySnapshotV1` and commits a new snapshot only if
+the current revision equals the expected revision. A successful commit acknowledges durable
+replacement. The snapshot contains a local provider share, canonical provider ciphertexts, and
+account metadata. It must be encrypted at rest with its revision authenticated. Its payload
+uses `SecretBytes` because it contains provider material. The host clears owned plaintext
+copies after each call.
+
+A signup moves from prepared to offered before Rust returns the generated value, and from
+offered to saved only on explicit confirmation with a fresh unlock. Record references bind the
+enrolled origin, account ID, opaque record ID, and record version. Master rotation validates the
+canonical signature and verifies that the replacement unlock preserves existing profile material
+before proposing one compare-and-swap. Exact-password import and refresh are disabled in the
+participant contract pending independent review. The study payload and its single local
+provider have no distributed recovery semantics.
+
+Run `cargo test --locked -p upspa-core -p upspa-mobile-ffi` and
+`./apps/android/gradlew -p apps/android :ffi:testDebugUnitTest` for the Rust and generated
+Kotlin contract tests. These cover interrupted signup, compare-and-swap conflicts, old master
+rejection, preservation of generated values, and an encoder value from the maintained browser.
+
 ## Unimplemented commands
 
 `CommandBody::DeriveCredential` and `CommandBody::RotateBlob` are part of the contract but are not

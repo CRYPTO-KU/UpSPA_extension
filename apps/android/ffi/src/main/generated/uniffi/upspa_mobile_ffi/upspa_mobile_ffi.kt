@@ -675,6 +675,9 @@ internal interface UniffiCallbackInterfaceSecureStoragePortMethod1 : com.sun.jna
 internal interface UniffiCallbackInterfaceSecureStoragePortMethod2 : com.sun.jna.Callback {
     fun callback(`uniffiHandle`: Long,`slot`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
+internal interface UniffiCallbackInterfaceStudyStorageV1Method0 : com.sun.jna.Callback {
+    fun callback(`uniffiHandle`: Long,`effect`: RustBuffer.ByValue,`uniffiOutReturn`: RustBuffer,uniffiCallStatus: UniffiRustCallStatus,)
+}
 internal interface UniffiCallbackInterfaceTransportPortMethod0 : com.sun.jna.Callback {
     fun callback(`uniffiHandle`: Long,`endpoint`: RustBuffer.ByValue,`payload`: RustBuffer.ByValue,`uniffiOutReturn`: RustBuffer,uniffiCallStatus: UniffiRustCallStatus,)
 }
@@ -747,6 +750,22 @@ internal open class UniffiVTableCallbackInterfaceSecureStoragePort(
         `load` = other.`load`
         `store` = other.`store`
         `remove` = other.`remove`
+        `uniffiFree` = other.`uniffiFree`
+    }
+
+}
+@Structure.FieldOrder("apply", "uniffiFree")
+internal open class UniffiVTableCallbackInterfaceStudyStorageV1(
+    @JvmField internal var `apply`: UniffiCallbackInterfaceStudyStorageV1Method0? = null,
+    @JvmField internal var `uniffiFree`: UniffiCallbackInterfaceFree? = null,
+) : Structure() {
+    class UniffiByValue(
+        `apply`: UniffiCallbackInterfaceStudyStorageV1Method0? = null,
+        `uniffiFree`: UniffiCallbackInterfaceFree? = null,
+    ): UniffiVTableCallbackInterfaceStudyStorageV1(`apply`,`uniffiFree`,), Structure.ByValue
+
+   internal fun uniffiSetValue(other: UniffiVTableCallbackInterfaceStudyStorageV1) {
+        `apply` = other.`apply`
         `uniffiFree` = other.`uniffiFree`
     }
 
@@ -874,6 +893,13 @@ internal open class UniffiVTableCallbackInterfaceTransportPort(
 
 
 
+
+
+
+
+
+
+
 // A JNA Library to expose the extern-C FFI definitions.
 // This is an implementation detail which will be called internally by the public API.
 
@@ -888,6 +914,7 @@ internal interface UniffiLib : Library {
                 uniffiCallbackInterfaceIdentityEvidencePort.register(lib)
                 uniffiCallbackInterfaceRedactedDiagnosticsPort.register(lib)
                 uniffiCallbackInterfaceSecureStoragePort.register(lib)
+                uniffiCallbackInterfaceStudyStorageV1.register(lib)
                 uniffiCallbackInterfaceTransportPort.register(lib)
                 }
         }
@@ -950,6 +977,14 @@ internal interface UniffiLib : Library {
     ): Unit
     fun uniffi_upspa_mobile_ffi_fn_method_securestorageport_remove(`ptr`: Pointer,`slot`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    fun uniffi_upspa_mobile_ffi_fn_clone_studystoragev1(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+    ): Pointer
+    fun uniffi_upspa_mobile_ffi_fn_free_studystoragev1(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_upspa_mobile_ffi_fn_init_callback_vtable_studystoragev1(`vtable`: UniffiVTableCallbackInterfaceStudyStorageV1,
+    ): Unit
+    fun uniffi_upspa_mobile_ffi_fn_method_studystoragev1_apply(`ptr`: Pointer,`effect`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     fun uniffi_upspa_mobile_ffi_fn_clone_transportport(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
     ): Pointer
     fun uniffi_upspa_mobile_ffi_fn_free_transportport(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
@@ -964,6 +999,8 @@ internal interface UniffiLib : Library {
     ): RustBuffer.ByValue
     fun uniffi_upspa_mobile_ffi_fn_func_mobile_contract_version(uniffi_out_err: UniffiRustCallStatus, 
     ): Int
+    fun uniffi_upspa_mobile_ffi_fn_func_study_execute_v1(`storage`: Pointer,`command`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     fun ffi_upspa_mobile_ffi_rustbuffer_alloc(`size`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun ffi_upspa_mobile_ffi_rustbuffer_from_bytes(`bytes`: ForeignBytes.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1082,6 +1119,8 @@ internal interface UniffiLib : Library {
     ): Short
     fun uniffi_upspa_mobile_ffi_checksum_func_mobile_contract_version(
     ): Short
+    fun uniffi_upspa_mobile_ffi_checksum_func_study_execute_v1(
+    ): Short
     fun uniffi_upspa_mobile_ffi_checksum_method_clockport_now_epoch_millis(
     ): Short
     fun uniffi_upspa_mobile_ffi_checksum_method_identityevidenceport_current_evidence(
@@ -1103,6 +1142,8 @@ internal interface UniffiLib : Library {
     fun uniffi_upspa_mobile_ffi_checksum_method_securestorageport_store(
     ): Short
     fun uniffi_upspa_mobile_ffi_checksum_method_securestorageport_remove(
+    ): Short
+    fun uniffi_upspa_mobile_ffi_checksum_method_studystoragev1_apply(
     ): Short
     fun uniffi_upspa_mobile_ffi_checksum_method_transportport_send(
     ): Short
@@ -1132,6 +1173,9 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_upspa_mobile_ffi_checksum_func_mobile_contract_version() != 31842.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_upspa_mobile_ffi_checksum_func_study_execute_v1() != 19142.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_upspa_mobile_ffi_checksum_method_clockport_now_epoch_millis() != 34736.toShort()) {
@@ -1165,6 +1209,9 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_upspa_mobile_ffi_checksum_method_securestorageport_remove() != 4200.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_upspa_mobile_ffi_checksum_method_studystoragev1_apply() != 6540.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_upspa_mobile_ffi_checksum_method_transportport_send() != 24548.toShort()) {
@@ -3094,6 +3141,284 @@ public object FfiConverterTypeSecureStoragePort: FfiConverter<SecureStoragePort,
 //
 
 
+public interface StudyStorageV1 {
+    
+    /**
+     * The host executes a synchronous read or atomic compare-and-swap and serializes commands
+     * sharing one provider. Committed means the new snapshot is durable.
+     */
+    fun `apply`(`effect`: StudyStorageEffectV1): StudyStorageReplyV1
+    
+    companion object
+}
+
+open class StudyStorageV1Impl: Disposable, AutoCloseable, StudyStorageV1 {
+
+    constructor(pointer: Pointer) {
+        this.pointer = pointer
+        this.cleanable = UniffiLib.CLEANER.register(this, UniffiCleanAction(pointer))
+    }
+
+    /**
+     * This constructor can be used to instantiate a fake object. Only used for tests. Any
+     * attempt to actually use an object constructed this way will fail as there is no
+     * connected Rust object.
+     */
+    @Suppress("UNUSED_PARAMETER")
+    constructor(noPointer: NoPointer) {
+        this.pointer = null
+        this.cleanable = UniffiLib.CLEANER.register(this, UniffiCleanAction(pointer))
+    }
+
+    protected val pointer: Pointer?
+    protected val cleanable: UniffiCleaner.Cleanable
+
+    private val wasDestroyed = AtomicBoolean(false)
+    private val callCounter = AtomicLong(1)
+
+    override fun destroy() {
+        // Only allow a single call to this method.
+        // TODO: maybe we should log a warning if called more than once?
+        if (this.wasDestroyed.compareAndSet(false, true)) {
+            // This decrement always matches the initial count of 1 given at creation time.
+            if (this.callCounter.decrementAndGet() == 0L) {
+                cleanable.clean()
+            }
+        }
+    }
+
+    @Synchronized
+    override fun close() {
+        this.destroy()
+    }
+
+    internal inline fun <R> callWithPointer(block: (ptr: Pointer) -> R): R {
+        // Check and increment the call counter, to keep the object alive.
+        // This needs a compare-and-set retry loop in case of concurrent updates.
+        do {
+            val c = this.callCounter.get()
+            if (c == 0L) {
+                throw IllegalStateException("${this.javaClass.simpleName} object has already been destroyed")
+            }
+            if (c == Long.MAX_VALUE) {
+                throw IllegalStateException("${this.javaClass.simpleName} call counter would overflow")
+            }
+        } while (! this.callCounter.compareAndSet(c, c + 1L))
+        // Now we can safely do the method call without the pointer being freed concurrently.
+        try {
+            return block(this.uniffiClonePointer())
+        } finally {
+            // This decrement always matches the increment we performed above.
+            if (this.callCounter.decrementAndGet() == 0L) {
+                cleanable.clean()
+            }
+        }
+    }
+
+    // Use a static inner class instead of a closure so as not to accidentally
+    // capture `this` as part of the cleanable's action.
+    private class UniffiCleanAction(private val pointer: Pointer?) : Runnable {
+        override fun run() {
+            pointer?.let { ptr ->
+                uniffiRustCall { status ->
+                    UniffiLib.INSTANCE.uniffi_upspa_mobile_ffi_fn_free_studystoragev1(ptr, status)
+                }
+            }
+        }
+    }
+
+    fun uniffiClonePointer(): Pointer {
+        return uniffiRustCall() { status ->
+            UniffiLib.INSTANCE.uniffi_upspa_mobile_ffi_fn_clone_studystoragev1(pointer!!, status)
+        }
+    }
+
+    
+    /**
+     * The host executes a synchronous read or atomic compare-and-swap and serializes commands
+     * sharing one provider. Committed means the new snapshot is durable.
+     */override fun `apply`(`effect`: StudyStorageEffectV1): StudyStorageReplyV1 {
+            return FfiConverterTypeStudyStorageReplyV1.lift(
+    callWithPointer {
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_upspa_mobile_ffi_fn_method_studystoragev1_apply(
+        it, FfiConverterTypeStudyStorageEffectV1.lower(`effect`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+
+    
+    
+    companion object
+    
+}
+
+
+// Put the implementation in an object so we don't pollute the top-level namespace
+internal object uniffiCallbackInterfaceStudyStorageV1 {
+    internal object `apply`: UniffiCallbackInterfaceStudyStorageV1Method0 {
+        override fun callback(`uniffiHandle`: Long,`effect`: RustBuffer.ByValue,`uniffiOutReturn`: RustBuffer,uniffiCallStatus: UniffiRustCallStatus,) {
+            val uniffiObj = FfiConverterTypeStudyStorageV1.handleMap.get(uniffiHandle)
+            val makeCall = { ->
+                uniffiObj.`apply`(
+                    FfiConverterTypeStudyStorageEffectV1.lift(`effect`),
+                )
+            }
+            val writeReturn = { value: StudyStorageReplyV1 -> uniffiOutReturn.setValue(FfiConverterTypeStudyStorageReplyV1.lower(value)) }
+            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
+        }
+    }
+
+    internal object uniffiFree: UniffiCallbackInterfaceFree {
+        override fun callback(handle: Long) {
+            FfiConverterTypeStudyStorageV1.handleMap.remove(handle)
+        }
+    }
+
+    internal var vtable = UniffiVTableCallbackInterfaceStudyStorageV1.UniffiByValue(
+        `apply`,
+        uniffiFree,
+    )
+
+    // Registers the foreign callback with the Rust side.
+    // This method is generated for each callback interface.
+    internal fun register(lib: UniffiLib) {
+        lib.uniffi_upspa_mobile_ffi_fn_init_callback_vtable_studystoragev1(vtable)
+    }
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeStudyStorageV1: FfiConverter<StudyStorageV1, Pointer> {
+    internal val handleMap = UniffiHandleMap<StudyStorageV1>()
+
+    override fun lower(value: StudyStorageV1): Pointer {
+        return Pointer(handleMap.insert(value))
+    }
+
+    override fun lift(value: Pointer): StudyStorageV1 {
+        return StudyStorageV1Impl(value)
+    }
+
+    override fun read(buf: ByteBuffer): StudyStorageV1 {
+        // The Rust code always writes pointers as 8 bytes, and will
+        // fail to compile if they don't fit.
+        return lift(Pointer(buf.getLong()))
+    }
+
+    override fun allocationSize(value: StudyStorageV1) = 8UL
+
+    override fun write(value: StudyStorageV1, buf: ByteBuffer) {
+        // The Rust code always expects pointers written as 8 bytes,
+        // and will fail to compile if they don't fit.
+        buf.putLong(Pointer.nativeValue(lower(value)))
+    }
+}
+
+
+// This template implements a class for working with a Rust struct via a Pointer/Arc<T>
+// to the live Rust struct on the other side of the FFI.
+//
+// Each instance implements core operations for working with the Rust `Arc<T>` and the
+// Kotlin Pointer to work with the live Rust struct on the other side of the FFI.
+//
+// There's some subtlety here, because we have to be careful not to operate on a Rust
+// struct after it has been dropped, and because we must expose a public API for freeing
+// theq Kotlin wrapper object in lieu of reliable finalizers. The core requirements are:
+//
+//   * Each instance holds an opaque pointer to the underlying Rust struct.
+//     Method calls need to read this pointer from the object's state and pass it in to
+//     the Rust FFI.
+//
+//   * When an instance is no longer needed, its pointer should be passed to a
+//     special destructor function provided by the Rust FFI, which will drop the
+//     underlying Rust struct.
+//
+//   * Given an instance, calling code is expected to call the special
+//     `destroy` method in order to free it after use, either by calling it explicitly
+//     or by using a higher-level helper like the `use` method. Failing to do so risks
+//     leaking the underlying Rust struct.
+//
+//   * We can't assume that calling code will do the right thing, and must be prepared
+//     to handle Kotlin method calls executing concurrently with or even after a call to
+//     `destroy`, and to handle multiple (possibly concurrent!) calls to `destroy`.
+//
+//   * We must never allow Rust code to operate on the underlying Rust struct after
+//     the destructor has been called, and must never call the destructor more than once.
+//     Doing so may trigger memory unsafety.
+//
+//   * To mitigate many of the risks of leaking memory and use-after-free unsafety, a `Cleaner`
+//     is implemented to call the destructor when the Kotlin object becomes unreachable.
+//     This is done in a background thread. This is not a panacea, and client code should be aware that
+//      1. the thread may starve if some there are objects that have poorly performing
+//     `drop` methods or do significant work in their `drop` methods.
+//      2. the thread is shared across the whole library. This can be tuned by using `android_cleaner = true`,
+//         or `android = true` in the [`kotlin` section of the `uniffi.toml` file](https://mozilla.github.io/uniffi-rs/kotlin/configuration.html).
+//
+// If we try to implement this with mutual exclusion on access to the pointer, there is the
+// possibility of a race between a method call and a concurrent call to `destroy`:
+//
+//    * Thread A starts a method call, reads the value of the pointer, but is interrupted
+//      before it can pass the pointer over the FFI to Rust.
+//    * Thread B calls `destroy` and frees the underlying Rust struct.
+//    * Thread A resumes, passing the already-read pointer value to Rust and triggering
+//      a use-after-free.
+//
+// One possible solution would be to use a `ReadWriteLock`, with each method call taking
+// a read lock (and thus allowed to run concurrently) and the special `destroy` method
+// taking a write lock (and thus blocking on live method calls). However, we aim not to
+// generate methods with any hidden blocking semantics, and a `destroy` method that might
+// block if called incorrectly seems to meet that bar.
+//
+// So, we achieve our goals by giving each instance an associated `AtomicLong` counter to track
+// the number of in-flight method calls, and an `AtomicBoolean` flag to indicate whether `destroy`
+// has been called. These are updated according to the following rules:
+//
+//    * The initial value of the counter is 1, indicating a live object with no in-flight calls.
+//      The initial value for the flag is false.
+//
+//    * At the start of each method call, we atomically check the counter.
+//      If it is 0 then the underlying Rust struct has already been destroyed and the call is aborted.
+//      If it is nonzero them we atomically increment it by 1 and proceed with the method call.
+//
+//    * At the end of each method call, we atomically decrement and check the counter.
+//      If it has reached zero then we destroy the underlying Rust struct.
+//
+//    * When `destroy` is called, we atomically flip the flag from false to true.
+//      If the flag was already true we silently fail.
+//      Otherwise we atomically decrement and check the counter.
+//      If it has reached zero then we destroy the underlying Rust struct.
+//
+// Astute readers may observe that this all sounds very similar to the way that Rust's `Arc<T>` works,
+// and indeed it is, with the addition of a flag to guard against multiple calls to `destroy`.
+//
+// The overall effect is that the underlying Rust struct is destroyed only when `destroy` has been
+// called *and* all in-flight method calls have completed, avoiding violating any of the expectations
+// of the underlying Rust code.
+//
+// This makes a cleaner a better alternative to _not_ calling `destroy()` as
+// and when the object is finished with, but the abstraction is not perfect: if the Rust object's `drop`
+// method is slow, and/or there are many objects to cleanup, and it's on a low end Android device, then the cleaner
+// thread may be starved, and the app will leak memory.
+//
+// In this case, `destroy`ing manually may be a better solution.
+//
+// The cleaner can live side by side with the manual calling of `destroy`. In the order of responsiveness, uniffi objects
+// with Rust peers are reclaimed:
+//
+// 1. By calling the `destroy` method of the object, which calls `rustObject.free()`. If that doesn't happen:
+// 2. When the object becomes unreachable, AND the Cleaner thread gets to call `rustObject.free()`. If the thread is starved then:
+// 3. The memory is reclaimed when the process terminates.
+//
+// [1] https://stackoverflow.com/questions/24376768/can-java-finalize-an-object-when-it-is-still-in-scope/24380219
+//
+
+
 /**
  * Outbound network access. The engine never opens a socket itself.
  */
@@ -3717,6 +4042,166 @@ public object FfiConverterTypeSecretBytes: FfiConverterRustBuffer<SecretBytes> {
 
     override fun write(value: SecretBytes, buf: ByteBuffer) {
             FfiConverterByteArray.write(value.`bytes`, buf)
+    }
+}
+
+
+
+data class StudyAccountInputV1 (
+    var `enrolledOrigin`: kotlin.String, 
+    var `accountId`: kotlin.String, 
+    var `important`: kotlin.Boolean, 
+    var `policy`: NormalizedPasswordPolicy
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeStudyAccountInputV1: FfiConverterRustBuffer<StudyAccountInputV1> {
+    override fun read(buf: ByteBuffer): StudyAccountInputV1 {
+        return StudyAccountInputV1(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterTypeNormalizedPasswordPolicy.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: StudyAccountInputV1) = (
+            FfiConverterString.allocationSize(value.`enrolledOrigin`) +
+            FfiConverterString.allocationSize(value.`accountId`) +
+            FfiConverterBoolean.allocationSize(value.`important`) +
+            FfiConverterTypeNormalizedPasswordPolicy.allocationSize(value.`policy`)
+    )
+
+    override fun write(value: StudyAccountInputV1, buf: ByteBuffer) {
+            FfiConverterString.write(value.`enrolledOrigin`, buf)
+            FfiConverterString.write(value.`accountId`, buf)
+            FfiConverterBoolean.write(value.`important`, buf)
+            FfiConverterTypeNormalizedPasswordPolicy.write(value.`policy`, buf)
+    }
+}
+
+
+
+data class StudyAccountRefV1 (
+    var `enrolledOrigin`: kotlin.String, 
+    var `accountId`: kotlin.String, 
+    var `recordId`: kotlin.String, 
+    var `version`: kotlin.ULong
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeStudyAccountRefV1: FfiConverterRustBuffer<StudyAccountRefV1> {
+    override fun read(buf: ByteBuffer): StudyAccountRefV1 {
+        return StudyAccountRefV1(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterULong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: StudyAccountRefV1) = (
+            FfiConverterString.allocationSize(value.`enrolledOrigin`) +
+            FfiConverterString.allocationSize(value.`accountId`) +
+            FfiConverterString.allocationSize(value.`recordId`) +
+            FfiConverterULong.allocationSize(value.`version`)
+    )
+
+    override fun write(value: StudyAccountRefV1, buf: ByteBuffer) {
+            FfiConverterString.write(value.`enrolledOrigin`, buf)
+            FfiConverterString.write(value.`accountId`, buf)
+            FfiConverterString.write(value.`recordId`, buf)
+            FfiConverterULong.write(value.`version`, buf)
+    }
+}
+
+
+
+data class StudyAccountV1 (
+    var `reference`: StudyAccountRefV1, 
+    var `important`: kotlin.Boolean, 
+    var `policy`: NormalizedPasswordPolicy, 
+    var `pending`: kotlin.Boolean, 
+    var `confirmable`: kotlin.Boolean
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeStudyAccountV1: FfiConverterRustBuffer<StudyAccountV1> {
+    override fun read(buf: ByteBuffer): StudyAccountV1 {
+        return StudyAccountV1(
+            FfiConverterTypeStudyAccountRefV1.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterTypeNormalizedPasswordPolicy.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: StudyAccountV1) = (
+            FfiConverterTypeStudyAccountRefV1.allocationSize(value.`reference`) +
+            FfiConverterBoolean.allocationSize(value.`important`) +
+            FfiConverterTypeNormalizedPasswordPolicy.allocationSize(value.`policy`) +
+            FfiConverterBoolean.allocationSize(value.`pending`) +
+            FfiConverterBoolean.allocationSize(value.`confirmable`)
+    )
+
+    override fun write(value: StudyAccountV1, buf: ByteBuffer) {
+            FfiConverterTypeStudyAccountRefV1.write(value.`reference`, buf)
+            FfiConverterBoolean.write(value.`important`, buf)
+            FfiConverterTypeNormalizedPasswordPolicy.write(value.`policy`, buf)
+            FfiConverterBoolean.write(value.`pending`, buf)
+            FfiConverterBoolean.write(value.`confirmable`, buf)
+    }
+}
+
+
+
+data class StudySnapshotV1 (
+    var `revision`: kotlin.ULong, 
+    /**
+     * Serialized provider state, including the local provider share. The host encrypts it
+     * before storage, authenticates the revision, and clears its owned copies.
+     */
+    var `payload`: SecretBytes
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeStudySnapshotV1: FfiConverterRustBuffer<StudySnapshotV1> {
+    override fun read(buf: ByteBuffer): StudySnapshotV1 {
+        return StudySnapshotV1(
+            FfiConverterULong.read(buf),
+            FfiConverterTypeSecretBytes.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: StudySnapshotV1) = (
+            FfiConverterULong.allocationSize(value.`revision`) +
+            FfiConverterTypeSecretBytes.allocationSize(value.`payload`)
+    )
+
+    override fun write(value: StudySnapshotV1, buf: ByteBuffer) {
+            FfiConverterULong.write(value.`revision`, buf)
+            FfiConverterTypeSecretBytes.write(value.`payload`, buf)
     }
 }
 
@@ -4558,6 +5043,678 @@ public object FfiConverterTypeMobileError : FfiConverterRustBuffer<MobileExcepti
 
 
 
+sealed class StudyCommandV1 {
+    
+    object Status : StudyCommandV1()
+    
+    
+    data class Setup(
+        val `master`: SecretBytes, 
+        val `confirmation`: SecretBytes) : StudyCommandV1() {
+        companion object
+    }
+    
+    data class ListAccounts(
+        val `master`: SecretBytes) : StudyCommandV1() {
+        companion object
+    }
+    
+    data class PrepareSignup(
+        val `master`: SecretBytes, 
+        val `account`: StudyAccountInputV1) : StudyCommandV1() {
+        companion object
+    }
+    
+    data class ConfirmSignup(
+        val `master`: SecretBytes, 
+        val `account`: StudyAccountRefV1) : StudyCommandV1() {
+        companion object
+    }
+    
+    data class CancelSignup(
+        val `master`: SecretBytes, 
+        val `account`: StudyAccountRefV1) : StudyCommandV1() {
+        companion object
+    }
+    
+    data class Fill(
+        val `master`: SecretBytes, 
+        val `requestedOrigin`: kotlin.String, 
+        val `account`: StudyAccountRefV1, 
+        val `form`: StudyFormV1) : StudyCommandV1() {
+        companion object
+    }
+    
+    data class RotateMaster(
+        val `master`: SecretBytes, 
+        val `replacement`: SecretBytes, 
+        val `confirmation`: SecretBytes) : StudyCommandV1() {
+        companion object
+    }
+    
+    data class ImportExact(
+        val `master`: SecretBytes, 
+        val `account`: StudyAccountInputV1, 
+        val `entered`: SecretBytes) : StudyCommandV1() {
+        companion object
+    }
+    
+    data class RefreshExact(
+        val `master`: SecretBytes, 
+        val `account`: StudyAccountRefV1, 
+        val `entered`: SecretBytes) : StudyCommandV1() {
+        companion object
+    }
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeStudyCommandV1 : FfiConverterRustBuffer<StudyCommandV1>{
+    override fun read(buf: ByteBuffer): StudyCommandV1 {
+        return when(buf.getInt()) {
+            1 -> StudyCommandV1.Status
+            2 -> StudyCommandV1.Setup(
+                FfiConverterTypeSecretBytes.read(buf),
+                FfiConverterTypeSecretBytes.read(buf),
+                )
+            3 -> StudyCommandV1.ListAccounts(
+                FfiConverterTypeSecretBytes.read(buf),
+                )
+            4 -> StudyCommandV1.PrepareSignup(
+                FfiConverterTypeSecretBytes.read(buf),
+                FfiConverterTypeStudyAccountInputV1.read(buf),
+                )
+            5 -> StudyCommandV1.ConfirmSignup(
+                FfiConverterTypeSecretBytes.read(buf),
+                FfiConverterTypeStudyAccountRefV1.read(buf),
+                )
+            6 -> StudyCommandV1.CancelSignup(
+                FfiConverterTypeSecretBytes.read(buf),
+                FfiConverterTypeStudyAccountRefV1.read(buf),
+                )
+            7 -> StudyCommandV1.Fill(
+                FfiConverterTypeSecretBytes.read(buf),
+                FfiConverterString.read(buf),
+                FfiConverterTypeStudyAccountRefV1.read(buf),
+                FfiConverterTypeStudyFormV1.read(buf),
+                )
+            8 -> StudyCommandV1.RotateMaster(
+                FfiConverterTypeSecretBytes.read(buf),
+                FfiConverterTypeSecretBytes.read(buf),
+                FfiConverterTypeSecretBytes.read(buf),
+                )
+            9 -> StudyCommandV1.ImportExact(
+                FfiConverterTypeSecretBytes.read(buf),
+                FfiConverterTypeStudyAccountInputV1.read(buf),
+                FfiConverterTypeSecretBytes.read(buf),
+                )
+            10 -> StudyCommandV1.RefreshExact(
+                FfiConverterTypeSecretBytes.read(buf),
+                FfiConverterTypeStudyAccountRefV1.read(buf),
+                FfiConverterTypeSecretBytes.read(buf),
+                )
+            else -> throw RuntimeException("invalid enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: StudyCommandV1) = when(value) {
+        is StudyCommandV1.Status -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is StudyCommandV1.Setup -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterTypeSecretBytes.allocationSize(value.`master`)
+                + FfiConverterTypeSecretBytes.allocationSize(value.`confirmation`)
+            )
+        }
+        is StudyCommandV1.ListAccounts -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterTypeSecretBytes.allocationSize(value.`master`)
+            )
+        }
+        is StudyCommandV1.PrepareSignup -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterTypeSecretBytes.allocationSize(value.`master`)
+                + FfiConverterTypeStudyAccountInputV1.allocationSize(value.`account`)
+            )
+        }
+        is StudyCommandV1.ConfirmSignup -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterTypeSecretBytes.allocationSize(value.`master`)
+                + FfiConverterTypeStudyAccountRefV1.allocationSize(value.`account`)
+            )
+        }
+        is StudyCommandV1.CancelSignup -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterTypeSecretBytes.allocationSize(value.`master`)
+                + FfiConverterTypeStudyAccountRefV1.allocationSize(value.`account`)
+            )
+        }
+        is StudyCommandV1.Fill -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterTypeSecretBytes.allocationSize(value.`master`)
+                + FfiConverterString.allocationSize(value.`requestedOrigin`)
+                + FfiConverterTypeStudyAccountRefV1.allocationSize(value.`account`)
+                + FfiConverterTypeStudyFormV1.allocationSize(value.`form`)
+            )
+        }
+        is StudyCommandV1.RotateMaster -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterTypeSecretBytes.allocationSize(value.`master`)
+                + FfiConverterTypeSecretBytes.allocationSize(value.`replacement`)
+                + FfiConverterTypeSecretBytes.allocationSize(value.`confirmation`)
+            )
+        }
+        is StudyCommandV1.ImportExact -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterTypeSecretBytes.allocationSize(value.`master`)
+                + FfiConverterTypeStudyAccountInputV1.allocationSize(value.`account`)
+                + FfiConverterTypeSecretBytes.allocationSize(value.`entered`)
+            )
+        }
+        is StudyCommandV1.RefreshExact -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterTypeSecretBytes.allocationSize(value.`master`)
+                + FfiConverterTypeStudyAccountRefV1.allocationSize(value.`account`)
+                + FfiConverterTypeSecretBytes.allocationSize(value.`entered`)
+            )
+        }
+    }
+
+    override fun write(value: StudyCommandV1, buf: ByteBuffer) {
+        when(value) {
+            is StudyCommandV1.Status -> {
+                buf.putInt(1)
+                Unit
+            }
+            is StudyCommandV1.Setup -> {
+                buf.putInt(2)
+                FfiConverterTypeSecretBytes.write(value.`master`, buf)
+                FfiConverterTypeSecretBytes.write(value.`confirmation`, buf)
+                Unit
+            }
+            is StudyCommandV1.ListAccounts -> {
+                buf.putInt(3)
+                FfiConverterTypeSecretBytes.write(value.`master`, buf)
+                Unit
+            }
+            is StudyCommandV1.PrepareSignup -> {
+                buf.putInt(4)
+                FfiConverterTypeSecretBytes.write(value.`master`, buf)
+                FfiConverterTypeStudyAccountInputV1.write(value.`account`, buf)
+                Unit
+            }
+            is StudyCommandV1.ConfirmSignup -> {
+                buf.putInt(5)
+                FfiConverterTypeSecretBytes.write(value.`master`, buf)
+                FfiConverterTypeStudyAccountRefV1.write(value.`account`, buf)
+                Unit
+            }
+            is StudyCommandV1.CancelSignup -> {
+                buf.putInt(6)
+                FfiConverterTypeSecretBytes.write(value.`master`, buf)
+                FfiConverterTypeStudyAccountRefV1.write(value.`account`, buf)
+                Unit
+            }
+            is StudyCommandV1.Fill -> {
+                buf.putInt(7)
+                FfiConverterTypeSecretBytes.write(value.`master`, buf)
+                FfiConverterString.write(value.`requestedOrigin`, buf)
+                FfiConverterTypeStudyAccountRefV1.write(value.`account`, buf)
+                FfiConverterTypeStudyFormV1.write(value.`form`, buf)
+                Unit
+            }
+            is StudyCommandV1.RotateMaster -> {
+                buf.putInt(8)
+                FfiConverterTypeSecretBytes.write(value.`master`, buf)
+                FfiConverterTypeSecretBytes.write(value.`replacement`, buf)
+                FfiConverterTypeSecretBytes.write(value.`confirmation`, buf)
+                Unit
+            }
+            is StudyCommandV1.ImportExact -> {
+                buf.putInt(9)
+                FfiConverterTypeSecretBytes.write(value.`master`, buf)
+                FfiConverterTypeStudyAccountInputV1.write(value.`account`, buf)
+                FfiConverterTypeSecretBytes.write(value.`entered`, buf)
+                Unit
+            }
+            is StudyCommandV1.RefreshExact -> {
+                buf.putInt(10)
+                FfiConverterTypeSecretBytes.write(value.`master`, buf)
+                FfiConverterTypeStudyAccountRefV1.write(value.`account`, buf)
+                FfiConverterTypeSecretBytes.write(value.`entered`, buf)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+}
+
+
+
+
+
+
+enum class StudyFailureV1 {
+    
+    NOT_INITIALIZED,
+    ALREADY_INITIALIZED,
+    INVALID_INPUT,
+    WRONG_MASTER,
+    WRONG_TARGET,
+    ACCOUNT_EXISTS,
+    STALE_RECORD,
+    INVALID_STATE,
+    STORAGE_UNAVAILABLE,
+    STORAGE_CONFLICT,
+    EXACT_RECORDS_DISABLED,
+    ENCODING_FAILED;
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeStudyFailureV1: FfiConverterRustBuffer<StudyFailureV1> {
+    override fun read(buf: ByteBuffer) = try {
+        StudyFailureV1.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: StudyFailureV1) = 4UL
+
+    override fun write(value: StudyFailureV1, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+
+enum class StudyFormV1 {
+    
+    SIGN_IN,
+    SIGN_UP,
+    USERNAME_STEP,
+    PASSWORD_STEP;
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeStudyFormV1: FfiConverterRustBuffer<StudyFormV1> {
+    override fun read(buf: ByteBuffer) = try {
+        StudyFormV1.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: StudyFormV1) = 4UL
+
+    override fun write(value: StudyFormV1, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+sealed class StudyOutcomeV1 {
+    
+    data class Status(
+        val `initialized`: kotlin.Boolean, 
+        val `exactRecordsEnabled`: kotlin.Boolean) : StudyOutcomeV1() {
+        companion object
+    }
+    
+    data class Accounts(
+        val `accounts`: List<StudyAccountV1>) : StudyOutcomeV1() {
+        companion object
+    }
+    
+    object Updated : StudyOutcomeV1()
+    
+    
+    data class Filled(
+        val `accountId`: kotlin.String, 
+        val `value`: SecretBytes?) : StudyOutcomeV1() {
+        companion object
+    }
+    
+    data class Rejected(
+        val `reason`: StudyFailureV1) : StudyOutcomeV1() {
+        companion object
+    }
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeStudyOutcomeV1 : FfiConverterRustBuffer<StudyOutcomeV1>{
+    override fun read(buf: ByteBuffer): StudyOutcomeV1 {
+        return when(buf.getInt()) {
+            1 -> StudyOutcomeV1.Status(
+                FfiConverterBoolean.read(buf),
+                FfiConverterBoolean.read(buf),
+                )
+            2 -> StudyOutcomeV1.Accounts(
+                FfiConverterSequenceTypeStudyAccountV1.read(buf),
+                )
+            3 -> StudyOutcomeV1.Updated
+            4 -> StudyOutcomeV1.Filled(
+                FfiConverterString.read(buf),
+                FfiConverterOptionalTypeSecretBytes.read(buf),
+                )
+            5 -> StudyOutcomeV1.Rejected(
+                FfiConverterTypeStudyFailureV1.read(buf),
+                )
+            else -> throw RuntimeException("invalid enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: StudyOutcomeV1) = when(value) {
+        is StudyOutcomeV1.Status -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterBoolean.allocationSize(value.`initialized`)
+                + FfiConverterBoolean.allocationSize(value.`exactRecordsEnabled`)
+            )
+        }
+        is StudyOutcomeV1.Accounts -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterSequenceTypeStudyAccountV1.allocationSize(value.`accounts`)
+            )
+        }
+        is StudyOutcomeV1.Updated -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is StudyOutcomeV1.Filled -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`accountId`)
+                + FfiConverterOptionalTypeSecretBytes.allocationSize(value.`value`)
+            )
+        }
+        is StudyOutcomeV1.Rejected -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterTypeStudyFailureV1.allocationSize(value.`reason`)
+            )
+        }
+    }
+
+    override fun write(value: StudyOutcomeV1, buf: ByteBuffer) {
+        when(value) {
+            is StudyOutcomeV1.Status -> {
+                buf.putInt(1)
+                FfiConverterBoolean.write(value.`initialized`, buf)
+                FfiConverterBoolean.write(value.`exactRecordsEnabled`, buf)
+                Unit
+            }
+            is StudyOutcomeV1.Accounts -> {
+                buf.putInt(2)
+                FfiConverterSequenceTypeStudyAccountV1.write(value.`accounts`, buf)
+                Unit
+            }
+            is StudyOutcomeV1.Updated -> {
+                buf.putInt(3)
+                Unit
+            }
+            is StudyOutcomeV1.Filled -> {
+                buf.putInt(4)
+                FfiConverterString.write(value.`accountId`, buf)
+                FfiConverterOptionalTypeSecretBytes.write(value.`value`, buf)
+                Unit
+            }
+            is StudyOutcomeV1.Rejected -> {
+                buf.putInt(5)
+                FfiConverterTypeStudyFailureV1.write(value.`reason`, buf)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+}
+
+
+
+
+
+sealed class StudyStorageEffectV1 {
+    
+    object Read : StudyStorageEffectV1()
+    
+    
+    data class Commit(
+        val `expectedRevision`: kotlin.ULong?, 
+        val `next`: StudySnapshotV1) : StudyStorageEffectV1() {
+        companion object
+    }
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeStudyStorageEffectV1 : FfiConverterRustBuffer<StudyStorageEffectV1>{
+    override fun read(buf: ByteBuffer): StudyStorageEffectV1 {
+        return when(buf.getInt()) {
+            1 -> StudyStorageEffectV1.Read
+            2 -> StudyStorageEffectV1.Commit(
+                FfiConverterOptionalULong.read(buf),
+                FfiConverterTypeStudySnapshotV1.read(buf),
+                )
+            else -> throw RuntimeException("invalid enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: StudyStorageEffectV1) = when(value) {
+        is StudyStorageEffectV1.Read -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is StudyStorageEffectV1.Commit -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterOptionalULong.allocationSize(value.`expectedRevision`)
+                + FfiConverterTypeStudySnapshotV1.allocationSize(value.`next`)
+            )
+        }
+    }
+
+    override fun write(value: StudyStorageEffectV1, buf: ByteBuffer) {
+        when(value) {
+            is StudyStorageEffectV1.Read -> {
+                buf.putInt(1)
+                Unit
+            }
+            is StudyStorageEffectV1.Commit -> {
+                buf.putInt(2)
+                FfiConverterOptionalULong.write(value.`expectedRevision`, buf)
+                FfiConverterTypeStudySnapshotV1.write(value.`next`, buf)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+}
+
+
+
+
+
+sealed class StudyStorageReplyV1 {
+    
+    data class Loaded(
+        val `snapshot`: StudySnapshotV1?) : StudyStorageReplyV1() {
+        companion object
+    }
+    
+    object Committed : StudyStorageReplyV1()
+    
+    
+    object Conflict : StudyStorageReplyV1()
+    
+    
+    object Unavailable : StudyStorageReplyV1()
+    
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeStudyStorageReplyV1 : FfiConverterRustBuffer<StudyStorageReplyV1>{
+    override fun read(buf: ByteBuffer): StudyStorageReplyV1 {
+        return when(buf.getInt()) {
+            1 -> StudyStorageReplyV1.Loaded(
+                FfiConverterOptionalTypeStudySnapshotV1.read(buf),
+                )
+            2 -> StudyStorageReplyV1.Committed
+            3 -> StudyStorageReplyV1.Conflict
+            4 -> StudyStorageReplyV1.Unavailable
+            else -> throw RuntimeException("invalid enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: StudyStorageReplyV1) = when(value) {
+        is StudyStorageReplyV1.Loaded -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterOptionalTypeStudySnapshotV1.allocationSize(value.`snapshot`)
+            )
+        }
+        is StudyStorageReplyV1.Committed -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is StudyStorageReplyV1.Conflict -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is StudyStorageReplyV1.Unavailable -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+    }
+
+    override fun write(value: StudyStorageReplyV1, buf: ByteBuffer) {
+        when(value) {
+            is StudyStorageReplyV1.Loaded -> {
+                buf.putInt(1)
+                FfiConverterOptionalTypeStudySnapshotV1.write(value.`snapshot`, buf)
+                Unit
+            }
+            is StudyStorageReplyV1.Committed -> {
+                buf.putInt(2)
+                Unit
+            }
+            is StudyStorageReplyV1.Conflict -> {
+                buf.putInt(3)
+                Unit
+            }
+            is StudyStorageReplyV1.Unavailable -> {
+                buf.putInt(4)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+}
+
+
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalULong: FfiConverterRustBuffer<kotlin.ULong?> {
+    override fun read(buf: ByteBuffer): kotlin.ULong? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterULong.read(buf)
+    }
+
+    override fun allocationSize(value: kotlin.ULong?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterULong.allocationSize(value)
+        }
+    }
+
+    override fun write(value: kotlin.ULong?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterULong.write(value, buf)
+        }
+    }
+}
+
+
+
 
 /**
  * @suppress
@@ -4594,6 +5751,38 @@ public object FfiConverterOptionalTypeSecretBytes: FfiConverterRustBuffer<Secret
 /**
  * @suppress
  */
+public object FfiConverterOptionalTypeStudySnapshotV1: FfiConverterRustBuffer<StudySnapshotV1?> {
+    override fun read(buf: ByteBuffer): StudySnapshotV1? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeStudySnapshotV1.read(buf)
+    }
+
+    override fun allocationSize(value: StudySnapshotV1?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeStudySnapshotV1.allocationSize(value)
+        }
+    }
+
+    override fun write(value: StudySnapshotV1?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeStudySnapshotV1.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.String>> {
     override fun read(buf: ByteBuffer): List<kotlin.String> {
         val len = buf.getInt()
@@ -4612,6 +5801,34 @@ public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.Str
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterString.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeStudyAccountV1: FfiConverterRustBuffer<List<StudyAccountV1>> {
+    override fun read(buf: ByteBuffer): List<StudyAccountV1> {
+        val len = buf.getInt()
+        return List<StudyAccountV1>(len) {
+            FfiConverterTypeStudyAccountV1.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<StudyAccountV1>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeStudyAccountV1.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<StudyAccountV1>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeStudyAccountV1.write(it, buf)
         }
     }
 }
@@ -4650,6 +5867,19 @@ public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.Str
     uniffiRustCall() { _status ->
     UniffiLib.INSTANCE.uniffi_upspa_mobile_ffi_fn_func_mobile_contract_version(
         _status)
+}
+    )
+    }
+    
+
+        /**
+         * Run one versioned command. A signup fill may be returned only after its stage is durable.
+         * The host must consume its freshly bound, one-use Android authorization before delivery.
+         */ fun `studyExecuteV1`(`storage`: StudyStorageV1, `command`: StudyCommandV1): StudyOutcomeV1 {
+            return FfiConverterTypeStudyOutcomeV1.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_upspa_mobile_ffi_fn_func_study_execute_v1(
+        FfiConverterTypeStudyStorageV1.lower(`storage`),FfiConverterTypeStudyCommandV1.lower(`command`),_status)
 }
     )
     }

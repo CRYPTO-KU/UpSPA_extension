@@ -9,6 +9,7 @@
 <top>.bootstrapInfo
 <top>.encodePassword
 <top>.mobileContractVersion
+<top>.studyExecuteV1
 
 MobileEngineInterface.cancel
 MobileEngineInterface.contractVersion
@@ -22,4 +23,5 @@ RedactedDiagnosticsPort.record
 SecureStoragePort.load
 SecureStoragePort.remove
 SecureStoragePort.store
+StudyStorageV1.apply
 TransportPort.send

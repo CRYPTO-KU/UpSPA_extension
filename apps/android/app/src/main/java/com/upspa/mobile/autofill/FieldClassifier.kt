@@ -329,5 +329,8 @@ class FieldClassifier @VisibleForTesting internal constructor(private val policy
 
         fun classify(structure: AssistStructure): Result =
             default.classify(AssistStructureAdapter.roots(structure))
+
+        internal fun classify(root: AssistStructure.ViewNode): Result =
+            default.classify(listOf(AssistStructureAdapter.snapshot(root)))
     }
 }

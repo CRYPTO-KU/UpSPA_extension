@@ -1,8 +1,11 @@
 package com.upspa.mobile.autofill
 
 import android.app.PendingIntent
+import android.content.ComponentName
 import android.os.Build
+import android.os.Bundle
 import android.os.CancellationSignal
+import android.service.autofill.Dataset
 import android.service.autofill.AutofillService
 import android.service.autofill.FillCallback
 import android.service.autofill.FillRequest
@@ -11,11 +14,12 @@ import android.service.autofill.SaveCallback
 import android.service.autofill.SaveRequest
 import android.util.Log
 import android.widget.RemoteViews
+import com.upspa.mobile.BuildConfig
 import com.upspa.mobile.R
 import com.upspa.mobile.secureui.CredentialAuthActivity
-import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
 
 class UpspaAutofillService : AutofillService() {
     override fun onFillRequest(
@@ -24,10 +28,15 @@ class UpspaAutofillService : AutofillService() {
         callback: FillCallback,
     ) {
         val canceled = AtomicBoolean(false)
-        cancellationSignal.setOnCancelListener { canceled.set(true) }
+        val issuedToken = AtomicReference<String?>()
+        cancellationSignal.setOnCancelListener {
+            canceled.set(true)
+            issuedToken.get()?.let(autofillAuthRequests::cancel)
+        }
 
         try {
-            val structure = request.fillContexts.lastOrNull()?.structure
+            val fillContext = request.fillContexts.lastOrNull()
+            val structure = fillContext?.structure
             if (structure == null) {
                 refuse(callback, "no-structure", null)
                 return
@@ -37,13 +46,27 @@ class UpspaAutofillService : AutofillService() {
                 return
             }
 
-            val targetPackage = structure.activityComponent?.packageName
-            if (targetPackage.isNullOrBlank()) {
-                refuse(callback, "unknown-package", targetPackage)
+            val target = structure.activityComponent
+            if (target == null || target.packageName.isBlank()) {
+                refuse(callback, "unknown-package", null)
                 return
             }
+            val targetPackage = target.packageName
 
-            val result = FieldClassifier.classify(structure)
+            val verified = if (BuildConfig.STUDY_BUILD) {
+                verifyStudyForm(this, structure) ?: run {
+                    refuse(callback, "unverified-study-target", targetPackage)
+                    return
+                }
+            } else {
+                null
+            }
+            val requiredFocus = verified?.requiredRequestFocus
+            if (requiredFocus != null && requiredFocus != fillContext.focusedId) {
+                refuse(callback, "unverified-study-focus", targetPackage)
+                return
+            }
+            val result = verified?.classified ?: FieldClassifier.classify(structure)
             val decision = LockedResponsePolicy.DEFAULT.decide(result, targetPackage)
             if (decision !is LockedResponsePolicy.Decision.LockedEntry) {
                 refuse(callback, "nothing-classified", targetPackage)
@@ -54,21 +77,56 @@ class UpspaAutofillService : AutofillService() {
                 return
             }
 
-            // A node without an autofill id cannot be addressed. The classifier already drops
-            // those, so this only keeps the ids and the roles aligned if that ever changes.
-            val fields = decision.fields.filter { it.autofillId != null }
-            if (fields.isEmpty()) {
-                refuse(callback, "no-addressable-id", targetPackage)
+            val fields = decision.fields.authFields()
+            val ids = fields.map { it.id }
+            if (ids.isEmpty() || ids.toSet().size != ids.size) {
+                refuse(callback, "invalid-addressable-ids", targetPackage)
                 return
             }
 
-            val requestToken = UUID.randomUUID().toString()
-            val authIntent = CredentialAuthActivity.newIntent(
-                context = this,
-                targetPackage = targetPackage,
-                requestToken = requestToken,
-                fields = fields,
+            var authDeadline = Long.MAX_VALUE
+            val step = when (verified?.destination?.purpose) {
+                StudyFillPurpose.USERNAME_STEP -> StudySignInRequest.Identifier(request.id)
+                StudyFillPurpose.PASSWORD_STEP -> {
+                    val accountId = verified.stagedAccountId
+                    val handle = request.clientState?.getString(EXTRA_STUDY_CONTINUATION)
+                    val continuation = if (accountId != null && handle != null) {
+                        if (verified.destination.origin == ADOBE_ORIGIN) {
+                            studyAutofillContinuations.takeWithFirstRequest(
+                                handle, request.id, verified.destination.origin, accountId,
+                            ) { firstRequestId ->
+                                adobeIdentifierTarget(request, firstRequestId, target)
+                            }
+                        } else {
+                            studyAutofillContinuations.take(
+                                handle, StudyContinuationTarget(target, verified.chromeIdentity),
+                                request.id, verified.destination.origin, accountId,
+                            )
+                        }
+                    } else null
+                    if (handle == null || continuation == null) {
+                        refuse(callback, "unbound-password-step", targetPackage)
+                        return
+                    }
+                    authDeadline = continuation.deadline
+                    StudySignInRequest.Password(handle, continuation.account)
+                }
+                else -> null
+            }
+            val requestToken = autofillAuthRequests.issue(
+                AuthRequestBinding(
+                    target = target,
+                    fields = fields,
+                    studyDestination = verified?.destination,
+                    chromeIdentity = verified?.chromeIdentity,
+                    step = step,
+                    nativeAssociation = verified?.nativeAssociation,
+                    matchedFormFieldIds = verified?.matchedFormFieldIds,
+                ),
+                authDeadline,
             )
+            issuedToken.set(requestToken)
+            val authIntent = CredentialAuthActivity.newIntent(this, requestToken)
 
             var flags = PendingIntent.FLAG_CANCEL_CURRENT or PendingIntent.FLAG_ONE_SHOT
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -83,24 +141,59 @@ class UpspaAutofillService : AutofillService() {
             ).intentSender
 
             val presentation = RemoteViews(packageName, android.R.layout.simple_list_item_1).apply {
-                setTextViewText(android.R.id.text1, getString(R.string.locked_entry))
+                val label = if (BuildConfig.STUDY_BUILD) R.string.study_locked_entry else R.string.locked_entry
+                setTextViewText(android.R.id.text1, getString(label))
             }
-            val ids = fields.mapNotNull { it.autofillId }.toTypedArray()
             @Suppress("DEPRECATION")
-            val response = FillResponse.Builder()
-                .setAuthentication(ids, intentSender, presentation)
-                .build()
+            val response = if (BuildConfig.STUDY_BUILD) {
+                val locked = Dataset.Builder()
+                ids.forEach { locked.setValue(it, null, presentation) }
+                val builder = FillResponse.Builder().addDataset(locked.setAuthentication(intentSender).build())
+                if (step is StudySignInRequest.Password) {
+                    // A new response replaces Android's client state before password authentication opens.
+                    builder.setClientState(Bundle().apply { putString(EXTRA_STUDY_CONTINUATION, step.handle) })
+                }
+                builder.build()
+            } else {
+                FillResponse.Builder().setAuthentication(ids.toTypedArray(), intentSender, presentation).build()
+            }
 
             if (canceled.get()) {
+                autofillAuthRequests.cancel(requestToken)
                 refuse(callback, "canceled", targetPackage)
                 return
             }
             callback.onSuccess(response)
-            Log.i(TAG, "locked response target=$targetPackage roles=${result.safeSummary()}")
+            if (BuildConfig.STUDY_BUILD) {
+                Log.i(TAG, "study locked response")
+            } else {
+                Log.i(TAG, "locked response target=$targetPackage roles=${result.safeSummary()}")
+            }
         } catch (error: Throwable) {
+            issuedToken.get()?.let(autofillAuthRequests::cancel)
             Log.e(TAG, "fill failed type=${error.javaClass.simpleName}")
-            callback.onFailure("UpSPA bootstrap could not prepare a locked entry")
+            callback.onFailure("UpSPA could not prepare a locked entry")
         }
+    }
+
+    private fun adobeIdentifierTarget(
+        request: FillRequest,
+        firstRequestId: Int,
+        target: ComponentName,
+    ): StudyContinuationTarget? {
+        // Adobe replaces EmailForm with PasswordForm. Recheck the exact first context named by
+        // the opaque handle instead of treating the new form as the original recipient.
+        val earlier = request.fillContexts.dropLast(1).singleOrNull { it.requestId == firstRequestId } ?: return null
+        val structure = earlier.structure
+        if (structure.activityComponent != target) return null
+        val verified = verifyStudyForm(this, structure) ?: return null
+        val identity = verified.chromeIdentity ?: return null
+        if (verified.destination.origin != ADOBE_ORIGIN || verified.destination.purpose != StudyFillPurpose.USERNAME_STEP) {
+            return null
+        }
+        val focused = verified.classified.fillable.singleOrNull()?.autofillId ?: return null
+        if (focused != earlier.focusedId) return null
+        return StudyContinuationTarget(target, identity)
     }
 
     /**
@@ -111,11 +204,15 @@ class UpspaAutofillService : AutofillService() {
      */
     private fun refuse(callback: FillCallback, reason: String, targetPackage: String?) {
         callback.onSuccess(null)
-        Log.i(TAG, "no response target=${targetPackage.orEmpty()} reason=$reason")
+        if (BuildConfig.STUDY_BUILD) {
+            Log.i(TAG, "study no response reason=$reason")
+        } else {
+            Log.i(TAG, "no response target=${targetPackage.orEmpty()} reason=$reason")
+        }
     }
 
     override fun onSaveRequest(request: SaveRequest, callback: SaveCallback) {
-        // Do not inspect or log submitted field values in the walking skeleton.
+        // Study enrollment uses protected explicit confirmation. No submitted values are read.
         callback.onSuccess()
     }
 

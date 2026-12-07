@@ -1143,6 +1143,10 @@ dependencies = [
 name = "upspa-mobile-ffi"
 version = "0.2.0"
 dependencies = [
+ "rand_chacha",
+ "rand_core",
+ "serde",
+ "serde_json",
  "thiserror",
  "uniffi",
  "upspa-core",

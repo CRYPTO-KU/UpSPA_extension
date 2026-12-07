@@ -68,6 +68,9 @@ class UnknownFieldsActivity : FixtureActivity() {
 
 /** Menu entries, in the order they are demonstrated and reported. */
 val FIXTURE_SCENARIOS: List<Pair<Int, Class<out Activity>>> = listOf(
+    R.string.scenario_study_signup to StudySignUpActivity::class.java,
+    R.string.scenario_study_signin to StudySignInActivity::class.java,
+    R.string.scenario_study_staged_signin to StudyStagedSignInActivity::class.java,
     R.string.scenario_login to LoginActivity::class.java,
     R.string.scenario_registration to RegistrationActivity::class.java,
     R.string.scenario_password_change to PasswordChangeActivity::class.java,
