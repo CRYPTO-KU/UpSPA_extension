@@ -1700,6 +1700,18 @@ contained no welcome message during the follow-up check. Resume the
 Instagram allows signup for the study profile.
 [Instagram credential association](https://www.instagram.com/.well-known/assetlinks.json) · [Facebook credential association](https://www.facebook.com/.well-known/assetlinks.json)
 
+On the Android 17 emulator, the official Instagram Desktop site signup in
+signed Chrome delivered a confirmation email to a different authorized study
+inbox. After the code was submitted, the signup page reported **Password is
+invalid**. The normal **Back** action returned to the same form with its password
+field cleared. A single correction using a manually entered 20-character
+alphanumeric test password triggered a fresh official email. Submitting the
+new code produced the same error and left the confirmation form open. This
+check did not observe an authenticated profile. Chrome's mobile mode was
+restored and the test signup tab was closed. The app's **Add account** route
+still needs an existing authenticated disposable Instagram profile.
+[Instagram signup](https://www.instagram.com/accounts/emailsignup/)
+
 In the earlier Pixel 9 API 36 check, Google Play installed Instagram Lite
 `540.0.0.10.104 (1123078070)`. Its APK
 verified with one current signer on API 36. Both the Instagram and Facebook
