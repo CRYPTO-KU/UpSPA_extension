@@ -26,7 +26,7 @@ Acrobat Reader signup on a managed device. The unmanaged count is 15.
 [Study facilitator guide](android-study-facilitator.md) · [Overleaf supported browsers](https://docs.overleaf.com/troubleshooting-and-support/supported-browsers)
 
 The WordPress.com website card guides participants through the publisher's
-passwordless signup at `/start/user`. WordPress.com handles email confirmation.
+passwordless signup at `/start/account/user/`. WordPress.com handles email confirmation.
 Password settings and the qualified password sign-in are separate actions.
 The signup guidance is outside the password Autofill count.
 [WordPress.com signup and password verification](android-website-form-coverage.md#additional-study-forms)
@@ -44,36 +44,44 @@ occur at different origins. Reuse the maintained Rust encoder and validation con
 The browser study supplies flow and policy evidence. Existing generated records from that
 study require a separate compatibility decision before reuse.
 
-| Service | Browser-study enrolled origin | First-party Android candidate |
-| --- | --- | --- |
-| Google / Gmail | `https://accounts.google.com` | Gmail [`com.google.android.gm`](https://play.google.com/store/apps/details?id=com.google.android.gm) |
-| Apple Account / iCloud | `https://account.apple.com` | Apple documents browser access. [Apple Support](https://support.apple.com/en-us/111001) |
-| Facebook | `https://www.facebook.com` | [Facebook](https://play.google.com/store/apps/details?id=com.facebook.katana) and [Facebook Lite](https://play.google.com/store/apps/details?id=com.facebook.lite) |
-| Instagram | `https://www.instagram.com` | [Instagram](https://play.google.com/store/apps/details?id=com.instagram.android) and [Instagram Lite](https://play.google.com/store/apps/details?id=com.instagram.lite) |
-| Overleaf | `https://www.overleaf.com` | Overleaf directs mobile users to its website. [Overleaf mobile guidance](https://www.overleaf.com/learn/how-to/Can_I_use_Overleaf_on_an_iPad_or_other_mobile_devices%3F) |
-| LinkedIn | `https://www.linkedin.com` | [`com.linkedin.android`](https://play.google.com/store/apps/details?id=com.linkedin.android) |
-| GitHub | `https://github.com` | [`com.github.android`](https://play.google.com/store/apps/details?id=com.github.android) |
-| n11 | `https://www.n11.com` | [`com.dmall.mfandroid`](https://play.google.com/store/apps/details?id=com.dmall.mfandroid) |
-| Biletinial | `https://biletinial.com` | [`com.DijitalSahne.Biletinial`](https://play.google.com/store/apps/details?id=com.DijitalSahne.Biletinial) |
-| Stack Overflow | `https://stackoverflow.com` | Former Android app discontinued. [Stack Exchange](https://meta.stackexchange.com/questions/154797/do-stack-overflow-and-other-stack-exchange-sites-have-an-app-i-can-use) |
-| Reddit | `https://www.reddit.com` | [`com.reddit.frontpage`](https://play.google.com/store/apps/details?id=com.reddit.frontpage) |
-| Discord | `https://discord.com` | [`com.discord`](https://play.google.com/store/apps/details?id=com.discord) |
-| Zoom | `https://zoom.us` | Zoom Workplace [`us.zoom.videomeetings`](https://play.google.com/store/apps/details?id=us.zoom.videomeetings) |
-| Dropbox | `https://www.dropbox.com` | [`com.dropbox.android`](https://play.google.com/store/apps/details?id=com.dropbox.android) |
-| Box | `https://account.box.com` | [`com.box.android`](https://play.google.com/store/apps/details?id=com.box.android) |
-| Adobe | `https://auth.services.adobe.com` | Several products, including [Acrobat Reader](https://play.google.com/store/apps/details?id=com.adobe.reader) and [Express](https://play.google.com/store/apps/details?id=com.adobe.spark.post). Select and qualify each relevant product independently. |
-| Spotify | `https://accounts.spotify.com` | [`com.spotify.music`](https://play.google.com/store/apps/details?id=com.spotify.music) |
-| Netflix | `https://www.netflix.com` | [`com.netflix.mediaclient`](https://play.google.com/store/apps/details?id=com.netflix.mediaclient) |
-| Amazon | `https://www.amazon.com` | Amazon Shopping [`com.amazon.mShop.android.shopping`](https://play.google.com/store/apps/details?id=com.amazon.mShop.android.shopping) |
-| eBay | `https://signin.ebay.com` | [`com.ebay.mobile`](https://play.google.com/store/apps/details?id=com.ebay.mobile) |
-| D&R | `https://www.dr.com.tr` | [`tr.com.dr.android`](https://play.google.com/store/apps/details?id=tr.com.dr.android) |
-| Proton Mail | `https://account.proton.me` | [`ch.protonmail.android`](https://play.google.com/store/apps/details?id=ch.protonmail.android) |
-| WordPress.com | `https://wordpress.com` | [Jetpack](https://play.google.com/store/apps/details?id=com.jetpack.android) and [WordPress](https://play.google.com/store/apps/details?id=org.wordpress.android). Confirm the relevant WordPress.com flow per app. [WordPress.com guidance](https://wordpress.com/support/apps/) |
-| Turkey e-Devlet | `https://giris.turkiye.gov.tr` | [`tr.gov.turkiye.edevlet.kapisi`](https://play.google.com/store/apps/details?id=tr.gov.turkiye.edevlet.kapisi). Detection only on all Android surfaces. |
-| Quora | `https://www.quora.com` | [`com.quora.android`](https://play.google.com/store/apps/details?id=com.quora.android) |
-| Steam | `https://store.steampowered.com` | [Steam Mobile](https://play.google.com/store/apps/details?id=com.valvesoftware.android.steam.community) and [Steam Chat](https://play.google.com/store/apps/details?id=com.valvesoftware.android.steam.friendsui) |
-| Epic Games | `https://www.epicgames.com` | [Epic Games](https://play.google.com/store/apps/details?id=com.epicgames.ega) and [Epic Games Store](https://store.epicgames.com/mobile/android) are separate publisher distributions. Confirm each flow independently. |
-| Asana | `https://app.asana.com` | [`com.asana.app`](https://play.google.com/store/apps/details?id=com.asana.app) |
+For website password flows, **Verified** means Autofill was exercised on a live
+form. **Implemented** means a password matcher exists and still needs a live
+device check. **Pending** means the password matcher still needs form or
+account-binding evidence. The Android column identifies which app routes
+reached verified password Autofill and which are still partial.
+The Android total counts native forms and Chrome handoffs opened by the
+app's own account flow, including managed Acrobat Reader signup.
+
+| Service | Browser-study enrolled origin | Website signup | Website sign-in | First-party Android candidate | Android device coverage |
+| --- | --- | --- | --- | --- | --- |
+| Google / Gmail | `https://accounts.google.com` | Verified | Pending, deferred | Gmail [`com.google.android.gm`](https://play.google.com/store/apps/details?id=com.google.android.gm) | No password route verified |
+| Apple Account / iCloud | `https://account.apple.com` | Verified | Verified | Apple documents browser access. [Apple Support](https://support.apple.com/en-us/111001) | Website in study roster |
+| Facebook | `https://www.facebook.com` | Verified | Verified | [Facebook](https://play.google.com/store/apps/details?id=com.facebook.katana) and [Facebook Lite](https://play.google.com/store/apps/details?id=com.facebook.lite) | Native sign-in in both apps |
+| Instagram | `https://www.instagram.com` | Verified | Verified | [Instagram](https://play.google.com/store/apps/details?id=com.instagram.android) and [Instagram Lite](https://play.google.com/store/apps/details?id=com.instagram.lite) | Study card opens verified website forms in Chrome |
+| Overleaf | `https://www.overleaf.com` | Verified | Verified | Overleaf directs mobile users to its website. [Overleaf mobile guidance](https://www.overleaf.com/learn/how-to/Can_I_use_Overleaf_on_an_iPad_or_other_mobile_devices%3F) | Website only |
+| LinkedIn | `https://www.linkedin.com` | Verified | Verified | [`com.linkedin.android`](https://play.google.com/store/apps/details?id=com.linkedin.android) | Native signup and sign-in |
+| GitHub | `https://github.com` | Verified | Verified | [`com.github.android`](https://play.google.com/store/apps/details?id=com.github.android) | Sign-in via the app’s Chrome handoff |
+| n11 | `https://www.n11.com` | Verified | Verified | [`com.dmall.mfandroid`](https://play.google.com/store/apps/details?id=com.dmall.mfandroid) | Study card opens verified website forms in Chrome |
+| Biletinial | `https://biletinial.com` | Verified | Verified | [`com.DijitalSahne.Biletinial`](https://play.google.com/store/apps/details?id=com.DijitalSahne.Biletinial) | Study card opens verified website forms in Chrome |
+| Stack Overflow | `https://stackoverflow.com` | Verified | Verified | Former Android app discontinued. [Stack Exchange](https://meta.stackexchange.com/questions/154797/do-stack-overflow-and-other-stack-exchange-sites-have-an-app-i-can-use) | Website only |
+| Reddit | `https://www.reddit.com` | Verified | Verified | [`com.reddit.frontpage`](https://play.google.com/store/apps/details?id=com.reddit.frontpage) | Native sign-in |
+| Discord | `https://discord.com` | Verified | Verified | [`com.discord`](https://play.google.com/store/apps/details?id=com.discord) | Native signup and sign-in |
+| Zoom | `https://zoom.us` | Verified | Verified | Zoom Workplace [`us.zoom.videomeetings`](https://play.google.com/store/apps/details?id=us.zoom.videomeetings) | Native signup and sign-in |
+| Dropbox | `https://www.dropbox.com` | Verified | Verified | [`com.dropbox.android`](https://play.google.com/store/apps/details?id=com.dropbox.android) | Native signup and sign-in |
+| Box | `https://account.box.com` | Verified | Verified | [`com.box.android`](https://play.google.com/store/apps/details?id=com.box.android) | In-app WebView signup and sign-in |
+| Adobe | `https://auth.services.adobe.com` | Verified | Implemented | Several products, including [Acrobat Reader](https://play.google.com/store/apps/details?id=com.adobe.reader) and [Express](https://play.google.com/store/apps/details?id=com.adobe.spark.post). Select and qualify each relevant product independently. | Managed Acrobat Reader signup via Chrome. Express password Autofill pending |
+| Spotify | `https://accounts.spotify.com` | Verified | Verified | [`com.spotify.music`](https://play.google.com/store/apps/details?id=com.spotify.music) | Native sign-in |
+| Netflix | `https://www.netflix.com` | Verified | Pending | [`com.netflix.mediaclient`](https://play.google.com/store/apps/details?id=com.netflix.mediaclient) | Study card opens verified website forms in Chrome |
+| Amazon | `https://www.amazon.com` | Verified | Verified | Amazon Shopping [`com.amazon.mShop.android.shopping`](https://play.google.com/store/apps/details?id=com.amazon.mShop.android.shopping) | In-app WebView signup. Native sign-in fills the email |
+| eBay | `https://signin.ebay.com` | Verified | Implemented | [`com.ebay.mobile`](https://play.google.com/store/apps/details?id=com.ebay.mobile) | Native identifier fill. Password stage pending |
+| D&R | `https://www.dr.com.tr` | Verified | Verified | [`tr.com.dr.android`](https://play.google.com/store/apps/details?id=tr.com.dr.android) | Study card opens verified website forms in Chrome |
+| Proton Mail | `https://account.proton.me` | Verified | Verified | [`ch.protonmail.android`](https://play.google.com/store/apps/details?id=ch.protonmail.android) | Native signup and sign-in |
+| WordPress.com | `https://wordpress.com` | Pending first password | Verified | [Jetpack](https://play.google.com/store/apps/details?id=com.jetpack.android) and [WordPress](https://play.google.com/store/apps/details?id=org.wordpress.android). Confirm the relevant WordPress.com flow per app. [WordPress.com guidance](https://wordpress.com/support/apps/) | Sign-in via each app’s Chrome handoff |
+| Turkey e-Devlet | `https://giris.turkiye.gov.tr` | Detection only | Detection only | [`tr.gov.turkiye.edevlet.kapisi`](https://play.google.com/store/apps/details?id=tr.gov.turkiye.edevlet.kapisi). Detection only on all Android surfaces. | Detection only |
+| Quora | `https://www.quora.com` | Verified | Verified | [`com.quora.android`](https://play.google.com/store/apps/details?id=com.quora.android) | In-app WebView sign-in and Android 17 signup |
+| Steam | `https://store.steampowered.com` | Verified on password form | Verified | [Steam Mobile](https://play.google.com/store/apps/details?id=com.valvesoftware.android.steam.community) and [Steam Chat](https://play.google.com/store/apps/details?id=com.valvesoftware.android.steam.friendsui) | Steam Store form via Chrome. App sign-in pending |
+| Epic Games | `https://www.epicgames.com` | Verified | Verified | [Epic Games](https://play.google.com/store/apps/details?id=com.epicgames.ega) and [Epic Games Store](https://store.epicgames.com/mobile/android) are separate publisher distributions. Confirm each flow independently. | Signup and sign-in via each app’s Chrome handoff |
+| Asana | `https://app.asana.com` | Verified | Verified | [`com.asana.app`](https://play.google.com/store/apps/details?id=com.asana.app) | Signup and sign-in via the app’s Chrome handoff |
 
 Aliases, signed-in dashboards, reset links, federated buttons, consent, CAPTCHA and
 OTP are distinct surfaces. The presence of a route in the browser adapter does not
