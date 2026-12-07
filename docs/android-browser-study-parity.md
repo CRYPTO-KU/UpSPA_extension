@@ -883,6 +883,14 @@ with email and name editors and no password control. No password or full
 registration was submitted. Qualification needs the app to advance to its
 blank password form after eBay accepts the email step.
 
+The same signer-verified release on the disposable Android 17 emulator
+opened its native identifier form. Its no-fill probe received the focused
+email or username field in the same two-window layout. Continuing once
+with an authorized study address returned **No network found** and kept
+the identifier form open. The app needs to accept an identifier and show
+the blank password form before that step can be bound to a Study account.
+[eBay sign-in guide](https://www.ebay.com/help/account/signing-account/signing-account?id=4189)
+
 For eBay's first native sign-in screen on Android 16, select UpSPA in the
 **Email or username** field and unlock to use a saved eBay record. The
 protected sheet verifies the publisher's credential association at
