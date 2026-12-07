@@ -2052,6 +2052,16 @@ Quora host for that WebView or either input. Long-pressing the password
 did not expose Android's manual Autofill action. The check stopped before
 entering a password or submitting signup.
 
+The same signed release on a separate Android 17 (API 37) emulator used
+Google System WebView 145.0.7632.218. A metadata-only Autofill provider
+observed the HTTPS scheme and exact `www.quora.com` host on the profile
+name, email, and confirmation-code inputs. The active WebView container
+still reported an empty domain and supplied no HTTPS scheme. No dataset
+was returned. A single new verification request reached the blank code
+form, and the code did not appear in the authorized test inbox, All Mail,
+or Spam during the check. The password-stage request on WebView 145
+remains unobserved.
+
 In-app signup requires a fresh Autofill request that reports the exact
 HTTPS origin, or an official handoff to the verified Chrome signup
 form. The Study card can already open that form directly. In an isolated
