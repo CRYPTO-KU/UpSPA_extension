@@ -2368,6 +2368,13 @@ retail app. The partner check still needs the official Kobo Play release and
 an Android capture of the host that renders the D&R password field.
 [Kobo Play listing](https://play.google.com/store/apps/details?id=com.kobobooks.android) · [Kobo Android installation guide](https://help.kobo.com/hc/en-us/articles/360017707754-Kobo-Books-app-basics-for-Android) · [D&R association](https://www.dr.com.tr/.well-known/assetlinks.json)
 
+On 2026-12-07, opening Kobo's official Play listing on the Android 17
+emulator displayed **Sign in** with no install action. Neither study
+emulator had a signed-in Google account. Resume with the Play-installed
+Kobo Books release to check where **Sign in with D&R** opens the password
+form. The retail app's own native sign-in has a separate association
+requirement.
+
 The pinned D&R APK registers `/login/` as an inbound HTTPS App Link. Its
 app router opens the native login screen, whose email and password continue
 through the native API. The token-based path in that same APK refreshes a

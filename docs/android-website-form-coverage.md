@@ -1485,6 +1485,15 @@ reached **Verify your identity** without an editable password field.
 The returning-password request still needs live qualification.
 [Adobe sign-in guidance](https://helpx.adobe.com/account/individual/sign-in-and-security/sign-in-methods/sign-in-to-adobe-account.html) · [Adobe verification guidance](https://helpx.adobe.com/account/individual/sign-in-and-security/security-and-recovery/set-up-two-step-verification.html)
 
+On 2026-12-07, signing in directly to the confirmed disposable Proton
+inbox found no Adobe verification messages from the earlier attempts.
+A fresh Adobe Account sign-in on the Android 17 emulator recognized the
+account and offered only email verification. The test requested one code.
+Adobe reported sending it and exposed one code field. Inbox, All Mail, and
+Spam still showed no Adobe message on the follow-up. To resume the live
+test, use a code delivered for the current challenge or an already
+password-enabled Adobe study account that reaches the password form.
+
 The isolated checkpoint passed `:app:testDebugUnitTest :app:testStudyUnitTest
 :app:assembleStudy` with 421 tests per variant, using the existing native
 libraries from the unchanged Rust sources. The continuation regression
