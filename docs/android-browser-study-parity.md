@@ -315,6 +315,15 @@ Asset Links statement grants link handling. Credential release still requires
 verified evidence for the app and the password form's destination.
 [Netflix Android signup guidance](https://help.netflix.com/en/node/112419) · [Netflix on the Galaxy Store](https://galaxystore.samsung.com/detail/com.netflix.mediaclient?langCd=en)
 
+The retained Play release's base, ARM64, English, and density APKs also
+verified against its pinned current signer for API 37. On the disposable
+Android 17 emulator, the app's launcher resolved to `UIWebViewActivity`.
+The process exited before an editable form appeared. Android recorded
+`SIGNALED` with status 9 for the Netflix process and provided no cause
+description. This check used a signed-out installation and entered no
+account or payment information. A fresh direct publisher check still listed
+only the link-handling relation for the Android package.
+
 The pinned Netflix manifest declares the public paths `/yourAccountLite`,
 `/oAuth2Login`, and `/account/signup`. A signed-out request to the first
 redirected to the standard `/login` page. The latter two returned a
@@ -2274,6 +2283,14 @@ The n11 card's Chrome sign-in instructions show the two protected steps
 that work on the website. Autofill fills the email before **Giriş Yap**,
 then the password when the subsequent field appears.
 
+On Android 17, the pinned n11 release opened **Hesabım → Yardım** in its
+own `NHomeActivity`. The FAQ appeared in an embedded WebView with a search
+field. No Chrome activity or editable sign-in form opened during that
+navigation. The public **Destek Merkezi** page links to the qualified Chrome
+sign-in form. The app's visible help path stayed inside `NHomeActivity`, and
+the exact credential-association endpoint returned HTTP 403 again.
+[n11 support center](https://www.n11.com/destek-merkezi) · [n11 association endpoint](https://www.n11.com/.well-known/assetlinks.json)
+
 On the emulator, Study discovery returned the exact n11 candidate and the
 normal launch function opened it. Both Android app JVM suites passed 208
 tests and the qualification suite passed 13. The Study APK built.
@@ -2352,6 +2369,17 @@ the blank native login, and the checked public menu showed no Wallet control.
 An authenticated test session is needed to check whether the in-app Wallet
 opens the qualified form in signed Chrome.
 [Biletinial Wallet](https://biletinial.com/tr-tr/MyWallet)
+
+The pinned release also declares the publisher's football-card App Link.
+On Android 17, the matching base and configuration splits passed signer
+verification. The test reached Android's optional location prompt, where
+the permission controller stopped responding. Waiting and restarting the
+app with location still denied did not reach **Futbol**. A device that
+can reach the public menu is needed to check whether **Dijital Taraftar
+Kart** opens an eligible browser sign-in. The football-card application
+also has its own identity and payment steps. The test stopped before those
+steps. The consumer site's association endpoint returned HTTP 404 again.
+[Biletinial fan card](https://taraftarkart.biletinial.com/tr) · [Biletinial association endpoint](https://biletinial.com/.well-known/assetlinks.json)
 
 A signed-out checkout preflight used the same verified Android release on the
 isolated Pixel 9 API 36 emulator. Selecting Ankara manually and continuing as

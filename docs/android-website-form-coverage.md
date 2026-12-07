@@ -787,6 +787,15 @@ routing evidence only. The first-password flow still needs a request
 that identifies the account and distinguishes initial setup.
 [WooCommerce marketplace guide](https://woocommerce.com/document/log-into-woocommerce-com-with-wordpress-com/) · [Calypso signup routing](https://github.com/Automattic/wp-calypso/blob/88abd02d27c34bd433aa50c01b794e05526e06aa/client/lib/login/index.js#L120-L130) · [Calypso passwordless user step](https://github.com/Automattic/wp-calypso/blob/88abd02d27c34bd433aa50c01b794e05526e06aa/client/signup/steps/user/index.jsx#L559-L604)
 
+The WordPress.com invitation guide describes password instructions for new
+users. The pinned hosted-site invitation component sets `isPasswordless`,
+prefills the invited email, and hides the username. The P2 invitation
+component also sets `isPasswordless`. The signup form in either invitation
+flow has no first-password field. The legacy `/signup/` entries on
+`signup.wordpress.com` and `en.wordpress.com` redirected to the already
+checked `/start` flow. This check sent no invitations.
+[WordPress.com invite guide](https://wordpress.com/support/invite-people/#add-users-to-your-site) · [Hosted-site invitation source](https://github.com/Automattic/wp-calypso/blob/88abd02d27c34bd433aa50c01b794e05526e06aa/client/my-sites/invites/invite-accept-logged-out/index.jsx#L239-L255) · [P2 invitation source](https://github.com/Automattic/wp-calypso/blob/88abd02d27c34bd433aa50c01b794e05526e06aa/client/my-sites/invites/p2/invite-accept-logged-out.jsx#L23-L33)
+
 A follow-up on the official `/log-in` form advanced once with an authorized
 study address. WordPress.com reported **User does not exist** and kept the
 password hidden and blank. The test stopped at that message. A registered
