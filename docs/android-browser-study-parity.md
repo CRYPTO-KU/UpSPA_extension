@@ -1564,6 +1564,19 @@ the editor and left the password field blank. The verified Spotify card offers
 qualified browser password forms. **Open Spotify** opens the signed native app.
 [Spotify website form evidence](android-website-form-coverage.md#additional-study-forms)
 
+On 2026-12-07, the newer Spotify 9.2.6.2785 (149179431) APK matched Spotify's
+published signer and carried a verified Google Play source stamp. On the
+isolated Android 17 emulator, the email signup route advanced to the blank
+**Create a password** screen in the same activity. The current Autofill
+request exposed one focused native `input_password` field with the
+`newPassword` hint. The field still excluded itself and descendants from
+Autofill, and the password screen exposed no email-shaped value. Android
+provided no continuation state to the metadata-only provider. Keep the
+Chrome signup route for the study until Spotify exposes an eligible
+password field and account-binding evidence. The check left the password
+blank and restored the regular Study provider.
+[Spotify signup association](https://www.spotify.com/.well-known/assetlinks.json)
+
 Spotify also supports phone signup with an SMS code. Its documented
 password setup happens from the account page after adding an email address.
 The phone signup route has no native password field to qualify.
