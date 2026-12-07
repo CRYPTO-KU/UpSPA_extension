@@ -1515,8 +1515,11 @@ contained no fresh Adobe message during the replay. The account's returning
 A separate Android 17 check used the same Adobe-signed APK in an isolated
 work profile with a test-only profile owner. **Sign in with Adobe** launched
 Chrome's first-run activity as that work-profile user. This confirms the
-cross-app handoff under a profile owner. Chrome setup must finish before
-the destination and returning password request can be verified.
+cross-app handoff under a profile owner. After continuing without a Google
+account, the work-profile Custom Tab displayed an Adobe hostname but no
+editable form. A cold Reader retry opened another work-profile Custom Tab
+with the same result. No account data was entered. The returning password
+request still needs a working Adobe form in the app-owned tab.
 
 ### WordPress Play release
 
