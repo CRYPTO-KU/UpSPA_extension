@@ -2470,22 +2470,28 @@ The Turkish Kobo web store's **More sign-in options → D&R** link opened
 `authorize.kobo.com/tr/en/signin/signin/dandr` in Chrome 158. The address stayed
 on Kobo's HTTPS origin and the page rendered the blank Kobo username and
 password fields. The direct D&R control returned its paired form at the enrolled
-`https://www.dr.com.tr` origin. The Kobo Books Android handoff still needs a
-separate device check with the official Play release. [D&R e-book guide](https://www.dr.com.tr/e-kitap-yardim) · [Kobo partner sign-in](https://help.kobo.com/hc/en-us/articles/360043718533-Link-and-unlink-your-Kobo-account-to-a-partner-bookstore)
+`https://www.dr.com.tr` origin.
+[D&R e-book guide](https://www.dr.com.tr/e-kitap-yardim) · [Kobo partner sign-in](https://help.kobo.com/hc/en-us/articles/360043718533-Link-and-unlink-your-Kobo-account-to-a-partner-bookstore)
 
-The checked emulators had no Kobo Books install. Neither the retained QA
-APK inventory nor the checked Kobo publisher statements supplied a verified
-Kobo install candidate. D&R's direct statement lists link handling for its
-retail app. The partner check still needs the official Kobo Play release and
-an Android capture of the host that renders the D&R password field.
-[Kobo Play listing](https://play.google.com/store/apps/details?id=com.kobobooks.android) · [Kobo Android installation guide](https://help.kobo.com/hc/en-us/articles/360017707754-Kobo-Books-app-basics-for-Android) · [D&R association](https://www.dr.com.tr/.well-known/assetlinks.json)
+On 2026-12-07, neither emulator could install Kobo from the Play listing
+without signing in to Google Play. A copy of Kobo Books `11.2 (40460)`
+from a public APK archive supplied the base, ARM64, density, English, and
+Turkish splits. Android SDK `apksigner verify --verbose --print-certs`
+verified one exact Kobo signer and the Google Play source stamp on all five
+splits before installation on the disposable Android 17 emulator.
+[Kobo Play listing](https://play.google.com/store/apps/details?id=com.kobobooks.android) · [Kobo 11.2 archive](https://apkpure.net/kobo-books-ebooks-audiobooks/com.kobobooks.android/download/11.2)
 
-On 2026-12-07, opening Kobo's official Play listing on the Android 17
-emulator displayed **Sign in** with no install action. Neither study
-emulator had a signed-in Google account. Resume with the Play-installed
-Kobo Books release to check where **Sign in with D&R** opens the password
-form. The retail app's own native sign-in has a separate association
-requirement.
+**Continue with Kobo → Sign in with D&R** opened Kobo's `SignInActivity`.
+A no-fill probe received one window with a WebView form at exactly
+`https://authorize.kobo.com`. Android reported the same HTTPS host on the
+blank `LogInModel.UserName` and `LogInModel.Password` controls, as well as
+two invisible challenge helpers. The password was the focused control.
+The host's own association returned HTTP 403. The D&R origin's direct file
+listed link handling for the retail app and no credential-sharing relation
+to Kobo. The restored Study provider returned `unverified-study-target`.
+Both fields stayed blank. The check removed the probe, Kobo installation,
+and temporary APK files.
+[Kobo association endpoint](https://authorize.kobo.com/.well-known/assetlinks.json) · [D&R association](https://www.dr.com.tr/.well-known/assetlinks.json)
 
 The pinned D&R APK registers `/login/` as an inbound HTTPS App Link. Its
 app router opens the native login screen, whose email and password continue
