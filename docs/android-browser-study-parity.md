@@ -2493,6 +2493,13 @@ Both fields stayed blank. The check removed the probe, Kobo installation,
 and temporary APK files.
 [Kobo association endpoint](https://authorize.kobo.com/.well-known/assetlinks.json) · [D&R association](https://www.dr.com.tr/.well-known/assetlinks.json)
 
+The direct D&R website served as a positive control on the same Android 17
+emulator with signed Chrome `145.0.7632.218`. Focusing the blank password
+at `https://www.dr.com.tr/login` produced `study locked response`. UpSPA's
+protected sheet displayed `www.dr.com.tr`. Canceling returned to the blank
+password field without entering account data.
+[D&R website sign-in](https://www.dr.com.tr/login)
+
 The pinned D&R APK registers `/login/` as an inbound HTTPS App Link. Its
 app router opens the native login screen, whose email and password continue
 through the native API. The token-based path in that same APK refreshes a
