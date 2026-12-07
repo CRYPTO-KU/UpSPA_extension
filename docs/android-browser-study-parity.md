@@ -78,7 +78,7 @@ still needs verification from the official app's account flow.
 | [n11](#n11-play-release) | Needs a password matcher. The app needs a verifiable credential association or an app-owned Chrome route. | Needs a password matcher. The app needs a verifiable credential association or an app-owned Chrome route. |
 | [Biletinial](#biletinial-play-release) | Needs a password matcher. The publisher association is unavailable. The signed-out app offers no qualified Chrome route. | Needs a password matcher. An authorized account is needed to inspect the app's Wallet handoff. Its identity and form would still need qualification. |
 | [Reddit](#reddit-play-release) | Needs a matcher. The older release sent no Autofill request at the blank password field. Replay on the newer release needs its email verification message. | Verified native on the pinned release. |
-| [Acrobat Reader and Express](#acrobat-reader-direct-release) | Verified managed Acrobat Reader Chrome handoff. Express still needs a qualified route. | Chrome matcher exists for the candidate Adobe form. Managed Reader still needs a returning-password callback after verification. The native routes need an exact authentication-host association. |
+| [Acrobat Reader and Express](#acrobat-reader-direct-release) | Verified managed Acrobat Reader Chrome handoff. Express still needs a qualified route. | The Study provider accepted the first email request from [managed Reader's Chrome tab](#managed-acrobat-reader-sign-in). Its returning-password matcher still needs a device check after Adobe verification. The native routes need an exact authentication-host association. |
 | [Spotify](#spotify-and-instagram-play-releases) | Needs a matcher. The current native password editor excludes Autofill and the request omits the signup email. | Verified native on the pinned release. |
 | [Netflix](#native-app-coverage) | Needs a matcher. The signed app needs a qualified password form and publisher association or a verifiable Chrome handoff. | Needs a matcher. The captured routes returned to Home or exposed an identifier without a qualified app password form. |
 | [Amazon Shopping](#ebay-and-amazon-shopping-preflight) | Verified in the app WebView. | Identifier implemented and verified in the app WebView. A recognized password-enabled study account is needed to capture the returning form. |
@@ -1457,6 +1457,18 @@ A one-use HMAC comparison verified the filled password. The test stopped
 Chrome while offline without submitting the form. Returning to Acrobat with an
 authenticated account and first-party signup in unmanaged Acrobat or Adobe
 Express still require qualification.
+
+#### Managed Acrobat Reader sign-in
+
+On the disposable managed Pixel 9 API 36 emulator, **Sign in with Adobe**
+opened a Chrome 158.0.8127.107 Custom Tab at `https://auth.services.adobe.com`.
+The regular Study provider returned a locked response for the focused, blank
+email in `EmailForm`. A separate manual submission with the recognized study
+account reached **Verify your identity** in the same tab. Adobe presented an
+email-code field after one normal code request. The study inbox and spam
+contained no fresh Adobe message during the replay. The account's returning
+`PasswordForm` and authenticated return to Reader still need device evidence.
+[Adobe verification guidance](https://helpx.adobe.com/account/individual/sign-in-and-security/security-and-recovery/set-up-two-step-verification.html)
 
 ### WordPress Play release
 
