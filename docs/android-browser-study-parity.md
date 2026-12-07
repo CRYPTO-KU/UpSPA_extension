@@ -306,6 +306,15 @@ browser continuation by email on the Play release. A Play-certified
 physical Android device is the next check for that handoff.
 [Netflix Android signup guidance](https://help.netflix.com/en/node/112419)
 
+Netflix also documents in-app signup for its Galaxy Store release. The Pixel
+emulator checks used the Play release. On a Samsung test device, install
+Netflix from the Galaxy Store and follow **Get Started** to the blank
+password form before entering payment information. Capture the installed
+signer, version, and Android Autofill request. The current Netflix Digital
+Asset Links statement grants link handling. Credential release still requires
+verified evidence for the app and the password form's destination.
+[Netflix Android signup guidance](https://help.netflix.com/en/node/112419) · [Netflix on the Galaxy Store](https://galaxystore.samsung.com/detail/com.netflix.mediaclient?langCd=en)
+
 The pinned Netflix manifest declares the public paths `/yourAccountLite`,
 `/oAuth2Login`, and `/account/signup`. A signed-out request to the first
 redirected to the standard `/login` page. The latter two returned a
