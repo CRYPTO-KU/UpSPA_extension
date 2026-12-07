@@ -2223,6 +2223,17 @@ An authenticated test session is needed to check whether the in-app Wallet
 opens the qualified form in signed Chrome.
 [Biletinial Wallet](https://biletinial.com/tr-tr/MyWallet)
 
+A signed-out checkout preflight used the same verified Android release on the
+isolated Pixel 9 API 36 emulator. Selecting Ankara manually and continuing as
+a guest opened the public cinema catalog. The **Biletler** tab on a movie detail
+opened its public showtimes. Tapping a showtime displayed a blank email and
+password sheet in the same native `MainActivity`, before any seat selection.
+The screen exposed no WebView or Chrome activity. The check entered no values
+and made no reservation. This checkout entry still needs either a publisher
+credential-sharing statement for the native app or a distinct publisher handoff
+to signed Chrome.
+[Biletinial checkout guidance](https://cdn.biletinial.com/tr-tr/sayfa/nasil-bilet-alinir) · [Biletinial association endpoint](https://biletinial.com/.well-known/assetlinks.json)
+
 The public account form's client stops registration before submission unless
 the entered phone number passes its validation. A study email alone cannot
 establish the authenticated session for the Wallet check. That check needs
