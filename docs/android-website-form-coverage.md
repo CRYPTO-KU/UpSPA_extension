@@ -2192,6 +2192,18 @@ python3 tools/security-gates/test_negative_fixtures.py
 python3 tools/security-gates/test_positive_fixtures.py
 ```
 
+### e-Devlet detection-only device check
+
+On the isolated Android 17 (API 37) emulator with Chrome `145.0.7632.218`
+and the regular Study Autofill service selected, focusing the blank e-Devlet
+password field produced `study no response reason=unverified-study-target`
+in `adb logcat -s UpspaAutofill:I`. UpSPA offered no credential fill.
+The blank Steam Store sign-in field on the same emulator produced a locked
+response. The protected sheet showed `store.steampowered.com`, and **Cancel**
+returned to Chrome with the field still blank. Both checks stopped before
+credential entry or submission.
+[e-Devlet sign-in](https://giris.turkiye.gov.tr/Giris/gir) · [Steam Store sign-in](https://store.steampowered.com/login/)
+
 For the route directory checkpoint, the entries and all configured URLs were
 compared with the pinned browser registry. Both Android app suites passed 96 tests
 each, and the Study APK built.
