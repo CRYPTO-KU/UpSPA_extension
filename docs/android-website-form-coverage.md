@@ -760,6 +760,11 @@ support actions with no password option. The test ended before entering any
 payment details. The returning-account password form remains unqualified.
 [Netflix signup guidance](https://help.netflix.com/en/node/112419) · [Netflix sign-in guidance](https://help.netflix.com/en/node/311830241325668)
 
+The public Tudum sign-in uses Netflix's normal login with a Tudum return
+destination. The public TV entry prompts for a device activation code.
+Neither entry supplies an independent password form for a new account.
+[Tudum](https://www.netflix.com/tudum) · [Netflix TV sign-in](https://www.netflix.com/tv2)
+
 Both app variants passed 281 unit tests each and the fixture qualification
 suite passed 24. The Study APK built. All eight mobile security gates and
 their fixture controls passed. Assigning a password role to the initial
@@ -2029,6 +2034,16 @@ account. The production password check still needs an accepted study account
 and a fresh Autofill request that identifies that account. The test ended on
 the error page without entering any account information.
 [eBay Partner Network sign-in guidance](https://partnernetwork.ebay.com/solutions/joining-the-ebay-partner-network)
+
+On 2026-12-07, eBay's official **Get help signing in** route,
+`https://accounts.ebay.com/acctxs/user`, opened in Chrome 145 on Android 17.
+Continuing once with an authorized address previously used for registration
+produced HTTP 400 from the account-help request. The page stayed on the
+identifier field without a verification choice or password editor. The check
+stopped before recovery or a password change. This response did not establish
+whether the earlier signup created a usable account. eBay's registration
+guide also lists a telephone number for its Facebook, Google, and Apple routes.
+[eBay recovery guide](https://www.ebay.com/help/account/account-account-settings/password?id=4197) · [eBay registration guide](https://www.ebay.com/help/account/account-getting-started/setup-verify?id=4191)
 
 After hydration, Dropbox's registration page showed one email
 input in mobile and Desktop site modes, with a generated field ID, the name
