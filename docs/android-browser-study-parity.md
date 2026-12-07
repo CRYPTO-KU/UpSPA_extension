@@ -2328,6 +2328,14 @@ submission, and restored the normal Study provider. Password delivery still
 requires evidence linking the new-password request to a specific signup and
 email, such as a signed release that preserves both pieces of context.
 
+An archived ARM64 APK for Facebook Lite 541.0.0.4.111 (517701969) matched
+the release hash and the pinned publisher signer on Android 17. The
+launcher opened `MainActivity`, but the initial launch and one cold retry
+exposed no editable fields or signup controls. The scoped provider received
+no signup request. The exact email-continuation check can resume on a
+device where this release loads the signed-out entry.
+[Versioned APK metadata](https://apkpure.net/facebook-lite-app/com.facebook.lite/download/541.0.0.4.111) · [ARM64 archive record](https://aapks.com/apk/facebook-lite/version/77735115/)
+
 After the protected publisher check, the test disconnected the emulator before
 unlocking the disposable local Study profile. Autofill populated the synthetic
 account and current password in the signed Lite app. A one-use HMAC matched
