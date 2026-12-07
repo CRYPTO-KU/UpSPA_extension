@@ -1947,6 +1947,23 @@ replacement of either field ID. Removing the continuation target check in
 an isolated JVM test copy failed the regression. The test passed after
 restoring the check.
 
+The staged Chrome matcher now supports the exact `signin-form` through the
+existing continuation mechanism. Its password branch requires the same
+two field IDs, a visible and focused `pass` control, and an exact identifier
+value matching the saved account selected on the first step. If Chrome
+replaces the form, withholds the identifier or drops the continuation,
+UpSPA declines the password request. Live evidence of the returning form
+and its account binding still needs to be captured before qualification.
+
+The eBay source checkpoint passed 422 tests per app variant and 27 fixture
+qualification tests. The Study APK built with the unchanged Rust libraries,
+and all eight mobile security gates passed on the isolated checkpoint. An
+isolated change removing the saved account comparison failed the eBay
+regression. The full Study suite passed again after restoring the comparison.
+On Android 17 (API 37) with Chrome 145.0.7632.218, the blank `userid` field
+opened the protected **Fill username or email** action. Canceling left the
+field blank, and the check stopped before **Continue**.
+
 After hydration, Dropbox's registration page showed one email
 input in mobile and Desktop site modes, with a generated field ID, the name
 `susi_email`, and the `username webauthn` hints. The blank check stopped at

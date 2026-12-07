@@ -89,6 +89,7 @@ internal fun matchChromeStudyForm(
             ?: matchDropboxStudyIdentifier(host, formName, fields)
             ?: matchDropboxStudyConfirmedPassword(host, formName, fields)
             ?: matchDropboxStudySignUp(host, formName, fields)
+            ?: matchEbayStudySignIn(host, formName, fields)
             ?: matchEbayStudySignUp(host, formName, fields)
             ?: matchEpicGamesStudySignUp(host, formName, fields)
             ?: matchFacebookStudySignUp(host, formName, fields)

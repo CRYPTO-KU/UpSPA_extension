@@ -460,6 +460,7 @@ internal fun StudyAutofillUnlock(
         }
         StudyFillPurpose.USERNAME_STEP -> when (origin) {
             N11_ORIGIN, ADOBE_ORIGIN -> "Fill email"
+            EBAY_ORIGIN -> "Fill username or email"
             else -> "Sign in"
         }
         StudyFillPurpose.PASSWORD_STEP -> "Fill password"

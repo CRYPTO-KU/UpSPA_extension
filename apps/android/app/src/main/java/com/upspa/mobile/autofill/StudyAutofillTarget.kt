@@ -53,6 +53,7 @@ internal data class StudyDestination(
     fun acceptsAccountIdentifier(accountId: String): Boolean {
         if (purpose == StudyFillPurpose.USERNAME_STEP || purpose == StudyFillPurpose.PASSWORD_STEP) {
             return when (origin) {
+                EBAY_ORIGIN -> isEbayStudySignInIdentifier(accountId)
                 ADOBE_ORIGIN, N11_ORIGIN -> accountId.length in 1..320 && Patterns.EMAIL_ADDRESS.matcher(accountId).matches()
                 STUDY_FIXTURE_ORIGIN -> isSyntheticStagedAccount(accountId)
                 else -> false

@@ -2,7 +2,6 @@ package com.upspa.mobile.autofill
 
 import com.upspa.mobile.autofill.FieldClassifier.Role
 
-internal const val EBAY_ORIGIN = "https://signin.ebay.com"
 internal const val EBAY_SIGNUP_EMAIL_MAX_LENGTH = 64
 private const val EBAY_SIGNUP_HOST = "signup.ebay.com"
 private const val EBAY_SIGNUP_FORM = "create-personal-account-with-email"

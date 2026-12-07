@@ -492,7 +492,7 @@ class ChromeStudyAutofillTest {
     }
 
     @Test
-    fun `eBay identifier requires the enrolled host and invisible password`() {
+    fun `eBay stages its identifier and recognizes the same form when the password becomes visible`() {
         val fields = listOf(
             ChromeFormField("userid", "userid", "text", listOf("username", "webauthn"), maxLength = 64),
             ChromeFormField(
@@ -502,11 +502,88 @@ class ChromeStudyAutofillTest {
         )
         val match = matchChromeStudyForm("signin.ebay.com", "signin-form", fields)
             ?: error("Expected the eBay identifier form")
-        assertEquals(StudyDestination(EBAY_ORIGIN, StudyFillPurpose.IDENTIFIER_ONLY), match.destination)
+        assertEquals(StudyDestination(EBAY_ORIGIN, StudyFillPurpose.USERNAME_STEP), match.destination)
         assertEquals(listOf(FieldClassifier.Role.USERNAME, FieldClassifier.Role.UNKNOWN), match.fieldRoles)
+        assertEquals(0, match.stagedIdentifierIndex)
         assertNull(matchChromeStudyForm("signup.ebay.com", "signin-form", fields))
         val visible = fields.last().copy(eligible = true, explicitlyHidden = false)
-        assertNull(matchChromeStudyForm("signin.ebay.com", "signin-form", listOf(fields.first(), visible)))
+        val passwordStep = listOf(fields.first(), visible)
+        val returning = checkNotNull(matchChromeStudyForm("signin.ebay.com", "signin-form", passwordStep))
+        assertEquals(StudyDestination(EBAY_ORIGIN, StudyFillPurpose.PASSWORD_STEP), returning.destination)
+        assertEquals(listOf(FieldClassifier.Role.UNKNOWN, FieldClassifier.Role.PASSWORD_CURRENT), returning.fieldRoles)
+        assertEquals(0, returning.stagedIdentifierIndex)
+        assertEquals(1, returning.requiredFocusedFieldIndex)
+        assertNull(matchChromeStudyForm("signup.ebay.com", "signin-form", passwordStep))
+        assertNull(matchChromeStudyForm("signin.ebay.com", "another-form", passwordStep))
+        assertNull(matchChromeStudyForm("signin.ebay.com", "signin-form", listOf(visible)))
+        assertNull(matchChromeStudyForm("signin.ebay.com", "signin-form", passwordStep.reversed()))
+        val hiddenIdentifier = fields.first().copy(eligible = false, explicitlyHidden = true)
+        val revealed = visible.copy(eligible = false, revealedAfterSnapshot = true)
+        val retained = checkNotNull(matchChromeStudyForm("signin.ebay.com", "signin-form", listOf(hiddenIdentifier, revealed)))
+        assertEquals(0, retained.stagedIdentifierIndex)
+        assertEquals(1, retained.revealedFieldIndex)
+        assertEquals(1, retained.requiredFocusedFieldIndex)
+        assertEquals(StudyFillPurpose.PASSWORD_STEP, retained.destination.purpose)
+        assertNull(matchChromeStudyForm("signin.ebay.com", "signin-form", listOf(hiddenIdentifier, fields.last())))
+        assertTrue(returning.destination.acceptsAccountIdentifier("study@example.invalid"))
+        assertTrue(returning.destination.acceptsAccountIdentifier("study-account"))
+        assertFalse(returning.destination.acceptsAccountIdentifier(" study-account"))
+        assertFalse(returning.destination.acceptsAccountIdentifier("study|account"))
+        assertFalse(returning.destination.acceptsAccountIdentifier("a".repeat(65)))
+    }
+
+    @Test
+    fun `eBay password continuation binds the original fields and selected account`() {
+        val host = "signin.ebay.com"
+        val identifier = input("userid", "username").copy(
+            host = host, focused = true, hints = listOf("username", "webauthn"),
+            attributes = listOf("name" to "userid", "id" to "userid", "type" to "text", "maxlength" to "64"),
+        )
+        val password = input("pass", "current-password").copy(
+            host = host,
+            attributes = listOf("name" to "pass", "id" to "pass", "type" to "password", "maxlength" to "64"),
+        )
+        val initial = ChromeStudyNode(
+            host = host, scheme = "https", tag = "form", attributes = listOf("name" to "signin-form"),
+            children = listOf(identifier, password.copy(visible = false)),
+        )
+        val returning = initial.copy(children = listOf(identifier.copy(focused = false), password.copy(focused = true)))
+        val initialMatch = checkNotNull(matchFocusedChromeStudyForm(root(initial)))
+        val returningMatch = checkNotNull(matchFocusedChromeStudyForm(root(returning)))
+        val initialIds = checkNotNull(initialMatch.boundFieldIds)
+        assertEquals(listOf("userid", "pass"), initialIds)
+        assertEquals(initialIds, returningMatch.boundFieldIds)
+        assertEquals("pass", returningMatch.requiredFocusedFieldId)
+        assertNull(matchFocusedChromeStudyForm(root(initial.copy(children = listOf(identifier, password)))))
+
+        val hiddenIdentifier = identifier.copy(focused = false, visible = false)
+        val staleVisibility = password.copy(focused = true, attributes = password.attributes + ("visibility" to "invisible"))
+        val revealed = returning.copy(children = listOf(hiddenIdentifier, staleVisibility))
+        val revealedMatch = checkNotNull(matchFocusedChromeStudyForm(root(revealed)))
+        assertEquals(initialIds, revealedMatch.boundFieldIds)
+        assertEquals("pass", revealedMatch.requiredFocusedFieldId)
+        val stillHidden = revealed.copy(children = listOf(hiddenIdentifier, staleVisibility.copy(visible = false)))
+        assertNull(matchFocusedChromeStudyForm(root(stillHidden)))
+
+        val account = StudyAutofillAccount(EBAY_ORIGIN, "study@example.invalid", "record-1", 1u)
+        val continuations = StudyAutofillContinuations<List<String>> { 1_000L }
+        for (index in returning.children.indices) {
+            val changed = returning.copy(children = returning.children.mapIndexed { position, field ->
+                if (position == index) field.copy(id = "replacement") else field
+            })
+            val changedMatch = checkNotNull(matchFocusedChromeStudyForm(root(changed)))
+            val changedIds = checkNotNull(changedMatch.boundFieldIds)
+            val handle = checkNotNull(continuations.issue(initialIds, 10, account, 1_200L))
+            assertNull(continuations.take(handle, changedIds, 11, account.origin, account.accountId))
+            assertNull(continuations.take(handle, initialIds, 12, account.origin, account.accountId))
+        }
+        val otherAccountHandle = checkNotNull(continuations.issue(initialIds, 10, account, 1_200L))
+        assertNull(continuations.take(otherAccountHandle, initialIds, 11, account.origin, "other@example.invalid"))
+        assertNull(continuations.take(otherAccountHandle, initialIds, 12, account.origin, account.accountId))
+
+        val handle = checkNotNull(continuations.issue(initialIds, 10, account, 1_200L))
+        assertEquals(StudyPasswordContinuation(account, 1_200L),
+            continuations.take(handle, returningMatch.boundFieldIds, 11, account.origin, account.accountId))
     }
 
     @Test
