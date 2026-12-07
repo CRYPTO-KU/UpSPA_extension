@@ -1115,6 +1115,20 @@ publisher form. The name, displayed email, and unchecked visibility
 control were preserved. A local check found the matching confirmable
 pending record. The test stopped without submitting registration.
 
+On the isolated Android 17 emulator, the signed Amazon Shopping release
+opened the same embedded signup form. The regular Study service returned a
+locked response when the blank password field received focus. A separate live
+registration attempt supplied the approved study email and test profile
+directly in Amazon's form. Submitting the free signup advanced to Amazon's
+**Start Puzzle** account security screen. The test stopped at that screen
+before email verification or account confirmation.
+
+Amazon documents **Menu → Settings → Switch Accounts → Add Account** as a
+separate entry point for existing accounts. This remains a candidate for the
+blank returning password capture after a disposable account is recognized.
+The probe must still confirm the exact HTTPS origin and account binding.
+[Amazon Switch Accounts help](https://digprjsurvey.amazon.co.uk/csad/help/node/GVJHDP5AF9RB7R4R)
+
 The isolated checkpoint passed 393 tests in each Android app variant. With
 the pending website candidates, both app suites passed 401 tests, and the
 Study APK built. The isolated WebView suite passed 11 tests. Removing the occupied-password evidence check from only the Amazon
