@@ -73,7 +73,7 @@ still needs verification from the official app's account flow.
 | --- | --- | --- |
 | Gmail | Deferred. The Google Account system component and its association need qualification. | Deferred. The Google Account system component and its association need qualification. |
 | [Facebook and Lite](#facebook-play-release) | Needs a matcher. Both password screens need trustworthy signup and account evidence. | Verified in both apps. |
-| [Instagram and Lite](#spotify-and-instagram-play-releases) | Needs a matcher. Full Instagram's password request lacks a verified destination. Lite's password request still needs capture. | Needs a matcher. Both generic native forms need evidence identifying the destination when Instagram and Facebook share the signed package. |
+| [Instagram and Lite](#spotify-and-instagram-play-releases) | Needs a matcher. Full Instagram's password request lacks a verified destination. Lite still needs an email verification code to reach the password screen. | Needs a matcher. Both generic native forms need evidence identifying the destination when Instagram and Facebook share the signed package. |
 | [GitHub Mobile](#github-mobile-play-release) | No app signup form observed. The app's Chrome tab omits the signup link. The Study card opens qualified standalone Chrome signup. | Verified app Chrome handoff. |
 | [n11](#n11-play-release) | Needs a password matcher. The app needs a verifiable credential association or an app-owned Chrome route. | Needs a password matcher. The app needs a verifiable credential association or an app-owned Chrome route. |
 | [Biletinial](#biletinial-play-release) | Needs a password matcher. The publisher association is unavailable. The signed-out app offers no qualified Chrome route. | Needs a password matcher. An authorized account is needed to inspect the app's Wallet handoff. Its identity and form would still need qualification. |
@@ -1797,6 +1797,14 @@ ambiguous, so its Study card opens the signed app and provides separate Chrome
 signup and sign-in actions for the qualified Instagram website forms.
 With the normal Study provider restored, focusing the blank native password
 field returned `unverified-study-target` and displayed no UpSPA offer.
+
+On 2026-12-07, the same publisher-signed Instagram Lite release on the
+isolated Android 17 emulator advanced through **Create new account → Sign up
+with email** to **Enter confirmation code**. The signup screen described the
+address as a Meta Account credential. The authorized inbox and spam had no
+fresh matching message before or after **I didn't get the code**. The replay
+stopped at the blank code field. A fresh verification message is needed to
+reach the password screen and inspect its credential destination.
 
 On the disposable emulator, the card opened the exact Lite launcher, the
 Instagram sign-in page in mobile Chrome and the email signup page with
