@@ -8,6 +8,8 @@ private data class SignInRecipe(
     val fields: List<ChromeFormField>,
     val minimumPasswordCapacity: Long,
     val identifierRole: FieldClassifier.Role = FieldClassifier.Role.EMAIL,
+    /** Further exact layouts measured for the same form, such as after a site adds autocomplete hints. */
+    val alternateFields: List<List<ChromeFormField>> = emptyList(),
 )
 
 private val signInRecipes = mapOf(
@@ -82,6 +84,13 @@ private val signInRecipes = mapOf(
         ),
         minimumPasswordCapacity = FACEBOOK_SIGNUP_MAX_PASSWORD_LENGTH.toLong(),
         identifierRole = FieldClassifier.Role.USERNAME,
+        // Measured on Chrome 159 (Android 17) on 2026-12-18: the password now carries current-password.
+        alternateFields = listOf(
+            listOf(
+                ChromeFormField("_R_1h6kqtmappb6amH1_", "email", "text", listOf("username", "webauthn")),
+                ChromeFormField("_R_1hmkqtmappb6amH1_", "pass", "password", listOf("current-password")),
+            ),
+        ),
     ),
 )
 
@@ -92,7 +101,8 @@ internal fun matchAdditionalChromeStudySignIn(
     fields: List<ChromeFormField>,
 ): VerifiedChromeStudyRecipe? {
     val recipe = signInRecipes[host] ?: return null
-    if (formName != recipe.formName || fields.map { it.copy(maxLength = null) } != recipe.fields) return null
+    val measured = fields.map { it.copy(maxLength = null) }
+    if (formName != recipe.formName || (measured != recipe.fields && measured !in recipe.alternateFields)) return null
     val password = fields[1]
     if ((password.maxLength ?: Long.MAX_VALUE) < recipe.minimumPasswordCapacity) return null
     return VerifiedChromeStudyRecipe(
