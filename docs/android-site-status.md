@@ -1,0 +1,143 @@
+# Android site status: Chrome website support
+
+Status on 2026-12-18 for ten websites in UpSPA Study on Chrome for Android.
+
+| Item | Value |
+| --- | --- |
+| Baseline commit | `4d14b6655240f9028d1ce621e3671bbb3b68324c` (`mobile-dev`, PR #38) |
+| Branch | `android-sites-chrome` |
+| Commits | `715e5bb4b16463f33177eead890f47e3df2c39ba` (registry entries and tests), then the commit that adds this file |
+| Android version | |
+| Chrome version | |
+| Phone model | |
+
+## Status
+
+`PASS`, `FAIL`, `FIXED needs device check`, `BLOCKED` with the step, `NOT RUN`, `N/A`.
+The statuses describe this round only. No Android device was available, so every
+on-device check is NOT RUN. `BLOCKED` marks a step that has no usable recipe or
+has never been reached on a device. Any earlier steps in that flow are NOT RUN.
+
+| Site | Type | Signup | Sign-in | Fix or commit | Blocker |
+| --- | --- | --- | --- | --- | --- |
+| Google / Gmail | Registry, verify | NOT RUN | BLOCKED at the password step after **Next** | None | Sign-in: no recipe for the current-password form. Needs a password-enabled study account and an Autofill capture of that form. Signup: earlier runs stopped after the password step at phone QR verification, or at an email code that did not arrive. |
+| eBay | Registry, verify | NOT RUN | BLOCKED at the password step after **Continue** | None | Sign-in: a password recipe exists, but that screen was never reached on a device. Needs a verified study account. Signup: earlier runs stopped at a CAPTCHA before the form, or at SMS verification after it. |
+| LinkedIn | Registry, verify | NOT RUN | NOT RUN | None | None known. Signup needs Desktop site. |
+| Dropbox | Registry, verify | NOT RUN | NOT RUN | None | None known. |
+| Overleaf | Registry, verify | NOT RUN | NOT RUN | None | None known. |
+| n11 | Registry, verify | NOT RUN | NOT RUN | None | None known. |
+| Quora | Registry, verify | NOT RUN | NOT RUN | None | None known. The new password appears only after the emailed code. |
+| Microsoft / Outlook | Investigate | BLOCKED at form capture | BLOCKED at form capture | Registry entry in `715e5bb` | Needs the Chrome Autofill structure of each step. See below. |
+| Canva | Investigate | BLOCKED at form capture | BLOCKED at form capture | Registry entry in `715e5bb` | Needs the Chrome Autofill structure of each step. See below. |
+| Booking.com | Investigate | BLOCKED at form capture | BLOCKED at form capture | Registry entry in `715e5bb` | Needs the Chrome Autofill structure of each step. See below. |
+
+No matcher for the seven registry sites was changed. The code and the available
+page evidence did not show a defect, and loosening an exact recipe without a
+capture could send a password to the wrong form.
+
+## Where each flow is matched
+
+Registry entries are in `apps/android/app/src/main/java/com/upspa/mobile/study/StudyWebsites.kt`.
+Matchers are in `apps/android/app/src/main/java/com/upspa/mobile/autofill/`.
+
+| Site | Signup matcher | Sign-in matcher | Flow shape in the code |
+| --- | --- | --- | --- |
+| Google / Gmail | `GoogleStudySignUp.kt` | `ChromeStudyIdentifier.kt` | Multi-step. Signup fills both new-password fields in Desktop site mode. Sign-in fills the identifier only. |
+| eBay | `EbayStudySignUp.kt` | `EbayStudySignIn.kt` | Signup is on `signup.ebay.com`, saved under `https://signin.ebay.com`. Sign-in has two steps in one form. |
+| LinkedIn | `LinkedInStudySignUp.kt` | `LinkedInStudySignIn.kt` | Sign-in is one form. Mobile signup hides the password, so signup needs Desktop site. |
+| Dropbox | `DropboxStudySignUp.kt` | `DropboxStudySignUp.kt` | `/login` and `/register` start with the same email form. The later password forms differ. |
+| Overleaf | `StudyWebsiteFormRecipes.kt` | `StudyWebsiteFormRecipes.kt` | One form each: `registerForm` and `loginForm`. |
+| n11 | `N11StudySignUp.kt` | `N11StudySignIn.kt` | Signup fills only the password. Sign-in has two steps in one form. |
+| Quora | `QuoraStudySignUp.kt` | `AdditionalChromeStudySignIn.kt` | Signup verifies an emailed code first. Sign-in is one form. |
+| Microsoft / Outlook, Canva, Booking.com | None | None | Unqualified. UpSPA offers nothing on these forms. |
+
+Chrome matching rejects forms inside frames. Except for the Apple and Proton
+signup recipes, it also rejects fields from a different host than their form.
+Earlier device evidence is in
+[Android website form coverage](android-website-form-coverage.md).
+
+## Public page checks on 2026-12-18
+
+Each page was fetched once, signed out, with nothing submitted. The reader
+returned text without HTML attributes and did not run page scripts. Field IDs,
+names, types, autocomplete values, iframes and shadow DOM are therefore
+**NOT RUN** for all ten sites.
+
+| Site | Sign-in page | Signup page |
+| --- | --- | --- |
+| Google / Gmail | "Email or phone" and **Next**, no password field | Error page, no fields |
+| eBay | HTTP 403 | HTTP 403 |
+| LinkedIn | "Email or phone", "Password", a passkey option | "Email", "Password", "First name", "Last name", a "Security verification" heading |
+| Dropbox | Title only | Title only |
+| Overleaf | "Email", "Password", reCAPTCHA notice | "Email", "Password", reCAPTCHA notice |
+| n11 | HTTP 403 | HTTP 403 |
+| Quora | HTTP 403 | HTTP 403 |
+| Microsoft / Outlook | Title only | Redirects to `login.live.com`, with a return address on `signup.live.com` |
+| Canva | HTTP 403 | HTTP 403 |
+| Booking.com | Site name only | Site name only |
+
+The labels seen for Overleaf, LinkedIn and Google sign-in are consistent with
+the existing recipes. Labels alone do not prove that a recipe still matches.
+
+## What the three investigation sites need
+
+For every signup and sign-in step, capture on a phone: the form host and name,
+then each input in order with its `id`, `name`, `type`, `autocomplete`,
+`maxlength`, visibility and focus. Never capture field values.
+
+- **Microsoft / Outlook:** signup crosses from `signup.live.com` to
+  `login.live.com`. Android reports the host but not the path, so signup and
+  sign-in forms on `login.live.com` must be told apart by their fields. Confirm
+  whether signup offers a password at all.
+- **Canva:** confirm whether email signup and sign-in use a password or only an
+  emailed code. A code-only flow is N/A for UpSPA.
+- **Booking.com:** make the same password or code check. Signup and sign-in
+  share `account.booking.com`, so their forms must also differ by fields.
+
+Each site then also needs an enrolled origin, a signup password policy, and
+tests that accept the captured form and reject altered ones.
+
+## Phone checklist for Chrome on Android
+
+Before starting: Android 12 or later, Chrome 135 or later, UpSPA Study selected
+as the Autofill provider, and Chrome set to use another Autofill service. Fill in
+the versions above. Use a study account, type credentials yourself, and keep
+them out of notes and screenshots.
+
+For every flow, open the site from **Add an account → Create a website account**.
+Check that **Cancel** leaves the fields blank, then repeat and fill. Record PASS,
+FAIL or BLOCKED with the exact step.
+
+| Flow | Steps | Pass when |
+| --- | --- | --- |
+| Google signup | Turn on Desktop site and reopen signup. Choose the address. Tap **Confirm password**. | Both password fields fill. |
+| Google sign-in | Tap the email field and fill. Tap **Next**. | The email fills. Then note whether a password field appears. UpSPA should offer nothing there. |
+| eBay signup | Tap the email field and fill. | Email and password fill. Names stay blank. Note any CAPTCHA or SMS step. |
+| eBay sign-in | Fill the username or email. Tap **Continue**. Tap the password field. | The identifier fills, then the password for the same account fills. |
+| LinkedIn signup | Turn on Desktop site and reopen signup. Tap the email field and fill. | Email and password fill. |
+| LinkedIn sign-in | Turn off Desktop site. Tap the email field and fill. | Both fields fill. |
+| Dropbox signup | Enter the email and continue. On the form with names, tap the password field and fill. | Email and password fill. Names stay unchanged. |
+| Dropbox sign-in | Fill the saved email and continue. Tap the password field and confirm the same email in UpSPA. | The email fills, then the password fills. |
+| Overleaf signup | Tap the email field and fill. | Email and password fill. |
+| Overleaf sign-in | Tap the email field and fill. | Both fields fill. |
+| n11 signup | Enter name, email and phone yourself. Tap the password field and enter the same email in UpSPA. | Only the password fills. |
+| n11 sign-in | Fill the email. Tap **Giriş Yap**. Tap the password field. | The email fills, then the password fills. |
+| Quora signup | Choose **Sign up with email** and verify the code. Touch and hold the password field, then tap **Autofill**. | Only the new password fills. |
+| Quora sign-in | Tap the email field and fill. | Both fields fill. |
+| Microsoft, Canva and Booking.com signup | Open signup and go through each step. | The link opens and UpSPA offers nothing. Note each step and whether a password is requested. |
+| Microsoft, Canva and Booking.com sign-in | Open sign-in and go through each step. | The link opens and UpSPA offers nothing. Note each step and whether a password is requested. |
+
+After any accepted signup, confirm it in UpSPA, sign out, and run that site's
+sign-in flow with the same account.
+
+## Tests in this round
+
+| Check | Result |
+| --- | --- |
+| `python3 tools/security-gates/run_gates.py .` | Passed: 8 gates, 0 FAIL, 2 INFO |
+| `python3 tools/security-gates/test_negative_fixtures.py` | Passed |
+| `python3 tools/security-gates/test_positive_fixtures.py` | Passed |
+| `:app:testDebugUnitTest` and APK builds | NOT RUN. The machine has no JDK, Android SDK or Rust, and their downloads are blocked. The Kotlin changes have not been compiled. |
+| Extension and `upspa-js` tests | NOT RUN. `npm ci` failed with a proxy error (407). |
+| Rust and Go tests | NOT RUN. Nothing in those components changed. |
+| All on-device checks | NOT RUN. No Android device. |
