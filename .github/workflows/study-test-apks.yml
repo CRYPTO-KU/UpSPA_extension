@@ -1,0 +1,60 @@
+name: Study test APKs
+
+# Test builds for on-device checks only. Each run signs with a throwaway debug key created on
+# the runner, so these APKs must not be used with study participants. Do not merge this branch.
+on:
+  push:
+    branches:
+      - android-study-apk-build
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NDK_VERSION: "27.2.12479018"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,x86_64-linux-android
+      - uses: Swatinem/rust-cache@v2
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install the pinned NDK and cargo-ndk
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$NDK_VERSION"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+          cargo install cargo-ndk --version "^4" --locked
+      - name: Build the fixture and probe apps
+        run: ./apps/android/gradlew -p apps/android :fixtures:assembleDebug :fixtures:assembleQualification --no-daemon
+      - name: Build the Study app pinned to this fixture's certificate
+        run: |
+          apksigner="$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)"
+          out=apps/android/fixtures/build/outputs/apk/debug/fixtures-debug.apk
+          cert="$("$apksigner" verify --print-certs "$out" | sed -n 's/^Signer #1 certificate SHA-256 digest: \([0-9a-f]\{64\}\)$/\1/p')"
+          [ "${#cert}" -eq 64 ] || { echo "Could not read exactly one fixture certificate"; exit 1; }
+          ./apps/android/gradlew -p apps/android :app:assembleStudy "-PupspaStudyFixtureCertSha256=$cert" --no-daemon
+          ./apps/android/gradlew -p apps/android :ffi:verifyAndroidNative -PupspaArtifact=app/build/outputs/apk/study/app-study.apk --no-daemon
+          "$apksigner" verify apps/android/app/build/outputs/apk/study/app-study.apk
+      - name: Collect the APKs
+        run: |
+          mkdir test-apks
+          cp apps/android/app/build/outputs/apk/study/app-study.apk test-apks/1-upspa-study.apk
+          cp apps/android/fixtures/build/outputs/apk/debug/fixtures-debug.apk test-apks/2-study-fixture.apk
+          cp apps/android/fixtures/build/outputs/apk/qualification/fixtures-qualification.apk test-apks/3-metadata-probe.apk
+          (cd test-apks && sha256sum ./*.apk | tee SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: upspa-study-test-apks
+          path: test-apks
+          if-no-files-found: error
+          retention-days: 7
