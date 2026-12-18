@@ -39,8 +39,10 @@
   walk(document, false);
   return {
     host: location.host, path: cut(location.pathname, 60), title: cut(document.title, 80),
-    challenge: /captcha|verify (that )?you are (a )?human|are you a robot|access denied|just a moment|unusual traffic|pardon our interruption/i
-      .test(document.title + " " + (document.body ? document.body.innerText.slice(0, 1500) : "")),
+    // A "protected by reCAPTCHA" notice is not a challenge. Only block and challenge pages count.
+    challenge: /just a moment|attention required|security measure|access denied|pardon our interruption/i.test(document.title)
+      || /verify (that )?you are (a )?human|are you a robot|unusual traffic|you have been blocked/i
+        .test(document.body ? document.body.innerText.slice(0, 1500) : ""),
     forms: forms.map(({ name, id }) => ({ name, id })), fields, buttons: buttons.filter(Boolean), frames, shadowRoots,
   };
 })()

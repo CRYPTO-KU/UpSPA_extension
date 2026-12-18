@@ -70,7 +70,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: ["36", "37"]
+        # The API 36 image ships Chrome 133. UpSPA needs 135 or later.
+        api: ["37"]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -131,9 +132,12 @@ jobs:
       - name: Report setup
         if: always() && hashFiles('report.json') != ''
         run: python3 tools/study-device-check/check_sites.py --annotate report.json setup
-      - name: Report sites
+      - name: Report signup forms
         if: always() && hashFiles('report.json') != ''
-        run: python3 tools/study-device-check/check_sites.py --annotate report.json sites
+        run: python3 tools/study-device-check/check_sites.py --annotate report.json signup
+      - name: Report sign-in forms
+        if: always() && hashFiles('report.json') != ''
+        run: python3 tools/study-device-check/check_sites.py --annotate report.json signin
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -68,7 +68,33 @@ def tap_text(pattern, tries=8):
 
 
 def targets():
-    return json.load(urllib.request.urlopen(f"http://127.0.0.1:{PORT}/json/list", timeout=10))
+    # Chrome can drop the debugging connection briefly. Asking again does not reload any site.
+    for attempt in range(6):
+        try:
+            return json.load(urllib.request.urlopen(f"http://127.0.0.1:{PORT}/json/list", timeout=10))
+        except OSError:
+            if attempt == 5:
+                raise
+            time.sleep(3)
+            adb("forward", f"tcp:{PORT}", "localabstract:chrome_devtools_remote", check=False)
+
+
+def open_autofill_settings():
+    shell("am start -W -a android.intent.action.APPLICATION_PREFERENCES -c android.intent.category.DEFAULT "
+          f"-c android.intent.category.APP_BROWSER -c android.intent.category.PREFERENCE -p {CHROME}", check=False)
+    time.sleep(5)
+
+
+def choice_checked(nodes, pattern):
+    """Whether the radio button on the same row as the label is selected."""
+    label = next((n for n in nodes if re.search(pattern, n.get("text") or "", re.I)), None)
+    if label is None:
+        return None
+    y = center(label.get("bounds"))[1]
+    radios = [n for n in nodes if n.get("checkable") == "true"]
+    if not radios:
+        return None
+    return min(radios, key=lambda n: abs(center(n.get("bounds"))[1] - y)).get("checked") == "true"
 
 
 class Page:
@@ -112,16 +138,21 @@ def setup(report):
     shell(f"am force-stop {CHROME}")
     shell(f"am start -W -a android.intent.action.VIEW -d about:blank -p {CHROME}")
     time.sleep(8)
-    shell("am start -W -a android.intent.action.APPLICATION_PREFERENCES -c android.intent.category.DEFAULT "
-          f"-c android.intent.category.APP_BROWSER -c android.intent.category.PREFERENCE -p {CHROME}", check=False)
-    time.sleep(5)
-    report["chrome_setting"] = tap_text(r"autofill using another service")
+    tap_text(r"^no thanks$", tries=2)
+    open_autofill_settings()
+    report["chrome_setting"] = tap_text(r"^autofill using another service$")
     if report["chrome_setting"]:
-        time.sleep(2)
-        report["chrome_restart"] = tap_text(r"^restart", tries=4)
+        time.sleep(4)
+        # Match the button exactly: the explanation above it also starts with "Restart Chrome".
+        report["chrome_restart"] = tap_text(r"^restart( chrome)?$", tries=4)
+        time.sleep(8)
+        open_autofill_settings()
+        report["third_party_selected"] = choice_checked(ui_nodes(), r"^autofill using another service$")
     else:
         report["settings_screen"] = [n.get("text") for n in ui_nodes() if n.get("text")][:25]
-    time.sleep(6)
+    shell(f"am force-stop {CHROME}")
+    shell(f"am start -W -a android.intent.action.VIEW -d about:blank -p {CHROME}")
+    time.sleep(8)
     adb("forward", f"tcp:{PORT}", "localabstract:chrome_devtools_remote")
 
 
@@ -190,6 +221,18 @@ def check(url):
             pass
 
 
+def compact(flow):
+    """Drop empty values and CSRF-style hidden inputs so a report fits in one GitHub notice."""
+    if not isinstance(flow, dict) or "fields" not in flow:
+        return flow
+    small = {k: v for k, v in flow.items() if k not in ("fields", "frames", "after_email_button") and v not in (None, [], 0, False)}
+    small["fields"] = [{k: v for k, v in f.items() if v not in (None, False, "")} for f in flow["fields"] if f["type"] != "hidden"][:16]
+    small["frames"] = sorted({f["host"] + ("" if f["shown"] else " (hidden)") for f in flow["frames"] if f["host"]})[:8]
+    if "after_email_button" in flow:
+        small["after_email_button"] = compact(flow["after_email_button"])
+    return small
+
+
 def annotate(title, data):
     text = json.dumps(data, separators=(",", ":"), ensure_ascii=False)
     print(f"::notice title={title}::" + text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"), flush=True)
@@ -220,6 +263,6 @@ if __name__ == "__main__":
             annotate("setup", data["setup"])
         else:
             for name, flows in data["sites"].items():
-                annotate(name, flows)
+                annotate(f"{name} {sys.argv[3]}", compact(flows.get(sys.argv[3], {})))
     else:
         main(sys.argv[1])
