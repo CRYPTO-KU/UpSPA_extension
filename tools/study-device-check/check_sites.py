@@ -76,6 +76,16 @@ def tap_text(pattern, tries=8):
     return None
 
 
+def close_help_tip():
+    for node in ui_nodes():
+        if node.get("resource-id") == f"{CHROME}:id/message":
+            x, y = center(node.get("bounds"))
+            shell(f"input tap {x} {y}")
+            time.sleep(2)
+            return not any(n.get("resource-id") == f"{CHROME}:id/message" for n in ui_nodes())
+    return False
+
+
 def targets():
     # Chrome can drop the debugging connection briefly. Asking again does not reload any site.
     for attempt in range(6):
@@ -124,7 +134,8 @@ class Page:
     def js(self, expression):
         got = self.call("Runtime.evaluate", expression=expression, returnByValue=True)
         if "exceptionDetails" in got:
-            raise RuntimeError("page script failed: " + str(got["exceptionDetails"].get("text"))[:120])
+            detail = got["exceptionDetails"]
+            raise RuntimeError("page script failed: " + str(detail.get("exception", {}).get("description") or detail.get("text"))[:200])
         return got["result"].get("value")
 
     def tap(self, expression):
@@ -205,14 +216,15 @@ def probe(page, dump):
         if structure(log):
             STRUCTURES[kind] = structure(log)
         if focused and structure(log) and structure(log)[0].startswith("begin windows=2"):
-            # A second window was open. Let it close, then ask once more on the same field.
+            # Chrome's help tip was open. Close it with a real touch, then ask once more.
+            closed = close_help_tip()
             page.js(f"{element}.blur()")
-            time.sleep(6)
+            time.sleep(3)
             adb("logcat", "-c")
             page.tap(element)
             time.sleep(5)
             again = adb("logcat", "-d", "-s", "UpspaAutofill:I", "UpspaStructure:I")
-            result[kind] += "; second tap " + verdict(again)
+            result[kind] += f"; tip {'closed' if closed else 'not found'}, second tap " + verdict(again)
         page.js(f"{element}.blur()")
         time.sleep(1)
     return result
