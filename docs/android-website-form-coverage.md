@@ -2182,6 +2182,33 @@ disposable account and manual form submission to verify generated signup and sav
 sign-in. The signed fixture remains available for the full study flow during
 qualification. [Android study parity and device evidence](android-browser-study-parity.md)
 
+### Samsung Galaxy S24 FE verification (December 2026)
+
+On 18 December 2026, a Samsung Galaxy S24 FE (SM-S721B) with Android 17 (API 37)
+and Play Store Chrome 159.0.8154.81 ran the Study build from `mobile-dev` at
+`4d14b66`, with UpSPA Study as the Autofill service. Each website used a
+disposable account at one Gmail address with `+` aliases. Evidence is
+`adb logcat -s UpspaAutofill:I`; Chrome's reported field metadata came from a
+local, uncommitted variant of the qualification probe that logs structural
+attributes and reads no values.
+
+| Website | Signup | Sign-in | Notes |
+| --- | --- | --- | --- |
+| GitHub | Filled email and new password; account created and confirmed | Filled username and password; signed in | No change needed. |
+| Spotify | Filled the new password; email entered in UpSPA | Filled email and password | No change needed. |
+| Amazon | KDP signup filled email and new password; the email code arrived and the account was created | KDP **Sign in with your Amazon login** filled email and password | On mobile, **Show password** starts checked, which reports the password as `text` and no recipe matches. Clear it before focusing the form. |
+| Proton Mail | Needed the confirmation-field profile in its own change | Username step filled; the password step filled the account chosen in UpSPA | Android withholds the username on the password step, so an edited username is not detected there. |
+| Facebook | Needed a new Desktop site profile | Needed a new Desktop site profile | Chrome 159 reports new React IDs and new hints. |
+| Netflix | The reloaded page filled email and new password; the navigated page needed a new ID pair | The email step filled | The password step requires a paid membership and was not tested. Netflix ignores `+` tags, so one address allows one account. |
+| Turkey e-Devlet | Detection only | Blank and synthetic identifier focus both returned `unverified-study-target` | Nothing was submitted. This is the same response as for an unknown site. |
+
+Of the three candidate websites, Slack's signup at `slack.com` asked for an email and
+a six-digit code and opened a workspace at its own `*.slack.com` host without a
+password step, so no UpSPA signup is possible there. Airbnb and TikTok reached
+password forms, which their own changes cover. TikTok sent no email verification
+code during the device session, so its sign-in recipe is based on the measured form
+only.
+
 ## Verification
 
 The Spotify signup checkpoint passed 327 tests in each Android app variant and
