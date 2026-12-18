@@ -2,12 +2,20 @@ package com.upspa.mobile.autofill
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LinkedInSignupWindowsTest {
     private val activity = LinkedInSignupWindow(LinkedInSignupWindowKind.ACTIVITY, 0, 0, 0, 1080, 2424)
     private val handle = LinkedInSignupWindow(LinkedInSignupWindowKind.HANDLE, 0, 2, 1049, 105, 105)
     private val toolbar = LinkedInSignupWindow(LinkedInSignupWindowKind.TOOLBAR, 0, 0, 818, 286, 168)
+
+    @Test
+    fun `Chrome manual requests are limited to the supported Android versions`() {
+        for (sdk in 31..36) assertTrue(isChromeToolbarSdk(sdk))
+        for (sdk in listOf(26, 30, 37)) assertFalse(isChromeToolbarSdk(sdk))
+    }
 
     @Test
     fun `selects only the activity with the observed toolbar and optional handle`() {

@@ -127,7 +127,7 @@ class StudyAndroidAppsTest {
         assertEquals(
             setOf(
                 "google", "epicgames", "facebook", "github", "instagram", "linkedin", "adobe", "spotify", "netflix",
-                "reddit", "quora", "steam", "asana", "wordpress",
+                "reddit", "quora", "steam", "asana", "wordpress", "n11",
             ),
             websites.filter { !it.signupInstructions.isNullOrBlank() }.map { it.id }.toSet(),
         )
