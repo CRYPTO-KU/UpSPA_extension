@@ -1265,6 +1265,16 @@ blocked outgoing requests during delivery and closed the tab before those
 requests could resume. Proton account submission and verification remain outside
 this device check.
 
+On a Samsung Galaxy S24 FE (SM-S721B) with Android 17 and signed Chrome
+159.0.8154.81, Proton's `/mail/signup` `account-form` initially reported the same
+username and `password` inputs. After the new password was filled, the page added a
+visible `password-confirm` input of type `password` with the `new-password` hint at
+`account.proton.me`. Focusing it returned `unverified-study-target`, and the participant
+could not complete signup without typing the generated password. The Proton signup recipe
+now also matches that four-field form and assigns the new-password role to both password
+inputs. The protected sheet offers the existing pending signup, and choosing it filled both
+fields with the same password. The account was created and confirmed in the vault.
+
 Proton documents signup with an existing email address. On Chrome 158, `/start`
 showed a framed account control and did not show **Use your current email**.
 The Proton Drive and Pass signup routes showed a top-level new-password field,
