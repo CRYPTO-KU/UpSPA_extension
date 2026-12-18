@@ -86,6 +86,34 @@ class LinkedInSignupWindowsTest {
         assertNull(popupKind(popup(node("android.widget.LinearLayout", *Array(16) { node("android.view.View") }))))
     }
 
+    @Test
+    fun `the Chrome toolbar check is qualified on API 36 and the measured API 37 device only`() {
+        assertEquals(listOf(36, 37), (30..40).filter(::isQualifiedChromeToolbarSdk))
+    }
+
+    @Test
+    fun `the floating toolbar measured on Android 17 is recognized with its window bounds`() {
+        // Samsung Galaxy S24 FE, Chrome 159, 2026-12-18: manual Autofill from the password field.
+        val galaxyActivity = LinkedInSignupWindow(LinkedInSignupWindowKind.ACTIVITY, 0, 0, 0, 1080, 2340)
+        val galaxyToolbar = LinkedInSignupWindow(LinkedInSignupWindowKind.TOOLBAR, 0, 0, 1222, 465, 181)
+        assertEquals(true, galaxyActivity.isActivityBounds())
+        assertEquals(true, galaxyToolbar.isCompactInside(galaxyActivity))
+        val item = node(
+            "android.widget.LinearLayout",
+            node("android.widget.ImageView", visibleAndSized = false).copy(
+                evidence = LinkedInSignupPopupEvidence("android.widget.ImageView", hasId = true, visibleAndSized = false),
+            ),
+            Node(toolbarText),
+            focusable = true,
+        )
+        val container = Node(
+            LinkedInSignupPopupEvidence("android.widget.RelativeLayout", hasId = true, focusable = true),
+            listOf(node("android.widget.LinearLayout", item)),
+        )
+        val tree = popup(node("android.widget.FrameLayout", node("android.widget.LinearLayout", container)))
+        assertEquals(LinkedInSignupWindowKind.TOOLBAR, popupKind(tree))
+    }
+
     private val toolbarText = LinkedInSignupPopupEvidence(
         "android.widget.TextView",
         hasId = true,
