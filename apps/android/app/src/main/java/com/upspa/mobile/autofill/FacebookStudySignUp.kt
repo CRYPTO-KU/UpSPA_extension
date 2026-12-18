@@ -15,14 +15,28 @@ private val signupProfiles = listOf(
         "_R_6ad8r4jikacppb6amH1_",
         "_R_clar4jikacppb6amH1_",
     ),
+    // Measured on Chrome 159 (Android 17) on 2026-12-18: new name IDs and an email hint on the contact field.
+    signupFields(
+        "_R_2pd2r4jikacppb6amH1_",
+        "_R_39d2r4jikacppb6amH1_",
+        "_R_6ad8r4jikacppb6amH1_",
+        "_R_clar4jikacppb6amH1_",
+        contactHints = listOf("email"),
+    ),
 )
 
 private val signupRoles = listOf(Role.UNKNOWN, Role.UNKNOWN, Role.EMAIL, Role.PASSWORD_NEW)
 
-private fun signupFields(firstName: String, lastName: String, contact: String, password: String) = listOf(
+private fun signupFields(
+    firstName: String,
+    lastName: String,
+    contact: String,
+    password: String,
+    contactHints: List<String> = listOf("off"),
+) = listOf(
     ChromeFormField(firstName, firstName, "text", listOf("given-name")),
     ChromeFormField(lastName, lastName, "text", listOf("family-name")),
-    ChromeFormField(contact, contact, "text", listOf("off")),
+    ChromeFormField(contact, contact, "text", contactHints),
     ChromeFormField(password, password, "password", listOf("new-password")),
 )
 

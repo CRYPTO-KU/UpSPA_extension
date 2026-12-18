@@ -20,6 +20,12 @@ class FacebookStudyWebsiteTest {
         ChromeFormField("_R_6ad8r4jikacppb6amH1_", "_R_6ad8r4jikacppb6amH1_", "text", listOf("off")),
         ChromeFormField("_R_clar4jikacppb6amH1_", "_R_clar4jikacppb6amH1_", "password", listOf("new-password")),
     )
+    private val emailHintLayout = listOf(
+        ChromeFormField("_R_2pd2r4jikacppb6amH1_", "_R_2pd2r4jikacppb6amH1_", "text", listOf("given-name")),
+        ChromeFormField("_R_39d2r4jikacppb6amH1_", "_R_39d2r4jikacppb6amH1_", "text", listOf("family-name")),
+        ChromeFormField("_R_6ad8r4jikacppb6amH1_", "_R_6ad8r4jikacppb6amH1_", "text", listOf("email")),
+        ChromeFormField("_R_clar4jikacppb6amH1_", "_R_clar4jikacppb6amH1_", "password", listOf("new-password")),
+    )
     private val signInFields = listOf(
         ChromeFormField("_R_1h6kqtmappb6amH1_", "email", "text", listOf("username", "webauthn")),
         ChromeFormField("_R_1hmkqtmappb6amH1_", "pass", "password", emptyList()),
@@ -27,7 +33,7 @@ class FacebookStudyWebsiteTest {
 
     @Test
     fun `only email and new password can be targeted on either complete signup form`() {
-        for (layout in listOf(firstLayout, directLayout)) {
+        for (layout in listOf(firstLayout, directLayout, emailHintLayout)) {
             for (focused in listOf(2, 3)) {
                 val match = checkNotNull(matchFocusedChromeStudyForm(form("", layout, focused)))
                 assertEquals(host, match.hostname)
@@ -62,6 +68,25 @@ class FacebookStudyWebsiteTest {
     }
 
     @Test
+    fun `the email hint layout matches only as measured`() {
+        val (first, last, contact, password) = emailHintLayout
+        val wrongLayouts = listOf(
+            listOf(first, last, contact.copy(hints = listOf("off")), password),
+            listOf(directLayout[0], directLayout[1], contact, password),
+            listOf(first, last, directLayout[2], password),
+            listOf(first, last, contact.copy(hints = listOf("email", "username")), password),
+            listOf(first, last, contact.copy(type = "email"), password),
+            listOf(last, first, contact, password),
+            emailHintLayout.dropLast(1),
+        )
+        for (layout in wrongLayouts) assertNull(matchChromeStudyForm(host, "", layout))
+        for (otherHost in listOf("m.facebook.com", "facebook.com")) {
+            assertNull(matchChromeStudyForm(otherHost, "", emailHintLayout))
+        }
+        assertNull(matchChromeStudyForm(host, "", emailHintLayout.dropLast(1) + password.copy(maxLength = 19)))
+    }
+
+    @Test
     fun `signup requires capacity for the maximum generated password length`() {
         val fields = firstLayout.dropLast(1)
         val password = firstLayout.last()
@@ -76,6 +101,28 @@ class FacebookStudyWebsiteTest {
             assertEquals(StudyDestination("https://www.facebook.com", StudyFillPurpose.SIGN_IN), match.recipe.destination)
             assertEquals(listOf(Role.USERNAME, Role.PASSWORD_CURRENT), match.recipe.fieldRoles)
         }
+    }
+
+    @Test
+    fun `desktop sign-in also matches the measured current-password layout`() {
+        val (identifier, password) = signInFields
+        val current = listOf(identifier, password.copy(hints = listOf("current-password")))
+        for (focus in current.indices) {
+            val match = checkNotNull(matchFocusedChromeStudyForm(form("login_form", current, focus)))
+            assertEquals(StudyDestination("https://www.facebook.com", StudyFillPurpose.SIGN_IN), match.recipe.destination)
+            assertEquals(listOf(Role.USERNAME, Role.PASSWORD_CURRENT), match.recipe.fieldRoles)
+        }
+        assertNull(matchChromeStudyForm("m.facebook.com", "login_form", current))
+        assertNull(matchChromeStudyForm(host, "", current))
+        assertNull(matchChromeStudyForm(host, "login_form", current.reversed()))
+        assertNull(matchChromeStudyForm(host, "login_form", listOf(identifier.copy(hints = listOf("username")), current[1])))
+        assertNull(matchChromeStudyForm(host, "login_form", listOf(identifier, current[1].copy(maxLength = 19))))
+        assertNull(matchChromeStudyForm(host, "login_form", listOf(identifier, current[1].copy(id = "_R_1hmkqtmappb6amH2_"))))
+        assertNull(
+            matchChromeStudyForm(
+                host, "login_form", listOf(identifier, password.copy(hints = listOf("current-password", "webauthn"))),
+            ),
+        )
     }
 
     @Test
