@@ -44,7 +44,7 @@ internal data class StudyDestination(
             StudyFillPurpose.CONFIRM_PASSWORD -> origin == ASANA_ORIGIN || origin == DROPBOX_ORIGIN ||
                 origin == BOX_ORIGIN || origin == EPIC_GAMES_ORIGIN || origin == SPOTIFY_ORIGIN || origin == ZOOM_ORIGIN
             StudyFillPurpose.SIGN_UP -> origin == ASANA_ORIGIN || origin == DISCORD_ORIGIN ||
-                origin == QUORA_ORIGIN || origin == SPOTIFY_ORIGIN || origin == ZOOM_ORIGIN
+                origin == QUORA_ORIGIN || origin == SPOTIFY_ORIGIN || origin == TIKTOK_ORIGIN || origin == ZOOM_ORIGIN
             StudyFillPurpose.SIGN_IN -> origin == DISCORD_ORIGIN || origin == DROPBOX_ORIGIN ||
                 origin == QUORA_ORIGIN || origin == SPOTIFY_ORIGIN
             StudyFillPurpose.USERNAME_STEP, StudyFillPurpose.PASSWORD_STEP -> origin == ADOBE_ORIGIN
