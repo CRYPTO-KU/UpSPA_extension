@@ -44,6 +44,7 @@ internal data class StudyWebsite(
             id == "asana" -> "Verify your email on Asana. Touch and hold the password field, then tap Autofill."
             id == "reddit" -> "Verify your email on Reddit, then open UpSPA on the username and password screen."
             id == "quora" -> "Choose Sign up with email and verify the code from Quora. Touch and hold the password field, then tap Autofill."
+            id == "n11" -> "If you delete the filled password, touch and hold the password field, then tap Autofill to fill it again."
             id == "spotify" -> "Enter your email and tap Next. Open UpSPA on the Create a password screen."
             id == "netflix" -> "Follow Netflix’s signup steps to the Create a password screen, then open UpSPA."
             id == "steam" -> "Complete Steam’s CAPTCHA and email verification. Use UpSPA on the signup password form."

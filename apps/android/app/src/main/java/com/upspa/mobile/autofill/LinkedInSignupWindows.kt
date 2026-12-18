@@ -153,12 +153,18 @@ private fun AssistStructure.ViewNode.popupEvidence(): LinkedInSignupPopupEvidenc
     clickable = isClickable,
 )
 
-/** A compact Android 16 floating toolbar may accompany a manual Autofill request. */
+/**
+ * Android versions on which Chrome may send a manual Autofill request with the floating toolbar.
+ * Study Autofill starts at API 31. The toolbar itself must still match every structural check.
+ */
+internal fun isChromeToolbarSdk(sdk: Int): Boolean = sdk in Build.VERSION_CODES.S..QUALIFIED_POPUP_SDK
+
+/** A compact framework floating toolbar may accompany a manual Autofill request. */
 internal fun isStudyFrameworkToolbar(
     activity: AssistStructure.WindowNode,
     popup: AssistStructure.WindowNode,
 ): Boolean {
-    if (Build.VERSION.SDK_INT != QUALIFIED_POPUP_SDK || !popupTitle.matches(popup.title ?: return false)) return false
+    if (!isChromeToolbarSdk(Build.VERSION.SDK_INT) || !popupTitle.matches(popup.title ?: return false)) return false
     val activityBounds = LinkedInSignupWindow(
         LinkedInSignupWindowKind.ACTIVITY, activity.displayId, activity.left, activity.top, activity.width, activity.height,
     )

@@ -87,6 +87,16 @@ class N11StudySignUpTest {
         for (index in 0..3) assertNull(matchFocusedChromeStudyForm(chromeForm(index)))
     }
 
+    @Test
+    fun `a manual request can refill only the n11 signup password`() {
+        val signup = StudyDestination(N11_ORIGIN, StudyFillPurpose.SIGN_UP)
+        assertEquals(FieldClassifier.Role.PASSWORD_NEW, chromeToolbarPasswordRole(signup))
+        for (purpose in StudyFillPurpose.entries - StudyFillPurpose.SIGN_UP) {
+            assertNull(chromeToolbarPasswordRole(signup.copy(purpose = purpose)))
+        }
+        assertNull(chromeToolbarPasswordRole(signup.copy(origin = "https://n11.com")))
+    }
+
     private fun chromeForm(focusedIndex: Int) = ChromeStudyNode(
         host = host,
         scheme = "https",
