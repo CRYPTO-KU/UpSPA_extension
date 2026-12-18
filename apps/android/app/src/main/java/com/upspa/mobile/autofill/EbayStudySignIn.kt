@@ -10,6 +10,8 @@ private const val SIGN_IN_FIELD_LIMIT = 64
 private val identifier = ChromeFormField(
     "userid", "userid", "text", listOf("username", "webauthn"), maxLength = SIGN_IN_FIELD_LIMIT.toLong(),
 )
+// eBay also serves this field without the webauthn token. No other hint is accepted.
+private val identifierHintsWithoutPasskey = listOf("username")
 private val password = ChromeFormField(
     "pass", "pass", "password", listOf("current-password"), maxLength = SIGN_IN_FIELD_LIMIT.toLong(),
 )
@@ -23,7 +25,12 @@ internal fun matchEbayStudySignIn(
     fields: List<ChromeFormField>,
 ): VerifiedChromeStudyRecipe? {
     if (host != EBAY_SIGN_IN_HOST || formName != EBAY_SIGN_IN_FORM || fields.size != 2) return null
-    val (accountField, passwordField) = fields
+    val (reportedAccountField, passwordField) = fields
+    val accountField = if (reportedAccountField.hints == identifierHintsWithoutPasskey) {
+        reportedAccountField.copy(hints = identifier.hints)
+    } else {
+        reportedAccountField
+    }
     if (accountField == identifier && passwordField == hiddenPassword) {
         return VerifiedChromeStudyRecipe(
             StudyDestination(EBAY_ORIGIN, StudyFillPurpose.USERNAME_STEP),
