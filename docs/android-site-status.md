@@ -6,7 +6,7 @@ Status on 2026-12-18 for ten websites in UpSPA Study on Chrome for Android.
 | --- | --- |
 | Baseline commit | `4d14b6655240f9028d1ce621e3671bbb3b68324c` (`mobile-dev`, PR #38) |
 | Branch | `android-sites-chrome` |
-| Commits | `715e5bb4b16463f33177eead890f47e3df2c39ba` (registry entries and tests), `e02fe71` (this file), `821d6c6` (unit tests in CI), `760db2d` (test results), `8e77358` (eBay fix), then the commit that adds the emulator results |
+| Commits | `715e5bb4b16463f33177eead890f47e3df2c39ba` (registry entries and tests), `e02fe71` (this file), `821d6c6` (unit tests in CI), `760db2d` (test results), `8e77358` (eBay fix), `282ce03` (emulator results), then the commit that identifies the second window |
 | Android version | |
 | Chrome version | |
 | Phone model | |
@@ -43,20 +43,23 @@ Each field was tapped, and nothing was typed, submitted, unlocked or filled.
 
 | Site | Signup | Sign-in |
 | --- | --- | --- |
-| Google / Gmail | Declined on the name step, as expected | Declined. The fields match. A second window was open. |
-| eBay | Error page or CAPTCHA | Declined before the fix, also with a second window open. Not rerun. |
-| LinkedIn | Declined, as expected without Desktop site | Declined. The structure was not captured. |
+| Google / Gmail | Declined on the name step, as expected | Declined. The fields match. A Chrome help bubble was open. |
+| eBay | Error page or CAPTCHA | Declined before the fix. The rerun reached an error page, so the fix is not confirmed on the live site. |
+| LinkedIn | Declined, as expected without Desktop site | Declined. The fields match. A Chrome help bubble was open. |
 | Dropbox | Offered on the email step | Offered on the email step |
-| Overleaf | Declined. The fields match. A second window was open. | No valid result |
+| Overleaf | Declined. The fields match. A Chrome help bubble was open. | No valid result |
 | n11 | Offered on the password field | Offered on the email step |
 | Quora | Blocked by Cloudflare | Offered |
 | Microsoft / Outlook | Declined, as expected without a recipe | Declined, as expected without a recipe |
 | Canva | Blocked by Cloudflare | No request reached UpSPA |
 | Booking.com | Declined, as expected without a recipe | Declined, as expected without a recipe |
 
-UpSPA declines a request when it cannot verify a second window. That window has not
-been identified. Earlier checks saw a temporary Chrome education popup do the same.
-The window check was not loosened.
+UpSPA declines a request when it cannot verify a second window. On Google, LinkedIn
+and Overleaf that window was a Chrome popup holding one text message
+(`com.android.chrome:message`) and no page content, which is how Chrome shows a help
+tip. The script's simulated taps did not close it. Participants can meet the same tip,
+so the phone checklist covers it. The window check was not loosened. Whether UpSPA
+offers on these forms once the tip is closed is still unconfirmed.
 
 First steps that Chrome reported to Android, each in one unnamed form:
 
@@ -121,8 +124,10 @@ then each input in order with its `id`, `name`, `type`, `autocomplete`,
   page reader saw signup redirect from `signup.live.com` to `login.live.com`. Android reports the host but not the path, so signup and
   sign-in forms on `login.live.com` must be told apart by their fields. Confirm
   whether signup offers a password at all.
-- **Canva:** confirm whether email signup and sign-in use a password or only an
-  emailed code. A code-only flow is N/A for UpSPA.
+- **Canva:** [Canva's help](https://www.canva.com/help/sign-up-log-in/) says signup ends
+  with an emailed code and a password can be set later in Settings. Confirm that no
+  password is requested at signup. If so, signup is N/A for UpSPA. Sign-in still needs a
+  capture from an account with a password.
 - **Booking.com:** make the same password or code check. Signup and sign-in
   share `account.booking.com`, so their forms must also differ by fields.
 
@@ -135,6 +140,9 @@ Before starting: Android 12 or later, Chrome 135 or later, UpSPA Study selected
 as the Autofill provider, and Chrome set to use another Autofill service. Fill in
 the versions above. Use a study account, type credentials yourself, and keep
 them out of notes and screenshots.
+
+If Chrome shows a help tip over the page, UpSPA offers nothing. Tap the tip to close it,
+tap outside the field, then tap the field again. Note it if this happens every time.
 
 For every flow, open the site from **Add an account → Create a website account**.
 Check that **Cancel** leaves the fields blank, then repeat and fill. Record PASS,
