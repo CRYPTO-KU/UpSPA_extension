@@ -53,7 +53,7 @@ class StudyAndroidAppsTest {
         assertEquals(expectedIds, studyAndroidServices.map { it.id }.toSet())
         assertEquals(expectedIds.size, studyAndroidServices.size)
         assertEquals(
-            setOf("apple", "overleaf", "stackoverflow"),
+            setOf("apple", "overleaf", "stackoverflow", "microsoft", "canva", "booking"),
             studyWebsites.map { it.id }.toSet() - expectedIds,
         )
         assertEquals(
@@ -127,7 +127,7 @@ class StudyAndroidAppsTest {
         assertEquals(
             setOf(
                 "google", "epicgames", "facebook", "github", "instagram", "linkedin", "adobe", "spotify", "netflix",
-                "reddit", "quora", "steam", "asana", "wordpress",
+                "reddit", "quora", "steam", "asana", "wordpress", "n11",
             ),
             websites.filter { !it.signupInstructions.isNullOrBlank() }.map { it.id }.toSet(),
         )
