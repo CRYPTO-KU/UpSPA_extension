@@ -12,6 +12,7 @@ import com.upspa.mobile.autofill.GOOGLE_ACCOUNT_ORIGIN
 import com.upspa.mobile.autofill.STUDY_CHROME_PACKAGE
 
 private const val AMAZON_KDP_ACCOUNT_ENTRY = "https://kdp.amazon.com/signup"
+private const val UNQUALIFIED_FORM_NOTICE = "UpSPA cannot fill this website's forms yet. Use this link only to check the form."
 
 internal enum class StudyWebsiteAction(val label: String) {
     SIGN_IN("Open sign-in in Chrome"),
@@ -28,9 +29,12 @@ internal data class StudyWebsite(
     val detectionOnly: Boolean = false,
     val signupRequiresDesktop: Boolean = false,
     val signInRequiresDesktop: Boolean = false,
+    /** The route opens for investigation, but no Autofill recipe accepts its forms. */
+    val formsUnqualified: Boolean = false,
 ) {
     val signupInstructions: String?
         get() = when {
+            formsUnqualified -> UNQUALIFIED_FORM_NOTICE
             id == "google" && signupRequiresDesktop ->
                 "Turn on Desktop site in Chrome, reopen signup, then tap the Confirm password field to show UpSPA."
             signupRequiresDesktop -> "Turn on Desktop site in Chrome, then open signup again."
@@ -50,6 +54,7 @@ internal data class StudyWebsite(
 
     val signInInstructions: String?
         get() = when {
+            formsUnqualified -> UNQUALIFIED_FORM_NOTICE
             signInRequiresDesktop -> "Turn on Desktop site in Chrome, then open sign-in again."
             id == "apple" -> "Sign in with your Apple Account on Apple Developer."
             id == "instagram" -> "Turn off Desktop site in Chrome for Instagram sign-in."
@@ -78,6 +83,7 @@ internal data class StudyWebsite(
 
 /**
  * Browser-study navigation destinations, with publisher routes for qualified Android forms.
+ * Entries marked [StudyWebsite.formsUnqualified] are Android additions still under investigation.
  * Opening a route conveys no evidence that a subsequent Autofill request came from it.
  */
 internal val studyWebsites = listOf(
@@ -279,6 +285,27 @@ internal val studyWebsites = listOf(
         loginUrl = "https://app.asana.com/-/login",
         signupUrl = "https://asana.com/create-account",
         passwordSettingsUrl = "https://app.asana.com/-/profile_settings",
+    ),
+    StudyWebsite(
+        id = "microsoft",
+        label = "Microsoft / Outlook",
+        loginUrl = "https://login.live.com/",
+        signupUrl = "https://signup.live.com/signup",
+        formsUnqualified = true,
+    ),
+    StudyWebsite(
+        id = "canva",
+        label = "Canva",
+        loginUrl = "https://www.canva.com/login",
+        signupUrl = "https://www.canva.com/signup",
+        formsUnqualified = true,
+    ),
+    StudyWebsite(
+        id = "booking",
+        label = "Booking.com",
+        loginUrl = "https://account.booking.com/sign-in",
+        signupUrl = "https://account.booking.com/register",
+        formsUnqualified = true,
     ),
 )
 
