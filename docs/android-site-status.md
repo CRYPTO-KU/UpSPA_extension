@@ -6,7 +6,7 @@ Status on 2026-12-18 for ten websites in UpSPA Study on Chrome for Android.
 | --- | --- |
 | Baseline commit | `4d14b6655240f9028d1ce621e3671bbb3b68324c` (`mobile-dev`, PR #38) |
 | Branch | `android-sites-chrome` |
-| Commits | `715e5bb4b16463f33177eead890f47e3df2c39ba` (registry entries and tests), `e02fe71` (this file), `821d6c6` (unit tests in CI), then the commit that records the test results |
+| Commits | `715e5bb4b16463f33177eead890f47e3df2c39ba` (registry entries and tests), `e02fe71` (this file), `821d6c6` (unit tests in CI), `760db2d` (test results), `8e77358` (eBay fix), then the commit that adds the emulator results |
 | Android version | |
 | Chrome version | |
 | Phone model | |
@@ -14,14 +14,14 @@ Status on 2026-12-18 for ten websites in UpSPA Study on Chrome for Android.
 ## Status
 
 `PASS`, `FAIL`, `FIXED needs device check`, `BLOCKED` with the step, `NOT RUN`, `N/A`.
-The statuses describe this round only. No Android device was available, so every
-on-device check is NOT RUN. `BLOCKED` marks a step that has no usable recipe or
+The statuses describe this round only. No Android phone was available, so every
+phone check is NOT RUN. [Emulator results](#emulator-results-on-2026-12-18) are separate. `BLOCKED` marks a step that has no usable recipe or
 has never been reached on a device. Any earlier steps in that flow are NOT RUN.
 
 | Site | Type | Signup | Sign-in | Fix or commit | Blocker |
 | --- | --- | --- | --- | --- | --- |
 | Google / Gmail | Registry, verify | NOT RUN | BLOCKED at the password step after **Next** | None | Sign-in: no recipe for the current-password form. Needs a password-enabled study account and an Autofill capture of that form. Signup: earlier runs stopped after the password step at phone QR verification, or at an email code that did not arrive. |
-| eBay | Registry, verify | NOT RUN | BLOCKED at the password step after **Continue** | None | Sign-in: a password recipe exists, but that screen was never reached on a device. Needs a verified study account. Signup: earlier runs stopped at a CAPTCHA before the form, or at SMS verification after it. |
+| eBay | Registry, verify | NOT RUN | Username step FIXED needs device check. BLOCKED at the password step after **Continue** | `8e77358` | Sign-in: a password recipe exists, but that screen was never reached on a device. Needs a verified study account. Signup: earlier runs stopped at a CAPTCHA before the form, or at SMS verification after it. |
 | LinkedIn | Registry, verify | NOT RUN | NOT RUN | None | None known. Signup needs Desktop site. |
 | Dropbox | Registry, verify | NOT RUN | NOT RUN | None | None known. |
 | Overleaf | Registry, verify | NOT RUN | NOT RUN | None | None known. |
@@ -31,9 +31,41 @@ has never been reached on a device. Any earlier steps in that flow are NOT RUN.
 | Canva | Investigate | BLOCKED at form capture | BLOCKED at form capture | Registry entry in `715e5bb` | Needs the Chrome Autofill structure of each step. See below. |
 | Booking.com | Investigate | BLOCKED at form capture | BLOCKED at form capture | Registry entry in `715e5bb` | Needs the Chrome Autofill structure of each step. See below. |
 
-No matcher for the seven registry sites was changed. The code and the available
-page evidence did not show a defect, and loosening an exact recipe without a
-capture could send a password to the wrong form.
+Only the eBay sign-in matcher changed. eBay now serves the username field with
+`autocomplete="username"`, and the recipe required `username webauthn`. It accepts
+exactly those two forms. No other recipe was shown to be wrong.
+
+## Emulator results on 2026-12-18
+
+Android 17 (API 37) with Chrome 149.0.7827.5, signed out, on a GitHub runner.
+Each field was tapped, and nothing was typed, submitted, unlocked or filled.
+"Offered" means UpSPA showed its entry. It does not prove a fill.
+
+| Site | Signup | Sign-in |
+| --- | --- | --- |
+| Google / Gmail | Declined on the name step, as expected | Declined. The fields match. A second window was open. |
+| eBay | Error page or CAPTCHA | Declined before the fix, also with a second window open. Not rerun. |
+| LinkedIn | Declined, as expected without Desktop site | Declined. The structure was not captured. |
+| Dropbox | Offered on the email step | Offered on the email step |
+| Overleaf | Declined. The fields match. A second window was open. | No valid result |
+| n11 | Offered on the password field | Offered on the email step |
+| Quora | Blocked by Cloudflare | Offered |
+| Microsoft / Outlook | Declined, as expected without a recipe | Declined, as expected without a recipe |
+| Canva | Blocked by Cloudflare | No request reached UpSPA |
+| Booking.com | Declined, as expected without a recipe | Declined, as expected without a recipe |
+
+UpSPA declines a request when it cannot verify a second window. That window has not
+been identified. Earlier checks saw a temporary Chrome education popup do the same.
+The window check was not loosened.
+
+First steps that Chrome reported to Android, each in one unnamed form:
+
+| Page | Fields in order: `name`, `id`, `type`, hints |
+| --- | --- |
+| Microsoft signup, `signup.live.com` | `email`, `floatingLabelInput4`, `email`, none |
+| Microsoft sign-in, `login.live.com` | `usernameEntry`, `usernameEntry`, `email`, `username webauthn` |
+| Booking.com signup, `account.booking.com` | `password`, `hidden-password`, `password`, `current-password`; then `username`, `username`, `email`, `username` |
+| Booking.com sign-in, `account.booking.com` | The same two fields, with `username webauthn` on the second |
 
 ## Where each flow is matched
 
@@ -61,7 +93,7 @@ Earlier device evidence is in
 Each page was fetched once, signed out, with nothing submitted. The reader
 returned text without HTML attributes and did not run page scripts. Field IDs,
 names, types, autocomplete values, iframes and shadow DOM are therefore
-**NOT RUN** for all ten sites.
+not covered by this check. The emulator results above cover the first steps it reached.
 
 | Site | Sign-in page | Signup page |
 | --- | --- | --- |
@@ -85,8 +117,8 @@ For every signup and sign-in step, capture on a phone: the form host and name,
 then each input in order with its `id`, `name`, `type`, `autocomplete`,
 `maxlength`, visibility and focus. Never capture field values.
 
-- **Microsoft / Outlook:** signup crosses from `signup.live.com` to
-  `login.live.com`. Android reports the host but not the path, so signup and
+- **Microsoft / Outlook:** the emulator reached the first step of both flows. The
+  page reader saw signup redirect from `signup.live.com` to `login.live.com`. Android reports the host but not the path, so signup and
   sign-in forms on `login.live.com` must be told apart by their fields. Confirm
   whether signup offers a password at all.
 - **Canva:** confirm whether email signup and sign-in use a password or only an
@@ -138,9 +170,10 @@ sign-in flow with the same account.
 | `python3 tools/security-gates/test_negative_fixtures.py` | Passed |
 | `python3 tools/security-gates/test_positive_fixtures.py` | Passed |
 | `:app:assembleDebug` | Passed in GitHub CI (`android-jvm`) at `821d6c6` |
-| `:app:testDebugUnitTest` | Passed in GitHub CI (`android-jvm`) at `821d6c6` |
+| `:app:testDebugUnitTest` | Passed in GitHub CI (`android-jvm`) at `821d6c6`. For the eBay fix `8e77358`, see that check on PR #39. |
 | `npm -w upspa-extension test` | Passed locally: 41 tests |
 | `npm run test:js` | Passed locally: 5 tests, with WASM mocked |
 | Rust core and mobile FFI tests | Passed in GitHub CI (`rust-and-bindings`) at `821d6c6` |
 | Go storage provider tests | NOT RUN. Nothing in that component changed. |
-| All on-device checks | NOT RUN. No Android device, and the machine cannot run an emulator. |
+| Emulator offer checks | Run on GitHub. See the results above. |
+| All phone checks | NOT RUN. No Android phone. |
