@@ -137,7 +137,8 @@ sign-in flow with the same account.
 | `python3 tools/security-gates/run_gates.py .` | Passed: 8 gates, 0 FAIL, 2 INFO |
 | `python3 tools/security-gates/test_negative_fixtures.py` | Passed |
 | `python3 tools/security-gates/test_positive_fixtures.py` | Passed |
-| `:app:testDebugUnitTest` and APK builds | NOT RUN. The machine has no JDK, Android SDK or Rust, and their downloads are blocked. The Kotlin changes have not been compiled. |
+| `:app:assembleDebug` | Passed in GitHub CI (`android-jvm`) at `e02fe71` |
+| `:app:testDebugUnitTest` | NOT RUN when this was written. Added to the `android-jvm` CI job; see that check on PR #39 for the result. |
 | Extension and `upspa-js` tests | NOT RUN. `npm ci` failed with a proxy error (407). |
 | Rust and Go tests | NOT RUN. Nothing in those components changed. |
 | All on-device checks | NOT RUN. No Android device. |
