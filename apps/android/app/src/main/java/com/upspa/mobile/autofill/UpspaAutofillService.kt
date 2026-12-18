@@ -55,6 +55,7 @@ class UpspaAutofillService : AutofillService() {
 
             val verified = if (BuildConfig.STUDY_BUILD) {
                 verifyStudyForm(this, structure) ?: run {
+                    logDeclinedChromeStructure(structure)
                     refuse(callback, "unverified-study-target", targetPackage)
                     return
                 }

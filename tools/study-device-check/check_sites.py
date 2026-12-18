@@ -5,6 +5,8 @@ import xml.etree.ElementTree as ET
 CHROME, STUDY = "com.android.chrome", "com.upspa.mobile.study"
 SERVICE = f"{STUDY}/com.upspa.mobile.autofill.UpspaAutofillService"
 PORT = 9222
+STRUCTURES = {}
+COOKIE_BUTTON = r"^(essential cookies only|reject all|decline|only necessary cookies)$"
 SITES = {
     "overleaf": ("https://www.overleaf.com/register", "https://www.overleaf.com/login"),
     "google": ("https://accounts.google.com/signup", "https://accounts.google.com/signin"),
@@ -39,6 +41,13 @@ def verdict(log):
     if not found:
         return "no callback"
     return "OFFERED" if found[-1][0] == "locked response" else f"declined: {found[-1][1]}"
+
+
+def structure(log):
+    """The last structure Chrome reported for a declined request. It contains no field values."""
+    lines = [m.group(1) for m in re.finditer(r"UpspaStructure\s*:\s*(.*)", log)]
+    starts = [i for i, line in enumerate(lines) if line.startswith("begin")]
+    return [line.strip() for line in lines[starts[-1]:]][:40] if starts else []
 
 
 def ui_nodes():
@@ -165,9 +174,10 @@ def open_page(url):
     shell(f"am start -W -a android.intent.action.VIEW -d '{url}' -p {CHROME}")
     time.sleep(12)
     pages = [t for t in targets() if t["type"] == "page"]
-    fresh = [t for t in pages if t["id"] not in before] or pages[:1]
+    fresh = [t for t in pages if t["id"] not in before]
     if not fresh:
-        raise RuntimeError("no Chrome page target")
+        # Never fall back to another tab: that would report one site's form under another's name.
+        raise RuntimeError("Chrome did not open a new tab for this page")
     return fresh[0]
 
 
@@ -190,28 +200,38 @@ def probe(page, dump):
         page.tap(element)
         time.sleep(5)
         focused = page.js(f"(() => {{ const e = {element}; return e.getRootNode().activeElement === e; }})()")
-        log = adb("logcat", "-d", "-s", "UpspaAutofill:I")
-        result[kind] = verdict(log) if focused else "field did not take focus"
+        log = adb("logcat", "-d", "-s", "UpspaAutofill:I", "UpspaStructure:I")
+        result[kind] = verdict(log) if focused else "field did not take focus; " + verdict(log)
+        if structure(log):
+            STRUCTURES[kind] = structure(log)
         page.js(f"{element}.blur()")
         time.sleep(1)
     return result
 
 
+def button(pattern):
+    return ("[...document.querySelectorAll('button,[role=button],a')]"
+            f".find(b => /{pattern}/i.test((b.innerText||'').trim()))")
+
+
 def check(url):
+    STRUCTURES.clear()
     target = open_page(url)
     page = Page(target["webSocketDebuggerUrl"])
     try:
+        # A cookie banner can cover the form. Choose the option that shares least.
+        if page.tap(button(COOKIE_BUTTON)):
+            time.sleep(2)
         dump = page.js(DUMP)
         dump["upspa"] = "stopped at challenge" if dump["challenge"] else probe(page, dump)
         has_form = any(f["shown"] and f["type"] in ("email", "password", "text", "tel") for f in dump["fields"])
         if not dump["challenge"] and not has_form:
-            button = ("[...document.querySelectorAll('button,[role=button],a')]"
-                      f".find(b => /{EMAIL_BUTTON}/i.test((b.innerText||'').trim()))")
-            if page.tap(button):
+            if page.tap(button(EMAIL_BUTTON)):
                 time.sleep(6)
                 after = page.js(DUMP)
                 after["upspa"] = "stopped at challenge" if after["challenge"] else probe(page, after)
                 dump["after_email_button"] = after
+        dump["android_structure"] = dict(STRUCTURES)
         return dump
     finally:
         page.ws.close()
@@ -225,7 +245,7 @@ def compact(flow):
     """Drop empty values and CSRF-style hidden inputs so a report fits in one GitHub notice."""
     if not isinstance(flow, dict) or "fields" not in flow:
         return flow
-    small = {k: v for k, v in flow.items() if k not in ("fields", "frames", "after_email_button") and v not in (None, [], 0, False)}
+    small = {k: v for k, v in flow.items() if k not in ("fields", "frames", "after_email_button", "android_structure") and v not in (None, [], 0, False)}
     small["fields"] = [{k: v for k, v in f.items() if v not in (None, False, "")} for f in flow["fields"] if f["type"] != "hidden"][:16]
     small["frames"] = sorted({f["host"] + ("" if f["shown"] else " (hidden)") for f in flow["frames"] if f["host"]})[:8]
     if "after_email_button" in flow:
@@ -259,7 +279,15 @@ if __name__ == "__main__":
     if sys.argv[1] == "--annotate":
         data = json.loads(pathlib.Path(sys.argv[2]).read_text())
         # GitHub keeps ten notices per step, so setup and sites are printed by separate steps.
-        if sys.argv[3] == "setup":
+        if sys.argv[3].startswith("structure-"):
+            flow = sys.argv[3].removeprefix("structure-")
+            for name, flows in data["sites"].items():
+                found = flows.get(flow, {}).get("android_structure") or {}
+                # One request is enough: both fields of a form are reported together.
+                lines = next((found[k] for k in ("password", "identifier") if k in found), [])
+                if lines:
+                    annotate(f"{name} {sys.argv[3]}", [re.sub(r" scheme=https| enabled=true| important=0", "", line) for line in lines][:22])
+        elif sys.argv[3] == "setup":
             annotate("setup", data["setup"])
         else:
             for name, flows in data["sites"].items():

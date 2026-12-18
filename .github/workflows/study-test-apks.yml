@@ -108,7 +108,7 @@ jobs:
           echo 'disk.dataPartition.size=4G' >> "$ANDROID_AVD_HOME/study.avd/config.ini"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           nohup "$ANDROID_HOME/emulator/emulator" -avd study -no-window -no-audio -no-boot-anim -no-snapshot \
-            -no-metrics -gpu swiftshader_indirect -memory 4096 > emulator.log 2>&1 &
+            -no-metrics -gpu swiftshader_indirect -memory 6144 > emulator.log 2>&1 &
           emulator_pid=$!
           for _ in $(seq 1 180); do
             kill -0 "$emulator_pid" 2>/dev/null || fail "The emulator exited early: $image"
@@ -138,6 +138,12 @@ jobs:
       - name: Report sign-in forms
         if: always() && hashFiles('report.json') != ''
         run: python3 tools/study-device-check/check_sites.py --annotate report.json signin
+      - name: Report declined signup structures
+        if: always() && hashFiles('report.json') != ''
+        run: python3 tools/study-device-check/check_sites.py --annotate report.json structure-signup
+      - name: Report declined sign-in structures
+        if: always() && hashFiles('report.json') != ''
+        run: python3 tools/study-device-check/check_sites.py --annotate report.json structure-signin
       - uses: actions/upload-artifact@v4
         if: always()
         with:
