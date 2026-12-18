@@ -16,9 +16,11 @@ class NetflixStudySignUpTest {
         password.copy(id = "_R_5alalalalalalemim_"),
     )
 
+    private val navigatedFields = listOf(email.copy(id = "_r_4_"), password.copy(id = "_r_8_"))
+
     @Test
-    fun `both measured unnamed signup layouts target email and a new password`() {
-        for (layout in listOf(fields, reloadedFields)) {
+    fun `every measured unnamed signup layout targets email and a new password`() {
+        for (layout in listOf(fields, reloadedFields, navigatedFields)) {
             for (focused in layout.indices) assertQualifiedForm(layout, focused)
         }
     }
@@ -76,6 +78,26 @@ class NetflixStudySignUpTest {
             listOf(email, password.copy(eligible = false, explicitlyHidden = true)),
         )
         for (other in otherFields) assertNull(matchChromeStudyForm(host, "", other))
+    }
+
+    @Test
+    fun `the navigated layout requires its exact pair`() {
+        val (navigatedEmail, navigatedPassword) = navigatedFields
+        for (layout in listOf(
+            listOf(navigatedEmail, password),
+            listOf(email, navigatedPassword),
+            listOf(navigatedEmail, navigatedPassword.copy(id = "_r_9_")),
+            listOf(navigatedEmail.copy(hints = listOf("email")), navigatedPassword),
+            listOf(navigatedEmail, navigatedPassword.copy(hints = listOf("password"))),
+            listOf(navigatedEmail.copy(name = "userLoginId", type = "text"), navigatedPassword),
+            listOf(navigatedPassword, navigatedEmail),
+            listOf(navigatedEmail),
+        )) {
+            assertNull(matchChromeStudyForm(host, "", layout))
+        }
+        assertNull(matchChromeStudyForm("netflix.com", "", navigatedFields))
+        assertNull(matchChromeStudyForm(host, "signup", navigatedFields))
+        assertNull(matchChromeStudyForm(host, "", listOf(navigatedEmail, navigatedPassword.copy(maxLength = 19))))
     }
 
     @Test

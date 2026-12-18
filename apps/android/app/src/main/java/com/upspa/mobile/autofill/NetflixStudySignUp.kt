@@ -11,6 +11,8 @@ internal const val NETFLIX_SIGNUP_MAX_PASSWORD_LENGTH = 20
 private val signupProfiles = listOf(
     signupFields("_r_j_", "_r_n_"),
     signupFields("_R_5akqlalalalalemim_", "_R_5alalalalalalemim_"),
+    // Measured on Chrome 159 (Android 17) on 2026-12-18 after navigating to the step: a new pair.
+    signupFields("_r_4_", "_r_8_"),
 )
 
 private fun signupFields(emailId: String, passwordId: String) = listOf(
