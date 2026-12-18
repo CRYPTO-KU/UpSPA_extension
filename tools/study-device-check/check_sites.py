@@ -47,7 +47,7 @@ def structure(log):
     """The last structure Chrome reported for a declined request. It contains no field values."""
     lines = [m.group(1) for m in re.finditer(r"UpspaStructure\s*:\s*(.*)", log)]
     starts = [i for i, line in enumerate(lines) if line.startswith("begin")]
-    return [line.strip() for line in lines[starts[-1]:]][:40] if starts else []
+    return [line.strip() for line in lines[starts[-1]:]][:60] if starts else []
 
 
 def ui_nodes():
@@ -204,6 +204,15 @@ def probe(page, dump):
         result[kind] = verdict(log) if focused else "field did not take focus; " + verdict(log)
         if structure(log):
             STRUCTURES[kind] = structure(log)
+        if focused and structure(log) and structure(log)[0].startswith("begin windows=2"):
+            # A second window was open. Let it close, then ask once more on the same field.
+            page.js(f"{element}.blur()")
+            time.sleep(6)
+            adb("logcat", "-c")
+            page.tap(element)
+            time.sleep(5)
+            again = adb("logcat", "-d", "-s", "UpspaAutofill:I", "UpspaStructure:I")
+            result[kind] += "; second tap " + verdict(again)
         page.js(f"{element}.blur()")
         time.sleep(1)
     return result
@@ -212,6 +221,17 @@ def probe(page, dump):
 def button(pattern):
     return ("[...document.querySelectorAll('button,[role=button],a')]"
             f".find(b => /{pattern}/i.test((b.innerText||'').trim()))")
+
+
+def check_once_more(url):
+    """Retry a page once if Chrome or the script failed. A block or CAPTCHA is not retried."""
+    try:
+        return check(url)
+    except Exception as error:
+        time.sleep(5)
+        found = check(url)
+        found["retried_after"] = f"{type(error).__name__}: {error}"[:120]
+        return found
 
 
 def check(url):
@@ -255,6 +275,9 @@ def compact(flow):
 
 def annotate(title, data):
     text = json.dumps(data, separators=(",", ":"), ensure_ascii=False)
+    while isinstance(data, list) and len(text.encode()) > 3900:
+        data = data[:-1]
+        text = json.dumps(data, separators=(",", ":"), ensure_ascii=False)
     print(f"::notice title={title}::" + text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"), flush=True)
 
 
@@ -268,7 +291,7 @@ def main(out):
         report["sites"][site] = {}
         for flow, url in zip(("signup", "signin"), urls):
             try:
-                report["sites"][site][flow] = check(url)
+                report["sites"][site][flow] = check_once_more(url)
             except Exception as error:
                 report["sites"][site][flow] = {"error": f"{type(error).__name__}: {error}"[:300]}
             pathlib.Path(out).write_text(json.dumps(report, indent=1, ensure_ascii=False))
@@ -286,7 +309,7 @@ if __name__ == "__main__":
                 # One request is enough: both fields of a form are reported together.
                 lines = next((found[k] for k in ("password", "identifier") if k in found), [])
                 if lines:
-                    annotate(f"{name} {sys.argv[3]}", [re.sub(r" scheme=https| enabled=true| important=0", "", line) for line in lines][:22])
+                    annotate(f"{name} {sys.argv[3]}", [re.sub(r" scheme=https| enabled=true| important=0", "", line) for line in lines][:34])
         elif sys.argv[3] == "setup":
             annotate("setup", data["setup"])
         else:
