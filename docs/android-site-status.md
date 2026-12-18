@@ -6,7 +6,7 @@ Status on 2026-12-18 for ten websites in UpSPA Study on Chrome for Android.
 | --- | --- |
 | Baseline commit | `4d14b6655240f9028d1ce621e3671bbb3b68324c` (`mobile-dev`, PR #38) |
 | Branch | `android-sites-chrome` |
-| Commits | `715e5bb4b16463f33177eead890f47e3df2c39ba` (registry entries and tests), then the commit that adds this file |
+| Commits | `715e5bb4b16463f33177eead890f47e3df2c39ba` (registry entries and tests), `e02fe71` (this file), `821d6c6` (unit tests in CI), then the commit that records the test results |
 | Android version | |
 | Chrome version | |
 | Phone model | |
@@ -137,8 +137,10 @@ sign-in flow with the same account.
 | `python3 tools/security-gates/run_gates.py .` | Passed: 8 gates, 0 FAIL, 2 INFO |
 | `python3 tools/security-gates/test_negative_fixtures.py` | Passed |
 | `python3 tools/security-gates/test_positive_fixtures.py` | Passed |
-| `:app:assembleDebug` | Passed in GitHub CI (`android-jvm`) at `e02fe71` |
-| `:app:testDebugUnitTest` | NOT RUN when this was written. Added to the `android-jvm` CI job; see that check on PR #39 for the result. |
-| Extension and `upspa-js` tests | NOT RUN. `npm ci` failed with a proxy error (407). |
-| Rust and Go tests | NOT RUN. Nothing in those components changed. |
-| All on-device checks | NOT RUN. No Android device. |
+| `:app:assembleDebug` | Passed in GitHub CI (`android-jvm`) at `821d6c6` |
+| `:app:testDebugUnitTest` | Passed in GitHub CI (`android-jvm`) at `821d6c6` |
+| `npm -w upspa-extension test` | Passed locally: 41 tests |
+| `npm run test:js` | Passed locally: 5 tests, with WASM mocked |
+| Rust core and mobile FFI tests | Passed in GitHub CI (`rust-and-bindings`) at `821d6c6` |
+| Go storage provider tests | NOT RUN. Nothing in that component changed. |
+| All on-device checks | NOT RUN. No Android device, and the machine cannot run an emulator. |
