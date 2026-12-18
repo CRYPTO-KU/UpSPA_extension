@@ -14,6 +14,9 @@ class ProtonStudySignUpTest {
     private val hiddenUsername = visibleUsername.copy(eligible = false, explicitlyHidden = true)
     private val password = ChromeFormField("password", "password", "password", listOf("new-password"))
     private val fields = listOf(hiddenUsername, visibleUsername, password)
+    private val confirm = ChromeFormField("password-confirm", "password-confirm", "password", listOf("new-password"))
+    private val confirmHosts = hosts + accountHost
+    private val confirmFields = fields + confirm
 
     @Test
     fun `an exact Proton signup form offers only the new password at its top level origin`() {
@@ -80,14 +83,72 @@ class ProtonStudySignUpTest {
         assertNull(matchFocusedChromeStudyForm(form.copy(children = misplacedFrame)))
     }
 
-    private fun focusedForm(focus: Int): ChromeStudyNode<Int> = ChromeStudyNode(
+    @Test
+    fun `the form with Proton's later confirmation field fills both new passwords`() {
+        val match = checkNotNull(matchProtonStudySignUp(accountHost, formName, confirmHosts, confirmFields))
+        assertEquals(StudyDestination("https://account.proton.me", StudyFillPurpose.SIGN_UP), match.destination)
+        assertEquals(listOf(Role.UNKNOWN, Role.UNKNOWN, Role.PASSWORD_NEW, Role.PASSWORD_NEW), match.fieldRoles)
+        assertNull(match.stagedIdentifierIndex)
+        assertNull(match.revealedFieldIndex)
+    }
+
+    @Test
+    fun `the confirmation profile requires the exact field and its same host`() {
+        for (otherHosts in listOf(
+            hosts + challengeHost,
+            hosts + "account.proton.me.example.invalid",
+            hosts + listOf(null),
+            hosts,
+        )) {
+            assertNull(matchProtonStudySignUp(accountHost, formName, otherHosts, confirmFields))
+        }
+        for (otherConfirm in listOf(
+            confirm.copy(id = "passwordConfirm"),
+            confirm.copy(name = "password"),
+            confirm.copy(type = "text"),
+            confirm.copy(hints = listOf("current-password")),
+            confirm.copy(hints = emptyList()),
+            confirm.copy(maxLength = 19),
+            confirm.copy(eligible = false),
+            confirm.copy(explicitlyHidden = true),
+        )) {
+            assertNull(matchProtonStudySignUp(accountHost, formName, confirmHosts, fields + otherConfirm))
+        }
+        assertNull(matchProtonStudySignUp(accountHost, formName, confirmHosts + accountHost, confirmFields + confirm))
+        assertNull(matchProtonStudySignUp(accountHost, formName, confirmHosts, listOf(hiddenUsername, visibleUsername, confirm, password)))
+        assertNull(matchProtonStudySignUp(accountHost, "loginForm", confirmHosts, confirmFields))
+        assertNull(matchProtonStudySignUp("mail.proton.me", formName, confirmHosts, confirmFields))
+    }
+
+    @Test
+    fun `the shared Chrome verifier permits focus on either same host password field`() {
+        for (focus in listOf(2, 3)) {
+            val form = focusedForm(focus, confirmFields, confirmHosts)
+            val match = checkNotNull(matchFocusedChromeStudyForm(form))
+            assertEquals(listOf(0, 1, 2, 3), match.ids)
+            assertEquals(
+                listOf(Role.UNKNOWN, Role.UNKNOWN, Role.PASSWORD_NEW, Role.PASSWORD_NEW),
+                match.recipe.fieldRoles,
+            )
+            assertEquals(ChromeMixedSignup(confirmHosts, accountHost, focus), match.mixedSignup)
+        }
+        assertNull(matchFocusedChromeStudyForm(focusedForm(0, confirmFields, confirmHosts)))
+        assertNull(matchFocusedChromeStudyForm(focusedForm(1, confirmFields, confirmHosts)))
+        assertNull(matchFocusedChromeStudyForm(focusedForm(-1, confirmFields, confirmHosts)))
+    }
+
+    private fun focusedForm(
+        focus: Int,
+        formFields: List<ChromeFormField> = fields,
+        fieldHosts: List<String> = hosts,
+    ): ChromeStudyNode<Int> = ChromeStudyNode(
         host = accountHost,
         scheme = "https",
         tag = "form",
         attributes = listOf("name" to formName),
-        children = fields.mapIndexed { index, field ->
+        children = formFields.mapIndexed { index, field ->
             ChromeStudyNode(
-                host = hosts[index],
+                host = fieldHosts[index],
                 scheme = "https",
                 tag = "input",
                 attributes = listOf(
