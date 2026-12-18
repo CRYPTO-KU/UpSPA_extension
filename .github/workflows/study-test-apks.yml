@@ -40,8 +40,11 @@ jobs:
         run: |
           apksigner="$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)"
           out=apps/android/fixtures/build/outputs/apk/debug/fixtures-debug.apk
-          cert="$("$apksigner" verify --print-certs "$out" | sed -n 's/^Signer #1 certificate SHA-256 digest: \([0-9a-f]\{64\}\)$/\1/p')"
-          [ "${#cert}" -eq 64 ] || { echo "Could not read exactly one fixture certificate"; exit 1; }
+          details="$("$apksigner" verify --print-certs "$out" 2>&1)" || { echo "::error title=apksigner::$(echo "$details" | head -5 | tr '\n' ' ')"; exit 1; }
+          # apksigner versions label the signer differently, so match the digest and require one certificate.
+          certs="$(echo "$details" | sed -n 's/.*certificate SHA-256 digest: \([0-9a-f]\{64\}\)$/\1/p' | sort -u)"
+          cert="$certs"
+          [ "${#cert}" -eq 64 ] || { echo "::error title=certificate::Expected one certificate: $(echo "$details" | head -5 | tr '\n' ' ')"; exit 1; }
           ./apps/android/gradlew -p apps/android :app:assembleStudy "-PupspaStudyFixtureCertSha256=$cert" --no-daemon
           ./apps/android/gradlew -p apps/android :ffi:verifyAndroidNative -PupspaArtifact=app/build/outputs/apk/study/app-study.apk --no-daemon
           "$apksigner" verify apps/android/app/build/outputs/apk/study/app-study.apk
@@ -57,4 +60,64 @@ jobs:
           name: upspa-study-test-apks
           path: test-apks
           if-no-files-found: error
+          retention-days: 7
+
+  # Signed-out checks in real Android Chrome. Nothing is typed or submitted on any site.
+  emulator-check:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        api: ["36", "37"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: upspa-study-test-apks
+          path: test-apks
+      - name: Allow hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+      - name: Start the emulator
+        env:
+          API: ${{ matrix.api }}
+        run: |
+          tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+          image="$("$tools/sdkmanager" --list 2>/dev/null | grep -oE "system-images;android-$API(\.[0-9]+)?;google_apis_playstore(_ps16k)?;x86_64" | sort -u | tail -1)"
+          [ -n "$image" ] || { echo "::warning title=image::No Play image for API $API"; exit 1; }
+          echo "Using $image"
+          "$tools/sdkmanager" --install emulator platform-tools "$image"
+          echo no | "$tools/avdmanager" create avd --name study --package "$image" --device pixel_7
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          nohup "$ANDROID_HOME/emulator/emulator" -avd study -no-window -no-audio -no-boot-anim -no-snapshot \
+            -gpu swiftshader_indirect -memory 4096 > emulator.log 2>&1 &
+          timeout 600 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell \
+            'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -40 emulator.log; exit 1; }
+      - name: Install the test apps
+        run: |
+          adb install test-apks/1-upspa-study.apk
+          adb install test-apks/2-study-fixture.apk
+          adb shell input keyevent 82
+      - name: Check the sites
+        run: |
+          python3 -m pip install --quiet --user --break-system-packages "websocket-client>=1.7,<2"
+          python3 tools/study-device-check/check_sites.py report.json
+      - name: Report setup
+        if: always()
+        run: python3 tools/study-device-check/check_sites.py --annotate report.json setup
+      - name: Report sites
+        if: always()
+        run: python3 tools/study-device-check/check_sites.py --annotate report.json sites
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: site-report-api-${{ matrix.api }}
+          path: report.json
           retention-days: 7

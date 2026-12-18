@@ -1,0 +1,225 @@
+"""Signed-out form checks in Android Chrome. Types nothing, submits nothing, reads no field values."""
+import json, pathlib, re, subprocess, sys, time, urllib.request
+import xml.etree.ElementTree as ET
+
+CHROME, STUDY = "com.android.chrome", "com.upspa.mobile.study"
+SERVICE = f"{STUDY}/com.upspa.mobile.autofill.UpspaAutofillService"
+PORT = 9222
+SITES = {
+    "overleaf": ("https://www.overleaf.com/register", "https://www.overleaf.com/login"),
+    "google": ("https://accounts.google.com/signup", "https://accounts.google.com/signin"),
+    "ebay": ("https://signup.ebay.com/pa/crte", "https://signin.ebay.com/"),
+    "linkedin": ("https://www.linkedin.com/signup", "https://www.linkedin.com/uas/connect/user-signin"),
+    "dropbox": ("https://www.dropbox.com/register", "https://www.dropbox.com/login"),
+    "n11": ("https://www.n11.com/uye-ol", "https://www.n11.com/giris-yap"),
+    "quora": ("https://www.quora.com/", "https://www.quora.com/login"),
+    "microsoft": ("https://signup.live.com/signup", "https://login.live.com/"),
+    "canva": ("https://www.canva.com/signup", "https://www.canva.com/login"),
+    "booking": ("https://account.booking.com/register", "https://account.booking.com/sign-in"),
+}
+# One tap to reveal an email form. Nothing is entered.
+EMAIL_BUTTON = r"^(continue|sign up|log in|sign in|use|continue with)\b.*\bemail\b"
+DUMP = (pathlib.Path(__file__).parent / "dump_form.js").read_text()
+
+
+def adb(*args, check=True, timeout=60):
+    done = subprocess.run(["adb", *args], capture_output=True, text=True, timeout=timeout)
+    if check and done.returncode:
+        raise RuntimeError(f"adb {args[0]} {args[1] if len(args) > 1 else ''}: {done.stderr.strip()[:200]}")
+    return done.stdout
+
+
+def shell(command, **kw):
+    return adb("shell", command, **kw)
+
+
+def verdict(log):
+    """Last UpSPA decision in a logcat extract."""
+    found = re.findall(r"study (locked response|no response reason=([a-z-]+))", log)
+    if not found:
+        return "no callback"
+    return "OFFERED" if found[-1][0] == "locked response" else f"declined: {found[-1][1]}"
+
+
+def ui_nodes():
+    shell("uiautomator dump /sdcard/ui.xml", check=False)
+    text = adb("exec-out", "cat", "/sdcard/ui.xml", check=False)
+    try:
+        return list(ET.fromstring(text[text.index("<?xml"):]).iter("node"))
+    except (ValueError, ET.ParseError):
+        return []
+
+
+def center(bounds):
+    a, b, c, d = map(int, re.fullmatch(r"\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]", bounds).groups())
+    return (a + c) // 2, (b + d) // 2
+
+
+def tap_text(pattern, tries=8):
+    for _ in range(tries):
+        for node in ui_nodes():
+            label = node.get("text") or node.get("content-desc") or ""
+            if re.search(pattern, label, re.I):
+                x, y = center(node.get("bounds"))
+                shell(f"input tap {x} {y}")
+                return label
+        time.sleep(2)
+    return None
+
+
+def targets():
+    return json.load(urllib.request.urlopen(f"http://127.0.0.1:{PORT}/json/list", timeout=10))
+
+
+class Page:
+    def __init__(self, url):
+        import websocket
+        self.ws, self.n = websocket.create_connection(url, timeout=30, suppress_origin=True), 0
+
+    def call(self, method, **params):
+        self.n += 1
+        self.ws.send(json.dumps({"id": self.n, "method": method, "params": params}))
+        while True:
+            reply = json.loads(self.ws.recv())
+            if reply.get("id") == self.n:
+                if "error" in reply:
+                    raise RuntimeError(f"{method}: {reply['error'].get('message')}")
+                return reply["result"]
+
+    def js(self, expression):
+        got = self.call("Runtime.evaluate", expression=expression, returnByValue=True)
+        if "exceptionDetails" in got:
+            raise RuntimeError("page script failed: " + str(got["exceptionDetails"].get("text"))[:120])
+        return got["result"].get("value")
+
+    def tap(self, expression):
+        spot = self.js(f"(() => {{ const e = {expression}; if (!e) return null; e.scrollIntoView({{block:'center'}});"
+                       " const b = e.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; })()")
+        if spot:
+            time.sleep(0.5)
+            self.call("Input.synthesizeTapGesture", x=spot[0], y=spot[1])
+        return bool(spot)
+
+
+def setup(report):
+    report["android"] = shell("getprop ro.build.version.release").strip() + " API " + shell("getprop ro.build.version.sdk").strip()
+    version = re.search(r"versionName=(\S+)", shell(f"dumpsys package {CHROME}"))
+    report["chrome"] = version.group(1) if version else None
+    shell(f"am set-debug-app --persistent {CHROME}")
+    shell("echo '_ --disable-fre --no-first-run --no-default-browser-check' > /data/local/tmp/chrome-command-line")
+    shell(f"settings put secure autofill_service {SERVICE}")
+    report["autofill_service"] = shell("settings get secure autofill_service").strip()
+    shell(f"am force-stop {CHROME}")
+    shell(f"am start -W -a android.intent.action.VIEW -d about:blank -p {CHROME}")
+    time.sleep(8)
+    shell("am start -W -a android.intent.action.APPLICATION_PREFERENCES -c android.intent.category.DEFAULT "
+          f"-c android.intent.category.APP_BROWSER -c android.intent.category.PREFERENCE -p {CHROME}", check=False)
+    time.sleep(5)
+    report["chrome_setting"] = tap_text(r"autofill using another service")
+    if report["chrome_setting"]:
+        time.sleep(2)
+        report["chrome_restart"] = tap_text(r"^restart", tries=4)
+    else:
+        report["settings_screen"] = [n.get("text") for n in ui_nodes() if n.get("text")][:25]
+    time.sleep(6)
+    adb("forward", f"tcp:{PORT}", "localabstract:chrome_devtools_remote")
+
+
+def open_page(url):
+    before = set()
+    try:
+        before = {t["id"] for t in targets()}
+    except OSError:
+        pass
+    shell(f"am start -W -a android.intent.action.VIEW -d '{url}' -p {CHROME}")
+    time.sleep(12)
+    pages = [t for t in targets() if t["type"] == "page"]
+    fresh = [t for t in pages if t["id"] not in before] or pages[:1]
+    if not fresh:
+        raise RuntimeError("no Chrome page target")
+    return fresh[0]
+
+
+def probe(page, dump):
+    """Tap the first identifier and password fields and record UpSPA's decision. Selects nothing."""
+    result = {}
+    usable = [(i, f) for i, f in enumerate(dump["fields"]) if f["shown"] and not f["disabled"] and not f["readonly"]]
+    picks = {
+        "identifier": next((i for i, f in usable if f["type"] == "email"), None),
+        "password": next((i for i, f in usable if f["type"] == "password"), None),
+    }
+    if picks["identifier"] is None:
+        picks["identifier"] = next((i for i, f in usable if f["type"] in ("text", "tel")), None)
+    for kind, index in picks.items():
+        if index is None:
+            result[kind] = "no visible field"
+            continue
+        adb("logcat", "-c")
+        element = f"window.__upspaFields[{index}]"
+        page.tap(element)
+        time.sleep(5)
+        focused = page.js(f"(() => {{ const e = {element}; return e.getRootNode().activeElement === e; }})()")
+        log = adb("logcat", "-d", "-s", "UpspaAutofill:I")
+        result[kind] = verdict(log) if focused else "field did not take focus"
+        page.js(f"{element}.blur()")
+        time.sleep(1)
+    return result
+
+
+def check(url):
+    target = open_page(url)
+    page = Page(target["webSocketDebuggerUrl"])
+    try:
+        dump = page.js(DUMP)
+        dump["upspa"] = "stopped at challenge" if dump["challenge"] else probe(page, dump)
+        has_form = any(f["shown"] and f["type"] in ("email", "password", "text", "tel") for f in dump["fields"])
+        if not dump["challenge"] and not has_form:
+            button = ("[...document.querySelectorAll('button,[role=button],a')]"
+                      f".find(b => /{EMAIL_BUTTON}/i.test((b.innerText||'').trim()))")
+            if page.tap(button):
+                time.sleep(6)
+                after = page.js(DUMP)
+                after["upspa"] = "stopped at challenge" if after["challenge"] else probe(page, after)
+                dump["after_email_button"] = after
+        return dump
+    finally:
+        page.ws.close()
+        try:
+            urllib.request.urlopen(f"http://127.0.0.1:{PORT}/json/close/{target['id']}", timeout=10).read()
+        except OSError:
+            pass
+
+
+def annotate(title, data):
+    text = json.dumps(data, separators=(",", ":"), ensure_ascii=False)
+    print(f"::notice title={title}::" + text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"), flush=True)
+
+
+def main(out):
+    report = {"setup": {}, "sites": {}}
+    try:
+        setup(report["setup"])
+    except Exception as error:
+        report["setup"]["error"] = str(error)[:300]
+    for site, urls in SITES.items():
+        report["sites"][site] = {}
+        for flow, url in zip(("signup", "signin"), urls):
+            try:
+                report["sites"][site][flow] = check(url)
+            except Exception as error:
+                report["sites"][site][flow] = {"error": f"{type(error).__name__}: {error}"[:300]}
+            pathlib.Path(out).write_text(json.dumps(report, indent=1, ensure_ascii=False))
+    pathlib.Path(out).write_text(json.dumps(report, indent=1, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    if sys.argv[1] == "--annotate":
+        data = json.loads(pathlib.Path(sys.argv[2]).read_text())
+        # GitHub keeps ten notices per step, so setup and sites are printed by separate steps.
+        if sys.argv[3] == "setup":
+            annotate("setup", data["setup"])
+        else:
+            for name, flows in data["sites"].items():
+                annotate(name, flows)
+    else:
+        main(sys.argv[1])
