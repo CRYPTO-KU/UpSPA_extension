@@ -12,18 +12,18 @@ import org.junit.Test
 
 class StudyWebsitesTest {
     @Test
-    fun `directory covers the 28 website IDs exactly once`() {
+    fun `directory covers the 28 registry website IDs and Airbnb exactly once`() {
         val expected = setOf(
             "google", "apple", "facebook", "instagram", "overleaf", "linkedin", "github",
             "n11", "biletinial", "stackoverflow", "reddit", "discord", "zoom", "dropbox",
             "box", "adobe", "spotify", "netflix", "amazon", "ebay", "dr", "proton",
-            "wordpress", "edevlet", "quora", "steam", "epicgames", "asana",
+            "wordpress", "edevlet", "quora", "steam", "epicgames", "asana", "airbnb",
         )
         assertEquals(expected, studyWebsites.map { it.id }.toSet())
         assertEquals(expected.size, studyWebsites.size)
-        assertEquals(27, studyWebsites.count { it.urlFor(SIGN_IN) != null })
-        assertEquals(27, studyWebsites.count { it.urlFor(SIGN_UP) != null })
-        assertEquals(26, studyWebsites.count { it.urlFor(PASSWORD_SETTINGS) != null })
+        assertEquals(28, studyWebsites.count { it.urlFor(SIGN_IN) != null })
+        assertEquals(28, studyWebsites.count { it.urlFor(SIGN_UP) != null })
+        assertEquals(27, studyWebsites.count { it.urlFor(PASSWORD_SETTINGS) != null })
     }
 
     @Test
@@ -131,6 +131,25 @@ class StudyWebsitesTest {
     fun `Netflix signup opens the qualified public registration sequence`() {
         assertEquals("https://www.netflix.com/signup/regform", studyWebsiteUrl("netflix", SIGN_UP))
         assertEquals("https://www.netflix.com/login", studyWebsiteUrl("netflix", SIGN_IN))
+    }
+
+    @Test
+    fun `Airbnb opens its Turkish host where the measured signup form is served`() {
+        assertEquals("https://www.airbnb.com.tr/login", studyWebsiteUrl("airbnb", SIGN_UP))
+        assertEquals("https://www.airbnb.com.tr/login", studyWebsiteUrl("airbnb", SIGN_IN))
+        assertEquals(
+            "https://www.airbnb.com.tr/account-settings/login-and-security",
+            studyWebsiteUrl("airbnb", PASSWORD_SETTINGS),
+        )
+        // Airbnb focuses the first name field, so the password needs a manual Autofill request.
+        assertEquals(
+            "Choose Continue with email and enter Airbnb’s code. Touch and hold the password field, then tap Autofill.",
+            studyWebsites.single { it.id == "airbnb" }.signupInstructions,
+        )
+        assertEquals(
+            "Continue with your email and choose to sign in with a password. In UpSPA, confirm the same saved email.",
+            studyWebsites.single { it.id == "airbnb" }.signInInstructions,
+        )
     }
 
     @Test
