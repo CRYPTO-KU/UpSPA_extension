@@ -90,16 +90,35 @@ jobs:
           API: ${{ matrix.api }}
         run: |
           tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+          adb="$ANDROID_HOME/platform-tools/adb"
+          fail() {
+            detail="$( { echo "$1"; df -h / | tail -1; free -m | sed -n 2p; tail -25 emulator.log 2>/dev/null; tail -c 800 setup.log 2>/dev/null; } | tr '%\r\n' '   ' | cut -c1-3500)"
+            echo "::error title=emulator::$detail"
+            exit 1
+          }
           image="$("$tools/sdkmanager" --list 2>/dev/null | grep -oE "system-images;android-$API(\.[0-9]+)?;google_apis_playstore(_ps16k)?;x86_64" | sort -u | tail -1)"
-          [ -n "$image" ] || { echo "::warning title=image::No Play image for API $API"; exit 1; }
-          echo "Using $image"
-          "$tools/sdkmanager" --install emulator platform-tools "$image"
-          echo no | "$tools/avdmanager" create avd --name study --package "$image" --device pixel_7
+          [ -n "$image" ] || fail "No Play image for API $API"
+          # avdmanager and the emulator can disagree about the default AVD folder, so set it for both.
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          "$tools/sdkmanager" --install emulator platform-tools "$image" > setup.log 2>&1 || fail "Install failed: $image"
+          echo no | "$tools/avdmanager" create avd --force --name study --package "$image" --device pixel_7 >> setup.log 2>&1 || fail "AVD creation failed: $image"
+          sed -i '/^disk.dataPartition.size/d' "$ANDROID_AVD_HOME/study.avd/config.ini"
+          echo 'disk.dataPartition.size=4G' >> "$ANDROID_AVD_HOME/study.avd/config.ini"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           nohup "$ANDROID_HOME/emulator/emulator" -avd study -no-window -no-audio -no-boot-anim -no-snapshot \
-            -gpu swiftshader_indirect -memory 4096 > emulator.log 2>&1 &
-          timeout 600 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell \
-            'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -40 emulator.log; exit 1; }
+            -no-metrics -gpu swiftshader_indirect -memory 4096 > emulator.log 2>&1 &
+          emulator_pid=$!
+          for _ in $(seq 1 180); do
+            kill -0 "$emulator_pid" 2>/dev/null || fail "The emulator exited early: $image"
+            if [ "$(timeout 10 "$adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; then
+              echo "::notice title=emulator::Started $image"
+              sleep 15
+              exit 0
+            fi
+            sleep 5
+          done
+          fail "No boot after 15 minutes: $image"
       - name: Install the test apps
         run: |
           adb install test-apks/1-upspa-study.apk
@@ -110,10 +129,10 @@ jobs:
           python3 -m pip install --quiet --user --break-system-packages "websocket-client>=1.7,<2"
           python3 tools/study-device-check/check_sites.py report.json
       - name: Report setup
-        if: always()
+        if: always() && hashFiles('report.json') != ''
         run: python3 tools/study-device-check/check_sites.py --annotate report.json setup
       - name: Report sites
-        if: always()
+        if: always() && hashFiles('report.json') != ''
         run: python3 tools/study-device-check/check_sites.py --annotate report.json sites
       - uses: actions/upload-artifact@v4
         if: always()
