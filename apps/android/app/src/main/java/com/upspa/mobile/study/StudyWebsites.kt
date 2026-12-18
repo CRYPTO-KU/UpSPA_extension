@@ -42,6 +42,7 @@ internal data class StudyWebsite(
             id == "quora" -> "Choose Sign up with email and verify the code from Quora. Touch and hold the password field, then tap Autofill."
             id == "spotify" -> "Enter your email and tap Next. Open UpSPA on the Create a password screen."
             id == "netflix" -> "Follow Netflix’s signup steps to the Create a password screen, then open UpSPA."
+            id == "tiktok" -> "Enter your email and continue. Open UpSPA on TikTok's password screen."
             id == "steam" -> "Complete Steam’s CAPTCHA and email verification. Use UpSPA on the signup password form."
             id == "wordpress" ->
                 "Confirm your email on WordPress.com. Then open account settings in Chrome and set your WordPress password there."
@@ -272,6 +273,13 @@ internal val studyWebsites = listOf(
         loginUrl = "$EPIC_GAMES_ORIGIN/id/login",
         signupUrl = "$EPIC_GAMES_ORIGIN/id/login",
         passwordSettingsUrl = "$EPIC_GAMES_ORIGIN/account/password",
+    ),
+    // Not in the browser-study registry. Added after Android investigation of TikTok's email routes.
+    StudyWebsite(
+        id = "tiktok",
+        label = "TikTok",
+        loginUrl = "https://www.tiktok.com/login/phone-or-email/email",
+        signupUrl = "https://www.tiktok.com/signup/phone-or-email/email",
     ),
     StudyWebsite(
         id = "asana",

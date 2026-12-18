@@ -77,6 +77,8 @@ import com.upspa.mobile.autofill.STACK_OVERFLOW_SIGNUP_EMAIL_MAX_LENGTH
 import com.upspa.mobile.autofill.STEAM_ORIGIN
 import com.upspa.mobile.autofill.STUDY_FIXTURE_LABEL
 import com.upspa.mobile.autofill.STUDY_FIXTURE_ORIGIN
+import com.upspa.mobile.autofill.TIKTOK_ORIGIN
+import com.upspa.mobile.autofill.tiktokStudySignupPolicy
 import com.upspa.mobile.autofill.WORDPRESS_ORIGIN
 import com.upspa.mobile.autofill.StudyAutofillAccount
 import com.upspa.mobile.autofill.StudyDestination
@@ -492,6 +494,7 @@ internal fun StudyAutofillUnlock(
         INSTAGRAM_ORIGIN -> alphanumericStudyPolicy(INSTAGRAM_SIGNUP_MAX_PASSWORD_LENGTH.toUInt())
         N11_ORIGIN -> n11StudySignupPolicy
         NETFLIX_ORIGIN -> alphanumericStudyPolicy(NETFLIX_SIGNUP_MAX_PASSWORD_LENGTH.toUInt())
+        TIKTOK_ORIGIN -> tiktokStudySignupPolicy
         STACK_OVERFLOW_ORIGIN -> stackOverflowStudySignupPolicy
         STUDY_FIXTURE_ORIGIN -> fixturePolicy
         else -> null
@@ -505,6 +508,7 @@ internal fun StudyAutofillUnlock(
             ASANA_ORIGIN, DISCORD_ORIGIN, QUORA_ORIGIN, REDDIT_ORIGIN, STEAM_ORIGIN, ZOOM_ORIGIN ->
                 record.policy == signupPolicy
             SPOTIFY_ORIGIN -> record.policy == spotifyStudySignupPolicy
+            TIKTOK_ORIGIN -> record.policy == tiktokStudySignupPolicy
             else -> true
         }
 
@@ -575,6 +579,7 @@ internal fun StudyAutofillUnlock(
             if (discordAppSignup) Text("Enter the same email address you used in Discord.")
             if (origin == REDDIT_ORIGIN) Text("Choose a Reddit username with 3–20 letters, numbers, underscores, or hyphens.")
             if (origin == SPOTIFY_ORIGIN) Text("Enter the same email address you entered on Spotify.")
+            if (origin == TIKTOK_ORIGIN) Text("Enter the same email address you entered on TikTok.")
             if (origin == STEAM_ORIGIN) {
                 Text("Enter the same Steam account name. Use 3–64 letters, numbers, or underscores.")
             }

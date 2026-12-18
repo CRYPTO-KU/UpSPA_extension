@@ -12,17 +12,17 @@ import org.junit.Test
 
 class StudyWebsitesTest {
     @Test
-    fun `directory covers the 28 website IDs exactly once`() {
+    fun `directory covers the 28 registry website IDs and TikTok exactly once`() {
         val expected = setOf(
             "google", "apple", "facebook", "instagram", "overleaf", "linkedin", "github",
             "n11", "biletinial", "stackoverflow", "reddit", "discord", "zoom", "dropbox",
             "box", "adobe", "spotify", "netflix", "amazon", "ebay", "dr", "proton",
-            "wordpress", "edevlet", "quora", "steam", "epicgames", "asana",
+            "wordpress", "edevlet", "quora", "steam", "epicgames", "asana", "tiktok",
         )
         assertEquals(expected, studyWebsites.map { it.id }.toSet())
         assertEquals(expected.size, studyWebsites.size)
-        assertEquals(27, studyWebsites.count { it.urlFor(SIGN_IN) != null })
-        assertEquals(27, studyWebsites.count { it.urlFor(SIGN_UP) != null })
+        assertEquals(28, studyWebsites.count { it.urlFor(SIGN_IN) != null })
+        assertEquals(28, studyWebsites.count { it.urlFor(SIGN_UP) != null })
         assertEquals(26, studyWebsites.count { it.urlFor(PASSWORD_SETTINGS) != null })
     }
 
@@ -131,6 +131,13 @@ class StudyWebsitesTest {
     fun `Netflix signup opens the qualified public registration sequence`() {
         assertEquals("https://www.netflix.com/signup/regform", studyWebsiteUrl("netflix", SIGN_UP))
         assertEquals("https://www.netflix.com/login", studyWebsiteUrl("netflix", SIGN_IN))
+    }
+
+    @Test
+    fun `TikTok opens its email sign-in and signup routes`() {
+        assertEquals("https://www.tiktok.com/login/phone-or-email/email", studyWebsiteUrl("tiktok", SIGN_IN))
+        assertEquals("https://www.tiktok.com/signup/phone-or-email/email", studyWebsiteUrl("tiktok", SIGN_UP))
+        assertNull(studyWebsiteUrl("tiktok", PASSWORD_SETTINGS))
     }
 
     @Test

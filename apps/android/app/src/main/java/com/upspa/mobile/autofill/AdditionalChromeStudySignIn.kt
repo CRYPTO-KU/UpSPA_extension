@@ -53,6 +53,17 @@ private val signInRecipes = mapOf(
         ),
         minimumPasswordCapacity = 20,
     ),
+    // Measured on Chrome 159 (Android 17) on 2026-12-18. TikTok labels its sign-in password new-password.
+    TIKTOK_HOST to SignInRecipe(
+        origin = TIKTOK_ORIGIN,
+        formName = "",
+        fields = listOf(
+            ChromeFormField("", "username", "text", listOf("webauthn")),
+            ChromeFormField("", "", "password", listOf("new-password")),
+        ),
+        minimumPasswordCapacity = TIKTOK_MAX_PASSWORD_LENGTH.toLong(),
+        identifierRole = FieldClassifier.Role.USERNAME,
+    ),
     "accounts.spotify.com" to SignInRecipe(
         origin = SPOTIFY_ORIGIN,
         formName = "",
