@@ -6,16 +6,17 @@ Status on 2026-12-18 for ten websites in UpSPA Study on Chrome for Android.
 | --- | --- |
 | Baseline commit | `4d14b6655240f9028d1ce621e3671bbb3b68324c` (`mobile-dev`, PR #38) |
 | Branch | `android-sites-chrome` |
-| Commits | `715e5bb4b16463f33177eead890f47e3df2c39ba` (registry entries and tests), `e02fe71` (this file), `821d6c6` (unit tests in CI), `760db2d` (test results), `8e77358` (eBay fix), `282ce03` (emulator results), then the commit that identifies the second window |
-| Android version | |
-| Chrome version | |
+| Commits | `715e5bb4b16463f33177eead890f47e3df2c39ba` (registry entries and tests), `e02fe71` (this file), `821d6c6` (unit tests in CI), `760db2d` (test results), `8e77358` (eBay fix), `282ce03` (emulator results), `e685316` (second window), `6d16705` (manual Autofill fix), then the commit that adds the phone results |
+| Android version | 12 |
+| Chrome version | 159.0.8154.58 |
 | Phone model | |
 
 ## Status
 
 `PASS`, `FAIL`, `FIXED needs device check`, `BLOCKED` with the step, `NOT RUN`, `N/A`.
-The statuses describe this round only. No Android phone was available, so every
-phone check is NOT RUN. [Emulator results](#emulator-results-on-2026-12-18) are separate. `BLOCKED` marks a step that has no usable recipe or
+The statuses describe this round only. The table predates the phone test.
+[Phone results](#phone-results-on-2026-12-18) and
+[emulator results](#emulator-results-on-2026-12-18) are listed separately. `BLOCKED` marks a step that has no usable recipe or
 has never been reached on a device. Any earlier steps in that flow are NOT RUN.
 
 | Site | Type | Signup | Sign-in | Fix or commit | Blocker |
@@ -35,6 +36,22 @@ Only the eBay sign-in matcher changed. eBay now serves the username field with
 `autocomplete="username"`, and the recipe required `username webauthn`. It accepts
 exactly those two forms. No other recipe was shown to be wrong.
 
+## Phone results on 2026-12-18
+
+Reported on PR #39 by the tester, on the phone and versions above. The report did not
+separate signup from sign-in, so those columns are not filled in from it.
+
+| Site | Reported | Tester's observation | Follow-up |
+| --- | --- | --- | --- |
+| eBay, Dropbox, Overleaf | Works | None | Confirm which flows were tested |
+| n11 | Works | UpSPA does not return after the filled password is deleted | FIXED needs device check, `6d16705`. Touch and hold the field, then tap **Autofill**. |
+| Quora | FAIL | An emailed code page comes first, and the password field is not detected | Signup: FIXED needs device check, `6d16705`. The manual request was accepted only on Android 16. |
+| LinkedIn | FAIL | Another page opens, and the password field is not detected | Needs the form structure of that page. Signup needs Desktop site. |
+| Google / Gmail | FAIL | The password page is not detected | No password-step recipe. Needs a form capture. |
+| Microsoft / Outlook | FAIL | Many pages and email confirmations | No recipe. Needs a form capture if a password is requested. |
+| Booking.com | FAIL | An emailed code page opens directly | No recipe. UpSPA does not fill emailed codes. N/A if no password is ever requested. |
+| Canva | FAIL | Many pages and pop-ups | No recipe. UpSPA does not fill emailed codes. N/A if no password is ever requested. |
+
 ## Emulator results on 2026-12-18
 
 Android 17 (API 37) with Chrome 149.0.7827.5, signed out, on a GitHub runner.
@@ -44,7 +61,7 @@ Each field was tapped, and nothing was typed, submitted, unlocked or filled.
 | Site | Signup | Sign-in |
 | --- | --- | --- |
 | Google / Gmail | Declined on the name step, as expected | Declined. The fields match. A Chrome help bubble was open. |
-| eBay | Error page or CAPTCHA | Declined before the fix. The rerun reached an error page, so the fix is not confirmed on the live site. |
+| eBay | Error page or CAPTCHA | Declined. A later run showed that the live fields match the fixed recipe. The same popup was open. |
 | LinkedIn | Declined, as expected without Desktop site | Declined. The fields match. A Chrome help bubble was open. |
 | Dropbox | Offered on the email step | Offered on the email step |
 | Overleaf | Declined. The fields match. A Chrome help bubble was open. | No valid result |
@@ -57,9 +74,9 @@ Each field was tapped, and nothing was typed, submitted, unlocked or filled.
 UpSPA declines a request when it cannot verify a second window. On Google, LinkedIn
 and Overleaf that window was a Chrome popup holding one text message
 (`com.android.chrome:message`) and no page content, which is how Chrome shows a help
-tip. The script's simulated taps did not close it. Participants can meet the same tip,
-so the phone checklist covers it. The window check was not loosened. Whether UpSPA
-offers on these forms once the tip is closed is still unconfirmed.
+tip. In a later run the same popup stayed attached on every form inspected, the script
+could not find it on screen to close it, and UpSPA declined every request. The phone
+test did not report this. The check for that popup was not loosened.
 
 First steps that Chrome reported to Android, each in one unnamed form:
 
@@ -184,4 +201,4 @@ sign-in flow with the same account.
 | Rust core and mobile FFI tests | Passed in GitHub CI (`rust-and-bindings`) at `821d6c6` |
 | Go storage provider tests | NOT RUN. Nothing in that component changed. |
 | Emulator offer checks | Run on GitHub. See the results above. |
-| All phone checks | NOT RUN. No Android phone. |
+| Phone checks | Run by the tester. See the phone results above. |
