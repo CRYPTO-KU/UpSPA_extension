@@ -41,6 +41,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.upspa.mobile.autofill.ADOBE_ORIGIN
+import com.upspa.mobile.autofill.AIRBNB_ORIGIN
+import com.upspa.mobile.autofill.AIRBNB_SIGNUP_MAX_PASSWORD_LENGTH
 import com.upspa.mobile.autofill.AMAZON_ORIGIN
 import com.upspa.mobile.autofill.AMAZON_SIGNUP_EMAIL_MAX_LENGTH
 import com.upspa.mobile.autofill.APPLE_ACCOUNT_ORIGIN
@@ -440,6 +442,7 @@ internal fun StudyAutofillUnlock(
     val proton = origin == PROTON_ACCOUNT_ORIGIN
     val confirmationIdentifier = if (proton || origin == WORDPRESS_ORIGIN) "username or email" else "email"
     val confirmationService = when (origin) {
+        AIRBNB_ORIGIN -> "Airbnb"
         ASANA_ORIGIN -> "Asana"
         BOX_ORIGIN -> "Box"
         DROPBOX_ORIGIN -> "Dropbox"
@@ -492,6 +495,7 @@ internal fun StudyAutofillUnlock(
         INSTAGRAM_ORIGIN -> alphanumericStudyPolicy(INSTAGRAM_SIGNUP_MAX_PASSWORD_LENGTH.toUInt())
         N11_ORIGIN -> n11StudySignupPolicy
         NETFLIX_ORIGIN -> alphanumericStudyPolicy(NETFLIX_SIGNUP_MAX_PASSWORD_LENGTH.toUInt())
+        AIRBNB_ORIGIN -> alphanumericStudyPolicy(AIRBNB_SIGNUP_MAX_PASSWORD_LENGTH.toUInt())
         STACK_OVERFLOW_ORIGIN -> stackOverflowStudySignupPolicy
         STUDY_FIXTURE_ORIGIN -> fixturePolicy
         else -> null
@@ -575,6 +579,7 @@ internal fun StudyAutofillUnlock(
             if (discordAppSignup) Text("Enter the same email address you used in Discord.")
             if (origin == REDDIT_ORIGIN) Text("Choose a Reddit username with 3–20 letters, numbers, underscores, or hyphens.")
             if (origin == SPOTIFY_ORIGIN) Text("Enter the same email address you entered on Spotify.")
+            if (origin == AIRBNB_ORIGIN) Text("Enter the same email address you verified on Airbnb.")
             if (origin == STEAM_ORIGIN) {
                 Text("Enter the same Steam account name. Use 3–64 letters, numbers, or underscores.")
             }

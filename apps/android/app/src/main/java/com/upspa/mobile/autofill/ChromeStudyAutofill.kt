@@ -122,7 +122,11 @@ internal fun verifyChromeStudyForm(packageManager: PackageManager, structure: As
         passwordId
     } else null
     val identifierId = match.stagedIdentifierId
-    val identifierValue = if (destination.purpose == StudyFillPurpose.PASSWORD_STEP ||
+    val passwordOnlyConfirmation = destination.purpose == StudyFillPurpose.CONFIRM_PASSWORD &&
+        match.recipe.passwordOnlyConfirmation && identifierId == null
+    val identifierValue = if (passwordOnlyConfirmation) {
+        null
+    } else if (destination.purpose == StudyFillPurpose.PASSWORD_STEP ||
         destination.purpose == StudyFillPurpose.CONFIRM_PASSWORD
     ) {
         val identifier = root.findUniqueChromeIdentifier(identifierId ?: return null) ?: return null
@@ -175,6 +179,7 @@ internal fun verifyChromeStudyForm(packageManager: PackageManager, structure: As
 
 internal fun chromeToolbarPasswordRole(destination: StudyDestination): FieldClassifier.Role? = when (destination) {
     StudyDestination(SPOTIFY_ORIGIN, StudyFillPurpose.SIGN_IN) -> FieldClassifier.Role.PASSWORD_CURRENT
+    StudyDestination(AIRBNB_ORIGIN, StudyFillPurpose.SIGN_UP),
     StudyDestination(ASANA_ORIGIN, StudyFillPurpose.SIGN_UP),
     StudyDestination(QUORA_ORIGIN, StudyFillPurpose.SIGN_UP) -> FieldClassifier.Role.PASSWORD_NEW
     else -> null

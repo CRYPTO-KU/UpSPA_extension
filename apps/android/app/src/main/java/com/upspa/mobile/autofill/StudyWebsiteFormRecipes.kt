@@ -28,6 +28,11 @@ internal data class VerifiedChromeStudyRecipe(
     val requiredFocusedFieldIndex: Int? = null,
     /** Signup helper whose value, if reported, identifies the verified signup account. */
     val signupIdentifierIndex: Int? = null,
+    /**
+     * A confirmation step whose form has no identifier node at all. The participant explicitly
+     * chooses the saved account in the protected sheet, as on forms where Android withholds it.
+     */
+    val passwordOnlyConfirmation: Boolean = false,
 )
 
 private data class ChromeStudyFormRecipe(
@@ -80,6 +85,8 @@ internal fun matchChromeStudyForm(
             ?: matchAdobeStudySignIn(host, formName, fields)
             ?: matchAdobeStudySignUp(host, formName, fields)
             ?: matchAmazonStudySignUp(host, formName, fields)
+            ?: matchAirbnbStudySignUp(host, formName, fields)
+            ?: matchAirbnbStudyConfirmedPassword(host, formName, fields)
             ?: matchAsanaStudySignUp(host, formName, fields)
             ?: matchStackOverflowStudySignUp(host, formName, fields)
             ?: matchBiletinialStudySignUp(host, formName, fields)

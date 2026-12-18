@@ -42,6 +42,8 @@ internal data class StudyWebsite(
             id == "quora" -> "Choose Sign up with email and verify the code from Quora. Touch and hold the password field, then tap Autofill."
             id == "spotify" -> "Enter your email and tap Next. Open UpSPA on the Create a password screen."
             id == "netflix" -> "Follow Netflix’s signup steps to the Create a password screen, then open UpSPA."
+            id == "airbnb" ->
+                "Choose Continue with email and enter Airbnb’s code. Touch and hold the password field, then tap Autofill."
             id == "steam" -> "Complete Steam’s CAPTCHA and email verification. Use UpSPA on the signup password form."
             id == "wordpress" ->
                 "Confirm your email on WordPress.com. Then open account settings in Chrome and set your WordPress password there."
@@ -59,6 +61,8 @@ internal data class StudyWebsite(
             id == "ebay" -> "Use UpSPA to fill your saved email or username. Enter your password yourself on eBay."
             id == "n11" ->
                 "Use UpSPA to fill your saved email, then tap Giriş Yap. Use UpSPA again when the password field appears."
+            id == "airbnb" ->
+                "Continue with your email and choose to sign in with a password. In UpSPA, confirm the same saved email."
             id == "asana" || id == "epicgames" ->
                 "Continue with your email. In UpSPA, confirm the same saved email on the password screen."
             id == "wordpress" -> "Continue with your username or email. Confirm the same saved account in UpSPA on the password screen."
@@ -272,6 +276,14 @@ internal val studyWebsites = listOf(
         loginUrl = "$EPIC_GAMES_ORIGIN/id/login",
         signupUrl = "$EPIC_GAMES_ORIGIN/id/login",
         passwordSettingsUrl = "$EPIC_GAMES_ORIGIN/account/password",
+    ),
+    // Not in the browser-study registry. Added after Android investigation; Chrome in Turkey uses this host.
+    StudyWebsite(
+        id = "airbnb",
+        label = "Airbnb",
+        loginUrl = "https://www.airbnb.com.tr/login",
+        signupUrl = "https://www.airbnb.com.tr/login",
+        passwordSettingsUrl = "https://www.airbnb.com.tr/account-settings/login-and-security",
     ),
     StudyWebsite(
         id = "asana",
