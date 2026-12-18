@@ -10,6 +10,13 @@ import android.view.View
 
 private const val ACTIVITY_TITLE = "$LINKEDIN_PACKAGE/$LINKEDIN_LOGIN_ACTIVITY"
 private const val QUALIFIED_POPUP_SDK = 36
+
+// The Chrome toolbar check below was measured on API 36 (Pixel emulator) and on API 37
+// (Samsung Galaxy S24 FE, One UI on Android 17, Chrome 159) on 2026-12-18 with the same tree.
+// The LinkedIn native popup selection above stays limited to API 36.
+private val qualifiedChromeToolbarSdks = setOf(36, 37)
+
+internal fun isQualifiedChromeToolbarSdk(sdk: Int): Boolean = sdk in qualifiedChromeToolbarSdks
 private const val MAX_WINDOW_EXTENT = 8192
 private const val MAX_POPUP_NODES = 16
 private const val MAX_POPUP_DEPTH = 8
@@ -158,7 +165,7 @@ internal fun isStudyFrameworkToolbar(
     activity: AssistStructure.WindowNode,
     popup: AssistStructure.WindowNode,
 ): Boolean {
-    if (Build.VERSION.SDK_INT != QUALIFIED_POPUP_SDK || !popupTitle.matches(popup.title ?: return false)) return false
+    if (!isQualifiedChromeToolbarSdk(Build.VERSION.SDK_INT) || !popupTitle.matches(popup.title ?: return false)) return false
     val activityBounds = LinkedInSignupWindow(
         LinkedInSignupWindowKind.ACTIVITY, activity.displayId, activity.left, activity.top, activity.width, activity.height,
     )
