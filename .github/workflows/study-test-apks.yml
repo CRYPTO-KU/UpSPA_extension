@@ -107,15 +107,33 @@ jobs:
           sed -i '/^disk.dataPartition.size/d' "$ANDROID_AVD_HOME/study.avd/config.ini"
           echo 'disk.dataPartition.size=4G' >> "$ANDROID_AVD_HOME/study.avd/config.ini"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-          nohup "$ANDROID_HOME/emulator/emulator" -avd study -no-window -no-audio -no-boot-anim -no-snapshot \
-            -no-metrics -gpu swiftshader_indirect -memory 6144 > emulator.log 2>&1 &
-          emulator_pid=$!
+          # A Play image trusts only the key present when it first boots, so create it beforehand.
+          mkdir -p "$HOME/.android"
+          [ -f "$HOME/.android/adbkey" ] || "$adb" keygen "$HOME/.android/adbkey" || fail "Could not create the adb key"
+          "$adb" start-server
+          launch() {
+            nohup "$ANDROID_HOME/emulator/emulator" -avd study -no-window -no-audio -no-boot-anim -no-snapshot \
+              -no-metrics -gpu swiftshader_indirect -memory 6144 "$@" > emulator.log 2>&1 &
+            emulator_pid=$!
+          }
+          launch
+          rejected=0
+          restarted=no
           for _ in $(seq 1 180); do
             kill -0 "$emulator_pid" 2>/dev/null || fail "The emulator exited early: $image"
             if [ "$(timeout 10 "$adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; then
-              echo "::notice title=emulator::Started $image"
+              echo "::notice title=emulator::Started $image (restarted: $restarted)"
               sleep 15
               exit 0
+            fi
+            if "$adb" devices | grep -q unauthorized; then rejected=$((rejected + 1)); fi
+            if [ "$rejected" -ge 12 ]; then
+              [ "$restarted" = no ] || fail "Still unauthorized after a restart: $image"
+              restarted=yes
+              rejected=0
+              kill "$emulator_pid"
+              wait "$emulator_pid" 2>/dev/null || true
+              launch -wipe-data
             fi
             sleep 5
           done
