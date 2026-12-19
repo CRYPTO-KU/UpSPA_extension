@@ -18,9 +18,14 @@ evidence before implementation.
 
 In **UpSPA Study**, unlock the vault and choose **Add an account → Create a website
 account**. The directory exposes the configured sign-in, signup and account settings
-routes in Chrome. It includes 28 entries, of which 27 have sign-in and signup
+routes in Chrome. It includes 31 entries, of which 30 have sign-in and signup
 actions, 26 have account settings actions, and one is detection-only. The signed
 fixture can also be opened from this screen.
+
+Notion, Twitch and Yahoo Mail are Android additions outside the browser-study
+registry. Their links open in Chrome for form checks only. No Autofill recipe
+accepts their forms, and the flow counts above exclude them.
+[Site status and phone checklist](android-site-status-ahmet.md)
 
 The route list preserves the Adobe sign-in fragment and the locale or plan
 parameters on Biletinial and Box. LinkedIn's sign-in action opens the qualified publisher route

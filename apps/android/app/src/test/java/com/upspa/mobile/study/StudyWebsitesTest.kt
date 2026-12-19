@@ -1,5 +1,7 @@
 package com.upspa.mobile.study
 
+import com.upspa.mobile.autofill.ChromeFormField
+import com.upspa.mobile.autofill.matchChromeStudyForm
 import com.upspa.mobile.study.StudyWebsiteAction.PASSWORD_SETTINGS
 import com.upspa.mobile.study.StudyWebsiteAction.SIGN_IN
 import com.upspa.mobile.study.StudyWebsiteAction.SIGN_UP
@@ -12,18 +14,42 @@ import org.junit.Test
 
 class StudyWebsitesTest {
     @Test
-    fun `directory covers the 28 website IDs exactly once`() {
+    fun `directory covers the 31 website IDs exactly once`() {
         val expected = setOf(
             "google", "apple", "facebook", "instagram", "overleaf", "linkedin", "github",
             "n11", "biletinial", "stackoverflow", "reddit", "discord", "zoom", "dropbox",
             "box", "adobe", "spotify", "netflix", "amazon", "ebay", "dr", "proton",
             "wordpress", "edevlet", "quora", "steam", "epicgames", "asana",
+            "notion", "twitch", "yahoo",
         )
         assertEquals(expected, studyWebsites.map { it.id }.toSet())
         assertEquals(expected.size, studyWebsites.size)
-        assertEquals(27, studyWebsites.count { it.urlFor(SIGN_IN) != null })
-        assertEquals(27, studyWebsites.count { it.urlFor(SIGN_UP) != null })
+        assertEquals(30, studyWebsites.count { it.urlFor(SIGN_IN) != null })
+        assertEquals(30, studyWebsites.count { it.urlFor(SIGN_UP) != null })
         assertEquals(26, studyWebsites.count { it.urlFor(PASSWORD_SETTINGS) != null })
+    }
+
+    @Test
+    fun `investigation entries open in Chrome but no recipe accepts their forms`() {
+        val investigated = studyWebsites.filter { it.formsUnqualified }
+        assertEquals(listOf("notion", "twitch", "yahoo"), investigated.map { it.id })
+        val paired = listOf(
+            ChromeFormField("email", "email", "email", listOf("username")),
+            ChromeFormField("password", "password", "password", listOf("current-password")),
+        )
+        // The same synthetic pair is accepted on a qualified host, so the rejections below are meaningful.
+        assertNotNull(matchChromeStudyForm("www.quora.com", "", paired))
+        investigated.forEach { website ->
+            val notice = "UpSPA cannot fill this website's forms yet. Use this link only to check the form."
+            assertEquals(notice, website.signInInstructions)
+            assertEquals(notice, website.signupInstructions)
+            assertNull(website.urlFor(PASSWORD_SETTINGS))
+            listOf(SIGN_IN, SIGN_UP).forEach { action ->
+                val host = URI(checkNotNull(website.urlFor(action))).host
+                assertNull(matchChromeStudyForm(host, "", paired))
+                assertNull(matchChromeStudyForm(host, "", paired.take(1)))
+            }
+        }
     }
 
     @Test
