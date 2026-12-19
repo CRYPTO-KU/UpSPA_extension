@@ -1,0 +1,10 @@
+.gradle/
+.kotlin/
+.idea/
+local.properties
+**/build/
+captures/
+*.iml
+
+# Built native libraries; regenerate with scripts/generate_mobile_bindings.sh
+ffi/src/main/jniLibs/

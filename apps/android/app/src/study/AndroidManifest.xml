@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- gates:allow-internet reason="Fetch only the direct public credential associations for qualified native forms during protected Autofill" -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Android's HTTP engine monitors the active network during Discord association verification. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <queries>
+        <package android:name="com.upspa.mobile.fixtures" />
+        <package android:name="ch.protonmail.android" />
+        <package android:name="com.google.android.gm" />
+        <package android:name="us.zoom.videomeetings" />
+        <package android:name="com.valvesoftware.android.steam.community" />
+        <package android:name="com.valvesoftware.android.steam.friendsui" />
+        <package android:name="com.epicgames.portal" />
+        <package android:name="com.epicgames.ega" />
+        <package android:name="com.spotify.music" />
+        <package android:name="com.instagram.android" />
+        <package android:name="com.instagram.lite" />
+        <package android:name="com.dropbox.android" />
+        <package android:name="com.box.android" />
+        <package android:name="com.amazon.mShop.android.shopping" />
+        <package android:name="com.ebay.mobile" />
+        <package android:name="com.adobe.reader" />
+        <package android:name="com.adobe.spark.post" />
+        <package android:name="com.reddit.frontpage" />
+        <package android:name="com.linkedin.android" />
+        <package android:name="com.facebook.katana" />
+        <package android:name="com.facebook.lite" />
+        <package android:name="com.discord" />
+        <package android:name="com.quora.android" />
+        <package android:name="com.github.android" />
+        <package android:name="com.dmall.mfandroid" />
+        <package android:name="tr.com.dr.android" />
+        <package android:name="com.DijitalSahne.Biletinial" />
+        <package android:name="org.wordpress.android" />
+        <package android:name="com.jetpack.android" />
+        <package android:name="com.asana.app" />
+        <package android:name="com.netflix.mediaclient" />
+        <package android:name="com.android.chrome" />
+    </queries>
+    <application
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:usesCleartextTraffic="false"
+        android:label="UpSPA Study"
+        tools:replace="android:label">
+        <activity
+            android:name=".secureui.CredentialAuthActivity"
+            android:exported="false"
+            android:theme="@style/Theme.UpSpaMobile.StudyUnlock"
+            android:windowSoftInputMode="adjustResize" />
+        <service android:name=".autofill.UpspaAutofillService"
+            android:exported="true"
+            android:label="UpSPA Study"
+            android:permission="android.permission.BIND_AUTOFILL_SERVICE"
+            tools:replace="android:label" />
+        <service android:name=".credentials.UpspaCredentialProviderService" tools:node="remove" />
+    </application>
+</manifest>
