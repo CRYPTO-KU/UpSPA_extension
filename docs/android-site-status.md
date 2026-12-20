@@ -6,7 +6,7 @@ Status on 2026-12-18 for ten websites in UpSPA Study on Chrome for Android.
 | --- | --- |
 | Baseline commit | `4d14b6655240f9028d1ce621e3671bbb3b68324c` (`mobile-dev`, PR #38) |
 | Branch | `android-sites-chrome` |
-| Commits | `715e5bb4b16463f33177eead890f47e3df2c39ba` (registry entries and tests), `e02fe71` (this file), `821d6c6` (unit tests in CI), `760db2d` (test results), `8e77358` (eBay fix), `282ce03` (emulator results), `e685316` (second window), `6d16705` (manual Autofill fix), then the commit that adds the phone results |
+| Commits | `715e5bb4b16463f33177eead890f47e3df2c39ba` (registry entries and tests), `e02fe71` (this file), `821d6c6` (unit tests in CI), `760db2d` (test results), `8e77358` (eBay fix), `282ce03` (emulator results), `e685316` (second window), `6d16705` (manual Autofill fix), `86a00e3` (phone results), `8e8bc90` (help tip fix), then the commit that records it |
 | Android version | 12 |
 | Chrome version | 159.0.8154.58 |
 | Phone model | |
@@ -76,7 +76,12 @@ and Overleaf that window was a Chrome popup holding one text message
 (`com.android.chrome:message`) and no page content, which is how Chrome shows a help
 tip. In a later run the same popup stayed attached on every form inspected, the script
 could not find it on screen to close it, and UpSPA declined every request. The phone
-test did not report this. The check for that popup was not loosened.
+test did not report this. `8e8bc90` accepts exactly that popup: one visible Chrome message,
+two hidden buttons, and no input or web content. Any other window still makes UpSPA
+decline. FIXED needs device check.
+
+A later run, before that fix, offered on LinkedIn sign-in, Quora sign-in, and both n11
+and Dropbox flows. Google sign-in and Overleaf signup were declined with the popup open.
 
 First steps that Chrome reported to Android, each in one unnamed form:
 
@@ -158,7 +163,7 @@ as the Autofill provider, and Chrome set to use another Autofill service. Fill i
 the versions above. Use a study account, type credentials yourself, and keep
 them out of notes and screenshots.
 
-If Chrome shows a help tip over the page, UpSPA offers nothing. Tap the tip to close it,
+UpSPA should still offer while a Chrome help tip is open. If it does not, close the tip,
 tap outside the field, then tap the field again. Note it if this happens every time.
 
 For every flow, open the site from **Add an account → Create a website account**.
