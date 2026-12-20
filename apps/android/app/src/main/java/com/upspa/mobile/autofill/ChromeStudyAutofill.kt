@@ -87,8 +87,10 @@ internal fun verifyChromeStudyForm(packageManager: PackageManager, structure: As
     if (!isStudyChrome(info.packageName, signer, info.versionName?.substringBefore('.')?.toIntOrNull())) return null
 
     val window = structure.getWindowNodeAt(0)
-    if (windowCount == 2 &&
-        (component.className != CHROME_TABBED_ACTIVITY || !isStudyFrameworkToolbar(window, structure.getWindowNodeAt(1)))
+    val popup = if (windowCount == 2) structure.getWindowNodeAt(1) else null
+    val hasToolbar = popup != null && isStudyFrameworkToolbar(window, popup)
+    if (popup != null &&
+        (component.className != CHROME_TABBED_ACTIVITY || (!hasToolbar && !isChromeHelpTip(window, popup)))
     ) return null
     val root = window.rootViewNode ?: return null
     if (!hasBoundedStudyTree(
@@ -115,7 +117,7 @@ internal fun verifyChromeStudyForm(packageManager: PackageManager, structure: As
         )
     }
     val destination = match.recipe.destination
-    val toolbarPassword = if (windowCount == 2) {
+    val toolbarPassword = if (hasToolbar) {
         val passwordRole = chromeToolbarPasswordRole(destination) ?: return null
         val passwordId = fields.singleOrNull { it.role == passwordRole }?.autofillId ?: return null
         if (root.findUniqueChromeIdentifier(passwordId)?.isFocused != true) return null
@@ -176,6 +178,8 @@ internal fun verifyChromeStudyForm(packageManager: PackageManager, structure: As
 internal fun chromeToolbarPasswordRole(destination: StudyDestination): FieldClassifier.Role? = when (destination) {
     StudyDestination(SPOTIFY_ORIGIN, StudyFillPurpose.SIGN_IN) -> FieldClassifier.Role.PASSWORD_CURRENT
     StudyDestination(ASANA_ORIGIN, StudyFillPurpose.SIGN_UP),
+    // After a filled n11 password is deleted, only a manual request brings UpSPA back.
+    StudyDestination(N11_ORIGIN, StudyFillPurpose.SIGN_UP),
     StudyDestination(QUORA_ORIGIN, StudyFillPurpose.SIGN_UP) -> FieldClassifier.Role.PASSWORD_NEW
     else -> null
 }

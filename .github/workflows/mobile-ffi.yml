@@ -52,5 +52,8 @@ jobs:
       - name: Kotlin JVM tests (builds the host cdylib first)
         working-directory: apps/android
         run: ./gradlew :ffi:testDebugUnitTest :ffi:assembleDebug :app:assembleDebug --no-daemon
+      - name: Android app unit tests
+        working-directory: apps/android
+        run: ./gradlew :app:testDebugUnitTest --no-daemon
       - name: Corrupted-vector demo must fail the conformance run
         run: scripts/demo_corrupted_vector.sh

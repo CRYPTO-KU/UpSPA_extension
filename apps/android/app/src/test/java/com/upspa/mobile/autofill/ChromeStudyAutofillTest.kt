@@ -533,6 +533,40 @@ class ChromeStudyAutofillTest {
     }
 
     @Test
+    fun `eBay accepts its identifier with or without the passkey hint and no other hint`() {
+        fun form(hints: List<String>, passwordVisible: Boolean) = listOf(
+            ChromeFormField("userid", "userid", "text", hints, maxLength = 64),
+            ChromeFormField(
+                "pass", "pass", "password", listOf("current-password"), maxLength = 64,
+                eligible = passwordVisible, explicitlyHidden = !passwordVisible,
+            ),
+        )
+        fun match(fields: List<ChromeFormField>, host: String = "signin.ebay.com", name: String = "signin-form") =
+            matchChromeStudyForm(host, name, fields)
+
+        // Chrome 149 reported only the username hint on 2026-12-18.
+        for (hints in listOf(listOf("username"), listOf("username", "webauthn"))) {
+            assertEquals(
+                StudyDestination(EBAY_ORIGIN, StudyFillPurpose.USERNAME_STEP),
+                match(form(hints, passwordVisible = false))?.destination,
+            )
+            assertEquals(
+                StudyDestination(EBAY_ORIGIN, StudyFillPurpose.PASSWORD_STEP),
+                match(form(hints, passwordVisible = true))?.destination,
+            )
+        }
+        for (hints in listOf(emptyList(), listOf("off"), listOf("email"), listOf("webauthn"), listOf("webauthn", "username"))) {
+            assertNull(match(form(hints, passwordVisible = false)))
+            assertNull(match(form(hints, passwordVisible = true)))
+        }
+        val plain = form(listOf("username"), passwordVisible = false)
+        assertNull(match(plain, host = "signup.ebay.com"))
+        assertNull(match(plain, name = "another-form"))
+        assertNull(match(listOf(plain.first().copy(maxLength = 65), plain.last())))
+        assertNull(match(listOf(plain.first().copy(id = "other"), plain.last())))
+    }
+
+    @Test
     fun `eBay password continuation binds the original fields and selected account`() {
         val host = "signin.ebay.com"
         val identifier = input("userid", "username").copy(
