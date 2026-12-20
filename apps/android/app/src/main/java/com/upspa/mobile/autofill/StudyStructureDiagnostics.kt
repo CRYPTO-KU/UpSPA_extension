@@ -44,7 +44,8 @@ internal fun logDeclinedChromeStructure(structure: AssistStructure) {
     Log.i(DIAGNOSTIC_TAG, "begin windows=${structure.windowNodeCount} activity=${structure.activityComponent.className}")
     for (index in 0 until structure.windowNodeCount) {
         val root = structure.getWindowNodeAt(index).rootViewNode ?: continue
-        Log.i(DIAGNOSTIC_TAG, "window $index title=${structure.getWindowNodeAt(index).title} children=${root.childCount}")
+        Log.i(DIAGNOSTIC_TAG, structure.getWindowNodeAt(index).let { "window $index title=${it.title} bounds=${it.left},${it.top},${it.width}x${it.height} " } +
+                "display=${structure.getWindowNodeAt(index).displayId} children=${root.childCount}")
         visit(root, 0, extraWindow = index > 0)
     }
     Log.i(DIAGNOSTIC_TAG, "end")
