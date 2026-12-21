@@ -7,6 +7,57 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class AdditionalChromeStudySignInTest {
+    @Test fun `Figma and Pinterest require their own complete sign in pair`() {
+        val figma = listOf(
+            ChromeFormField("email", "email", "email", listOf("username")),
+            ChromeFormField("current-password", "password", "password", listOf("current-password")),
+        )
+        val pinterest = listOf(
+            ChromeFormField("email", "email", "email", listOf("email")),
+            ChromeFormField("password", "password", "password", listOf("current-password")),
+        )
+        val cases = listOf(
+            Triple("www.figma.com", "auth-view-page", figma),
+            Triple("www.pinterest.com", "", pinterest),
+        )
+        for ((host, name, fields) in cases) {
+            val match = checkNotNull(matchChromeStudyForm(host, name, fields))
+            assertEquals(StudyDestination("https://$host", StudyFillPurpose.SIGN_IN), match.destination)
+            assertEquals(listOf(FieldClassifier.Role.EMAIL, FieldClassifier.Role.PASSWORD_CURRENT), match.fieldRoles)
+            assertEquals(true, match.destination.requiresEmailIdentifier)
+            assertNull(matchChromeStudyForm(host.removePrefix("www."), name, fields))
+            assertNull(matchChromeStudyForm(host, null, fields))
+            assertNull(matchChromeStudyForm(host, name, fields.take(1)))
+            assertNull(matchChromeStudyForm(host, name, fields.reversed()))
+            assertNull(matchChromeStudyForm(host, name, fields + fields.first()))
+            val (email, password) = fields
+            for (changed in listOf(
+                password.copy(maxLength = 19),
+                password.copy(hints = listOf("new-password")),
+                password.copy(eligible = false),
+                password.copy(id = null),
+            )) assertNull(matchChromeStudyForm(host, name, listOf(email, changed)))
+        }
+        assertNull(matchChromeStudyForm("www.figma.com", "auth-view-page", pinterest))
+        assertNull(matchChromeStudyForm("www.pinterest.com", "", figma))
+        assertNull(matchChromeStudyForm("www.pinterest.com", "", listOf(pinterest.first().copy(hints = listOf("on")))))
+    }
+
+    @Test fun `Uber shared entry only fills email on the observed auth host`() {
+        val email = ChromeFormField("PHONE_NUMBER_or_EMAIL_ADDRESS", "email", "email", listOf("email", "webauthn"))
+        val host = "auth.uber.com"
+        val match = checkNotNull(matchChromeStudyForm(host, "", listOf(email)))
+        assertEquals(StudyDestination("https://auth.uber.com", StudyFillPurpose.IDENTIFIER_ONLY), match.destination)
+        assertEquals(listOf(FieldClassifier.Role.EMAIL), match.fieldRoles)
+        assertEquals(false, match.destination.acceptsAccountIdentifier("123456789"))
+        assertEquals(true, match.destination.acceptsAccountIdentifier("test@example.invalid"))
+        assertNull(matchChromeStudyForm("account.uber.com", "", listOf(email)))
+        assertNull(matchChromeStudyForm(host, null, listOf(email)))
+        assertNull(matchChromeStudyForm(host, "", listOf(email.copy(hints = listOf("email")))))
+        assertNull(matchChromeStudyForm(host, "", listOf(email.copy(type = "tel"))))
+        assertNull(matchChromeStudyForm(host, "", listOf(email, ChromeFormField("code", "code", "text", emptyList()))))
+    }
+
     private val stackOverflow = listOf(
         ChromeFormField("email", "email", "email", emptyList(), maxLength = 100),
         ChromeFormField("password", "password", "password", listOf("current-password")),

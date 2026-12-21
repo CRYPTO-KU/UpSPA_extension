@@ -53,7 +53,7 @@ class StudyAndroidAppsTest {
         assertEquals(expectedIds, studyAndroidServices.map { it.id }.toSet())
         assertEquals(expectedIds.size, studyAndroidServices.size)
         assertEquals(
-            setOf("apple", "overleaf", "stackoverflow"),
+            setOf("apple", "overleaf", "stackoverflow", "figma", "pinterest", "uber"),
             studyWebsites.map { it.id }.toSet() - expectedIds,
         )
         assertEquals(

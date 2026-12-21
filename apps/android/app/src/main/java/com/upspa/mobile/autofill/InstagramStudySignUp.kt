@@ -8,10 +8,11 @@ internal const val INSTAGRAM_SIGNUP_MAX_PASSWORD_LENGTH = 20
 private const val INSTAGRAM_HOST = "www.instagram.com"
 
 // Desktop site groups four standalone inputs and the language selector. Chrome reports
-// these distinct React IDs on the first display and after a reload.
+// these exact sets of React IDs. Do not mix individual fields across profiles.
 private val instagramSignupProfiles = listOf(
     signupFields(email = "_r_8_", password = "_r_b_", fullName = "_r_11_", username = "_r_17_"),
     signupFields(email = "_r_9_", password = "_r_c_", fullName = "_r_12_", username = "_r_18_"),
+    signupFields(email = "_r_8_", password = "_r_b_", fullName = "_r_12_", username = "_r_18_"),
 )
 
 private val signupRoles = listOf(Role.EMAIL, Role.PASSWORD_NEW, Role.UNKNOWN, Role.UNKNOWN, Role.UNKNOWN)

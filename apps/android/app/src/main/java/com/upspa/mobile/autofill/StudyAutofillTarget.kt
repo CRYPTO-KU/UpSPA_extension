@@ -42,11 +42,13 @@ internal data class StudyDestination(
         get() = emailOnly || when (purpose) {
             StudyFillPurpose.IDENTIFIER_ONLY,
             StudyFillPurpose.CONFIRM_PASSWORD -> origin == ASANA_ORIGIN || origin == DROPBOX_ORIGIN ||
-                origin == BOX_ORIGIN || origin == EPIC_GAMES_ORIGIN || origin == SPOTIFY_ORIGIN || origin == ZOOM_ORIGIN
+                origin == BOX_ORIGIN || origin == EPIC_GAMES_ORIGIN || origin == SPOTIFY_ORIGIN || origin == ZOOM_ORIGIN ||
+                origin == "https://auth.uber.com"
             StudyFillPurpose.SIGN_UP -> origin == ASANA_ORIGIN || origin == DISCORD_ORIGIN ||
                 origin == QUORA_ORIGIN || origin == SPOTIFY_ORIGIN || origin == ZOOM_ORIGIN
             StudyFillPurpose.SIGN_IN -> origin == DISCORD_ORIGIN || origin == DROPBOX_ORIGIN ||
-                origin == QUORA_ORIGIN || origin == SPOTIFY_ORIGIN
+                origin == QUORA_ORIGIN || origin == SPOTIFY_ORIGIN ||
+                origin == "https://www.figma.com" || origin == "https://www.pinterest.com"
             StudyFillPurpose.USERNAME_STEP, StudyFillPurpose.PASSWORD_STEP -> origin == ADOBE_ORIGIN
             else -> false
         }

@@ -10,6 +10,32 @@ class SteamStudySignInTest {
     private val accountName = ChromeFormField("«R6mp3dbaa»", "«R6mp3dbaa»", "text", emptyList())
     private val password = ChromeFormField("«R6mp3dbaaH1»", "«R6mp3dbaaH1»", "password", emptyList())
     private val credentials = listOf(accountName, password)
+    private val currentAccount = ChromeFormField("_R_qr4dlbaa_", "_R_qr4dlbaa_", "text", emptyList())
+    private val currentPassword = ChromeFormField("_R_qr4dlbaaH1_", "_R_qr4dlbaaH1_", "password", emptyList())
+
+    @Test fun `Chrome 145 Steam pair preserves the exact host form and roles`() {
+        val fields = listOf(currentAccount, currentPassword)
+        assertEquals(
+            VerifiedChromeStudyRecipe(
+                StudyDestination("https://store.steampowered.com", StudyFillPurpose.SIGN_IN),
+                listOf(FieldClassifier.Role.USERNAME, FieldClassifier.Role.PASSWORD_CURRENT),
+            ),
+            matchSteamStudySignIn(host, "", fields),
+        )
+        assertNull(matchSteamStudySignIn("steamcommunity.com", "", fields))
+        assertNull(matchSteamStudySignIn(host, "create_account", fields))
+    }
+
+    @Test fun `Steam rejects mixed pairs and changes to the observed Chrome 145 fields`() {
+        for (fields in listOf(
+            listOf(accountName, currentPassword),
+            listOf(currentAccount, password),
+            listOf(currentPassword, currentAccount),
+            listOf(currentAccount.copy(name = ""), currentPassword),
+            listOf(currentAccount, currentPassword.copy(hints = listOf("new-password"))),
+            listOf(currentAccount, currentPassword, password),
+        )) assertNull(matchSteamStudySignIn(host, "", fields))
+    }
 
     @Test fun `matches the exact publisher identifiers and Chromium field name fallback`() {
         assertEquals(

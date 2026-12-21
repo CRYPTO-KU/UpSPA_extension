@@ -26,7 +26,8 @@ class InstagramStudySignUpTest {
 
     @Test
     fun `desktop signup binds one unnamed form and only targets email and new password`() {
-        for (profile in listOf(fields, reloadedFields)) {
+        val chrome145 = fields.take(2) + reloadedFields.drop(2)
+        for (profile in listOf(fields, reloadedFields, chrome145)) {
             for (focused in listOf(0, 1)) {
                 val match = checkNotNull(matchFocusedChromeStudyForm(form(focused, profile)))
                 assertEquals(host, match.hostname)
@@ -34,8 +35,9 @@ class InstagramStudySignUpTest {
                 val targets = match.ids.zip(match.recipe.fieldRoles).filter { it.second != Role.UNKNOWN }
                 assertEquals(listOf(0 to Role.EMAIL, 1 to Role.PASSWORD_NEW), targets)
             }
+            for (focused in 2..4) assertNull(matchFocusedChromeStudyForm(form(focused, profile)))
         }
-        for (focused in 2..4) assertNull(matchFocusedChromeStudyForm(form(focused, fields)))
+        assertNull(matchChromeStudyForm(host, "", reloadedFields.take(2) + fields.drop(2)))
     }
 
     @Test
