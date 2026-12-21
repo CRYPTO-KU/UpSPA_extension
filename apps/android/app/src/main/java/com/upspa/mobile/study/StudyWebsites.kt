@@ -33,6 +33,9 @@ internal data class StudyWebsite(
         get() = when {
             id == "google" && signupRequiresDesktop ->
                 "Turn on Desktop site in Chrome, reopen signup, then tap the Confirm password field to show UpSPA."
+            id == "zoom" && signupRequiresDesktop ->
+                "Turn on Desktop site in Chrome and reopen Zoom Basic signup. " +
+                    "After verifying your email, tap the new password field to use UpSPA."
             signupRequiresDesktop -> "Turn on Desktop site in Chrome, then open signup again."
             id == "github" -> "Choose Create an account on the GitHub sign-in page."
             id == "adobe" -> "Choose Create a free account on Adobe Acrobat's page."
@@ -53,13 +56,15 @@ internal data class StudyWebsite(
             signInRequiresDesktop -> "Turn on Desktop site in Chrome, then open sign-in again."
             id == "apple" -> "Sign in with your Apple Account on Apple Developer."
             id == "instagram" -> "Turn off Desktop site in Chrome for Instagram sign-in."
+            id == "uber" -> "UpSPA can fill a saved email only. Complete verification on Uber."
+            id == "figma" || id == "pinterest" -> "Sign-in requires a saved account. Signup is unavailable in UpSPA."
             id == "adobe" -> "Use UpSPA to fill your saved email. Complete the remaining sign-in steps on Adobe."
             id == "amazon" -> "Choose Sign in with your Amazon login on the KDP page, then tap the password field to use UpSPA."
             id == "netflix" -> "Use UpSPA to fill your saved email. Complete the remaining sign-in steps on Netflix."
             id == "ebay" -> "Use UpSPA to fill your saved email or username. Enter your password yourself on eBay."
             id == "n11" ->
                 "Use UpSPA to fill your saved email, then tap Giriş Yap. Use UpSPA again when the password field appears."
-            id == "asana" || id == "epicgames" ->
+            id == "asana" || id == "epicgames" || id == "zoom" ->
                 "Continue with your email. In UpSPA, confirm the same saved email on the password screen."
             id == "wordpress" -> "Continue with your username or email. Confirm the same saved account in UpSPA on the password screen."
             id == "spotify" -> "Continue with your email and choose Log in with a password. Touch and hold the password field, then tap Autofill."
@@ -175,6 +180,7 @@ internal val studyWebsites = listOf(
         loginUrl = "https://zoom.us/signin",
         signupUrl = "https://zoom.us/signup",
         passwordSettingsUrl = "https://zoom.us/profile",
+        signupRequiresDesktop = true,
     ),
     StudyWebsite(
         id = "dropbox",
@@ -280,6 +286,9 @@ internal val studyWebsites = listOf(
         signupUrl = "https://asana.com/create-account",
         passwordSettingsUrl = "https://app.asana.com/-/profile_settings",
     ),
+    StudyWebsite("figma", "Figma", "https://www.figma.com/login"),
+    StudyWebsite("pinterest", "Pinterest", "https://www.pinterest.com/login/"),
+    StudyWebsite("uber", "Uber", "https://account.uber.com/"),
 )
 
 internal fun studyWebsiteUrl(websiteId: String, action: StudyWebsiteAction): String? =

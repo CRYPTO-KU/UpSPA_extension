@@ -11,6 +11,24 @@ private data class SignInRecipe(
 )
 
 private val signInRecipes = mapOf(
+    "www.figma.com" to SignInRecipe(
+        origin = "https://www.figma.com",
+        formName = "auth-view-page",
+        fields = listOf(
+            ChromeFormField("email", "email", "email", listOf("username")),
+            ChromeFormField("current-password", "password", "password", listOf("current-password")),
+        ),
+        minimumPasswordCapacity = 20,
+    ),
+    "www.pinterest.com" to SignInRecipe(
+        origin = "https://www.pinterest.com",
+        formName = "",
+        fields = listOf(
+            ChromeFormField("email", "email", "email", listOf("email")),
+            ChromeFormField("password", "password", "password", listOf("current-password")),
+        ),
+        minimumPasswordCapacity = 20,
+    ),
     // Apple's Developer Account entry opens this same-host Apple Account sign-in form.
     "idmsa.apple.com" to SignInRecipe(
         origin = APPLE_ACCOUNT_ORIGIN,

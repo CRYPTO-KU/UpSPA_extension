@@ -12,18 +12,33 @@ import org.junit.Test
 
 class StudyWebsitesTest {
     @Test
-    fun `directory covers the 28 website IDs exactly once`() {
+    fun `directory covers the 31 website IDs exactly once`() {
         val expected = setOf(
             "google", "apple", "facebook", "instagram", "overleaf", "linkedin", "github",
             "n11", "biletinial", "stackoverflow", "reddit", "discord", "zoom", "dropbox",
             "box", "adobe", "spotify", "netflix", "amazon", "ebay", "dr", "proton",
             "wordpress", "edevlet", "quora", "steam", "epicgames", "asana",
+            "figma", "pinterest", "uber",
         )
         assertEquals(expected, studyWebsites.map { it.id }.toSet())
         assertEquals(expected.size, studyWebsites.size)
-        assertEquals(27, studyWebsites.count { it.urlFor(SIGN_IN) != null })
+        assertEquals(30, studyWebsites.count { it.urlFor(SIGN_IN) != null })
         assertEquals(27, studyWebsites.count { it.urlFor(SIGN_UP) != null })
         assertEquals(26, studyWebsites.count { it.urlFor(PASSWORD_SETTINGS) != null })
+    }
+
+    @Test
+    fun `new Chrome sign-in routes do not offer unverified signup or settings`() {
+        val routes = mapOf(
+            "figma" to "https://www.figma.com/login",
+            "pinterest" to "https://www.pinterest.com/login/",
+            "uber" to "https://account.uber.com/",
+        )
+        for ((id, route) in routes) {
+            assertEquals(route, studyWebsiteUrl(id, SIGN_IN))
+            assertNull(studyWebsiteUrl(id, SIGN_UP))
+            assertNull(studyWebsiteUrl(id, PASSWORD_SETTINGS))
+        }
     }
 
     @Test
@@ -165,6 +180,22 @@ class StudyWebsitesTest {
     }
 
     @Test
+    fun `Zoom guides Basic signup separately from returning account confirmation`() {
+        val zoom = studyWebsites.single { it.id == "zoom" }
+        assertEquals("https://zoom.us/signup", zoom.urlFor(SIGN_UP))
+        assertEquals(
+            "Turn on Desktop site in Chrome and reopen Zoom Basic signup. " +
+                "After verifying your email, tap the new password field to use UpSPA.",
+            zoom.signupInstructions,
+        )
+        assertEquals("https://zoom.us/signin", zoom.urlFor(SIGN_IN))
+        assertEquals(
+            "Continue with your email. In UpSPA, confirm the same saved email on the password screen.",
+            zoom.signInInstructions,
+        )
+    }
+
+    @Test
     fun `desktop site guidance is limited to qualified desktop routes`() {
         val google = studyWebsites.single { it.id == "google" }
         assertEquals(
@@ -172,7 +203,7 @@ class StudyWebsitesTest {
             google.signupInstructions,
         )
         assertEquals(
-            setOf("facebook", "google", "instagram", "linkedin"),
+            setOf("facebook", "google", "instagram", "linkedin", "zoom"),
             studyWebsites.filter { it.signupRequiresDesktop }.map { it.id }.toSet(),
         )
         assertEquals(

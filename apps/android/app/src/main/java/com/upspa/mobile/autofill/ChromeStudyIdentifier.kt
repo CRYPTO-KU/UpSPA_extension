@@ -12,6 +12,13 @@ private data class IdentifierForm(
 )
 
 private val identifierForms = mapOf(
+    "auth.uber.com" to IdentifierForm(
+        "https://auth.uber.com",
+        "",
+        listOf(
+            ChromeFormField("PHONE_NUMBER_or_EMAIL_ADDRESS", "email", "email", listOf("email", "webauthn")) to Role.EMAIL,
+        ),
+    ),
     "account.proton.me" to IdentifierForm(
         PROTON_ACCOUNT_ORIGIN,
         "loginForm",
@@ -94,7 +101,11 @@ internal fun matchChromeStudyIdentifier(
     fields: List<ChromeFormField>,
 ): VerifiedChromeStudyRecipe? {
     val form = identifierForms[host] ?: return null
-    if (formName != form.name || fields != form.fields.map { it.first }) return null
+    if (formName != form.name) return null
+    val expected = form.fields.map { it.first }
+    // Chrome 145 also reports this exact Asana email control instead of lui_0.
+    val asanaEmail = host == ASANA_HOST && fields == listOf(ChromeFormField(":r3:", "e", "email", listOf("username")))
+    if (fields != expected && !asanaEmail) return null
     return VerifiedChromeStudyRecipe(
         StudyDestination(form.origin, StudyFillPurpose.IDENTIFIER_ONLY),
         form.fields.map { it.second },

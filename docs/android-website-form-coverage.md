@@ -9,8 +9,8 @@ was introduced in Android commit `dcd6d8e` on `ozan/mobile-prototype`.
 
 ## Implemented scope
 
-The source contains password matchers for 51 of the 54 signup and sign-in
-flows. Device checks verified 49 flows, including Amazon sign-in through
+The original 28-entry directory included password matchers for 51 of its 54 signup and sign-in
+flows. Earlier device checks verified 49 flows, including Amazon sign-in through
 KDP and Zoom Basic signup. Adobe and eBay returning-password sign-in still
 need device checks. Google and Netflix returning-password sign-in and
 WordPress.com's first-password setup still need form and account-binding
@@ -18,8 +18,11 @@ evidence before implementation.
 
 In **UpSPA Study**, unlock the vault and choose **Add an account → Create a website
 account**. The directory exposes the configured sign-in, signup and account settings
-routes in Chrome. It includes 28 entries, of which 27 have sign-in and signup
-actions, 26 have account settings actions, and one is detection-only. The signed
+routes in Chrome. It includes 31 entries, of which 27 have both sign-in and signup
+actions, 26 have account settings actions, and one is detection-only. Figma and
+Pinterest offer sign-in only. Uber offers only the email step of its shared
+entry flow. See the [Chrome 145 results](android-study-website-checks-goktug.md#website-results)
+for the limits of these checks. The signed
 fixture can also be opened from this screen.
 
 The route list preserves the Adobe sign-in fragment and the locale or plan
@@ -424,10 +427,10 @@ Overleaf can reject common passwords and passwords similar to the email address.
 | Adobe | `Form-SignupIntroduction` at `auth.services.adobe.com`. Requires the observed email, hidden current-password auxiliary field, and new-password field, in that order. Only email and new password receive values. | Chrome 158 filled the synthetic email and exact Rust-derived password after **Create a free account** on Acrobat's web landing page. [Adobe Acrobat entry and account instructions](https://helpx.adobe.com/acrobat/web/get-set-up/access-the-app/access-acrobat-on-web.html) |
 | Quora | Explicitly unnamed sign-in at `www.quora.com`. Chrome reports one synthesized form containing `email` with `username` and `password` with `current-password`. | The normal Study build offered protected sign-in and a disposable QA installation filled both fields in Chrome 158. [Quora sign-in](https://www.quora.com/login) |
 | Reddit | Unnamed sign-in at `www.reddit.com`. Chrome reports the username and password from Reddit's web components together with two hidden one-time-code fields and a hidden reCAPTCHA textarea. Only the visible sign-in pair can receive values. | Chrome 158 on the Pixel 9 API 36 emulator offered protected unlock and filled a disposable QA record. [Reddit sign-in](https://www.reddit.com/login/) |
-| Steam | Unnamed sign-in at `store.steampowered.com`. Requires the observed Unicode identifiers Chrome uses for both the field ID and its Autofill name. | Chrome 158 filled a synthetic account name and the exact Rust-derived password after protected unlock. Cancellation left both fields blank. [Steam sign-in](https://store.steampowered.com/login/) |
+| Steam | Unnamed sign-in at `store.steampowered.com`. Requires one of two complete ID and name pairs. | Chrome 145 returned a locked suggestion on the new pair. Chrome 158 previously filled a synthetic account name and the exact Rust-derived password after protected unlock. Cancellation left both fields blank. [Steam sign-in](https://store.steampowered.com/login/) |
 | Spotify | Unnamed sign-in at `accounts.spotify.com` with the visible `username` and `password` fields and the `username` and `current-password` hints. Protected Autofill fills an email and the saved password together. | Chrome 158 on the Pixel 9 API 36 emulator filled the selected synthetic email and exact Rust-derived password in the offline form. [Spotify sign-in](https://accounts.spotify.com/login) |
 | Facebook | Named `login_form` and two measured unnamed signup layouts at `www.facebook.com`. The sign-in recipe requires the exact identifier and password, including the identifier's `username` and `webauthn` hints. Signup fills only the email and new password. | Chrome 158 filled both Desktop site forms using the same disposable record. Both passwords matched the Rust derivation. [Facebook sign-in](https://www.facebook.com/login/) · [Facebook signup](https://www.facebook.com/r.php) |
-| Instagram | Unnamed sign-in and signup at `www.instagram.com`. Mobile sign-in groups the standalone `username` and `password` inputs, both with an empty HTML ID and the `on` hint. Desktop site signup matches one of two exact ordered field sets and fills only the email and new password. | Chrome 158 filled both forms using the same disposable record. Both passwords matched the Rust derivation. [Instagram sign-in](https://www.instagram.com/accounts/login/) · [Instagram signup](https://www.instagram.com/accounts/emailsignup/) |
+| Instagram | Unnamed sign-in and signup at `www.instagram.com`. Mobile sign-in groups the standalone `username` and `password` inputs, both with an empty HTML ID and the `on` hint. Desktop site signup matches one of three exact ordered field sets and fills only the email and new password. | Chrome 145 returned a locked suggestion on the third signup profile. Chrome 158 previously filled both forms using the same disposable record. Both passwords matched the Rust derivation. [Instagram sign-in](https://www.instagram.com/accounts/login/) · [Instagram signup](https://www.instagram.com/accounts/emailsignup/) |
 | Netflix | Unnamed signup form at `www.netflix.com`. Accepts the exact ordered email and password fields in two observed layouts. Both controls have absent Autofill hints. | Chrome 158 filled the synthetic email and exact Rust-derived password on the Pixel 9 API 36 emulator. [Netflix signup](https://www.netflix.com/signup/regform) · [Netflix signup guide](https://help.netflix.com/en/node/112419) |
 
 The Stack Overflow signup smoke test used a separate disposable Study profile on

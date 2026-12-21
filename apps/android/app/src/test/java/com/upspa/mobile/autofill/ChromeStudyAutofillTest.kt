@@ -346,6 +346,14 @@ class ChromeStudyAutofillTest {
         assertEquals(listOf("lui_0"), match.ids)
         assertNull(match.stagedIdentifierId)
 
+        val current = field.copy(id = "email", attributes = listOf("name" to "e", "id" to ":r3:", "type" to "email"))
+        val currentForm = form.copy(children = listOf(current))
+        val currentMatch = checkNotNull(matchFocusedChromeStudyForm(root(currentForm)))
+        assertEquals(match.recipe, currentMatch.recipe)
+        assertEquals(listOf("email"), currentMatch.ids)
+        assertNull(matchFocusedChromeStudyForm(root(currentForm.copy(attributes = listOf("name" to "")))))
+        assertNull(matchFocusedChromeStudyForm(root(currentForm.copy(children = listOf(current, password.copy(host = host))))))
+
         val signupHost = "asana.com"
         val wrongHost = form.copy(host = signupHost, children = listOf(field.copy(host = signupHost)))
         val otherForm = form.copy(attributes = listOf("name" to "loginPasswordForm"))
