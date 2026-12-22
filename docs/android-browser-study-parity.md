@@ -10,7 +10,8 @@ and the live pilot in `docs/USER_STUDY.md`.
 
 The source contains password matchers for 51 of 54 website flows. Device
 checks verified 49 flows, including paired Amazon sign-in on the KDP account
-page. Both counts cover the 27 password services in the 28-entry directory.
+page. Both counts cover the 27 password services among the 28 browser-study entries.
+The directory also lists three [unqualified additions](android-site-status-ahmet.md).
 e-Devlet remains detection-only. Android password Autofill is implemented
 and verified for 16 of 24 services with Android integrations. This includes
 Acrobat Reader signup on a managed device. The unmanaged count is 15.
